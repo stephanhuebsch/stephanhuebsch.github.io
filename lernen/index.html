@@ -11,29 +11,35 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=5">
+  <link rel="manifest" href="manifest.json?v=6">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="bar">
-    <button class="icon-btn" id="backBtn" type="button" aria-label="Zurück" hidden>
-      <svg><use href="#arrow-left"/></svg>
-    </button>
-    <div class="bar-title" id="barTitle"></div>
-    <div class="progress" id="progress" aria-hidden="true"></div>
-    <button class="icon-btn" id="soundBtn" type="button" aria-label="Ton an/aus">
-      <svg><use href="#volume-2"/></svg>
-    </button>
+    <div class="bar-side">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Zurück" hidden>
+        <svg><use href="#arrow-left"/></svg>
+      </button>
+    </div>
+    <div class="bar-center">
+      <div class="bar-title" id="barTitle"></div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+    </div>
+    <div class="bar-side end">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Ton an/aus">
+        <svg><use href="#volume-2"/></svg>
+      </button>
+    </div>
   </header>
 
   <main id="app" aria-live="polite"></main>
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="icons.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
