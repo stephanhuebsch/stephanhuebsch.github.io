@@ -1,7 +1,7 @@
 {
-  "name": "Lernen – Zahlen & Buchstaben",
+  "name": "Lernen – Zahlen, Buchstaben & Formen",
   "short_name": "Lernen",
-  "description": "Zahlen und Buchstaben spielerisch lernen – für Kinder ab 3 Jahren.",
+  "description": "Zahlen, Buchstaben und Formen spielerisch lernen – für Kinder ab 3 Jahren.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

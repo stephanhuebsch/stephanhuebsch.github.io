@@ -1,4 +1,4 @@
-/* Lernen – Zahlen & Buchstaben
+/* Lernen – Zahlen, Buchstaben & Formen
    Hash-Routen: #/  ·  #/zahlen  ·  #/zahlen/3  (Level 3)  ·  #/buchstaben/…   */
 "use strict";
 
@@ -107,15 +107,15 @@ const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;
 /* ---------- Formen ---------- */
 
 const SHAPES = {
-  circle:   { name: "Kreis",   plural: "Kreise",   corners: 0, turns: [0] },
-  square:   { name: "Quadrat", plural: "Quadrate", corners: 4, turns: [0] },
-  triangle: { name: "Dreieck", plural: "Dreiecke", corners: 3, turns: [90, 180, -90] },
-  star:     { name: "Stern",   plural: "Sterne",   corners: 10, turns: [180, 20] },
-  heart:    { name: "Herz",    plural: "Herzen",   corners: 0, turns: [90, 180, -90] },
-  diamond:  { name: "Raute",   plural: "Rauten",   corners: 4, turns: [0] },
-  pentagon: { name: "Fünfeck", plural: "Fünfecke", corners: 5, turns: [180, 36] },
-  hexagon:  { name: "Sechseck", plural: "Sechsecke", corners: 6, turns: [0] },
-  octagon:  { name: "Achteck", plural: "Achtecke", corners: 8, turns: [0] },
+  circle:   { name: "Kreis",   acc: "den Kreis",     plural: "Kreise",   corners: 0, turns: [0] },
+  square:   { name: "Quadrat", acc: "das Quadrat",   plural: "Quadrate", corners: 4, turns: [0] },
+  triangle: { name: "Dreieck", acc: "das Dreieck",   plural: "Dreiecke", corners: 3, turns: [90, 180, -90] },
+  star:     { name: "Stern",   acc: "den Stern",     plural: "Sterne",   corners: 10, turns: [180, 20] },
+  heart:    { name: "Herz",    acc: "das Herz",      plural: "Herzen",   corners: 0, turns: [90, 180, -90] },
+  diamond:  { name: "Raute",   acc: "die Raute",     plural: "Rauten",   corners: 4, turns: [0] },
+  pentagon: { name: "Fünfeck", acc: "das Fünfeck",   plural: "Fünfecke", corners: 5, turns: [180, 36] },
+  hexagon:  { name: "Sechseck", acc: "das Sechseck", plural: "Sechsecke", corners: 6, turns: [0] },
+  octagon:  { name: "Achteck", acc: "das Achteck",   plural: "Achtecke", corners: 8, turns: [0] },
 };
 const BASIC = ["circle", "square", "triangle"];
 const SIX = ["circle", "square", "triangle", "star", "heart", "diamond"];
@@ -177,7 +177,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
         const values = numberOptions(n, 1, 6, 3);
-        return { key: n, text: `Wo sind ${n}?`,
+        return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
           prompt: glyph(n), answer: n, cols: 1, layout: "stack",
           options: values.map((v) => ({ value: v, html: groupHTML(v, thing, color) })) };
       }),
@@ -259,7 +259,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Groß und klein Paare", desc: "Zum großen den kleinen Buchstaben",
+      name: "Paare: groß und klein", desc: "Den passenden großen oder kleinen Buchstaben finden",
       make: (used) => unique(used, () => {
         const L = pick(ABC), lower = Math.random() < .5;
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
@@ -285,7 +285,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Kurze Worte", desc: "Bild sehen, passendes Wort wählen",
+      name: "Kurze Wörter", desc: "Bild sehen, passendes Wort wählen",
       make: (used) => unique(used, () => {
         const shorts = WORDS.filter((w) => w.short), w = pick(shorts);
         const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon)).slice(0, 2).map((o) => o.word);
@@ -319,7 +319,7 @@ const LEVELS = {
       name: "Gleiche Form", desc: "Kreis, Quadrat oder Dreieck?",
       make: (used) => unique(used, () => {
         const f = pick(BASIC), c = objColor();
-        return { key: f, text: `Finde das ${SHAPES[f].name}`, prompt: card(shapeSVG(f, c), "shape-big"),
+        return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
           options: shapeOpts(shuffle(BASIC), () => c), answer: f, cols: 3 };
       }),
     },
@@ -327,7 +327,7 @@ const LEVELS = {
       name: "Mehr Formen", desc: "Mit Stern, Herz und Raute",
       make: (used) => unique(used, () => {
         const f = pick(SIX), c = objColor();
-        return { key: f, text: `Finde: ${SHAPES[f].name}`, prompt: card(shapeSVG(f, c), "shape-big"),
+        return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
           options: shapeOpts(withAnswer(f, SIX, 4), () => c), answer: f, cols: 4 };
       }),
     },
@@ -376,7 +376,7 @@ const LEVELS = {
         const rest = BASIC.filter((x) => x !== f);
         const items = shuffle([...Array(n).fill(f), ...Array.from({ length: rnd(2, 4) }, () => pick(rest))]);
         return { key: `${f}${n}`, text: `Wie viele ${SHAPES[f].plural}?`,
-          textHTML: `Wie viele ${shapeSVG(f, "var(--muted)", "", "inline-shape")} ?`,
+          textHTML: `Wie viele ${shapeSVG(f, "var(--muted)", "", "inline-shape")}?`,
           prompt: `<div class="shape-mix">${items.map((x) => shapeSVG(x, objColor())).join("")}</div>`,
           options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
       }),
@@ -613,7 +613,7 @@ function renderDone() {
       <h2>Super gemacht!</h2>
       <div class="done-actions">
         ${next ? `<button class="answer primary" type="button" data-go="#/${game}/${next.id}">${icon("chevron-right")}Nächstes Level</button>` : ""}
-        <button class="answer" type="button" data-again>${icon("rotate-ccw")}Nochmal</button>
+        <button class="answer" type="button" data-again>${icon("rotate-ccw")}Noch mal</button>
         <button class="answer" type="button" data-go="#/${game}">${icon("house")}Übersicht</button>
       </div>
     </div>`);
