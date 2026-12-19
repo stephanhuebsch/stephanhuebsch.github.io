@@ -105,6 +105,9 @@ svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: c
 .bar-side.end { justify-content: flex-end; }
 .bar-center { display: flex; justify-content: center; min-width: 0; }
 .bar .icon-btn { box-shadow: none; background: var(--bg); }
+/* Startseite: keine Leiste, nur der Ton-Button schwebt für sich */
+html.fixed .bar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+html.fixed .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .bar-title {
   text-align: center;
   font-size: clamp(1.15rem, 4.6vw, 1.5rem);
