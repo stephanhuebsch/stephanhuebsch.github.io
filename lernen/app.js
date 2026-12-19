@@ -623,9 +623,9 @@ function renderDone() {
       <div class="done-stars">${Array.from({ length: 5 }, (_, i) => icon("star", `style="--i:${i}"`)).join("")}</div>
       <h2>Super gemacht!</h2>
       <div class="done-actions">
-        ${next ? `<button class="answer primary" type="button" data-go="#/${game}/${next.id}">${icon("chevron-right")}Nächstes Level</button>` : ""}
+        ${next ? `<button class="answer primary" type="button" data-next="#/${game}/${next.id}">${icon("chevron-right")}Nächstes Level</button>` : ""}
         <button class="answer" type="button" data-again>${icon("rotate-ccw")}Noch mal</button>
-        <button class="answer" type="button" data-go="#/${game}">${icon("house")}Übersicht</button>
+        <button class="answer" type="button" data-up="#/${game}">${icon("house")}Übersicht</button>
       </div>
     </div>`);
   fanfare();
@@ -634,9 +634,17 @@ function renderDone() {
 
 /* ---------- Routing ---------- */
 
+// Jeder Verlaufseintrag merkt sich, von wo man kam (state.prev). So kann „nach oben“
+// (Zurück-Button, „Übersicht“) echt zurückgehen, statt einen neuen Eintrag anzulegen –
+// sonst führt die Zurück-Taste am Handy wieder ins Level statt aus der App.
 function go(hash, replace = false) {
-  if (replace) history.replaceState(null, "", hash); else history.pushState(null, "", hash);
+  if (replace) history.replaceState({ prev: history.state?.prev ?? null }, "", hash);
+  else history.pushState({ prev: location.hash }, "", hash);
   route();
+}
+function up(target) {
+  if (history.state?.prev === target) history.back();
+  else go(target, true);
 }
 
 function route() {
@@ -658,13 +666,15 @@ window.addEventListener("popstate", route);
 
 $("#backBtn").addEventListener("click", () => {
   const [, game, id] = location.hash.match(/^#\/([a-z]*)\/?(\d*)/) || [];
-  go(id ? `#/${game}` : "#/");
+  up(id ? `#/${game}` : "#/");
 });
 
 app.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.next) return go(t.dataset.next, true); // nächstes Level ersetzt das aktuelle
+  if (t.dataset.up) return up(t.dataset.up);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
   if (t.dataset.reset) return resetStars(t.dataset.reset);
