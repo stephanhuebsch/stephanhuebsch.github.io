@@ -15,22 +15,42 @@ const THINGS = [
   "umbrella", "ship", "rabbit", "snail", "carrot", "cherry",
   "leaf", "egg", "duck", "turtle", "rocket", "gift",
   "cookie", "bell", "crown", "shell", "bug", "lollipop",
+  "book", "pencil", "flame", "feather", "tree-palm", "rose",
+  "flag", "panda", "paw-print", "milk", "tractor", "truck",
+  "scooter", "plane", "bone", "droplet", "scissors", "glasses",
+  "camera", "guitar", "backpack", "balloon", "egg-fried", "train-front",
 ].map((icon) => ({ icon }));
 
-// Wörter mit Bild. short = kurz genug für „Kurze Wörter“ / Lückenwort.
+// Wörter mit Bild: [Wort, Icon, Synonyme]. short = kurz genug für „Kurze Wörter“ / Lückenwort.
+// Synonyme sind andere Wörter, die ein Kind für dasselbe Bild sagen könnte (BERG → HÜGEL):
+// ihr Anfangsbuchstabe ist bei den Anlauten keine falsche Antwort, und bei „Kurze Wörter“
+// steht kein Synonym als falsche Antwort daneben (z. B. nie ROSE neben BLUME).
 // Für Anlaute fallen Wörter mit Doppellaut am Anfang weg (AUTO, EI …).
 const WORDS = [
   ["HAUS", "house"], ["BAUM", "tree-deciduous"], ["AUTO", "car"], ["MOND", "moon"],
-  ["HUND", "dog"], ["HASE", "rabbit"], ["ENTE", "duck"], ["EI", "egg"], ["BUS", "bus"],
+  ["HUND", "dog"], ["HASE", "rabbit", ["KANINCHEN"]], ["ENTE", "duck"], ["EI", "egg"], ["BUS", "bus"],
   ["STERN", "star"], ["HERZ", "heart"], ["ZELT", "tent"], ["KEKS", "cookie"], ["OHR", "ear"],
-  ["AUGE", "eye"], ["HAND", "hand"], ["EIS", "ice-cream-cone"], ["RAD", "bike"],
+  ["AUGE", "eye"], ["HAND", "hand"], ["EIS", "ice-cream-cone"], ["RAD", "bike", ["FAHRRAD"]],
   ["SONNE", "sun"], ["FISCH", "fish"], ["KATZE", "cat"], ["BLUME", "flower"],
   ["KRONE", "crown"], ["PIZZA", "pizza"], ["WOLKE", "cloud"], ["BLATT", "leaf"],
   ["APFEL", "apple"], ["ANKER", "anchor"], ["BANANE", "banana"], ["GLOCKE", "bell"],
-  ["KUCHEN", "cake"], ["RAKETE", "rocket"], ["TROMMEL", "drum"], ["TRAUBE", "grape"],
-  ["MUSCHEL", "shell"], ["GESCHENK", "gift"], ["KAROTTE", "carrot"], ["LUTSCHER", "lollipop"],
+  ["KUCHEN", "cake", ["TORTE"]], ["RAKETE", "rocket"], ["TROMMEL", "drum"], ["TRAUBE", "grape", ["WEINTRAUBE"]],
+  ["MUSCHEL", "shell"], ["GESCHENK", "gift", ["PAKET"]], ["KAROTTE", "carrot", ["MÖHRE"]], ["LUTSCHER", "lollipop"],
   ["TÜR", "door-closed"], ["KÄSE", "cheese"], ["KÄFER", "bug"], ["SCHLÜSSEL", "key"],
-].map(([word, icon]) => ({ word, icon, short: word.length <= 5 }));
+  ["BERG", "mountain", ["HÜGEL"]], ["BETT", "bed"], ["BUCH", "book"], ["BURG", "castle", ["SCHLOSS"]],
+  ["SOFA", "sofa", ["COUCH"]], ["LAMPE", "lamp", ["LICHT"]], ["MILCH", "milk", ["FLASCHE"]], ["SUPPE", "soup"],
+  ["FEUER", "flame", ["FLAMME"]], ["FEDER", "feather"], ["PALME", "tree-palm", ["BAUM"]], ["ROSE", "rose", ["BLUME"]],
+  ["REGEN", "cloud-rain", ["WOLKE"]], ["STIFT", "pencil", ["BLEISTIFT"]], ["FAHNE", "flag", ["FLAGGE"]],
+  ["POKAL", "trophy"], ["PANDA", "panda", ["BÄR"]], ["PFOTE", "paw-print", ["TATZE"]], ["ZUG", "train-front", ["BAHN"]],
+  ["TRAKTOR", "tractor", ["BULLDOG"]], ["LASTER", "truck", ["LKW"]], ["ROLLER", "scooter"],
+  ["FLUGZEUG", "plane", ["FLIEGER"]], ["KNOCHEN", "bone"], ["TROPFEN", "droplet", ["WASSER"]],
+  ["SCHERE", "scissors"], ["PINSEL", "paintbrush"], ["LINEAL", "ruler"], ["BRILLE", "glasses"],
+  ["KAMERA", "camera", ["FOTOAPPARAT"]], ["TELEFON", "phone"], ["GITARRE", "guitar"], ["RUCKSACK", "backpack"],
+  ["BALLON", "balloon", ["LUFTBALLON"]], ["REGENBOGEN", "rainbow"], ["BADEWANNE", "bath", ["WANNE"]],
+  ["SPIEGELEI", "egg-fried", ["EI"]],
+].map(([word, icon, syn = []]) => ({ word, icon, syn, avoid: syn.map((s) => s[0]), short: word.length <= 5 }));
+// Zwei Wörter sind für dasselbe Bild austauschbar, wenn eines das andere als Synonym nennt
+const synonyms = (a, b) => a.syn.includes(b.word) || b.syn.includes(a.word);
 const ANLAUT_WORDS = WORDS.filter((w) => !/^(EI|EU|AU)/.test(w.word));
 
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");      // Alphabet-Reihenfolge (ABC-Reihe)
@@ -125,7 +145,10 @@ const SILHOUETTES = {
   apple: "Apfel", house: "Haus", fish: "Fisch", cat: "Katze", bird: "Vogel", car: "Auto", "tree-pine": "Tanne",
   "tree-deciduous": "Baum", umbrella: "Schirm", rabbit: "Hase", duck: "Ente", bell: "Glocke", crown: "Krone",
   rocket: "Rakete", carrot: "Karotte", cherry: "Kirsche", key: "Schlüssel", gift: "Geschenk", snail: "Schnecke",
-  "ice-cream-cone": "Eis",
+  "ice-cream-cone": "Eis", mountain: "Berg", lamp: "Lampe", milk: "Milch", flame: "Feuer", feather: "Feder",
+  flag: "Fahne", trophy: "Pokal", plane: "Flugzeug", bone: "Knochen", droplet: "Tropfen", phone: "Telefon",
+  balloon: "Ballon", "tree-palm": "Palme", scissors: "Schere", glasses: "Brille", guitar: "Gitarre",
+  truck: "Laster", scooter: "Roller", sofa: "Sofa", soup: "Suppe", rose: "Rose",
 };
 // Gegenstand → Grundform
 const EVERYDAY = [
@@ -299,14 +322,15 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const w = pick(ANLAUT_WORDS), l = w.word[0];
         return { key: w.word, text: "Womit fängt es an?",
-          prompt: card(icon(w.icon), "object-big"), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
+          prompt: card(icon(w.icon), "object-big"),
+          options: textOpts(letterOptions(l, 3, LETTERS.filter((x) => !w.avoid.includes(x)))), answer: l, cols: 3 };
       }),
     },
     {
       name: "Kurze Wörter", desc: "Bild sehen, passendes Wort wählen",
       make: (used) => unique(used, () => {
         const shorts = WORDS.filter((w) => w.short), w = pick(shorts);
-        const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon)).slice(0, 2).map((o) => o.word);
+        const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon && !synonyms(w, o))).slice(0, 2).map((o) => o.word);
         return { key: w.word, text: "Welches Wort passt?",
           prompt: card(icon(w.icon), "object-big"), options: textOpts(shuffle([w.word, ...others])),
           answer: w.word, cols: 1, layout: "stack words" };
