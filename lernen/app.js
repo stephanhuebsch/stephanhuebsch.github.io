@@ -74,6 +74,8 @@ function letterOptions(answer, count, pool = ABC) {
   return shuffle([answer, ...others]);
 }
 const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
+// Großes I und kleines l sind in Jost zwei gleiche Striche: nie zusammen anzeigen
+const confusable = (shown) => shown.includes("I") && shown.includes("l");
 
 // Gezählte Icons: Reihen à 5, alle Reihen gleich weit auseinander
 function countHTML(n, thing, color, { crossFrom = Infinity, size } = {}) {
@@ -251,8 +253,11 @@ const LEVELS = {
     {
       name: "Groß und klein", desc: "Gemischt – groß oder klein zählt",
       make: (used) => unique(used, () => {
-        const L = pick(ABC), shown = caseOf(L, Math.random() < .5);
-        const opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
+        let L, shown, opts;
+        do {
+          L = pick(ABC); shown = caseOf(L, Math.random() < .5);
+          opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
+        } while (confusable([shown, ...opts]));
         return { key: L, text: `Finde das ${shown}`,
           prompt: glyph(shown), answer: L, cols: 3,
           options: opts.map((v) => ({ html: esc(v), value: v.toUpperCase() })) };
@@ -261,10 +266,13 @@ const LEVELS = {
     {
       name: "Paare: groß und klein", desc: "Den passenden großen oder kleinen Buchstaben finden",
       make: (used) => unique(used, () => {
-        const L = pick(ABC), lower = Math.random() < .5;
+        let L, lower, opts;
+        do {
+          L = pick(ABC); lower = Math.random() < .5; opts = letterOptions(L, 4);
+        } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
           prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
-          options: letterOptions(L, 4).map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
+          options: opts.map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
       }),
     },
     {
