@@ -1,27 +1,41 @@
-// Lernen – Service Worker: alles vorab cachen, damit die Seite komplett offline läuft.
-// Strategie „stale-while-revalidate“: sofort aus dem Cache antworten, im Hintergrund
-// frisch vom Server holen. Ein Update ist damit spätestens beim nächsten Start da.
-// Bei größeren Änderungen CACHE hochzählen, dann werden alte Einträge gelöscht.
-const CACHE = "lernen-v2";
+// Lernen – Service Worker
+//
+// Updates: Bei jeder Änderung VERSION hier UND das ?v= in index.html (style.css, icons.js,
+// app.js, manifest.json) auf dieselbe Zahl setzen. Dann gilt:
+//  - Die Seite selbst (index.html) wird immer zuerst frisch vom Server geholt
+//    (network-first, am HTTP-Cache vorbei); nur offline kommt sie aus dem Cache.
+//  - Die neue index.html verweist auf neue ?v=-Adressen, die noch in keinem Cache liegen
+//    und deshalb frisch geladen werden. So kommt jede Änderung beim nächsten Start an,
+//    ohne dass man die PWA neu installieren muss.
+//  - Die neue VERSION macht sw.js byte-verschieden; der Browser installiert den neuen
+//    Worker, der alles neu vorab lädt und den alten Cache löscht.
+const VERSION = 3;
+const CACHE = `lernen-v${VERSION}`;
+const V = `?v=${VERSION}`;
 const CORE = [
   "./",
-  "index.html",
-  "style.css",
-  "app.js",
-  "manifest.json",
+  "style.css" + V,
+  "icons.js" + V,
+  "app.js" + V,
+  "manifest.json" + V,
   "fonts/jost.woff2",
-  "icons.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
 ];
 
+// "no-cache" heißt: beim Server nachfragen (304 ist billig), nie blind den HTTP-Cache
+// nehmen. GitHub Pages liefert alles mit max-age=600 aus.
+const fresh = (url) => fetch(new Request(url, { cache: "no-cache", credentials: "same-origin" }));
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      // "no-cache": am HTTP-Cache vorbei (GitHub Pages: max-age=600), sonst landen alte Dateien im SW-Cache
-      .then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: "no-cache" }))))
+      .then((c) => Promise.all(CORE.map((u) => fresh(u).then((res) => {
+        if (!res.ok) throw new Error(`${u}: ${res.status}`);
+        return c.put(u, res);
+      }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -34,18 +48,35 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Netz mit Zeitlimit: bei schlechtem Empfang nicht ewig auf eine leere Seite warten
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+async function page(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    let res = await withTimeout(fresh(req.url), 4000);
+    // Eine umgeleitete Antwort darf eine Navigation nicht beantworten: dann normal laden
+    if (res.redirected) res = await fetch(req);
+    if (res.ok && !res.redirected) cache.put("./", res.clone());
+    return res;
+  } catch (err) {
+    return (await cache.match("./")) || Response.error();
+  }
+}
+
+async function asset(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit; // versionierte Adressen ändern sich nie → Cache genügt
+  const res = await fresh(req.url);
+  if (res.ok) cache.put(req, res.clone());
+  return res;
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  const fresh = fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" }))
-    .then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-      return res;
-    });
-  e.respondWith(
-    caches.match(req, { ignoreSearch: req.mode === "navigate" }).then((hit) => {
-      if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
-      return fresh.catch(() => (req.mode === "navigate" ? caches.match("index.html") : Response.error()));
-    })
-  );
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (req.mode === "navigate") return e.respondWith(page(req));
+  e.respondWith(asset(req));
 });
