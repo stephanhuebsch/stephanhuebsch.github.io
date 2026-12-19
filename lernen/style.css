@@ -106,8 +106,8 @@ svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: c
 .bar-center { display: flex; justify-content: center; min-width: 0; }
 .bar .icon-btn { box-shadow: none; background: var(--bg); }
 /* Startseite: keine Leiste, nur der Ton-Button schwebt für sich */
-html.fixed .bar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-html.fixed .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
+html.home .bar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .bar-title {
   text-align: center;
   font-size: clamp(1.15rem, 4.6vw, 1.5rem);
@@ -167,11 +167,19 @@ main {
   margin: 2vh 0 3vh;
 }
 
-/* Startseite: zwei große Karten, genau bildschirmhoch – nichts scrollt oder federt */
+/* Startseite und Spiel (html.fixed): genau bildschirmhoch – nichts scrollt oder federt */
 html.fixed, html.fixed body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.fixed body { position: fixed; inset: 0; min-height: 0; }
 html.fixed main { min-height: 0; }
 html.fixed .screen { min-height: 0; }
+html.fixed .stage { min-height: 0; }
+/* Sehr niedrige Bildschirme (Handy quer): Frage + Antworten passen nicht, im Spiel lieber scrollen */
+@media (max-height: 520px) {
+  html.fixed.game, html.fixed.game body { height: auto; overflow: visible; }
+  html.fixed.game body { position: static; min-height: 100dvh; }
+}
+
+/* Startseite: zwei große Karten */
 html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .choices {
   flex: 1;

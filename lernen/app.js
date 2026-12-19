@@ -5,7 +5,7 @@
 /* ---------- Einstellungen ---------- */
 
 // Welche Level angezeigt werden (Index in die Listen unten, 1-basiert).
-// null = alle zehn zeigen (Auswahlphase). Später z. B. [1, 3, 7, 8, 9].
+// null = alle zehn zeigen (so gewählt). Für eine Auswahl z. B. [1, 3, 7, 8, 9].
 const ACTIVE = { zahlen: null, buchstaben: null };
 
 const QUESTIONS_PER_LEVEL = 5;
@@ -399,7 +399,7 @@ function show(html) {
 }
 
 function renderHome() {
-  document.documentElement.classList.add("fixed");
+  document.documentElement.classList.add("fixed", "home");
   setBar({ title: "" });
   show(`
     <h1 class="hello">Was möchtest du lernen?</h1>
@@ -496,7 +496,10 @@ function route() {
   clearTimeout(session?.timer);
   const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
   document.body.classList.toggle("playing", !!(game && id));
-  document.documentElement.classList.remove("fixed");
+  // Startseite und Spiel scrollen nicht, nur die Levelliste
+  document.documentElement.classList.remove("home");
+  document.documentElement.classList.toggle("fixed", !!(game && id));
+  document.documentElement.classList.toggle("game", !!(game && id));
   current = null;
   if (game && GAMES[game] && id) return startLevel(game, +id);
   if (game && GAMES[game]) return renderLevels(game);
