@@ -4,10 +4,6 @@
 
 /* ---------- Einstellungen ---------- */
 
-// Welche Level angezeigt werden (Index in die Listen unten, 1-basiert).
-// null = alle zehn zeigen (so gewählt). Für eine Auswahl z. B. [1, 3, 7, 8, 9].
-const ACTIVE = { zahlen: null, buchstaben: null, formen: null };
-
 const QUESTIONS_PER_LEVEL = 5;
 
 /* ---------- Daten ---------- */
@@ -435,11 +431,8 @@ const GAMES = {
   formen: { title: "Formen", shapes: ["circle", "triangle", "square"] },
 };
 
-// Sichtbare Level eines Spiels (nach ACTIVE gefiltert), jeweils mit Original-Index
-function levelsOf(game) {
-  const all = LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
-  return ACTIVE[game] ? ACTIVE[game].map((n) => all[n - 1]).filter(Boolean) : all;
-}
+// Level eines Spiels mit ihrer Nummer (id, 1-basiert; auch Schlüssel für die Sterne)
+const levelsOf = (game) => LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
 
 /* ---------- Speicher ---------- */
 
@@ -564,9 +557,9 @@ function renderHome() {
 function renderLevels(game) {
   setBar({ title: GAMES[game].title, back: true });
   const won = store.get("won", {});
-  show(`<div class="levels">${levelsOf(game).map((l, i) => `
+  show(`<div class="levels">${levelsOf(game).map((l) => `
     <button class="level ${won[`${game}/${l.id}`] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
-      <span class="level-num">${ACTIVE[game] ? i + 1 : l.id}</span>
+      <span class="level-num">${l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
       <span class="level-star">${icon("star")}</span>
     </button>`).join("")}</div>
@@ -628,7 +621,7 @@ function answer(btn) {
 function renderDone() {
   const { game, id } = session;
   const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
-  const list = levelsOf(game), pos = list.findIndex((l) => l.id === id), next = list[pos + 1];
+  const next = levelsOf(game)[id]; // id ist 1-basiert → Index id = nächstes Level
   current = null;
   setBar({ title: "", back: true, progress: { done: QUESTIONS_PER_LEVEL } });
   show(`
