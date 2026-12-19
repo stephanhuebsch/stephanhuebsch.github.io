@@ -224,7 +224,8 @@ const LEVELS = {
         return { key: `${a}-${b}`, text: "Wo sind mehr?",
           prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
           options: [a, b].map((v) => ({ value: v, label: String(v),
-            html: `<div class="group-num">${groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)")}<b>${v}</b></div>` })) };
+            // Zahl oben, Icons mittig: unten ein unsichtbarer Zwilling der Zahl als Gegengewicht
+            html: `<div class="group-num"><b>${v}</b>${groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)")}<b class="ghost" aria-hidden="true">${v}</b></div>` })) };
       }),
     },
     {

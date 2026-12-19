@@ -391,8 +391,13 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .answers.stack { grid-template-columns: 1fr; }
 .answers.tall .answer { min-height: clamp(180px, 42svh, 340px); padding: 14px; }
 .answers.tall .group { gap: 8px; }
-.group-num { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2svh, 18px); }
+.group-num {
+  align-self: stretch; justify-self: stretch; /* ganze Button-Fläche nutzen */
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  gap: clamp(8px, 1.5svh, 14px);
+}
 .group-num b { font-size: clamp(2.6rem, 11vw, 4rem); font-weight: var(--glyph-weight); line-height: 1; }
+.group-num b.ghost { visibility: hidden; }
 .answers.quad .answer { min-height: clamp(110px, 21svh, 170px); }
 
 /* Formen: gefüllte Lucide-Formen */
