@@ -1,0 +1,593 @@
+/* Lernen – Zahlen & Buchstaben
+   Hash-Routen: #/  ·  #/zahlen  ·  #/zahlen/3  (Level 3)  ·  #/buchstaben/…   */
+"use strict";
+
+/* ---------- Einstellungen ---------- */
+
+// Welche Level angezeigt werden (Index in die Listen unten, 1-basiert).
+// null = alle zehn zeigen (Auswahlphase). Später z. B. [1, 3, 7, 8, 9].
+const ACTIVE = { zahlen: null, buchstaben: null };
+
+// Design-Auswahl unten einblenden (Auswahlphase). Pfeiltasten ← → gehen immer.
+const SHOW_DESIGN_PICKER = true;
+
+const QUESTIONS_PER_LEVEL = 5;
+const SPRITE = "icons/icons.svg";
+
+const DESIGNS = [
+  "Wolke", "Salbei", "Pfirsich", "Lavendel", "Heft",
+  "Meer", "Kreide", "Bonbon", "Bauklotz", "Nacht",
+];
+
+/* ---------- Daten ---------- */
+
+// Zählbare Dinge (Icon + Mehrzahl für die Ansage)
+const THINGS = [
+  ["house", "Häuser"], ["star", "Sterne"], ["heart", "Herzen"], ["apple", "Äpfel"],
+  ["cat", "Katzen"], ["dog", "Hunde"], ["fish", "Fische"], ["bird", "Vögel"],
+  ["flower", "Blumen"], ["car", "Autos"], ["tree-deciduous", "Bäume"], ["cloud", "Wolken"],
+  ["umbrella", "Schirme"], ["ship", "Schiffe"], ["rabbit", "Hasen"], ["snail", "Schnecken"],
+  ["carrot", "Karotten"], ["cherry", "Kirschen"], ["leaf", "Blätter"], ["egg", "Eier"],
+  ["duck", "Enten"], ["turtle", "Schildkröten"], ["rocket", "Raketen"], ["gift", "Geschenke"],
+  ["cookie", "Kekse"], ["bell", "Glocken"], ["crown", "Kronen"], ["shell", "Muscheln"],
+  ["bug", "Käfer"], ["lollipop", "Lutscher"],
+].map(([icon, plural]) => ({ icon, plural }));
+
+// Wörter mit Bild. short = kurz genug für „Kurze Worte“ / Lückenwort.
+// anlaut = Anfangsbuchstabe klingt eindeutig (für das Anlaut-Level).
+const WORDS = [
+  ["HAUS", "house"], ["BAUM", "tree-deciduous"], ["AUTO", "car"], ["MOND", "moon"],
+  ["HUND", "dog"], ["HASE", "rabbit"], ["ENTE", "duck"], ["EI", "egg"], ["BUS", "bus"],
+  ["STERN", "star"], ["HERZ", "heart"], ["ZELT", "tent"], ["KEKS", "cookie"], ["OHR", "ear"],
+  ["AUGE", "eye"], ["HAND", "hand"], ["EIS", "ice-cream-cone"], ["RAD", "bike"],
+  ["SONNE", "sun"], ["FISCH", "fish"], ["KATZE", "cat"], ["BLUME", "flower"],
+  ["KRONE", "crown"], ["PIZZA", "pizza"], ["WOLKE", "cloud"], ["BLATT", "leaf"],
+  ["APFEL", "apple"], ["ANKER", "anchor"], ["BANANE", "banana"], ["GLOCKE", "bell"],
+  ["KUCHEN", "cake"], ["RAKETE", "rocket"], ["TROMMEL", "drum"], ["TRAUBE", "grape"],
+  ["MUSCHEL", "shell"], ["GESCHENK", "gift"], ["KAROTTE", "carrot"], ["LUTSCHER", "lollipop"],
+].map(([word, icon]) => ({ word, icon, short: word.length <= 5 }));
+const ANLAUT_WORDS = WORDS.filter((w) => !/^(EI|EU|AU)/.test(w.word));
+
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const VOWELS = ["A", "E", "I", "O", "U"];
+// Leicht verwechselbare Buchstaben
+const LOOKALIKES = [
+  ["b", "d", "p", "q"], ["M", "W", "N"], ["E", "F", "L"], ["O", "Q", "C", "G"],
+  ["n", "u", "m"], ["i", "l", "j"], ["P", "R", "B"], ["V", "W", "Y"], ["h", "n", "k"], ["S", "Z", "N"],
+];
+const NUMBER_WORDS = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
+  "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig"];
+
+/* ---------- Hilfen ---------- */
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const rnd = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const icon = (id, attrs = "") => `<svg ${attrs} aria-hidden="true"><use href="${SPRITE}#${id}"/></svg>`;
+const objColor = () => `var(--obj-${rnd(1, 4)})`;
+
+// Antwortzahlen: richtige + nahe Ablenker im Bereich [min,max]
+function numberOptions(answer, min, max, count) {
+  const pool = [];
+  // etwas mehr nahe Kandidaten sammeln, damit die richtige Zahl nicht immer in der Mitte liegt
+  for (let d = 1; pool.length < count + 1 && d <= max - min; d++) {
+    if (answer - d >= min) pool.push(answer - d);
+    if (answer + d <= max) pool.push(answer + d);
+  }
+  return shuffle([answer, ...shuffle(pool).slice(0, count - 1)]);
+}
+function letterOptions(answer, count, pool = ABC) {
+  const others = shuffle(pool.filter((l) => l.toUpperCase() !== answer.toUpperCase())).slice(0, count - 1);
+  return shuffle([answer, ...others]);
+}
+const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
+
+// Gezählte Icons: Reihen à 5, nach 10 ein neuer Block (wie ein Zehnerfeld)
+function countHTML(n, thing, color, { crossFrom = Infinity, size } = {}) {
+  size = size || (n <= 3 ? "clamp(64px, 21vw, 112px)" : n <= 5 ? "clamp(52px, 15vw, 88px)" : n <= 10 ? "clamp(44px, 13vw, 76px)" : "clamp(36px, 10.5vw, 60px)");
+  let html = `<div class="count" style="--s:${size};color:${color}">`;
+  for (let b = 0; b < n; b += 10) {
+    html += `<div class="count-block">`;
+    for (let r = b; r < Math.min(b + 10, n); r += 5) {
+      html += `<div class="count-row">`;
+      for (let i = r; i < Math.min(r + 5, n); i++) {
+        const svg = icon(thing.icon, `style="--i:${i}"`);
+        html += i >= crossFrom ? `<span class="crossed">${svg}</span>` : svg;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  return html + `</div>`;
+}
+function groupHTML(n, thing, color, size = "clamp(26px, 8vw, 40px)") {
+  let html = `<div class="group" style="color:${color};--s:${size}">`;
+  for (let i = 0; i < n; i++) html += icon(thing.icon);
+  return html + `</div>`;
+}
+const DIE = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function dieHTML(n) {
+  let html = `<div class="die">`;
+  for (let i = 0; i < 9; i++) html += `<i class="${DIE[n].includes(i) ? "on" : ""}"></i>`;
+  return html + `</div>`;
+}
+const SUM_SIZE = "clamp(34px, 11vw, 64px)";
+const card = (inner, cls = "") => `<div class="prompt-card ${cls}" style="color:${objColor()}">${inner}</div>`;
+const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;
+
+/* ---------- Level ----------
+   make(used) liefert eine Frage:
+   { text, say, prompt (HTML), options: [{ html, value }], answer, cols, layout }
+   `used` ist ein Set, damit sich innerhalb eines Levels nichts wiederholt. */
+
+const unique = (used, gen) => {
+  for (let t = 0; t < 40; t++) { const q = gen(); if (!used.has(q.key)) { used.add(q.key); return q; } }
+  return gen();
+};
+const textOpts = (values) => values.map((v) => ({ html: esc(v), value: v }));
+
+function countLevel(min, max, cols) {
+  return (used) => unique(used, () => {
+    const n = rnd(min, max), thing = pick(THINGS);
+    return {
+      key: n, text: "Wie viele?", say: `Wie viele ${thing.plural} sind das?`,
+      prompt: countHTML(n, thing, objColor()),
+      options: textOpts(numberOptions(n, Math.max(1, min - 2), max, cols)), answer: n, cols,
+    };
+  });
+}
+
+const LEVELS = {
+  zahlen: [
+    { name: "Zählen bis 5", desc: "Dinge zählen, Zahl antippen", make: countLevel(1, 5, 3) },
+    {
+      name: "Würfelbilder", desc: "Augen auf dem Würfel 1–6",
+      make: (used) => unique(used, () => {
+        const n = rnd(1, 6);
+        return { key: n, text: "Wie viele Punkte?", say: "Wie viele Punkte hat der Würfel?",
+          prompt: card(dieHTML(n)), options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
+      }),
+    },
+    { name: "Zählen bis 9", desc: "Dinge zählen, Zahl antippen", make: countLevel(1, 9, 4) },
+    {
+      name: "Menge finden", desc: "Zahl sehen, passende Menge wählen",
+      make: (used) => unique(used, () => {
+        const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
+        const values = numberOptions(n, 1, 6, 3);
+        return { key: n, text: `Wo sind ${n}?`, say: `Wo sind ${NUMBER_WORDS[n]} ${thing.plural}?`,
+          prompt: glyph(n), answer: n, cols: 1, layout: "stack",
+          options: values.map((v) => ({ value: v, html: groupHTML(v, thing, color) })) };
+      }),
+    },
+    {
+      name: "Mehr oder weniger", desc: "Wo sind mehr?",
+      make: (used) => unique(used, () => {
+        const a = rnd(1, 8); let b; do { b = rnd(1, 8); } while (Math.abs(a - b) < 2);
+        const thing = pick(THINGS), color = objColor();
+        return { key: `${a}-${b}`, text: "Wo sind mehr?", say: `Wo sind mehr ${thing.plural}?`,
+          prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
+          options: [a, b].map((v) => ({ value: v, html: groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)") })) };
+      }),
+    },
+    {
+      name: "Was kommt danach?", desc: "Zahlenreihe 1–10 fortsetzen",
+      make: (used) => unique(used, () => {
+        const s = rnd(1, 8);
+        return { key: s, text: "Welche Zahl kommt danach?", say: `${s}, ${s + 1}, und dann?`,
+          prompt: `<div class="seq"><span>${s}</span><span>${s + 1}</span><span class="q">?</span></div>`,
+          options: textOpts(numberOptions(s + 2, 1, 10, 3)), answer: s + 2, cols: 3 };
+      }),
+    },
+    { name: "Zahlen 10–20", desc: "Viele Dinge zählen (in 5er-Reihen)", make: countLevel(10, 20, 3) },
+    { name: "Zahlen 1–20", desc: "Gemischt von klein bis groß", make: countLevel(1, 20, 4) },
+    {
+      name: "Plus bis 5", desc: "Zwei Gruppen zusammenzählen",
+      make: (used) => unique(used, () => {
+        const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
+        return { key: `${a}+${b}`, text: "Wie viele zusammen?", say: `${a} plus ${b}. Wie viele ${thing.plural} sind das zusammen?`,
+          prompt: `<div class="sum">${countHTML(a, thing, color, { size: SUM_SIZE })}<span>+</span>${countHTML(b, thing, color, { size: SUM_SIZE })}</div>`,
+          options: textOpts(numberOptions(a + b, 1, 6, 3)), answer: a + b, cols: 3 };
+      }),
+    },
+    {
+      name: "Minus bis 5", desc: "Wie viele bleiben übrig?",
+      make: (used) => unique(used, () => {
+        const a = rnd(2, 5), b = rnd(1, a - 1), thing = pick(THINGS);
+        return { key: `${a}-${b}`, text: "Wie viele bleiben?", say: `${a} minus ${b}. Wie viele ${thing.plural} bleiben übrig?`,
+          prompt: countHTML(a, thing, objColor(), { crossFrom: a - b }),
+          options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
+      }),
+    },
+  ],
+
+  buchstaben: [
+    {
+      name: "Vokale", desc: "A, E, I, O, U finden",
+      make: (used) => unique(used, () => {
+        const l = pick(VOWELS);
+        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}?`,
+          prompt: glyph(l), options: textOpts(letterOptions(l, 3, VOWELS)), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "Großbuchstaben", desc: "Den gleichen Buchstaben finden",
+      make: (used) => unique(used, () => {
+        const l = pick(ABC);
+        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}?`,
+          prompt: glyph(l), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "Kleinbuchstaben", desc: "Den gleichen Buchstaben finden",
+      make: (used) => unique(used, () => {
+        const l = pick(ABC).toLowerCase();
+        return { key: l, text: `Finde das ${l}`, say: `Wo ist das kleine ${l}?`,
+          prompt: glyph(l), options: textOpts(letterOptions(l, 3).map((x) => x.toLowerCase())), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "Groß und klein", desc: "Gemischt – groß oder klein zählt",
+      make: (used) => unique(used, () => {
+        const L = pick(ABC), shown = caseOf(L, Math.random() < .5);
+        const opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
+        return { key: L, text: `Finde das ${shown}`, say: `Wo ist das ${L}? Groß oder klein.`,
+          prompt: glyph(shown), answer: L, cols: 3,
+          options: opts.map((v) => ({ html: esc(v), value: v.toUpperCase() })) };
+      }),
+    },
+    {
+      name: "Groß und klein Paare", desc: "Zum großen den kleinen Buchstaben",
+      make: (used) => unique(used, () => {
+        const L = pick(ABC), lower = Math.random() < .5;
+        return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
+          say: lower ? `Wo ist das kleine ${L}?` : `Wo ist das große ${L}?`,
+          prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
+          options: letterOptions(L, 4).map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
+      }),
+    },
+    {
+      name: "Ähnliche Buchstaben", desc: "b, d, p, q … genau hinschauen",
+      make: (used) => unique(used, () => {
+        const set = pick(LOOKALIKES), l = pick(set);
+        const opts = shuffle(set).slice(0, 3); if (!opts.includes(l)) opts[0] = l;
+        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}? Schau genau!`,
+          prompt: glyph(l), options: textOpts(shuffle(opts)), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "Anlaute", desc: "Mit welchem Buchstaben fängt es an?",
+      make: (used) => unique(used, () => {
+        const w = pick(ANLAUT_WORDS), l = w.word[0];
+        return { key: w.word, text: "Womit fängt es an?", say: `${w.word[0] + w.word.slice(1).toLowerCase()}. Mit welchem Buchstaben fängt das an?`,
+          prompt: card(icon(w.icon), "object-big"), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "Kurze Worte", desc: "Bild sehen, passendes Wort wählen",
+      make: (used) => unique(used, () => {
+        const shorts = WORDS.filter((w) => w.short), w = pick(shorts);
+        const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon)).slice(0, 2).map((o) => o.word);
+        return { key: w.word, text: "Welches Wort passt?", say: "Welches Wort passt zum Bild?",
+          prompt: card(icon(w.icon), "object-big"), options: textOpts(shuffle([w.word, ...others])),
+          answer: w.word, cols: 1, layout: "stack" };
+      }),
+    },
+    {
+      name: "Lückenwort", desc: "Welcher Buchstabe fehlt?",
+      make: (used) => unique(used, () => {
+        const w = pick(WORDS.filter((x) => x.short && x.word.length >= 3)), i = rnd(0, w.word.length - 1), l = w.word[i];
+        const shown = w.word.split("").map((c, j) => (j === i ? "<b>_</b>" : esc(c))).join("");
+        return { key: w.word, text: "Welcher Buchstabe fehlt?", say: `${w.word[0] + w.word.slice(1).toLowerCase()}. Welcher Buchstabe fehlt?`,
+          prompt: card(`<div>${icon(w.icon)}<div class="word-gap">${shown}</div></div>`, "object-big"),
+          options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
+      }),
+    },
+    {
+      name: "ABC-Reihe", desc: "Welcher Buchstabe kommt danach?",
+      make: (used) => unique(used, () => {
+        const s = rnd(0, 23), next = ABC[s + 2];
+        return { key: s, text: "Was kommt danach?", say: `${ABC[s]}, ${ABC[s + 1]}, und dann?`,
+          prompt: `<div class="seq"><span>${ABC[s]}</span><span>${ABC[s + 1]}</span><span class="q">?</span></div>`,
+          options: textOpts(letterOptions(next, 3, ABC.slice(Math.max(0, s - 3), s + 6))), answer: next, cols: 3 };
+      }),
+    },
+  ],
+};
+
+const GAMES = {
+  zahlen: { title: "Zahlen", glyphs: ["1", "2", "3"] },
+  buchstaben: { title: "Buchstaben", glyphs: ["A", "b", "C"] },
+};
+
+// Sichtbare Level eines Spiels (nach ACTIVE gefiltert), jeweils mit Original-Index
+function levelsOf(game) {
+  const all = LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
+  return ACTIVE[game] ? ACTIVE[game].map((n) => all[n - 1]).filter(Boolean) : all;
+}
+
+/* ---------- Speicher ---------- */
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("lernen." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+/* ---------- Ton: Sprache + sanfte Klänge ---------- */
+
+let soundOn = store.get("sound", true);
+let audioCtx = null;
+let deVoice = null;
+
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices();
+  deVoice = voices.find((v) => v.lang === "de-DE" && v.localService) || voices.find((v) => v.lang && v.lang.startsWith("de")) || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+
+function say(text) {
+  if (!soundOn || !text || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE"; u.rate = 0.88; u.pitch = 1.05;
+  if (deVoice) u.voice = deVoice;
+  speechSynthesis.speak(u);
+}
+
+function tone(freqs, { type = "sine", dur = 0.22, gap = 0.11, vol = 0.12 } = {}) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    freqs.forEach((f, i) => {
+      const t = audioCtx.currentTime + i * gap, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  } catch (e) {}
+}
+const chime = () => tone([659, 784, 1047], { dur: 0.35, gap: 0.1 });
+const boop = () => tone([220, 196], { type: "triangle", dur: 0.18, gap: 0.12, vol: 0.08 });
+const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.13 });
+
+function renderSoundBtn() {
+  const b = $("#soundBtn");
+  b.setAttribute("aria-pressed", String(soundOn));
+  $("use", b).setAttribute("href", `${SPRITE}#${soundOn ? "volume-2" : "volume-x"}`);
+}
+$("#soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn; store.set("sound", soundOn); renderSoundBtn();
+  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  if (soundOn && current) say(current.say);
+});
+renderSoundBtn();
+
+/* ---------- Konfetti (ruhig: langsam fallend, sanftes Schaukeln) ---------- */
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const canvas = $("#confetti"), ctx = canvas.getContext("2d");
+let pieces = [], confettiRAF = 0;
+
+function confetti(originEl) {
+  if (reduceMotion.matches) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = getComputedStyle(document.documentElement).getPropertyValue("--confetti").split(",").map((s) => s.trim()).filter(Boolean);
+  const r = originEl ? originEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  for (let i = 0; i < 70; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, v = 5 + Math.random() * 6;
+    pieces.push({
+      x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2,
+      w: 7 + Math.random() * 7, h: 5 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.15,
+      sway: Math.random() * 6, color: pick(colors), life: 0, round: Math.random() < 0.35,
+    });
+  }
+  if (!confettiRAF) confettiRAF = requestAnimationFrame(tick);
+}
+function tick() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  pieces = pieces.filter((p) => p.life < 150 && p.y < innerHeight + 30);
+  for (const p of pieces) {
+    p.life++;
+    p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.16;
+    p.x += p.vx + Math.sin((p.life + p.sway * 10) / 14) * 0.6; p.y += p.vy; p.rot += p.vr;
+    ctx.globalAlpha = Math.min(1, (150 - p.life) / 40);
+    ctx.fillStyle = p.color;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.h / 2 + 1, 0, Math.PI * 2); ctx.fill(); }
+    else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  confettiRAF = pieces.length ? requestAnimationFrame(tick) : 0;
+  if (!pieces.length) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* ---------- Bildschirme ---------- */
+
+const app = $("#app");
+let current = null;   // aktuelle Frage
+let session = null;   // { game, level, index, used, timer }
+
+function setBar({ title = "", back = false, progress = null }) {
+  $("#barTitle").textContent = title;
+  $("#backBtn").hidden = !back;
+  const p = $("#progress");
+  p.innerHTML = progress ? Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) =>
+    `<i class="${i < progress.done ? "done" : i === progress.done ? "now" : ""}"></i>`).join("") : "";
+}
+
+function show(html) {
+  app.innerHTML = `<section class="screen">${html}</section>`;
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  setBar({ title: "" });
+  show(`
+    <h1 class="hello">Was möchtest du lernen?</h1>
+    <div class="choices">
+      ${Object.entries(GAMES).map(([id, g]) => `
+        <button class="card" type="button" data-go="#/${id}">
+          <span class="card-glyphs">${g.glyphs.map((c) => `<span>${c}</span>`).join("")}</span>
+          <span class="card-label">${g.title}</span>
+        </button>`).join("")}
+    </div>`);
+}
+
+function renderLevels(game) {
+  setBar({ title: GAMES[game].title, back: true });
+  const won = store.get("won", {});
+  show(`<div class="levels">${levelsOf(game).map((l, i) => `
+    <button class="level ${won[`${game}/${l.id}`] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
+      <span class="level-num">${ACTIVE[game] ? i + 1 : l.id}</span>
+      <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
+      <span class="level-star">${icon("star")}</span>
+    </button>`).join("")}</div>`);
+}
+
+function startLevel(game, id) {
+  const level = LEVELS[game][id - 1];
+  if (!level) return go(`#/${game}`, true);
+  clearTimeout(session?.timer);
+  session = { game, id, level, index: 0, used: new Set() };
+  nextQuestion();
+}
+
+function nextQuestion() {
+  const s = session;
+  if (s.index >= QUESTIONS_PER_LEVEL) return renderDone();
+  current = s.level.make(s.used);
+  setBar({ title: "", back: true, progress: { done: s.index } });
+  const cls = ["answers", current.layout || "", current.options.some((o) => String(o.value).length > 2 && typeof o.value === "string") ? "words" : ""].join(" ");
+  show(`
+    <div class="stage">
+      <div class="prompt-text">${esc(current.text)}<button type="button" class="say" aria-label="Vorlesen">${icon("volume-2")}</button></div>
+      ${current.prompt}
+    </div>
+    <div class="${cls}" style="--cols:${current.cols || 3}">
+      ${current.options.map((o, i) => `<button class="answer" type="button" data-i="${i}">${o.html}</button>`).join("")}
+    </div>`);
+  say(current.say);
+}
+
+function answer(btn) {
+  const o = current.options[+btn.dataset.i];
+  const box = btn.parentElement;
+  if (o.value === current.answer) {
+    box.classList.add("locked");
+    btn.classList.add("right");
+    box.querySelectorAll(".answer:not(.right)").forEach((b) => b.classList.add("dim"));
+    chime(); confetti(btn);
+    session.index++;
+    $("#progress").children[session.index - 1]?.classList.replace("now", "done");
+    session.timer = setTimeout(nextQuestion, 1500);
+  } else {
+    btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+    boop();
+    setTimeout(() => { btn.classList.remove("wrong"); btn.classList.add("dim"); }, 700);
+  }
+}
+
+function renderDone() {
+  const { game, id } = session;
+  const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
+  const list = levelsOf(game), pos = list.findIndex((l) => l.id === id), next = list[pos + 1];
+  current = null;
+  setBar({ title: "", back: true, progress: { done: QUESTIONS_PER_LEVEL } });
+  show(`
+    <div class="done">
+      <div class="done-stars">${Array.from({ length: 5 }, (_, i) => icon("star", `style="--i:${i}"`)).join("")}</div>
+      <h2>Super gemacht!</h2>
+      <div class="done-actions">
+        ${next ? `<button class="answer primary" type="button" data-go="#/${game}/${next.id}">${icon("chevron-right")}Nächstes Level</button>` : ""}
+        <button class="answer" type="button" data-again>${icon("rotate-ccw")}Nochmal</button>
+        <button class="answer" type="button" data-go="#/${game}">${icon("house")}Übersicht</button>
+      </div>
+    </div>`);
+  fanfare(); say("Super gemacht!");
+  setTimeout(() => confetti(), 200); setTimeout(() => confetti(), 900);
+}
+
+/* ---------- Routing ---------- */
+
+function go(hash, replace = false) {
+  if (replace) history.replaceState(null, "", hash); else history.pushState(null, "", hash);
+  route();
+}
+
+function route() {
+  clearTimeout(session?.timer);
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
+  document.body.classList.toggle("playing", !!(game && id));
+  current = null;
+  if (game && GAMES[game] && id) return startLevel(game, +id);
+  if (game && GAMES[game]) return renderLevels(game);
+  if (game) return go("#/", true);
+  renderHome();
+}
+
+window.addEventListener("popstate", route);
+
+$("#backBtn").addEventListener("click", () => {
+  const [, game, id] = location.hash.match(/^#\/([a-z]*)\/?(\d*)/) || [];
+  go(id ? `#/${game}` : "#/");
+});
+
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
+  if (t.classList.contains("say")) return current && say(current.say);
+  if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
+});
+
+/* ---------- Designs ---------- */
+
+function setDesign(n, announce = false) {
+  n = ((n - 1 + DESIGNS.length) % DESIGNS.length) + 1;
+  document.documentElement.dataset.design = String(n);
+  store.set("design", n);
+  $("#designName").textContent = `${n} · ${DESIGNS[n - 1]}`;
+  // Statusleiste (Android) an den Hintergrund anpassen
+  requestAnimationFrame(() => {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    $('meta[name="theme-color"]').setAttribute("content", bg);
+  });
+  if (announce && !SHOW_DESIGN_PICKER) {
+    $("#barTitle").textContent = `Design ${n} · ${DESIGNS[n - 1]}`;
+  }
+}
+const designNow = () => +document.documentElement.dataset.design || 1;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") setDesign(designNow() + 1, true);
+  if (e.key === "ArrowLeft") setDesign(designNow() - 1, true);
+});
+$("#designPrev").addEventListener("click", () => setDesign(designNow() - 1));
+$("#designNext").addEventListener("click", () => setDesign(designNow() + 1));
+$("#designPicker").hidden = !SHOW_DESIGN_PICKER;
+document.body.classList.toggle("picker", SHOW_DESIGN_PICKER);
+setDesign(store.get("design", 1));
+
+/* ---------- Start ---------- */
+
+if (!location.hash) history.replaceState(null, "", "#/");
+route();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
