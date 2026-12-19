@@ -143,12 +143,18 @@ main {
   margin: 2vh 0 3vh;
 }
 
-/* Startseite: zwei große Karten */
+/* Startseite: zwei große Karten, genau bildschirmhoch – nichts scrollt oder federt */
+html.fixed, html.fixed body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.fixed body { position: fixed; inset: 0; min-height: 0; }
+html.fixed main { min-height: 0; }
+html.fixed .screen { min-height: 0; }
+html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .choices {
   flex: 1;
   display: grid;
   gap: var(--pad);
   grid-template-rows: 1fr 1fr;
+  min-height: 0;
   max-height: 640px;
 }
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
@@ -161,7 +167,7 @@ main {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 150px;
+  min-height: 0;
   border-radius: var(--radius);
   background: var(--tile-1);
   box-shadow: var(--shadow);

@@ -403,6 +403,7 @@ function show(html) {
 }
 
 function renderHome() {
+  document.documentElement.classList.add("fixed");
   setBar({ title: "" });
   show(`
     <h1 class="hello">Was möchtest du lernen?</h1>
@@ -499,6 +500,7 @@ function route() {
   clearTimeout(session?.timer);
   const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
   document.body.classList.toggle("playing", !!(game && id));
+  document.documentElement.classList.remove("fixed");
   current = null;
   if (game && GAMES[game] && id) return startLevel(game, +id);
   if (game && GAMES[game]) return renderLevels(game);
