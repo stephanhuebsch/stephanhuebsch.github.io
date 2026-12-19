@@ -29,15 +29,18 @@ const WORDS = [
   ["APFEL", "apple"], ["ANKER", "anchor"], ["BANANE", "banana"], ["GLOCKE", "bell"],
   ["KUCHEN", "cake"], ["RAKETE", "rocket"], ["TROMMEL", "drum"], ["TRAUBE", "grape"],
   ["MUSCHEL", "shell"], ["GESCHENK", "gift"], ["KAROTTE", "carrot"], ["LUTSCHER", "lollipop"],
+  ["TÜR", "door-closed"], ["KÄSE", "cheese"], ["KÄFER", "bug"], ["SCHLÜSSEL", "key"],
 ].map(([word, icon]) => ({ word, icon, short: word.length <= 5 }));
 const ANLAUT_WORDS = WORDS.filter((w) => !/^(EI|EU|AU)/.test(w.word));
 
-const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");      // Alphabet-Reihenfolge (ABC-Reihe)
+const LETTERS = [...ABC, "Ä", "Ö", "Ü"];                     // alle Buchstaben, mit Umlauten
 const VOWELS = ["A", "E", "I", "O", "U"];
 // Leicht verwechselbare Buchstaben
 const LOOKALIKES = [
   ["b", "d", "p", "q"], ["M", "W", "N"], ["E", "F", "L"], ["O", "Q", "C", "G"],
   ["n", "u", "m"], ["i", "l", "j"], ["P", "R", "B"], ["V", "W", "Y"], ["h", "n", "k"], ["S", "Z", "N"],
+  ["a", "ä", "o", "ö"], ["U", "Ü", "O", "Ö"],
 ];
 
 /* ---------- Hilfen ---------- */
@@ -64,7 +67,7 @@ function numberOptions(answer, min, max, count) {
   }
   return shuffle([answer, ...shuffle(pool).slice(0, count - 1)]);
 }
-function letterOptions(answer, count, pool = ABC) {
+function letterOptions(answer, count, pool = LETTERS) {
   const others = shuffle(pool.filter((l) => l.toUpperCase() !== answer.toUpperCase())).slice(0, count - 1);
   return shuffle([answer, ...others]);
 }
@@ -243,7 +246,7 @@ const LEVELS = {
     {
       name: "Großbuchstaben", desc: "Den gleichen Buchstaben finden",
       make: (used) => unique(used, () => {
-        const l = pick(ABC);
+        const l = pick(LETTERS);
         return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
       }),
@@ -251,7 +254,7 @@ const LEVELS = {
     {
       name: "Kleinbuchstaben", desc: "Den gleichen Buchstaben finden",
       make: (used) => unique(used, () => {
-        const l = pick(ABC).toLowerCase();
+        const l = pick(LETTERS).toLowerCase();
         return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(letterOptions(l, 3).map((x) => x.toLowerCase())), answer: l, cols: 3 };
       }),
@@ -261,7 +264,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         let L, shown, opts;
         do {
-          L = pick(ABC); shown = caseOf(L, Math.random() < .5);
+          L = pick(LETTERS); shown = caseOf(L, Math.random() < .5);
           opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
         } while (confusable([shown, ...opts]));
         return { key: L, text: `Finde das ${shown}`,
@@ -274,7 +277,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         let L, lower, opts;
         do {
-          L = pick(ABC); lower = Math.random() < .5; opts = letterOptions(L, 4);
+          L = pick(LETTERS); lower = Math.random() < .5; opts = letterOptions(L, 4);
         } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
           prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,

@@ -339,7 +339,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 @keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 
-.glyph { font-size: clamp(7rem, 38vw, 12rem); line-height: .95; font-weight: var(--glyph-weight); color: var(--obj-1); padding: 0 .12em; }
+.glyph { font-size: clamp(7rem, 38vw, 12rem); line-height: .95; font-weight: var(--glyph-weight); color: var(--obj-1); padding: .14em .12em 0; } /* oben Luft für die Umlaut-Punkte */
 
 /* Gezählte Icons: Reihen à 5, alle Reihen gleich weit auseinander */
 .count { display: flex; flex-direction: column; gap: calc(var(--s) * .22); }
