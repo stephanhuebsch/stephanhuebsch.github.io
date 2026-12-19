@@ -43,6 +43,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --bar-h: 64px;                                  /* Höhe der schwebenden Kopfzeile */
   --bar-top: calc(var(--safe-t) + 10px);          /* Abstand zum oberen Rand */
+  --content-gap: clamp(14px, 3vh, 28px);          /* Abstand Kopfzeile → Inhalt */
   color-scheme: light;
 }
 
@@ -101,6 +102,19 @@ svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: c
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 6px 20px rgba(120, 90, 110, .12);
 }
+/* Weicher Übergang oben: Inhalt, der unter Statusleiste und Kopfzeile scrollt, blendet aus
+   statt hart abgeschnitten zu werden. Endet genau dort, wo der Inhalt ungescrollt beginnt. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: 25;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--bar-top) + var(--bar-h) + var(--content-gap));
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(var(--bar-top) + var(--bar-h) * .5), rgba(255, 250, 243, 0) 100%);
+  pointer-events: none;
+}
 .bar-side { display: flex; }
 .bar-side.end { justify-content: flex-end; }
 .bar-center { display: flex; justify-content: center; min-width: 0; }
@@ -155,7 +169,7 @@ main {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(var(--bar-top) + var(--bar-h) + clamp(14px, 3vh, 28px)) calc(var(--safe-r) + var(--pad)) calc(var(--safe-b) + var(--pad)) calc(var(--safe-l) + var(--pad));
+  padding: calc(var(--bar-top) + var(--bar-h) + var(--content-gap)) calc(var(--safe-r) + var(--pad)) calc(var(--safe-b) + var(--pad)) calc(var(--safe-l) + var(--pad));
 }
 .screen { flex: 1; display: flex; flex-direction: column; animation: fadeIn .45s ease both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
