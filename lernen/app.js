@@ -145,9 +145,14 @@ const withAnswer = (f, pool, count) => shuffle([f, ...shuffle(pool.filter((x) =>
    { text, prompt (HTML), options: [{ html, value }], answer, cols, layout }
    `used` ist ein Set, damit sich innerhalb eines Levels nichts wiederholt. */
 
+// Erst noch nicht gestellte Fragen; sind alle Varianten verbraucht (z. B. 3 Formen bei
+// 5 Fragen), ist eine Wiederholung erlaubt – aber nie dieselbe Frage direkt hintereinander.
 const unique = (used, gen) => {
-  for (let t = 0; t < 40; t++) { const q = gen(); if (!used.has(q.key)) { used.add(q.key); return q; } }
-  return gen();
+  let q;
+  for (let t = 0; t < 40; t++) { q = gen(); if (!used.has(q.key)) break; }
+  for (let t = 0; t < 40 && q.key === used.last; t++) q = gen();
+  used.add(q.key); used.last = q.key;
+  return q;
 };
 const textOpts = (values) => values.map((v) => ({ html: esc(v), value: v }));
 
