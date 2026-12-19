@@ -685,6 +685,12 @@ app.addEventListener("click", (e) => {
   if (t.dataset.reset) return resetStars(t.dataset.reset);
 });
 
+/* ---------- Kein Zoomen ----------
+   Kinder vergrößern sonst oft aus Versehen. Android: Viewport-Meta + touch-action im CSS.
+   iOS ignoriert beides absichtlich, dort die Zwei-Finger-Geste selbst abfangen. */
+for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, (e) => e.preventDefault());
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 /* ---------- Start ---------- */
 
 if (!location.hash) history.replaceState(null, "", "#/");

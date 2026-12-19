@@ -63,7 +63,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y; /* scrollen ja, zoomen (Doppeltipp, zwei Finger) nein */
   overscroll-behavior: none;
 }
 
