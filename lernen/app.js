@@ -476,7 +476,7 @@ const themeMeta = $('meta[name="theme-color"]');
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  themeMeta.content = t === "dark" ? "#24212b" : "#fffaf3"; // Statusleiste (Android)
+  themeMeta.content = t === "dark" ? "#000000" : "#fffaf3"; // Statusleiste (Android)
   const b = $("#themeToggle");
   $("use", b).setAttribute("href", t === "dark" ? "#sun" : "#moon");
   b.setAttribute("aria-label", t === "dark" ? "Hell anzeigen" : "Dunkel anzeigen");

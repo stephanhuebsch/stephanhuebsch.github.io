@@ -14,7 +14,7 @@
       try { t = localStorage.getItem("lernen.theme"); } catch (e) {}
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#24212b" : "#fffaf3";
+      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#fffaf3";
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -24,11 +24,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=14">
+  <link rel="manifest" href="manifest.json?v=15">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <header class="bar">
@@ -52,7 +52,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="icons.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

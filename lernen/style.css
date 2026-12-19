@@ -51,8 +51,8 @@
 
 /* Dunkel: gedämpfter Pflaumen-Grund, Pastelltöne etwas heller, Kacheln abgedunkelt */
 :root[data-theme="dark"] {
-  --bg: #24212b;
-  --surface: #302c38;
+  --bg: #000000;
+  --surface: #2a2631;
   --ink: #f1ecf5;
   --muted: #a69daf;
   --btn: #343040;
