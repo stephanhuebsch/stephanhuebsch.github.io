@@ -556,7 +556,18 @@ function renderLevels(game) {
       <span class="level-num">${ACTIVE[game] ? i + 1 : l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
       <span class="level-star">${icon("star")}</span>
-    </button>`).join("")}</div>`);
+    </button>`).join("")}</div>
+    ${Object.keys(won).some((k) => k.startsWith(`${game}/`))
+      ? `<button class="reset-stars" type="button" data-reset="${game}">${icon("rotate-ccw")}Sterne zurücksetzen</button>` : ""}`);
+}
+
+// Sterne einer Kategorie löschen (mit Rückfrage, damit Kinder das nicht aus Versehen tun)
+function resetStars(game) {
+  if (!confirm(`Alle Sterne bei „${GAMES[game].title}“ zurücksetzen?`)) return;
+  const won = store.get("won", {});
+  for (const k of Object.keys(won)) if (k.startsWith(`${game}/`)) delete won[k];
+  store.set("won", won);
+  renderLevels(game);
 }
 
 function startLevel(game, id) {
@@ -656,6 +667,7 @@ app.addEventListener("click", (e) => {
   if (t.dataset.go) return go(t.dataset.go);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
+  if (t.dataset.reset) return resetStars(t.dataset.reset);
 });
 
 /* ---------- Start ---------- */

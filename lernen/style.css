@@ -236,6 +236,19 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
   gap: 14px;
 }
 @media (min-width: 560px) { .levels { grid-template-columns: 1fr 1fr; } }
+.reset-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 26px auto 6px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.reset-stars svg { font-size: 1.2rem; }
+.reset-stars:active { background: var(--surface); }
 .level {
   display: flex;
   align-items: center;
