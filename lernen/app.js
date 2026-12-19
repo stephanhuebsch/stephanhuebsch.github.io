@@ -470,6 +470,7 @@ const boop = () => tone([220, 196], { type: "triangle", dur: 0.18, gap: 0.12, vo
 const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.13 });
 
 /* ---------- Hell / Dunkel ---------- */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 // Startwert setzt das Script im <head>; hier nur umschalten und merken.
 const themeMeta = $('meta[name="theme-color"]');
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
@@ -480,22 +481,34 @@ function applyTheme(t) {
   $("use", b).setAttribute("href", t === "dark" ? "#sun" : "#moon");
   b.setAttribute("aria-label", t === "dark" ? "Hell anzeigen" : "Dunkel anzeigen");
 }
+// Alles gleichzeitig umfärben: Übergänge der einzelnen Elemente aus, die ganze Seite
+// blendet einheitlich über (wo der Browser View Transitions kann, sonst sofortiger Wechsel).
+function switchTheme(t) {
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  const done = () => requestAnimationFrame(() => root.classList.remove("theme-switching"));
+  if (document.startViewTransition && !reduceMotion.matches) {
+    document.startViewTransition(() => applyTheme(t)).finished.finally(done);
+  } else {
+    applyTheme(t);
+    done();
+  }
+}
 $("#themeToggle").addEventListener("click", () => {
   const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   // roh speichern (nicht über store/JSON), weil das Script im <head> den Rohwert liest
   try { localStorage.setItem("lernen.theme", t); } catch (e) {}
-  applyTheme(t);
+  switchTheme(t);
 });
 // Ohne eigene Wahl der Geräteeinstellung live folgen
 darkQuery.addEventListener("change", (e) => {
   let saved = null; try { saved = localStorage.getItem("lernen.theme"); } catch (err) {}
-  if (saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light");
+  if (saved !== "light" && saved !== "dark") switchTheme(e.matches ? "dark" : "light");
 });
 applyTheme(document.documentElement.dataset.theme || "light");
 
 /* ---------- Konfetti (ruhig: langsam fallend, sanftes Schaukeln) ---------- */
 
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = $("#confetti"), ctx = canvas.getContext("2d");
 let pieces = [], confettiRAF = 0;
 
