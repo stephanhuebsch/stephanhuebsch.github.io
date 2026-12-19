@@ -117,9 +117,13 @@ const SHAPES = {
 const BASIC = ["circle", "square", "triangle"];
 const SIX = ["circle", "square", "triangle", "star", "heart", "diamond"];
 const OBJ_COLORS = ["var(--obj-1)", "var(--obj-2)", "var(--obj-3)", "var(--obj-4)"];
-// Gegenstände, die ausgefüllt als Schatten gut erkennbar sind
-const SILHOUETTES = ["apple", "house", "fish", "cat", "bird", "car", "tree-pine", "tree-deciduous", "umbrella",
-  "rabbit", "duck", "bell", "crown", "rocket", "carrot", "cherry", "key", "gift", "snail", "ice-cream-cone"];
+// Gegenstände, die ausgefüllt als Schatten gut erkennbar sind (Icon → Name für Screenreader)
+const SILHOUETTES = {
+  apple: "Apfel", house: "Haus", fish: "Fisch", cat: "Katze", bird: "Vogel", car: "Auto", "tree-pine": "Tanne",
+  "tree-deciduous": "Baum", umbrella: "Schirm", rabbit: "Hase", duck: "Ente", bell: "Glocke", crown: "Krone",
+  rocket: "Rakete", carrot: "Karotte", cherry: "Kirsche", key: "Schlüssel", gift: "Geschenk", snail: "Schnecke",
+  "ice-cream-cone": "Eis",
+};
 // Gegenstand → Grundform
 const EVERYDAY = [
   ["clock", "circle"], ["cookie", "circle"], ["citrus", "circle"], ["volleyball", "circle"], ["life-buoy", "circle"],
@@ -132,12 +136,13 @@ const PATTERNS = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]];
 
 const shapeSVG = (f, color, style = "", cls = "") =>
   `<svg class="shape ${cls}" style="color:${color};${style}" aria-hidden="true"><use href="#${f}"/></svg>`;
-const shapeOpts = (forms, colorOf) => forms.map((f, i) => ({ value: f, html: shapeSVG(f, colorOf(f, i), "", "shape-opt") }));
+const shapeOpts = (forms, colorOf) => forms.map((f, i) => ({ value: f, label: SHAPES[f].name, html: shapeSVG(f, colorOf(f, i), "", "shape-opt") }));
 const withAnswer = (f, pool, count) => shuffle([f, ...shuffle(pool.filter((x) => x !== f)).slice(0, count - 1)]);
 
 /* ---------- Level ----------
    make(used) liefert eine Frage:
-   { key, text, textHTML?, prompt (HTML), options: [{ html, value }], answer, cols, layout? }
+   { key, text, textHTML?, prompt (HTML), options: [{ html, value, label? }], answer, cols, layout? }
+   label: Name für Screenreader, wenn der Button nur ein Bild zeigt
    layout: "stack" (untereinander), "words", "tall" (2 hohe Buttons), "quad" (2×2)
    `used` ist ein Set, damit sich innerhalb eines Levels nichts wiederholt. */
 
@@ -182,7 +187,7 @@ const LEVELS = {
         const values = numberOptions(n, 1, 6, 3);
         return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
           prompt: glyph(n), answer: n, cols: 1, layout: "stack",
-          options: values.map((v) => ({ value: v, html: groupHTML(v, thing, color) })) };
+          options: values.map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color) })) };
       }),
     },
     {
@@ -192,7 +197,7 @@ const LEVELS = {
         const thing = pick(THINGS), color = objColor();
         return { key: `${a}-${b}`, text: "Wo sind mehr?",
           prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
-          options: [a, b].map((v) => ({ value: v, html: groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)") })) };
+          options: [a, b].map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)") })) };
       }),
     },
     {
@@ -365,9 +370,9 @@ const LEVELS = {
     {
       name: "Schatten", desc: "Welcher Schatten passt zum Bild?",
       make: (used) => unique(used, () => {
-        const o = pick(SILHOUETTES), others = shuffle(SILHOUETTES.filter((x) => x !== o)).slice(0, 2);
+        const all = Object.keys(SILHOUETTES), o = pick(all), others = shuffle(all.filter((x) => x !== o)).slice(0, 2);
         return { key: o, text: "Welcher Schatten passt?", prompt: card(icon(o), "object-big"),
-          options: shuffle([o, ...others]).map((v) => ({ value: v, html: icon(v, 'class="silhouette"') })), answer: o, cols: 3 };
+          options: shuffle([o, ...others]).map((v) => ({ value: v, label: SILHOUETTES[v], html: icon(v, 'class="silhouette"') })), answer: o, cols: 3 };
       }),
     },
     {
@@ -396,7 +401,7 @@ const LEVELS = {
         const [same, odd] = shuffle(pick(Math.random() < 0.5 ? EASY_PAIRS : HARD_PAIRS)), c = objColor();
         const opts = shuffle([odd, same, same, same]);
         return { key: same + odd, text: "Welche Form ist anders?", prompt: "",
-          options: opts.map((v, i) => ({ value: v === odd ? "odd" : `same${i}`, html: shapeSVG(v, c, "", "shape-opt") })),
+          options: opts.map((v, i) => ({ value: v === odd ? "odd" : `same${i}`, label: SHAPES[v].name, html: shapeSVG(v, c, "", "shape-opt") })),
           answer: "odd", cols: 2, layout: "quad" };
       }),
     },
@@ -596,7 +601,7 @@ function nextQuestion() {
       ${current.prompt}
     </div>
     <div class="${cls}" style="--cols:${current.cols || 3}">
-      ${current.options.map((o, i) => `<button class="answer" type="button" data-i="${i}">${o.html}</button>`).join("")}
+      ${current.options.map((o, i) => `<button class="answer" type="button" data-i="${i}"${o.label ? ` aria-label="${esc(o.label)}"` : ""}>${o.html}</button>`).join("")}
     </div>`);
 }
 
