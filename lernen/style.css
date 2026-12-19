@@ -35,6 +35,8 @@
   --shadow-press: 0 2px 8px rgba(120, 90, 110, .10);
   --glyph-weight: 500;
   --confetti: #ffd9e0, #d6e9ff, #d9f2dd, #fff0c4, #eadcff;
+  --bar-bg: rgba(255, 255, 255, .72);
+  --bar-shadow: 0 6px 20px rgba(120, 90, 110, .12);
 
   --pad: clamp(14px, 4vw, 28px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -45,6 +47,33 @@
   --bar-top: calc(var(--safe-t) + 10px);          /* Abstand zum oberen Rand */
   --content-gap: clamp(14px, 3svh, 28px);          /* Abstand Kopfzeile → Inhalt */
   color-scheme: light;
+}
+
+/* Dunkel: gedämpfter Pflaumen-Grund, Pastelltöne etwas heller, Kacheln abgedunkelt */
+:root[data-theme="dark"] {
+  --bg: #24212b;
+  --surface: #302c38;
+  --ink: #f1ecf5;
+  --muted: #a69daf;
+  --btn: #343040;
+  --tile-1: #553944;
+  --tile-2: #33435a;
+  --tile-3: #344c3e;
+  --tile-4: #574a2e;
+  --obj-1: #f2a7b8;
+  --obj-2: #9fc3f0;
+  --obj-3: #95d4a5;
+  --obj-4: #f1cd72;
+  --ok: #3d6a4b;
+  --ok-ink: #e2fbe8;
+  --bad: #6f3d47;
+  --bad-ink: #ffe1e5;
+  --shadow: 0 6px 16px rgba(0, 0, 0, .28);
+  --shadow-press: 0 2px 8px rgba(0, 0, 0, .28);
+  --confetti: #f2a7b8, #9fc3f0, #95d4a5, #f1cd72, #cdbcf5;
+  --bar-bg: rgba(52, 48, 64, .78);
+  --bar-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -60,6 +89,7 @@ body {
   font-weight: 450;
   color: var(--ink);
   background: var(--bg);
+  transition: background-color .3s ease, color .3s ease;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
@@ -97,10 +127,10 @@ svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: c
   gap: 8px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .72);
+  background: var(--bar-bg);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 6px 20px rgba(120, 90, 110, .12);
+  box-shadow: var(--bar-shadow);
 }
 /* Weicher Übergang oben: Inhalt, der unter Statusleiste und Kopfzeile scrollt, blendet aus
    statt hart abgeschnitten zu werden. Endet genau dort, wo der Inhalt ungescrollt beginnt. */
@@ -112,7 +142,7 @@ body::before {
   left: 0;
   right: 0;
   height: calc(var(--bar-top) + var(--bar-h) + var(--content-gap));
-  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(var(--bar-top) + var(--bar-h) * .5), rgba(255, 250, 243, 0) 100%);
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(var(--bar-top) + var(--bar-h) * .5), transparent 100%);
   pointer-events: none;
 }
 .bar-side { display: flex; }
@@ -145,7 +175,6 @@ html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 }
 .icon-btn:active { transform: scale(.94); box-shadow: var(--shadow-press); }
 .icon-btn[hidden] { display: none; }
-#soundBtn[aria-pressed="false"] { opacity: .6; }
 
 .progress { display: flex; gap: 8px; }
 .progress:empty { display: none; }

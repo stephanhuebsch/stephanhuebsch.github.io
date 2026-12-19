@@ -446,13 +446,11 @@ const store = {
   set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
 };
 
-/* ---------- Ton: sanfte Klänge ---------- */
+/* ---------- Ton: sanfte Klänge (immer an – leise stellen geht am Handy) ---------- */
 
-let soundOn = store.get("sound", true);
 let audioCtx = null;
 
 function tone(freqs, { type = "sine", dur = 0.22, gap = 0.11, vol = 0.12 } = {}) {
-  if (!soundOn) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
@@ -471,16 +469,29 @@ const chime = () => tone([659, 784, 1047], { dur: 0.35, gap: 0.1 });
 const boop = () => tone([220, 196], { type: "triangle", dur: 0.18, gap: 0.12, vol: 0.08 });
 const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.13 });
 
-function renderSoundBtn() {
-  const b = $("#soundBtn");
-  b.setAttribute("aria-pressed", String(soundOn));
-  $("use", b).setAttribute("href", `#${soundOn ? "volume-2" : "volume-x"}`);
+/* ---------- Hell / Dunkel ---------- */
+// Startwert setzt das Script im <head>; hier nur umschalten und merken.
+const themeMeta = $('meta[name="theme-color"]');
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeMeta.content = t === "dark" ? "#24212b" : "#fffaf3"; // Statusleiste (Android)
+  const b = $("#themeToggle");
+  $("use", b).setAttribute("href", t === "dark" ? "#sun" : "#moon");
+  b.setAttribute("aria-label", t === "dark" ? "Hell anzeigen" : "Dunkel anzeigen");
 }
-$("#soundBtn").addEventListener("click", () => {
-  soundOn = !soundOn; store.set("sound", soundOn); renderSoundBtn();
-  if (soundOn) chime();
+$("#themeToggle").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  // roh speichern (nicht über store/JSON), weil das Script im <head> den Rohwert liest
+  try { localStorage.setItem("lernen.theme", t); } catch (e) {}
+  applyTheme(t);
 });
-renderSoundBtn();
+// Ohne eigene Wahl der Geräteeinstellung live folgen
+darkQuery.addEventListener("change", (e) => {
+  let saved = null; try { saved = localStorage.getItem("lernen.theme"); } catch (err) {}
+  if (saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light");
+});
+applyTheme(document.documentElement.dataset.theme || "light");
 
 /* ---------- Konfetti (ruhig: langsam fallend, sanftes Schaukeln) ---------- */
 

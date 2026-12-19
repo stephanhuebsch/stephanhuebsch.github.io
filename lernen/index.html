@@ -6,16 +6,27 @@
   <title>Lernen – Zahlen, Buchstaben &amp; Formen</title>
   <meta name="description" content="Zahlen, Buchstaben und Formen spielerisch lernen – für Kinder ab 3 Jahren.">
   <meta name="theme-color" content="#fffaf3">
+  <script>
+    // Hell/Dunkel vor dem ersten Zeichnen setzen (kein Aufblitzen): gespeicherte Wahl,
+    // sonst die Einstellung des Geräts.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("lernen.theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#24212b" : "#fffaf3";
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=12">
+  <link rel="manifest" href="manifest.json?v=13">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <header class="bar">
@@ -29,8 +40,8 @@
       <div class="progress" id="progress" aria-hidden="true"></div>
     </div>
     <div class="bar-side end">
-      <button class="icon-btn" id="soundBtn" type="button" aria-label="Ton an/aus">
-        <svg><use href="#volume-2"/></svg>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Hell/Dunkel umschalten">
+        <svg><use href="#moon"/></svg>
       </button>
     </div>
   </header>
@@ -39,7 +50,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="icons.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
