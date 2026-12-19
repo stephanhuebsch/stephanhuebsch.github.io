@@ -200,7 +200,8 @@ const LEVELS = {
         const thing = pick(THINGS), color = objColor();
         return { key: `${a}-${b}`, text: "Wo sind mehr?",
           prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
-          options: [a, b].map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)") })) };
+          options: [a, b].map((v) => ({ value: v, label: String(v),
+            html: `<div class="group-num">${groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)")}<b>${v}</b></div>` })) };
       }),
     },
     {

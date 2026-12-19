@@ -391,6 +391,8 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .answers.stack { grid-template-columns: 1fr; }
 .answers.tall .answer { min-height: clamp(180px, 42svh, 340px); padding: 14px; }
 .answers.tall .group { gap: 8px; }
+.group-num { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2svh, 18px); }
+.group-num b { font-size: clamp(2.6rem, 11vw, 4rem); font-weight: var(--glyph-weight); line-height: 1; }
 .answers.quad .answer { min-height: clamp(110px, 21svh, 170px); }
 
 /* Formen: gefüllte Lucide-Formen */
