@@ -6,7 +6,7 @@
 
 // Welche Level angezeigt werden (Index in die Listen unten, 1-basiert).
 // null = alle zehn zeigen (so gewählt). Für eine Auswahl z. B. [1, 3, 7, 8, 9].
-const ACTIVE = { zahlen: null, buchstaben: null };
+const ACTIVE = { zahlen: null, buchstaben: null, formen: null };
 
 const QUESTIONS_PER_LEVEL = 5;
 const SPRITE = ""; // Icons liegen eingebettet im Dokument (icons.js)
@@ -103,6 +103,40 @@ function dieHTML(n) {
 const SUM_SIZE = "clamp(34px, 11vw, 64px)";
 const card = (inner, cls = "") => `<div class="prompt-card ${cls}" style="color:${objColor()}">${inner}</div>`;
 const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;
+
+/* ---------- Formen ---------- */
+
+const SHAPES = {
+  circle:   { name: "Kreis",   plural: "Kreise",   corners: 0, turns: [0] },
+  square:   { name: "Quadrat", plural: "Quadrate", corners: 4, turns: [0] },
+  triangle: { name: "Dreieck", plural: "Dreiecke", corners: 3, turns: [90, 180, -90] },
+  star:     { name: "Stern",   plural: "Sterne",   corners: 10, turns: [180, 20] },
+  heart:    { name: "Herz",    plural: "Herzen",   corners: 0, turns: [90, 180, -90] },
+  diamond:  { name: "Raute",   plural: "Rauten",   corners: 4, turns: [0] },
+  pentagon: { name: "Fünfeck", plural: "Fünfecke", corners: 5, turns: [180, 36] },
+  hexagon:  { name: "Sechseck", plural: "Sechsecke", corners: 6, turns: [0] },
+  octagon:  { name: "Achteck", plural: "Achtecke", corners: 8, turns: [0] },
+};
+const BASIC = ["circle", "square", "triangle"];
+const SIX = ["circle", "square", "triangle", "star", "heart", "diamond"];
+const OBJ_COLORS = ["var(--obj-1)", "var(--obj-2)", "var(--obj-3)", "var(--obj-4)"];
+// Gegenstände, die ausgefüllt als Schatten gut erkennbar sind
+const SILHOUETTES = ["apple", "house", "fish", "cat", "bird", "car", "tree-pine", "tree-deciduous", "umbrella",
+  "rabbit", "duck", "bell", "crown", "rocket", "carrot", "cherry", "key", "gift", "snail", "ice-cream-cone"];
+// Gegenstand → Grundform
+const EVERYDAY = [
+  ["clock", "circle"], ["cookie", "circle"], ["citrus", "circle"], ["volleyball", "circle"], ["life-buoy", "circle"],
+  ["donut", "circle"], ["disc-3", "circle"], ["dice-5", "square"], ["gift", "square"],
+  ["pizza", "triangle"], ["tent", "triangle"], ["traffic-cone", "triangle"], ["pyramid", "triangle"], ["sailboat", "triangle"],
+];
+const EASY_PAIRS = [["circle", "square"], ["circle", "triangle"], ["square", "triangle"], ["star", "heart"], ["heart", "circle"], ["star", "square"]];
+const HARD_PAIRS = [["pentagon", "hexagon"], ["hexagon", "octagon"], ["circle", "octagon"], ["square", "diamond"], ["triangle", "diamond"]];
+const PATTERNS = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]];
+
+const shapeSVG = (f, color, style = "", cls = "") =>
+  `<svg class="shape ${cls}" style="color:${color};${style}" aria-hidden="true"><use href="#${f}"/></svg>`;
+const shapeOpts = (forms, colorOf) => forms.map((f, i) => ({ value: f, html: shapeSVG(f, colorOf(f, i), "", "shape-opt") }));
+const withAnswer = (f, pool, count) => shuffle([f, ...shuffle(pool.filter((x) => x !== f)).slice(0, count - 1)]);
 
 /* ---------- Level ----------
    make(used) liefert eine Frage:
@@ -280,11 +314,112 @@ const LEVELS = {
       }),
     },
   ],
+  formen: [
+    {
+      name: "Gleiche Form", desc: "Kreis, Quadrat oder Dreieck?",
+      make: (used) => unique(used, () => {
+        const f = pick(BASIC), c = objColor();
+        return { key: f, text: `Finde das ${SHAPES[f].name}`, prompt: card(shapeSVG(f, c), "shape-big"),
+          options: shapeOpts(shuffle(BASIC), () => c), answer: f, cols: 3 };
+      }),
+    },
+    {
+      name: "Mehr Formen", desc: "Mit Stern, Herz und Raute",
+      make: (used) => unique(used, () => {
+        const f = pick(SIX), c = objColor();
+        return { key: f, text: `Finde: ${SHAPES[f].name}`, prompt: card(shapeSVG(f, c), "shape-big"),
+          options: shapeOpts(withAnswer(f, SIX, 4), () => c), answer: f, cols: 4 };
+      }),
+    },
+    {
+      name: "Andere Farbe", desc: "Nur die Form zählt, nicht die Farbe",
+      make: (used) => unique(used, () => {
+        const f = pick(SIX), [c1, c2, c3] = shuffle(OBJ_COLORS);
+        const opts = withAnswer(f, SIX, 3);
+        // Falle: eine falsche Form in der Farbe der Vorlage
+        const colors = opts.map((o) => (o === f ? c2 : null));
+        colors[colors.indexOf(null)] = c1;
+        return { key: f, text: "Welche Form ist gleich?", prompt: card(shapeSVG(f, c1), "shape-big"),
+          options: shapeOpts(opts, (o, i) => colors[i] || c3), answer: f, cols: 3 };
+      }),
+    },
+    {
+      name: "Groß, klein, gedreht", desc: "Die Form erkennen, egal wie sie liegt",
+      make: (used) => unique(used, () => {
+        const f = pick(["triangle", "star", "heart", "pentagon", "square", "circle"]), c = objColor();
+        const turn = pick(SHAPES[f].turns), scale = pick([0.55, 0.7, 1]);
+        const style = `transform: rotate(${turn}deg) scale(${scale})`;
+        return { key: f, text: "Welche Form ist gleich?", prompt: card(shapeSVG(f, c, style), "shape-big"),
+          options: shapeOpts(withAnswer(f, SIX.filter((x) => x !== "diamond" || f !== "square"), 3), () => c), answer: f, cols: 3 };
+      }),
+    },
+    {
+      name: "Schatten", desc: "Welcher Schatten passt zum Bild?",
+      make: (used) => unique(used, () => {
+        const o = pick(SILHOUETTES), others = shuffle(SILHOUETTES.filter((x) => x !== o)).slice(0, 2);
+        return { key: o, text: "Welcher Schatten passt?", prompt: card(icon(o), "object-big"),
+          options: shuffle([o, ...others]).map((v) => ({ value: v, html: icon(v, 'class="silhouette"') })), answer: o, cols: 3 };
+      }),
+    },
+    {
+      name: "Formen im Alltag", desc: "Welche Form hat das Ding?",
+      make: (used) => unique(used, () => {
+        const [thing, f] = pick(EVERYDAY);
+        return { key: thing, text: "Welche Form hat das?", prompt: card(icon(thing), "object-big"),
+          options: shapeOpts(shuffle(BASIC), () => "var(--obj-2)"), answer: f, cols: 3 };
+      }),
+    },
+    {
+      name: "Formen zählen", desc: "Wie viele Kreise sind es?",
+      make: (used) => unique(used, () => {
+        const f = pick(BASIC), n = rnd(1, 5);
+        const rest = BASIC.filter((x) => x !== f);
+        const items = shuffle([...Array(n).fill(f), ...Array.from({ length: rnd(2, 4) }, () => pick(rest))]);
+        return { key: `${f}${n}`, text: `Wie viele ${SHAPES[f].plural}?`,
+          textHTML: `Wie viele ${shapeSVG(f, "var(--muted)", "", "inline-shape")} ?`,
+          prompt: `<div class="shape-mix">${items.map((x) => shapeSVG(x, objColor())).join("")}</div>`,
+          options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
+      }),
+    },
+    {
+      name: "Was passt nicht?", desc: "Eine Form ist anders",
+      make: (used) => unique(used, () => {
+        const [same, odd] = shuffle(pick(Math.random() < 0.5 ? EASY_PAIRS : HARD_PAIRS)), c = objColor();
+        const opts = shuffle([odd, same, same, same]);
+        return { key: same + odd, text: "Welche Form ist anders?", prompt: "",
+          options: opts.map((v, i) => ({ value: v === odd ? "odd" : `same${i}`, html: shapeSVG(v, c, "", "shape-opt") })),
+          answer: "odd", cols: 2, layout: "quad" };
+      }),
+    },
+    {
+      name: "Muster fortsetzen", desc: "Was kommt als Nächstes?",
+      make: (used) => unique(used, () => {
+        const pattern = pick(PATTERNS), kinds = shuffle(SIX).slice(0, 3);
+        const color = Object.fromEntries(kinds.map((k, i) => [k, `var(--obj-${i + 1})`]));
+        const seq = Array.from({ length: 6 }, (_, i) => kinds[pattern[i % pattern.length]]);
+        const f = seq[5], shown = seq.slice(0, 5);
+        const opts = shuffle([f, ...shuffle(kinds.filter((k) => k !== f)).slice(0, 2)]);
+        return { key: pattern.join("") + kinds.join(), text: "Was kommt als Nächstes?",
+          prompt: `<div class="seq seq-shapes">${shown.map((x) => `<span>${shapeSVG(x, color[x])}</span>`).join("")}<span class="q">?</span></div>`,
+          options: shapeOpts(opts, (o) => color[o]), answer: f, cols: 3 };
+      }),
+    },
+    {
+      name: "Ecken zählen", desc: "Wie viele Ecken hat die Form?",
+      make: (used) => unique(used, () => {
+        const f = pick(["circle", "triangle", "square", "diamond", "pentagon", "hexagon", "octagon"]), n = SHAPES[f].corners;
+        const others = shuffle([0, 3, 4, 5, 6, 8].filter((x) => x !== n)).slice(0, 2);
+        return { key: f, text: "Wie viele Ecken?", prompt: card(shapeSVG(f, objColor(), "", "outline"), "shape-big"),
+          options: textOpts(shuffle([n, ...others])), answer: n, cols: 3 };
+      }),
+    },
+  ],
 };
 
 const GAMES = {
   zahlen: { title: "Zahlen", glyphs: ["1", "2", "3"] },
   buchstaben: { title: "Buchstaben", glyphs: ["A", "b", "C"] },
+  formen: { title: "Formen", shapes: ["circle", "triangle", "square"] },
 };
 
 // Sichtbare Level eines Spiels (nach ACTIVE gefiltert), jeweils mit Original-Index
@@ -406,7 +541,8 @@ function renderHome() {
     <div class="choices">
       ${Object.entries(GAMES).map(([id, g]) => `
         <button class="card" type="button" data-go="#/${id}">
-          <span class="card-glyphs">${g.glyphs.map((c) => `<span>${c}</span>`).join("")}</span>
+          <span class="card-glyphs">${g.glyphs ? g.glyphs.map((c) => `<span>${c}</span>`).join("")
+            : g.shapes.map((f, i) => shapeSVG(f, `var(--obj-${i + 1})`)).join("")}</span>
           <span class="card-label">${g.title}</span>
         </button>`).join("")}
     </div>`);
@@ -439,7 +575,7 @@ function nextQuestion() {
   const cls = ["answers", current.layout || "", current.options.some((o) => String(o.value).length > 2 && typeof o.value === "string") ? "words" : ""].join(" ");
   show(`
     <div class="stage">
-      <div class="prompt-text">${esc(current.text)}</div>
+      <div class="prompt-text">${current.textHTML || esc(current.text)}</div>
       ${current.prompt}
     </div>
     <div class="${cls}" style="--cols:${current.cols || 3}">

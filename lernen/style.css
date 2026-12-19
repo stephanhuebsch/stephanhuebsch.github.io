@@ -185,12 +185,12 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
   flex: 1;
   display: grid;
   gap: var(--pad);
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
   min-height: 0;
-  max-height: 640px;
+  max-height: 760px;
 }
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
-  .choices { grid-template-rows: none; grid-template-columns: 1fr 1fr; max-height: 420px; }
+  .choices { grid-template-rows: none; grid-template-columns: repeat(3, 1fr); max-height: 420px; }
 }
 .card {
   position: relative;
@@ -206,12 +206,14 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .card:nth-child(2) { background: var(--tile-2); }
+.card:nth-child(3) { background: var(--tile-3); }
 .card:active { transform: translateY(2px) scale(.985); box-shadow: var(--shadow-press); }
-.card-glyphs { font-size: clamp(3.4rem, 16vw, 5.5rem); font-weight: var(--glyph-weight); line-height: 1; letter-spacing: .04em; }
+.card-glyphs { display: flex; align-items: center; gap: .04em; font-size: clamp(2.6rem, min(15vw, 8.5vh), 5.5rem); font-weight: var(--glyph-weight); line-height: 1; }
+.card-glyphs svg { width: .78em; height: .78em; margin: 0 .05em; }
 .card-glyphs span:nth-child(1) { color: var(--obj-1); }
 .card-glyphs span:nth-child(2) { color: var(--obj-2); }
 .card-glyphs span:nth-child(3) { color: var(--obj-3); }
-.card-label { font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 550; }
+.card-label { font-size: clamp(1.2rem, min(5.5vw, 3.4vh), 2rem); font-weight: 550; }
 
 /* Levelauswahl */
 .levels {
@@ -335,6 +337,22 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .answers.stack { grid-template-columns: 1fr; }
 .answers.tall .answer { min-height: clamp(180px, 42vh, 340px); padding: 14px; }
 .answers.tall .group { gap: 8px; }
+.answers.quad .answer { min-height: clamp(110px, 21vh, 170px); }
+
+/* Formen: gefüllte Lucide-Formen */
+.shape { fill: currentColor; stroke: currentColor; stroke-width: 1.5; }
+.shape.outline { fill: none; stroke-width: 2; }
+.shape-big .shape { width: clamp(120px, 40vw, 200px); height: clamp(120px, 40vw, 200px); transition: none; }
+.shape-opt { width: clamp(52px, 15vw, 80px); height: clamp(52px, 15vw, 80px); }
+.answers.quad .shape-opt { width: clamp(64px, 19vw, 104px); height: clamp(64px, 19vw, 104px); }
+.silhouette { width: clamp(56px, 16vw, 84px); height: clamp(56px, 16vw, 84px); fill: var(--muted); stroke: var(--muted); stroke-width: 1.5; opacity: .85; }
+.shape-mix { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 3vw, 18px); max-width: min(100%, 380px); }
+.shape-mix .shape { width: clamp(44px, 13vw, 64px); height: clamp(44px, 13vw, 64px); animation: pop .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+.inline-shape { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.18em; }
+.seq.seq-shapes { gap: clamp(5px, 1.6vw, 10px); }
+.seq.seq-shapes span { width: clamp(46px, 13.5vw, 80px); height: clamp(46px, 13.5vw, 80px); }
+.seq.seq-shapes span.q { font-size: clamp(1.8rem, 8vw, 3rem); }
+.seq.seq-shapes .shape { width: 68%; height: 68%; }
 .answer {
   position: relative;
   display: grid;
