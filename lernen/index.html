@@ -23,12 +23,12 @@
 <body>
   <header class="bar">
     <button class="icon-btn" id="backBtn" type="button" aria-label="Zurück" hidden>
-      <svg><use href="icons/icons.svg#arrow-left"/></svg>
+      <svg><use href="#arrow-left"/></svg>
     </button>
     <div class="bar-title" id="barTitle"></div>
     <div class="progress" id="progress" aria-hidden="true"></div>
     <button class="icon-btn" id="soundBtn" type="button" aria-label="Ton an/aus">
-      <svg><use href="icons/icons.svg#volume-2"/></svg>
+      <svg><use href="#volume-2"/></svg>
     </button>
   </header>
 
@@ -36,13 +36,14 @@
 
   <!-- Design-Auswahl (nur während der Auswahlphase; Pfeiltasten ← → gehen auch) -->
   <div class="design-picker" id="designPicker" hidden>
-    <button type="button" id="designPrev" aria-label="Vorheriges Design"><svg><use href="icons/icons.svg#chevron-left"/></svg></button>
+    <button type="button" id="designPrev" aria-label="Vorheriges Design"><svg><use href="#chevron-left"/></svg></button>
     <span id="designName"></span>
-    <button type="button" id="designNext" aria-label="Nächstes Design"><svg><use href="icons/icons.svg#chevron-right"/></svg></button>
+    <button type="button" id="designNext" aria-label="Nächstes Design"><svg><use href="#chevron-right"/></svg></button>
   </div>
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
+  <script src="icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

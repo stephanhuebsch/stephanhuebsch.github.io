@@ -12,7 +12,7 @@ const ACTIVE = { zahlen: null, buchstaben: null };
 const SHOW_DESIGN_PICKER = true;
 
 const QUESTIONS_PER_LEVEL = 5;
-const SPRITE = "icons/icons.svg";
+const SPRITE = ""; // Icons liegen eingebettet im Dokument (icons.js)
 
 const DESIGNS = [
   "Wolke", "Salbei", "Pfirsich", "Lavendel", "Heft",

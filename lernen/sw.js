@@ -2,7 +2,7 @@
 // Strategie „stale-while-revalidate“: sofort aus dem Cache antworten, im Hintergrund
 // frisch vom Server holen. Ein Update ist damit spätestens beim nächsten Start da.
 // Bei größeren Änderungen CACHE hochzählen, dann werden alte Einträge gelöscht.
-const CACHE = "lernen-v1";
+const CACHE = "lernen-v2";
 const CORE = [
   "./",
   "index.html",
@@ -10,7 +10,7 @@ const CORE = [
   "app.js",
   "manifest.json",
   "fonts/jost.woff2",
-  "icons/icons.svg",
+  "icons.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
