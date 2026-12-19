@@ -21,17 +21,14 @@ const DESIGNS = [
 
 /* ---------- Daten ---------- */
 
-// Zählbare Dinge (Icon + Mehrzahl für die Ansage)
+// Zählbare Dinge
 const THINGS = [
-  ["house", "Häuser"], ["star", "Sterne"], ["heart", "Herzen"], ["apple", "Äpfel"],
-  ["cat", "Katzen"], ["dog", "Hunde"], ["fish", "Fische"], ["bird", "Vögel"],
-  ["flower", "Blumen"], ["car", "Autos"], ["tree-deciduous", "Bäume"], ["cloud", "Wolken"],
-  ["umbrella", "Schirme"], ["ship", "Schiffe"], ["rabbit", "Hasen"], ["snail", "Schnecken"],
-  ["carrot", "Karotten"], ["cherry", "Kirschen"], ["leaf", "Blätter"], ["egg", "Eier"],
-  ["duck", "Enten"], ["turtle", "Schildkröten"], ["rocket", "Raketen"], ["gift", "Geschenke"],
-  ["cookie", "Kekse"], ["bell", "Glocken"], ["crown", "Kronen"], ["shell", "Muscheln"],
-  ["bug", "Käfer"], ["lollipop", "Lutscher"],
-].map(([icon, plural]) => ({ icon, plural }));
+  "house", "star", "heart", "apple", "cat", "dog",
+  "fish", "bird", "flower", "car", "tree-deciduous", "cloud",
+  "umbrella", "ship", "rabbit", "snail", "carrot", "cherry",
+  "leaf", "egg", "duck", "turtle", "rocket", "gift",
+  "cookie", "bell", "crown", "shell", "bug", "lollipop",
+].map((icon) => ({ icon }));
 
 // Wörter mit Bild. short = kurz genug für „Kurze Worte“ / Lückenwort.
 // anlaut = Anfangsbuchstabe klingt eindeutig (für das Anlaut-Level).
@@ -55,8 +52,6 @@ const LOOKALIKES = [
   ["b", "d", "p", "q"], ["M", "W", "N"], ["E", "F", "L"], ["O", "Q", "C", "G"],
   ["n", "u", "m"], ["i", "l", "j"], ["P", "R", "B"], ["V", "W", "Y"], ["h", "n", "k"], ["S", "Z", "N"],
 ];
-const NUMBER_WORDS = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
-  "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig"];
 
 /* ---------- Hilfen ---------- */
 
@@ -123,7 +118,7 @@ const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;
 
 /* ---------- Level ----------
    make(used) liefert eine Frage:
-   { text, say, prompt (HTML), options: [{ html, value }], answer, cols, layout }
+   { text, prompt (HTML), options: [{ html, value }], answer, cols, layout }
    `used` ist ein Set, damit sich innerhalb eines Levels nichts wiederholt. */
 
 const unique = (used, gen) => {
@@ -136,7 +131,7 @@ function countLevel(min, max, cols) {
   return (used) => unique(used, () => {
     const n = rnd(min, max), thing = pick(THINGS);
     return {
-      key: n, text: "Wie viele?", say: `Wie viele ${thing.plural} sind das?`,
+      key: n, text: "Wie viele?",
       prompt: countHTML(n, thing, objColor()),
       options: textOpts(numberOptions(n, Math.max(1, min - 2), max, cols)), answer: n, cols,
     };
@@ -150,7 +145,7 @@ const LEVELS = {
       name: "Würfelbilder", desc: "Augen auf dem Würfel 1–6",
       make: (used) => unique(used, () => {
         const n = rnd(1, 6);
-        return { key: n, text: "Wie viele Punkte?", say: "Wie viele Punkte hat der Würfel?",
+        return { key: n, text: "Wie viele Punkte?",
           prompt: card(dieHTML(n)), options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
       }),
     },
@@ -160,7 +155,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
         const values = numberOptions(n, 1, 6, 3);
-        return { key: n, text: `Wo sind ${n}?`, say: `Wo sind ${NUMBER_WORDS[n]} ${thing.plural}?`,
+        return { key: n, text: `Wo sind ${n}?`,
           prompt: glyph(n), answer: n, cols: 1, layout: "stack",
           options: values.map((v) => ({ value: v, html: groupHTML(v, thing, color) })) };
       }),
@@ -170,7 +165,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const a = rnd(1, 8); let b; do { b = rnd(1, 8); } while (Math.abs(a - b) < 2);
         const thing = pick(THINGS), color = objColor();
-        return { key: `${a}-${b}`, text: "Wo sind mehr?", say: `Wo sind mehr ${thing.plural}?`,
+        return { key: `${a}-${b}`, text: "Wo sind mehr?",
           prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
           options: [a, b].map((v) => ({ value: v, html: groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)") })) };
       }),
@@ -179,7 +174,7 @@ const LEVELS = {
       name: "Was kommt danach?", desc: "Zahlenreihe 1–10 fortsetzen",
       make: (used) => unique(used, () => {
         const s = rnd(1, 8);
-        return { key: s, text: "Welche Zahl kommt danach?", say: `${s}, ${s + 1}, und dann?`,
+        return { key: s, text: "Welche Zahl kommt danach?",
           prompt: `<div class="seq"><span>${s}</span><span>${s + 1}</span><span class="q">?</span></div>`,
           options: textOpts(numberOptions(s + 2, 1, 10, 3)), answer: s + 2, cols: 3 };
       }),
@@ -190,7 +185,7 @@ const LEVELS = {
       name: "Plus bis 5", desc: "Zwei Gruppen zusammenzählen",
       make: (used) => unique(used, () => {
         const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
-        return { key: `${a}+${b}`, text: "Wie viele zusammen?", say: `${a} plus ${b}. Wie viele ${thing.plural} sind das zusammen?`,
+        return { key: `${a}+${b}`, text: "Wie viele zusammen?",
           prompt: `<div class="sum">${countHTML(a, thing, color, { size: SUM_SIZE })}<span>+</span>${countHTML(b, thing, color, { size: SUM_SIZE })}</div>`,
           options: textOpts(numberOptions(a + b, 1, 6, 3)), answer: a + b, cols: 3 };
       }),
@@ -199,7 +194,7 @@ const LEVELS = {
       name: "Minus bis 5", desc: "Wie viele bleiben übrig?",
       make: (used) => unique(used, () => {
         const a = rnd(2, 5), b = rnd(1, a - 1), thing = pick(THINGS);
-        return { key: `${a}-${b}`, text: "Wie viele bleiben?", say: `${a} minus ${b}. Wie viele ${thing.plural} bleiben übrig?`,
+        return { key: `${a}-${b}`, text: "Wie viele bleiben?",
           prompt: countHTML(a, thing, objColor(), { crossFrom: a - b }),
           options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
       }),
@@ -211,7 +206,7 @@ const LEVELS = {
       name: "Vokale", desc: "A, E, I, O, U finden",
       make: (used) => unique(used, () => {
         const l = pick(VOWELS);
-        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}?`,
+        return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(letterOptions(l, 3, VOWELS)), answer: l, cols: 3 };
       }),
     },
@@ -219,7 +214,7 @@ const LEVELS = {
       name: "Großbuchstaben", desc: "Den gleichen Buchstaben finden",
       make: (used) => unique(used, () => {
         const l = pick(ABC);
-        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}?`,
+        return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
       }),
     },
@@ -227,7 +222,7 @@ const LEVELS = {
       name: "Kleinbuchstaben", desc: "Den gleichen Buchstaben finden",
       make: (used) => unique(used, () => {
         const l = pick(ABC).toLowerCase();
-        return { key: l, text: `Finde das ${l}`, say: `Wo ist das kleine ${l}?`,
+        return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(letterOptions(l, 3).map((x) => x.toLowerCase())), answer: l, cols: 3 };
       }),
     },
@@ -236,7 +231,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const L = pick(ABC), shown = caseOf(L, Math.random() < .5);
         const opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
-        return { key: L, text: `Finde das ${shown}`, say: `Wo ist das ${L}? Groß oder klein.`,
+        return { key: L, text: `Finde das ${shown}`,
           prompt: glyph(shown), answer: L, cols: 3,
           options: opts.map((v) => ({ html: esc(v), value: v.toUpperCase() })) };
       }),
@@ -246,7 +241,6 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const L = pick(ABC), lower = Math.random() < .5;
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
-          say: lower ? `Wo ist das kleine ${L}?` : `Wo ist das große ${L}?`,
           prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
           options: letterOptions(L, 4).map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
       }),
@@ -256,7 +250,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const set = pick(LOOKALIKES), l = pick(set);
         const opts = shuffle(set).slice(0, 3); if (!opts.includes(l)) opts[0] = l;
-        return { key: l, text: `Finde das ${l}`, say: `Wo ist das ${l}? Schau genau!`,
+        return { key: l, text: `Finde das ${l}`,
           prompt: glyph(l), options: textOpts(shuffle(opts)), answer: l, cols: 3 };
       }),
     },
@@ -264,7 +258,7 @@ const LEVELS = {
       name: "Anlaute", desc: "Mit welchem Buchstaben fängt es an?",
       make: (used) => unique(used, () => {
         const w = pick(ANLAUT_WORDS), l = w.word[0];
-        return { key: w.word, text: "Womit fängt es an?", say: `${w.word[0] + w.word.slice(1).toLowerCase()}. Mit welchem Buchstaben fängt das an?`,
+        return { key: w.word, text: "Womit fängt es an?",
           prompt: card(icon(w.icon), "object-big"), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
       }),
     },
@@ -273,7 +267,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const shorts = WORDS.filter((w) => w.short), w = pick(shorts);
         const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon)).slice(0, 2).map((o) => o.word);
-        return { key: w.word, text: "Welches Wort passt?", say: "Welches Wort passt zum Bild?",
+        return { key: w.word, text: "Welches Wort passt?",
           prompt: card(icon(w.icon), "object-big"), options: textOpts(shuffle([w.word, ...others])),
           answer: w.word, cols: 1, layout: "stack" };
       }),
@@ -283,7 +277,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const w = pick(WORDS.filter((x) => x.short && x.word.length >= 3)), i = rnd(0, w.word.length - 1), l = w.word[i];
         const shown = w.word.split("").map((c, j) => (j === i ? "<b>_</b>" : esc(c))).join("");
-        return { key: w.word, text: "Welcher Buchstabe fehlt?", say: `${w.word[0] + w.word.slice(1).toLowerCase()}. Welcher Buchstabe fehlt?`,
+        return { key: w.word, text: "Welcher Buchstabe fehlt?",
           prompt: card(`<div>${icon(w.icon)}<div class="word-gap">${shown}</div></div>`, "object-big"),
           options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
       }),
@@ -292,7 +286,7 @@ const LEVELS = {
       name: "ABC-Reihe", desc: "Welcher Buchstabe kommt danach?",
       make: (used) => unique(used, () => {
         const s = rnd(0, 23), next = ABC[s + 2];
-        return { key: s, text: "Was kommt danach?", say: `${ABC[s]}, ${ABC[s + 1]}, und dann?`,
+        return { key: s, text: "Was kommt danach?",
           prompt: `<div class="seq"><span>${ABC[s]}</span><span>${ABC[s + 1]}</span><span class="q">?</span></div>`,
           options: textOpts(letterOptions(next, 3, ABC.slice(Math.max(0, s - 3), s + 6))), answer: next, cols: 3 };
       }),
@@ -318,27 +312,10 @@ const store = {
   set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
 };
 
-/* ---------- Ton: Sprache + sanfte Klänge ---------- */
+/* ---------- Ton: sanfte Klänge ---------- */
 
 let soundOn = store.get("sound", true);
 let audioCtx = null;
-let deVoice = null;
-
-function pickVoice() {
-  if (!("speechSynthesis" in window)) return;
-  const voices = speechSynthesis.getVoices();
-  deVoice = voices.find((v) => v.lang === "de-DE" && v.localService) || voices.find((v) => v.lang && v.lang.startsWith("de")) || null;
-}
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
-
-function say(text) {
-  if (!soundOn || !text || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "de-DE"; u.rate = 0.88; u.pitch = 1.05;
-  if (deVoice) u.voice = deVoice;
-  speechSynthesis.speak(u);
-}
 
 function tone(freqs, { type = "sine", dur = 0.22, gap = 0.11, vol = 0.12 } = {}) {
   if (!soundOn) return;
@@ -367,8 +344,7 @@ function renderSoundBtn() {
 }
 $("#soundBtn").addEventListener("click", () => {
   soundOn = !soundOn; store.set("sound", soundOn); renderSoundBtn();
-  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
-  if (soundOn && current) say(current.say);
+  if (soundOn) chime();
 });
 renderSoundBtn();
 
@@ -474,13 +450,12 @@ function nextQuestion() {
   const cls = ["answers", current.layout || "", current.options.some((o) => String(o.value).length > 2 && typeof o.value === "string") ? "words" : ""].join(" ");
   show(`
     <div class="stage">
-      <div class="prompt-text">${esc(current.text)}<button type="button" class="say" aria-label="Vorlesen">${icon("volume-2")}</button></div>
+      <div class="prompt-text">${esc(current.text)}</div>
       ${current.prompt}
     </div>
     <div class="${cls}" style="--cols:${current.cols || 3}">
       ${current.options.map((o, i) => `<button class="answer" type="button" data-i="${i}">${o.html}</button>`).join("")}
     </div>`);
-  say(current.say);
 }
 
 function answer(btn) {
@@ -517,7 +492,7 @@ function renderDone() {
         <button class="answer" type="button" data-go="#/${game}">${icon("house")}Übersicht</button>
       </div>
     </div>`);
-  fanfare(); say("Super gemacht!");
+  fanfare();
   setTimeout(() => confetti(), 200); setTimeout(() => confetti(), 900);
 }
 
@@ -530,7 +505,6 @@ function go(hash, replace = false) {
 
 function route() {
   clearTimeout(session?.timer);
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
   const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
   document.body.classList.toggle("playing", !!(game && id));
   current = null;
@@ -552,7 +526,6 @@ app.addEventListener("click", (e) => {
   if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
-  if (t.classList.contains("say")) return current && say(current.say);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
 });
 

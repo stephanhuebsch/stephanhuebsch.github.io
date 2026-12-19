@@ -241,7 +241,6 @@ main {
   text-align: center;
 }
 .prompt-text { font-size: clamp(1.25rem, 5vw, 1.7rem); font-weight: 500; color: var(--muted); }
-.prompt-text button { display: inline-flex; vertical-align: middle; font-size: 1.1em; margin-left: 6px; color: var(--muted); }
 
 .prompt-card {
   display: flex;
