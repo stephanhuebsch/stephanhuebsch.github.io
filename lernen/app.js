@@ -9,7 +9,6 @@
 const ACTIVE = { zahlen: null, buchstaben: null, formen: null };
 
 const QUESTIONS_PER_LEVEL = 5;
-const SPRITE = ""; // Icons liegen eingebettet im Dokument (icons.js)
 
 /* ---------- Daten ---------- */
 
@@ -22,8 +21,8 @@ const THINGS = [
   "cookie", "bell", "crown", "shell", "bug", "lollipop",
 ].map((icon) => ({ icon }));
 
-// Wörter mit Bild. short = kurz genug für „Kurze Worte“ / Lückenwort.
-// anlaut = Anfangsbuchstabe klingt eindeutig (für das Anlaut-Level).
+// Wörter mit Bild. short = kurz genug für „Kurze Wörter“ / Lückenwort.
+// Für Anlaute fallen Wörter mit Doppellaut am Anfang weg (AUTO, EI …).
 const WORDS = [
   ["HAUS", "house"], ["BAUM", "tree-deciduous"], ["AUTO", "car"], ["MOND", "moon"],
   ["HUND", "dog"], ["HASE", "rabbit"], ["ENTE", "duck"], ["EI", "egg"], ["BUS", "bus"],
@@ -56,7 +55,7 @@ const shuffle = (arr) => {
   return a;
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const icon = (id, attrs = "") => `<svg ${attrs} aria-hidden="true"><use href="${SPRITE}#${id}"/></svg>`;
+const icon = (id, attrs = "") => `<svg ${attrs} aria-hidden="true"><use href="#${id}"/></svg>`;
 const objColor = () => `var(--obj-${rnd(1, 4)})`;
 
 // Antwortzahlen: richtige + nahe Ablenker im Bereich [min,max]
@@ -142,7 +141,8 @@ const withAnswer = (f, pool, count) => shuffle([f, ...shuffle(pool.filter((x) =>
 
 /* ---------- Level ----------
    make(used) liefert eine Frage:
-   { text, prompt (HTML), options: [{ html, value }], answer, cols, layout }
+   { key, text, textHTML?, prompt (HTML), options: [{ html, value }], answer, cols, layout? }
+   layout: "stack" (untereinander), "words", "tall" (2 hohe Buttons), "quad" (2×2)
    `used` ist ein Set, damit sich innerhalb eines Levels nichts wiederholt. */
 
 // Erst noch nicht gestellte Fragen; sind alle Varianten verbraucht (z. B. 3 Formen bei
@@ -304,7 +304,7 @@ const LEVELS = {
         const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon)).slice(0, 2).map((o) => o.word);
         return { key: w.word, text: "Welches Wort passt?",
           prompt: card(icon(w.icon), "object-big"), options: textOpts(shuffle([w.word, ...others])),
-          answer: w.word, cols: 1, layout: "stack" };
+          answer: w.word, cols: 1, layout: "stack words" };
       }),
     },
     {
@@ -476,7 +476,7 @@ const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.
 function renderSoundBtn() {
   const b = $("#soundBtn");
   b.setAttribute("aria-pressed", String(soundOn));
-  $("use", b).setAttribute("href", `${SPRITE}#${soundOn ? "volume-2" : "volume-x"}`);
+  $("use", b).setAttribute("href", `#${soundOn ? "volume-2" : "volume-x"}`);
 }
 $("#soundBtn").addEventListener("click", () => {
   soundOn = !soundOn; store.set("sound", soundOn); renderSoundBtn();
@@ -531,7 +531,7 @@ function tick() {
 
 const app = $("#app");
 let current = null;   // aktuelle Frage
-let session = null;   // { game, level, index, used, timer }
+let session = null;   // { game, id, level, index, used, timer }
 
 function setBar({ title = "", back = false, progress = null }) {
   $("#barTitle").textContent = title;
@@ -596,7 +596,7 @@ function nextQuestion() {
   if (s.index >= QUESTIONS_PER_LEVEL) return renderDone();
   current = s.level.make(s.used);
   setBar({ title: "", back: true, progress: { done: s.index } });
-  const cls = ["answers", current.layout || "", current.options.some((o) => String(o.value).length > 2 && typeof o.value === "string") ? "words" : ""].join(" ");
+  const cls = `answers ${current.layout || ""}`;
   show(`
     <div class="stage">
       <div class="prompt-text">${current.textHTML || esc(current.text)}</div>
@@ -663,7 +663,6 @@ function up(target) {
 function route() {
   clearTimeout(session?.timer);
   const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
-  document.body.classList.toggle("playing", !!(game && id));
   // Startseite und Spiel scrollen nicht, nur die Levelliste
   document.documentElement.classList.remove("home");
   document.documentElement.classList.toggle("fixed", !!(game && id));

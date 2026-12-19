@@ -193,7 +193,7 @@ html.fixed .stage { min-height: 0; }
   html.fixed.game body { position: static; min-height: 100dvh; }
 }
 
-/* Startseite: zwei große Karten */
+/* Startseite: drei große Karten */
 html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .choices {
   flex: 1;
@@ -280,8 +280,8 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .level-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .level-name { font-size: 1.3rem; font-weight: 550; }
 .level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; }
-.level-star { font-size: 28px; color: var(--obj-4); opacity: 0; }
-.level.won .level-star { opacity: 1; }
+.level-star { font-size: 28px; color: var(--obj-4); }
+.level:not(.won) .level-star { display: none; } /* kein Platz reservieren → Text bricht nicht unnötig um */
 .level-star svg { fill: currentColor; }
 
 /* ---------- Spiel ---------- */
@@ -312,9 +312,8 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 @keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 
 .glyph { font-size: clamp(7rem, 38vw, 12rem); line-height: .95; font-weight: var(--glyph-weight); color: var(--obj-1); padding: 0 .12em; }
-.glyph.small { font-size: clamp(4rem, 20vw, 7rem); }
 
-/* Gezählte Icons: Reihen à 5, Zehnerblöcke mit Abstand */
+/* Gezählte Icons: Reihen à 5, alle Reihen gleich weit auseinander */
 .count { display: flex; flex-direction: column; gap: calc(var(--s) * .22); }
 .count-row { display: flex; gap: calc(var(--s) * .22); }
 .count svg, .group svg { width: var(--s); height: var(--s); stroke-width: 1.75; }
@@ -425,7 +424,6 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 
 /* ---------- Konfetti ---------- */
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
-
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
