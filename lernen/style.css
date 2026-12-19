@@ -254,8 +254,7 @@ html.fixed .hello { margin: 1.5vh 0 2.5vh; }
 .glyph.small { font-size: clamp(4rem, 20vw, 7rem); }
 
 /* Gezählte Icons: Reihen à 5, Zehnerblöcke mit Abstand */
-.count { display: flex; flex-direction: column; gap: calc(var(--s) * .55); }
-.count-block { display: flex; flex-direction: column; gap: calc(var(--s) * .22); }
+.count { display: flex; flex-direction: column; gap: calc(var(--s) * .22); }
 .count-row { display: flex; gap: calc(var(--s) * .22); }
 .count svg, .group svg { width: var(--s); height: var(--s); stroke-width: 1.75; }
 .count svg { animation: pop .45s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: calc(var(--i) * 45ms); }

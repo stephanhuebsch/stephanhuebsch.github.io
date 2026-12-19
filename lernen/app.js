@@ -75,19 +75,15 @@ function letterOptions(answer, count, pool = ABC) {
 }
 const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
 
-// Gezählte Icons: Reihen à 5, nach 10 ein neuer Block (wie ein Zehnerfeld)
+// Gezählte Icons: Reihen à 5, alle Reihen gleich weit auseinander
 function countHTML(n, thing, color, { crossFrom = Infinity, size } = {}) {
   size = size || (n <= 3 ? "clamp(64px, 21vw, 112px)" : n <= 5 ? "clamp(52px, 15vw, 88px)" : n <= 10 ? "clamp(44px, 13vw, 76px)" : "clamp(36px, 10.5vw, 60px)");
   let html = `<div class="count" style="--s:${size};color:${color}">`;
-  for (let b = 0; b < n; b += 10) {
-    html += `<div class="count-block">`;
-    for (let r = b; r < Math.min(b + 10, n); r += 5) {
-      html += `<div class="count-row">`;
-      for (let i = r; i < Math.min(r + 5, n); i++) {
-        const svg = icon(thing.icon, `style="--i:${i}"`);
-        html += i >= crossFrom ? `<span class="crossed">${svg}</span>` : svg;
-      }
-      html += `</div>`;
+  for (let r = 0; r < n; r += 5) {
+    html += `<div class="count-row">`;
+    for (let i = r; i < Math.min(r + 5, n); i++) {
+      const svg = icon(thing.icon, `style="--i:${i}"`);
+      html += i >= crossFrom ? `<span class="crossed">${svg}</span>` : svg;
     }
     html += `</div>`;
   }
