@@ -8,16 +8,8 @@
 // null = alle zehn zeigen (Auswahlphase). Später z. B. [1, 3, 7, 8, 9].
 const ACTIVE = { zahlen: null, buchstaben: null };
 
-// Design-Auswahl unten einblenden (Auswahlphase). Pfeiltasten ← → gehen immer.
-const SHOW_DESIGN_PICKER = true;
-
 const QUESTIONS_PER_LEVEL = 5;
 const SPRITE = ""; // Icons liegen eingebettet im Dokument (icons.js)
-
-const DESIGNS = [
-  "Wolke", "Salbei", "Pfirsich", "Lavendel", "Heft",
-  "Meer", "Kreide", "Bonbon", "Bauklotz", "Nacht",
-];
 
 /* ---------- Daten ---------- */
 
@@ -528,33 +520,6 @@ app.addEventListener("click", (e) => {
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
 });
-
-/* ---------- Designs ---------- */
-
-function setDesign(n, announce = false) {
-  n = ((n - 1 + DESIGNS.length) % DESIGNS.length) + 1;
-  document.documentElement.dataset.design = String(n);
-  store.set("design", n);
-  $("#designName").textContent = `${n} · ${DESIGNS[n - 1]}`;
-  // Statusleiste (Android) an den Hintergrund anpassen
-  requestAnimationFrame(() => {
-    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    $('meta[name="theme-color"]').setAttribute("content", bg);
-  });
-  if (announce && !SHOW_DESIGN_PICKER) {
-    $("#barTitle").textContent = `Design ${n} · ${DESIGNS[n - 1]}`;
-  }
-}
-const designNow = () => +document.documentElement.dataset.design || 1;
-document.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") setDesign(designNow() + 1, true);
-  if (e.key === "ArrowLeft") setDesign(designNow() - 1, true);
-});
-$("#designPrev").addEventListener("click", () => setDesign(designNow() - 1));
-$("#designNext").addEventListener("click", () => setDesign(designNow() + 1));
-$("#designPicker").hidden = !SHOW_DESIGN_PICKER;
-document.body.classList.toggle("picker", SHOW_DESIGN_PICKER);
-setDesign(store.get("design", 1));
 
 /* ---------- Start ---------- */
 

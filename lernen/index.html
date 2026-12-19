@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de" data-design="1">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lernen – Zahlen &amp; Buchstaben</title>
   <meta name="description" content="Zahlen und Buchstaben spielerisch lernen – für Kinder ab 3 Jahren.">
-  <meta name="theme-color" content="#eef4fb">
+  <meta name="theme-color" content="#fffaf3">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,10 +14,6 @@
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Design vor dem ersten Zeichnen setzen (kein Aufblitzen).
-    try { var d = localStorage.getItem("lernen.design"); if (d) document.documentElement.dataset.design = d; } catch (e) {}
-  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,13 +29,6 @@
   </header>
 
   <main id="app" aria-live="polite"></main>
-
-  <!-- Design-Auswahl (nur während der Auswahlphase; Pfeiltasten ← → gehen auch) -->
-  <div class="design-picker" id="designPicker" hidden>
-    <button type="button" id="designPrev" aria-label="Vorheriges Design"><svg><use href="#chevron-left"/></svg></button>
-    <span id="designName"></span>
-    <button type="button" id="designNext" aria-label="Nächstes Design"><svg><use href="#chevron-right"/></svg></button>
-  </div>
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
