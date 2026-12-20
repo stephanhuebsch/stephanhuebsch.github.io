@@ -422,20 +422,21 @@ const LEVELS = {
   formen: [
     {
       section: "Formen",
-      name: "Gleiche Form", icon: "circle", desc: "Kreis, Quadrat …",
-      make: (used) => unique(used, () => {
-        const f = pick(BASIC), c = objColor();
-        return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
-          options: shapeOpts(shuffle(BASIC), () => c), answer: f, cols: 3 };
-      }),
-    },
-    {
-      name: "Mehr Formen", icon: "shapes", desc: "Stern, Herz, Raute",
-      make: (used) => unique(used, () => {
-        const f = pick(SIX), c = objColor();
-        return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
-          options: shapeOpts(withAnswer(f, SIX, 4), () => c), answer: f, cols: 4 };
-      }),
+      name: "Gleiche Form", icon: "shapes", desc: "Form wiederfinden",
+      tiers: [
+        { label: "Kreis, Quadrat, Dreieck", html: ["circle", "square", "triangle"].map((f) => icon(f, 'class="tier-icon"')).join(""),
+          make: (used) => unique(used, () => {
+            const f = pick(BASIC), c = objColor();
+            return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
+              options: shapeOpts(shuffle(BASIC), () => c), answer: f, cols: 3 };
+          }) },
+        { label: "Mit Stern, Herz, Raute", html: ["star", "heart", "diamond"].map((f) => icon(f, 'class="tier-icon"')).join(""),
+          make: (used) => unique(used, () => {
+            const f = pick(SIX), c = objColor();
+            return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
+              options: shapeOpts(withAnswer(f, SIX, 4), () => c), answer: f, cols: 4 };
+          }) },
+      ],
     },
     {
       name: "Andere Farbe", icon: "palette", desc: "Nur die Form zählt",
@@ -574,6 +575,8 @@ migrateStars(4, {
 });
 // 5: Buchstaben 3 „Groß und klein“ gestrichen (zufällige Mischung aus „Paare finden“); die übrigen rücken auf
 migrateStars(5, { buchstaben: { 3: [], 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8" } });
+// 6: Formen 1 „Gleiche Form“ und 2 „Mehr Formen“ wurden Stufen eines Levels; die übrigen rücken auf
+migrateStars(6, { formen: { 1: "1/1", 2: "1/2", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "10" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
