@@ -974,7 +974,7 @@ window.addEventListener("resize", layoutMemory);
 // Levelliste im Raster: jede Kachel bekommt so viele Einheiten (--unit) Höhe, wie sie braucht.
 // Breit zwei Spalten, spaltenweise gefüllt; die linke bekommt die Kacheln bis einschließlich der,
 // mit der sie mindestens die Hälfte erreicht – so ist links die längere Spalte.
-const wideLevels = matchMedia("(min-width: 560px)");
+const wideLevels = matchMedia("(min-width: 700px)");
 function layoutLevels() {
   for (const list of document.querySelectorAll(".levels")) {
     const tiles = [...list.children];

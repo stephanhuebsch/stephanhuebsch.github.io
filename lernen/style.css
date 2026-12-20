@@ -468,7 +468,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level-section:first-child { margin-top: 0; }
 /* Breit: zwei Spalten als Masonry – spaltenweise gefüllt, die linke Spalte hat --rows Einheiten
    (so gewählt, dass sie die längere ist); jede Kachel behält ihre eigene Höhe in Einheiten. */
-@media (min-width: 560px) {
+@media (min-width: 700px) {
   .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), var(--unit)); grid-auto-flow: column; }
   .levels.measuring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
