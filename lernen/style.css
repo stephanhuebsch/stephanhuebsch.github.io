@@ -649,6 +649,55 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 
 .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
 
+/* ---------- Memory ---------- */
+.mem-prompt { text-align: center; margin: 0 0 clamp(8px, 2svh, 16px); }
+.memory {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
+  gap: clamp(8px, 2.2vw, 14px);
+  max-height: 900px;
+}
+.mem {
+  position: relative;
+  min-height: 0;
+  perspective: 900px;
+  container-type: size; /* Inhalt skaliert mit der Kartengröße (cqmin) */
+}
+.mem-in {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.3, .7, .3, 1);
+}
+.mem.open .mem-in { transform: rotateY(180deg); }
+.mem:active .mem-in { scale: .97; }
+.mem-back, .mem-front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Rückseite: ruhig, für alle Karten gleich (sonst verrät die Farbe etwas) */
+.mem-back { background: var(--tile-2); }
+.mem-back::after { content: ""; width: 22cqmin; height: 22cqmin; border-radius: 50%; background: var(--surface); opacity: .55; }
+.mem-front { transform: rotateY(180deg); background: var(--surface); color: var(--ink); transition: background-color .3s ease; }
+.mem.found .mem-front { background: var(--ok); }
+.mem.found, .mem.open { pointer-events: none; }
+.mem-text { font-size: 58cqmin; font-weight: var(--glyph-weight); line-height: 1; }
+.mem-shape { width: 66cqmin; height: 66cqmin; }
+/* Icon-Größe: so groß, wie Breite (Spalten) und Höhe (Reihen) der Karte es erlauben */
+.mem-dots { --d: min(72cqw / (var(--c) + .3 * (var(--c) - 1)), 66cqh / (var(--r) + .3 * (var(--r) - 1)), 50cqmin);
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--d) * .3); }
+.mem-dots span { display: flex; gap: calc(var(--d) * .3); }
+.mem-dots svg { width: var(--d); height: var(--d); stroke-width: 2; }
+
 /* ---------- Geschafft ---------- */
 .done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3svh; text-align: center; }
 .done-stars { display: flex; gap: 6px; font-size: clamp(40px, 13vw, 68px); color: var(--star); }

@@ -198,6 +198,46 @@ function countLevel(min, max, cols) {
   });
 }
 
+/* ---------- Memory (jeweils Level 11) ----------
+   memory(n) liefert n Paare: [{ a: { html, label }, b: { html, label } }]. Die Anzahl der
+   Paare folgt der Einstellung „Fragen pro Level“ (bei Formen höchstens 9, so viele gibt es). */
+
+// Icons in Reihen, so dass die Gruppe ungefähr quadratisch ist (passt auf eine Karte)
+const MEM_ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4], 9: [3, 3, 3], 10: [5, 5] };
+function memDotsHTML(n, thing, color) {
+  const rows = MEM_ROWS[n];
+  return `<span class="mem-dots" style="color:${color};--c:${rows[0]};--r:${rows.length}">${rows.map((r) =>
+    `<span>${icon(thing.icon).repeat(r)}</span>`).join("")}</span>`;
+}
+const memText = (t) => `<b class="mem-text">${esc(t)}</b>`;
+
+const memoryPairs = {
+  zahlen: (n) => {
+    const things = shuffle(THINGS);
+    return shuffle(Array.from({ length: 10 }, (_, i) => i + 1)).slice(0, n).map((k, i) => ({
+      a: { html: memText(k), label: `Zahl ${k}` },
+      b: { html: memDotsHTML(k, things[i], objColor()), label: `${k} Dinge` },
+    }));
+  },
+  buchstaben: (n) => {
+    // Großes I und kleines l nie gemeinsam (in Jost zwei gleiche Striche)
+    let pool = shuffle(LETTERS);
+    if (pool.slice(0, n).includes("I") && pool.slice(0, n).includes("L")) pool = pool.filter((l) => l !== "L");
+    return pool.slice(0, n).map((l) => ({
+      a: { html: memText(l), label: `großes ${l}` },
+      b: { html: memText(l.toLowerCase()), label: `kleines ${l}` },
+    }));
+  },
+  formen: (n) => shuffle(Object.keys(SHAPES)).slice(0, n).map((f) => {
+    const color = pick(OBJ_COLORS); // beide Karten eines Paars in derselben Farbe
+    return {
+      a: { html: shapeSVG(f, color, "", "mem-shape"), label: `${SHAPES[f].name}, ausgefüllt` },
+      b: { html: shapeSVG(f, color, "", "mem-shape outline"), label: `${SHAPES[f].name}, leer` },
+    };
+  }),
+};
+const memoryLevel = (game, desc) => ({ name: "Memory", desc, memory: memoryPairs[game] });
+
 const LEVELS = {
   zahlen: [
     { name: "Zählen bis 5", desc: "Dinge zählen, Zahl antippen", make: countLevel(1, 5, 3) },
@@ -261,6 +301,7 @@ const LEVELS = {
           options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
       }),
     },
+    memoryLevel("zahlen", "Zahl und passende Menge finden"),
   ],
 
   buchstaben: [
@@ -360,6 +401,7 @@ const LEVELS = {
           options: textOpts(letterOptions(next, 3, ABC.slice(Math.max(0, s - 3), s + 6))), answer: next, cols: 3 };
       }),
     },
+    memoryLevel("buchstaben", "Großen und kleinen Buchstaben finden"),
   ],
   formen: [
     {
@@ -460,6 +502,7 @@ const LEVELS = {
           options: textOpts(shuffle([n, ...others])), answer: n, cols: 3 };
       }),
     },
+    memoryLevel("formen", "Volle und leere Form finden"),
   ],
 };
 
@@ -709,6 +752,7 @@ function startLevel(game, id) {
   if (!level) return go(`#/${game}`, true);
   clearTimeout(session?.timer);
   session = { game, id, level, index: 0, total: questionsPerLevel(), used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
+  if (level.memory) return startMemory();
   nextQuestion();
 }
 
@@ -746,6 +790,73 @@ function answer(btn) {
     session.missed.add(session.index);
     $("#progress").children[session.index]?.classList.add("bad");
     setTimeout(() => { btn.classList.remove("wrong"); btn.classList.add("dim"); }, 700);
+  }
+}
+
+/* ---------- Memory-Spiel ----------
+   Jedes gefundene Paar füllt einen Punkt oben. Rot wird er, wenn das Kind das Paar „vergessen“
+   hat: Es deckte eine Karte auf, deren Partner es schon gesehen hatte, und griff daneben.
+   Einfaches Danebengreifen gehört zum Memory und zählt nicht als Fehler. */
+
+function startMemory() {
+  const s = session;
+  const pairs = s.level.memory(s.total);
+  s.total = pairs.length;
+  s.cards = shuffle(pairs.flatMap((p, i) => [{ pair: i, ...p.a }, { pair: i, ...p.b }]));
+  s.open = []; s.seen = new Set(); s.forgot = new Set();
+  setBar({ title: "", back: true, progress: { done: 0 } });
+  show(`
+    <div class="prompt-text mem-prompt">Finde die Paare!</div>
+    <div class="memory">${s.cards.map((c, i) => `
+      <button class="mem" type="button" data-c="${i}" aria-label="Karte ${i + 1}, verdeckt">
+        <span class="mem-in"><span class="mem-back"></span><span class="mem-front">${c.html}</span></span>
+      </button>`).join("")}</div>`);
+  layoutMemory();
+}
+
+// Spalten so wählen, dass die Karten möglichst groß und annähernd quadratisch werden
+function layoutMemory() {
+  const grid = $(".memory");
+  if (!grid) return;
+  const n = grid.children.length, { width: W, height: H } = grid.getBoundingClientRect();
+  let best = { size: 0, cols: 2 };
+  for (let cols = 2; cols <= 6; cols++) {
+    const rows = Math.ceil(n / cols), size = Math.min(W / cols, (H / rows) * 1.15);
+    if (size > best.size + 1) best = { size, cols };
+  }
+  grid.style.setProperty("--cols", best.cols);
+  grid.style.setProperty("--rows", Math.ceil(n / best.cols));
+}
+window.addEventListener("resize", layoutMemory);
+
+function flip(btn) {
+  const s = session, i = +btn.dataset.c, c = s.cards[i];
+  if (btn.classList.contains("open") || s.open.length >= 2) return;
+  btn.classList.add("open");
+  btn.setAttribute("aria-label", c.label);
+  s.open.push(i);
+  if (s.open.length < 2) return s.seen.add(i);
+  const [x, y] = s.open, a = s.cards[x], buttons = s.open.map((k) => $(`.mem[data-c="${k}"]`));
+  s.seen.add(i);
+  if (a.pair === c.pair) {
+    s.open = [];
+    buttons.forEach((b) => b.classList.add("found"));
+    chime(); confetti(btn);
+    if (s.forgot.has(a.pair)) s.missed.add(s.index);
+    const dots = $("#progress").children;
+    dots[s.index]?.classList.replace("now", "done");
+    if (s.forgot.has(a.pair)) dots[s.index]?.classList.add("bad");
+    s.index++;
+    dots[s.index]?.classList.add("now");
+    if (s.index >= s.total) s.timer = setTimeout(renderDone, 1300);
+  } else {
+    // Partner der ersten Karte war schon bekannt → vergessen
+    const partner = s.cards.findIndex((k, j) => j !== x && k.pair === a.pair);
+    if (s.seen.has(partner) && partner !== y) s.forgot.add(a.pair);
+    s.timer = setTimeout(() => {
+      buttons.forEach((b, j) => { b.classList.remove("open"); b.setAttribute("aria-label", `Karte ${s.open[j] + 1}, verdeckt`); });
+      s.open = [];
+    }, 1100);
   }
 }
 
@@ -812,6 +923,7 @@ app.addEventListener("click", (e) => {
   if (t.dataset.go) return go(t.dataset.go);
   if (t.dataset.up) return up(t.dataset.up);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
+  if (t.classList.contains("mem")) return flip(t);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
   if (t.dataset.reset) return resetStars(t.dataset.reset);
 });
