@@ -750,6 +750,17 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   padding: 16px 22px 8px;
   background: var(--bg);
 }
+/* Weiches Ausblenden: Inhalt, der unter die Kopfzeile scrollt, verläuft in den Grund */
+.sheet-head::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
 .sheet h2 { margin: 0; font-size: 1.6rem; font-weight: 550; }
 .sheet .icon-btn { background: var(--surface); }
 /* Der Dialog darf scrollen: senkrechtes Wischen auf einem Button bleibt Scrollen */
