@@ -216,6 +216,9 @@ function memDotsHTML(n, thing, color) {
   return `<span class="mem-dots" style="color:${color};--c:${rows[0]};--r:${rows.length}">${rows.map((r) =>
     `<span>${icon(thing.icon).repeat(r)}</span>`).join("")}</span>`;
 }
+// Menge auf einen Blick: Icons in kompakten Reihen wie bei den Memory-Karten (5 = 3 + 2, 6 = 3 + 3)
+const pileHTML = (n, thing, size) => `<div class="pile" style="--s:${size}">${MEM_ROWS[n].map((r) =>
+  `<span>${icon(thing.icon).repeat(r)}</span>`).join("")}</div>`;
 const memText = (t) => `<b class="mem-text">${esc(t)}</b>`;
 
 const memoryPairs = {
@@ -269,6 +272,7 @@ function otherCase(lower) {
 const LEVELS = {
   zahlen: [
     {
+      section: "Zahlen",
       name: "Zählen", desc: "Dinge zählen, Zahl antippen",
       tiers: [
         { label: "1–5", make: countLevel(1, 5, 3) },
@@ -286,14 +290,22 @@ const LEVELS = {
       }),
     },
     {
-      name: "Menge finden", desc: "Zahl sehen, passende Menge wählen",
-      make: (used) => unique(used, () => {
-        const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
-        const values = numberOptions(n, 1, 6, 3);
-        return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
-          prompt: glyph(n), answer: n, cols: 1, layout: "stack",
-          options: values.map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color) })) };
-      }),
+      name: "Menge finden", desc: "Menge und Zahl zusammenbringen",
+      tiers: [
+        { label: "Bild → Zahl", html: `${icon("apple", 'class="tier-icon"')} → 1`, make: (used) => unique(used, () => {
+          const n = rnd(1, 6), thing = pick(THINGS);
+          return { key: n, text: "Wie viele sind es?",
+            prompt: card(pileHTML(n, thing, "clamp(52px, 16vw, 92px)")),
+            options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
+        }) },
+        { label: "Zahl → Bild", html: `1 → ${icon("apple", 'class="tier-icon"')}`, make: (used) => unique(used, () => {
+          const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
+          const values = numberOptions(n, 1, 6, 3);
+          return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
+            prompt: glyph(n), answer: n, cols: 1, layout: "stack",
+            options: values.map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color) })) };
+        }) },
+      ],
     },
     {
       name: "Mehr oder weniger", desc: "Wo sind mehr?",
@@ -317,6 +329,7 @@ const LEVELS = {
       }),
     },
     {
+      section: "Rechnen",
       name: "Plus bis 5", desc: "Zwei Gruppen zusammenzählen",
       make: (used) => unique(used, () => {
         const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
@@ -334,11 +347,12 @@ const LEVELS = {
           options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
       }),
     },
-    memoryLevel("zahlen", "Zahl und passende Menge finden"),
+    { section: "Spiele", ...memoryLevel("zahlen", "Zahl und passende Menge finden") },
   ],
 
   buchstaben: [
     {
+      section: "Buchstaben",
       name: "Vokale", desc: "A, E, I, O, U finden",
       make: (used) => unique(used, () => {
         const l = pick(VOWELS);
@@ -378,6 +392,16 @@ const LEVELS = {
       }),
     },
     {
+      name: "ABC-Reihe", desc: "Welcher Buchstabe kommt danach?",
+      make: (used) => unique(used, () => {
+        const s = rnd(0, 23), next = ABC[s + 2];
+        return { key: s, text: "Was kommt danach?",
+          prompt: `<div class="seq"><span>${ABC[s]}</span><span>${ABC[s + 1]}</span><span class="q">?</span></div>`,
+          options: textOpts(letterOptions(next, 3, ABC.slice(Math.max(0, s - 3), s + 6))), answer: next, cols: 3 };
+      }),
+    },
+    {
+      section: "Lesen",
       name: "Anlaute", desc: "Mit welchem Buchstaben fängt es an?",
       make: (used) => unique(used, () => {
         const w = pick(ANLAUT_WORDS), l = w.word[0];
@@ -406,19 +430,11 @@ const LEVELS = {
           options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
       }),
     },
-    {
-      name: "ABC-Reihe", desc: "Welcher Buchstabe kommt danach?",
-      make: (used) => unique(used, () => {
-        const s = rnd(0, 23), next = ABC[s + 2];
-        return { key: s, text: "Was kommt danach?",
-          prompt: `<div class="seq"><span>${ABC[s]}</span><span>${ABC[s + 1]}</span><span class="q">?</span></div>`,
-          options: textOpts(letterOptions(next, 3, ABC.slice(Math.max(0, s - 3), s + 6))), answer: next, cols: 3 };
-      }),
-    },
-    memoryLevel("buchstaben", "Großen und kleinen Buchstaben finden"),
+    { section: "Spiele", ...memoryLevel("buchstaben", "Großen und kleinen Buchstaben finden") },
   ],
   formen: [
     {
+      section: "Formen",
       name: "Gleiche Form", desc: "Kreis, Quadrat oder Dreieck?",
       make: (used) => unique(used, () => {
         const f = pick(BASIC), c = objColor();
@@ -485,6 +501,16 @@ const LEVELS = {
       }),
     },
     {
+      name: "Ecken zählen", desc: "Wie viele Ecken hat die Form?",
+      make: (used) => unique(used, () => {
+        const f = pick(["circle", "triangle", "square", "diamond", "pentagon", "hexagon", "octagon"]), n = SHAPES[f].corners;
+        const others = shuffle([0, 3, 4, 5, 6, 8].filter((x) => x !== n)).slice(0, 2);
+        return { key: f, text: "Wie viele Ecken?", prompt: card(shapeSVG(f, objColor(), "", "outline"), "shape-big"),
+          options: textOpts(shuffle([n, ...others])), answer: n, cols: 3 };
+      }),
+    },
+    {
+      section: "Muster",
       name: "Was passt nicht?", desc: "Eine Form ist anders",
       make: (used) => unique(used, () => {
         const [same, odd] = shuffle(pick(Math.random() < 0.5 ? EASY_PAIRS : HARD_PAIRS)), c = objColor();
@@ -507,16 +533,7 @@ const LEVELS = {
           options: shapeOpts(opts, (o) => color[o]), answer: f, cols: 3 };
       }),
     },
-    {
-      name: "Ecken zählen", desc: "Wie viele Ecken hat die Form?",
-      make: (used) => unique(used, () => {
-        const f = pick(["circle", "triangle", "square", "diamond", "pentagon", "hexagon", "octagon"]), n = SHAPES[f].corners;
-        const others = shuffle([0, 3, 4, 5, 6, 8].filter((x) => x !== n)).slice(0, 2);
-        return { key: f, text: "Wie viele Ecken?", prompt: card(shapeSVG(f, objColor(), "", "outline"), "shape-big"),
-          options: textOpts(shuffle([n, ...others])), answer: n, cols: 3 };
-      }),
-    },
-    memoryLevel("formen", "Volle und leere Form finden"),
+    { section: "Spiele", ...memoryLevel("formen", "Volle und leere Form finden") },
   ],
 };
 
@@ -527,7 +544,8 @@ const GAMES = {
 };
 
 // Level eines Spiels mit ihrer Nummer (id, 1-basiert; auch Schlüssel für die Sterne)
-/* Schwierigkeitsstufen: Ein Level kann statt make eine Liste tiers: [{ label, make }] haben.
+/* Schwierigkeitsstufen: Ein Level kann statt make eine Liste tiers: [{ label, make }] haben
+   (label auch als Vorlesetext; optional html für die Beschriftung, z. B. mit Icon).
    Die Kachel zeigt dann je Stufe einen Knopf; Adresse #/spiel/level/stufe (Stufe ab 1).
    Sterne gelten je Stufe (Schlüssel "spiel/level/stufe"). */
 const levelsOf = (game) => LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
@@ -540,31 +558,32 @@ const store = {
   set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
 };
 
-// Einmalig: Zahlen-Level 3, 7, 8 wurden Stufen von Level 1, die übrigen rückten auf.
-// Schon verdiente Sterne auf die neuen Schlüssel umschreiben.
-if (store.get("schema", 1) < 2) {
-  const map = { 1: "1/1", 3: "1/2", 7: "1/3", 8: "1/4", 2: "2", 4: "3", 5: "4", 6: "5", 9: "6", 10: "7", 11: "8" };
+// Sterne umschreiben, wenn Level umnummeriert oder zu Stufen wurden (je Version einmal).
+// maps: { spiel: { alt: neu | [neu, …] } }, Schlüssel ohne Spiel, z. B. "3" oder "2/1". Ein
+// Schlüssel mit Stufe, der selbst nicht vorkommt, folgt seinem Level (neu + "/stufe").
+function migrateStars(version, maps) {
+  if (store.get("schema", 1) >= version) return;
   const won = store.get("won", {}), next = {};
   for (const k of Object.keys(won)) {
-    const [game, id] = k.split("/");
-    next[game === "zahlen" && map[id] ? `zahlen/${map[id]}` : k] = won[k];
+    const [game, id, ...tier] = k.split("/"), m = maps[game] || {}, rest = [id, ...tier].join("/");
+    const to = m[rest] ?? (tier.length && m[id] !== undefined ? [].concat(m[id]).map((n) => `${n}/${tier.join("/")}`) : rest);
+    for (const n of [].concat(to)) next[`${game}/${n}`] = won[k];
   }
   store.set("won", next);
-  store.set("schema", 2);
+  store.set("schema", version);
 }
-// Einmalig: Buchstaben 2, 3, 5 wurden Stufen von „Paare finden“ (Level 2); die alte 5 hatte beide
-// Richtungen gemischt, ihr Stern gilt für beide Richtungsstufen.
-if (store.get("schema", 1) < 3) {
-  const map = { 1: ["1"], 2: ["2/1"], 3: ["2/2"], 5: ["2/3", "2/4"], 4: ["3"], 6: ["4"], 7: ["5"], 8: ["6"], 9: ["7"], 10: ["8"], 11: ["9"] };
-  const won = store.get("won", {}), next = {};
-  for (const k of Object.keys(won)) {
-    const [game, id, tier] = k.split("/");
-    if (game === "buchstaben" && !tier && map[id]) for (const n of map[id]) next[`buchstaben/${n}`] = won[k];
-    else next[k] = won[k];
-  }
-  store.set("won", next);
-  store.set("schema", 3);
-}
+// 2: Zahlen 3, 7, 8 wurden Stufen von Level 1, die übrigen rückten auf
+migrateStars(2, { zahlen: { 1: "1/1", 3: "1/2", 7: "1/3", 8: "1/4", 2: "2", 4: "3", 5: "4", 6: "5", 9: "6", 10: "7", 11: "8" } });
+// 3: Buchstaben 2, 3, 5 wurden Stufen von „Paare finden“; die alte 5 hatte beide Richtungen
+// gemischt, ihr Stern gilt für beide Richtungsstufen
+migrateStars(3, { buchstaben: { 2: "2/1", 3: "2/2", 5: ["2/3", "2/4"], 4: "3", 6: "4", 7: "5", 8: "6", 9: "7", 10: "8", 11: "9" } });
+// 4: Zahlen 3 bekam Stufen (bisher „Ziffer → Icon“ = Stufe 2); Abschnitte: Buchstaben ABC-Reihe
+// 8 → 5, Formen „Ecken zählen“ 10 → 8 (die dazwischen rücken je eins weiter)
+migrateStars(4, {
+  zahlen: { 3: "3/2" },
+  buchstaben: { 8: "5", 5: "6", 6: "7", 7: "8" },
+  formen: { 10: "8", 8: "9", 9: "10" },
+});
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
@@ -827,13 +846,13 @@ function renderHome() {
 function renderLevels(game) {
   setBar({ title: GAMES[game].title, back: true });
   const won = store.get("won", {});
-  show(`<div class="levels">${levelsOf(game).map((l) => l.tiers ? `
+  const tile = (l) => l.tiers ? `
     <div class="level tiered">
       <span class="level-num">${l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
         <span class="tiers">${l.tiers.map((t, i) => `
           <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
-            aria-label="${esc(l.name)} ${esc(t.label)}">${esc(t.label).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}${icon("star")}</button>`).join("")}
+            aria-label="${esc(l.name)} ${esc(t.label)}">${(t.html ?? esc(t.label)).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}${icon("star", 'class="tier-star"')}</button>`).join("")}
         </span>
       </span>
     </div>` : `
@@ -841,7 +860,16 @@ function renderLevels(game) {
       <span class="level-num">${l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
       <span class="level-star">${icon("star")}</span>
-    </button>`).join("")}</div>
+    </button>`;
+  // Abschnitte: ein Level mit section beginnt einen neuen (Überschrift + eigene Masonry-Liste)
+  const groups = [];
+  for (const l of levelsOf(game)) {
+    if (l.section || !groups.length) groups.push({ title: l.section, levels: [] });
+    groups.at(-1).levels.push(l);
+  }
+  show(`${groups.map((g) => `
+    ${g.title ? `<h3 class="level-section">${esc(g.title)}</h3>` : ""}
+    <div class="levels">${g.levels.map(tile).join("")}</div>`).join("")}
     ${Object.keys(won).some((k) => k.startsWith(`${game}/`))
       ? `<button class="reset-stars" type="button" data-reset="${game}">${icon("rotate-ccw")}Sterne zurücksetzen</button>` : ""}`);
 }

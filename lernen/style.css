@@ -457,6 +457,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   grid-template-columns: 1fr;
   gap: 14px;
 }
+/* Abschnitte der Levelliste (Zahlen, Rechnen, Spiele …): wie die Überschriften in den Einstellungen */
+.level-section { margin: 28px 4px 10px; font-size: 1.05rem; font-weight: 550; color: var(--muted); }
+.level-section:first-child { margin-top: 0; }
 /* Breit: zwei Spalten als Masonry (CSS-Spalten) – jede Kachel behält ihre eigene Höhe, statt sich
    an eine höhere daneben (z. B. mit Schwierigkeitsstufen) anzugleichen. Reihenfolge spaltenweise. */
 @media (min-width: 560px) {
@@ -515,16 +518,18 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 /* Level mit Schwierigkeitsstufen: Kachel selbst ist kein Knopf, die Stufen darin (2 × 2) schon */
 .level.tiered { align-items: flex-start; }
 .level.tiered:active { transform: none; box-shadow: var(--shadow); }
-.tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.level.tiered .level-text { min-width: 0; }
 .tier {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   min-height: 48px;
-  padding: 0 10px;
+  padding: 0 6px;
   border-radius: 999px;
   background: var(--lv);
+  white-space: nowrap;
   box-shadow: var(--shadow-press);
   font-size: 1.15rem;
   font-weight: 550;
@@ -533,8 +538,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 .tier:active { transform: scale(.96); }
 .tier-arrow { font-size: .9em; }
-.tier svg { font-size: 1.05rem; color: var(--star); fill: currentColor; }
-.tier:not(.won) svg { display: none; }
+.tier-star { font-size: 1.05rem; color: var(--star); fill: currentColor; }
+.tier:not(.won) .tier-star { display: none; }
+.tier-icon { font-size: 1.25em; stroke-width: 2.2; }
 
 /* ---------- Spiel ---------- */
 .stage {
@@ -670,6 +676,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 @keyframes bounce { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
 .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * .22); }
+.pile span { display: flex; gap: calc(var(--s) * .22); }
+.pile svg { width: var(--s); height: var(--s); stroke-width: 1.75; }
 
 /* ---------- Memory ---------- */
 .mem-prompt { text-align: center; margin: 0 0 clamp(8px, 2svh, 16px); }
