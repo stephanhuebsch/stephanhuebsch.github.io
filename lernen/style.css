@@ -706,27 +706,32 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   top: var(--safe-t);
   width: min(560px, calc(100% - 2 * var(--pad)));
   max-width: none;
-  max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 32px);
+  max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 48px);
   padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+  /* kompakter Schatten: bleibt über dem Streifen unten (s. ::backdrop), sonst würde er dort hart
+     abgeschnitten */
+  box-shadow: 0 0 0 1px var(--hair), 0 8px 28px rgba(0, 0, 0, .16);
   overflow: auto;
   overscroll-behavior: contain;
 }
 /* autofocus am <dialog>: beim Öffnen bekommt der Dialog selbst den Fokus statt des
    Schließen-Knopfs (sonst trägt der sofort einen Fokusring). Mit Tab ist er wieder da. */
 .sheet:focus { outline: none; }
-:root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
-/* Abdunkelung über alle Ränder hinaus, damit die weichgezeichneten Kanten des Blurs außerhalb
-   des Bildschirms liegen. */
+:root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 8px 28px rgba(0, 0, 0, .6); }
+/* Nur weichzeichnen, nicht abdunkeln: In der installierten iOS-App ist der Viewport nach einem
+   frischen Start um die Statusleiste zu kurz (innerHeight 793 statt 852, bis die Seite einmal
+   gescrollt hat). Darunter zeichnet iOS nur noch die Hintergrundfarbe, das Overlay erreicht den
+   Streifen nicht. Ohne Abdunkelung sieht er genauso aus wie der weichgezeichnete Grund darüber.
+   Über die Ränder hinaus, damit die weichen Kanten des Blurs außerhalb des Bildschirms liegen. */
 .sheet::backdrop {
-  inset: calc(-1 * env(safe-area-inset-top, 0px) - 60px) -60px; /* env(): ::backdrop erbt keine Variablen */
-  background: rgba(0, 0, 0, .32);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  inset: -60px;
+  background: transparent;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .sheet[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.15) both; }
 .sheet-body { padding: 0 22px 24px; }
