@@ -956,6 +956,9 @@ document.addEventListener("pointerup", (e) => {
   if (!t.btn.isConnected || getComputedStyle(t.btn).pointerEvents === "none") return;
   swallowClicksUntil = performance.now() + 600;
   t.btn.click();
+  // Nach dem Klick neu stempeln: alert()/confirm() blockieren, bis man sie wegtippt – sonst ist
+  // die Frist danach abgelaufen, der echte Klick kommt durch und die Meldung erscheint doppelt.
+  swallowClicksUntil = performance.now() + 600;
 });
 document.addEventListener("pointercancel", () => { tap = null; });
 window.addEventListener("click", (e) => {
