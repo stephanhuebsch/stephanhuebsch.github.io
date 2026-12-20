@@ -720,14 +720,17 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
    Schließen-Knopfs (sonst trägt der sofort einen Fokusring). Mit Tab ist er wieder da. */
 .sheet:focus { outline: none; }
 :root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
-/* Abdunkelung weit über alle Ränder hinaus: deckt die zu kurze Fläche unten (s. o.) ab, und
-   die weichgezeichneten Kanten des Blurs liegen außerhalb des Bildschirms statt sichtbar oben. */
+/* Abdunkelung über alle Ränder hinaus, damit die weichgezeichneten Kanten des Blurs außerhalb
+   des Bildschirms liegen. Den zu kurzen Streifen unten (s. o.) erreicht sie auf iOS trotzdem
+   nicht: dort ist nur der Seitenhintergrund (Canvas) zu sehen. Den dunkelt die nächste Regel ab –
+   in genau dem Ton, den das Overlay über var(--bg) ergibt, also ohne sichtbare Kante. */
 .sheet::backdrop {
   inset: calc(-1 * env(safe-area-inset-top, 0px) - 60px) -60px; /* env(): ::backdrop erbt keine Variablen */
   background: rgba(0, 0, 0, .32);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
+html:has(.sheet[open]) { background: color-mix(in srgb, var(--bg), #000 32%); }
 .sheet[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.15) both; }
 .sheet-body { padding: 0 22px 24px; }
 .sheet-head {
