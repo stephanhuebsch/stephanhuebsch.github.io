@@ -700,6 +700,10 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 
 /* ---------- Einstellungen ---------- */
 .sheet {
+  /* iOS (installierte App, black-translucent) rechnet das Fenster für position: fixed um die
+     Statusleiste zu kurz: unten fehlt genau --safe-t. Oben um --safe-t versetzt sitzt der
+     Dialog dort wieder in der Bildschirmmitte (anderswo nur leicht tiefer, unter der Leiste). */
+  top: var(--safe-t);
   width: min(560px, calc(100% - 2 * var(--pad)));
   max-width: none;
   max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 32px);
@@ -713,7 +717,14 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   overscroll-behavior: contain;
 }
 :root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
-.sheet::backdrop { background: rgba(0, 0, 0, .32); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+/* Abdunkelung weit über alle Ränder hinaus: deckt die zu kurze Fläche unten (s. o.) ab, und
+   die weichgezeichneten Kanten des Blurs liegen außerhalb des Bildschirms statt sichtbar oben. */
+.sheet::backdrop {
+  inset: calc(-1 * env(safe-area-inset-top, 0px) - 60px) -60px; /* env(): ::backdrop erbt keine Variablen */
+  background: rgba(0, 0, 0, .32);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
 .sheet[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.15) both; }
 .sheet-body { padding: 0 22px 24px; }
 .sheet-head {
@@ -724,7 +735,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 0 8px;
+  /* volle Breite (über das Padding von .sheet-body hinweg), sonst scrollt Inhalt seitlich vorbei */
+  margin: 0 -22px;
+  padding: 16px 22px 8px;
   background: var(--bg);
 }
 .sheet h2 { margin: 0; font-size: 1.6rem; font-weight: 550; }
