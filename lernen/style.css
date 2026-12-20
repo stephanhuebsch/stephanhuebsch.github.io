@@ -514,9 +514,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level:nth-child(4n+2) { --lv: var(--tile-2); }
 .level:nth-child(4n+3) { --lv: var(--tile-3); }
 .level:nth-child(4n+4) { --lv: var(--tile-4); }
-.level-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .level-name { font-size: 1.3rem; font-weight: 550; }
-.level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; }
+.level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* immer eine Zeile */
 .level-star { font-size: 28px; color: var(--star); }
 .level:not(.won) .level-star { display: none; } /* kein Platz reservieren → Text bricht nicht unnötig um */
 .level-star svg { fill: currentColor; }
