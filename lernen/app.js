@@ -589,7 +589,7 @@ function setBar({ title = "", back = false, progress = null }) {
   $("#backBtn").hidden = !back;
   const p = $("#progress");
   p.innerHTML = progress ? Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) =>
-    `<i class="${i < progress.done ? "done" : i === progress.done ? "now" : ""}"></i>`).join("") : "";
+    `<i class="${i < progress.done ? "done" : i === progress.done ? "now" : ""}${session?.missed.has(i) ? " bad" : ""}"></i>`).join("") : "";
 }
 
 function show(html) {
@@ -638,7 +638,7 @@ function startLevel(game, id) {
   const level = LEVELS[game][id - 1];
   if (!level) return go(`#/${game}`, true);
   clearTimeout(session?.timer);
-  session = { game, id, level, index: 0, used: new Set() };
+  session = { game, id, level, index: 0, used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
   nextQuestion();
 }
 
@@ -672,6 +672,9 @@ function answer(btn) {
   } else {
     btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
     boop();
+    // Ein Fehlversuch genügt, damit die Frage als falsch zählt (auch wenn danach die richtige kommt)
+    session.missed.add(session.index);
+    $("#progress").children[session.index]?.classList.add("bad");
     setTimeout(() => { btn.classList.remove("wrong"); btn.classList.add("dim"); }, 700);
   }
 }
@@ -681,10 +684,13 @@ function renderDone() {
   const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
   current = null;
   setBar({ title: "", back: true, progress: { done: QUESTIONS_PER_LEVEL } });
+  // Sterne im Verhältnis der richtig (ohne Fehlversuch) beantworteten Fragen, von fünf
+  const stars = Math.round(5 * (QUESTIONS_PER_LEVEL - session.missed.size) / QUESTIONS_PER_LEVEL);
   show(`
     <div class="done">
-      <div class="done-stars">${Array.from({ length: 5 }, (_, i) => icon("star", `style="--i:${i}"`)).join("")}</div>
-      <h2>Super gemacht!</h2>
+      <div class="done-stars" role="img" aria-label="${stars} von 5 Sternen">${Array.from({ length: 5 }, (_, i) =>
+        icon("star", `style="--i:${i}"${i < stars ? "" : ` class="off"`}`)).join("")}</div>
+      <h2>${stars === 5 ? "Super gemacht!" : stars >= 3 ? "Gut gemacht!" : "Schön geübt!"}</h2>
       <div class="done-actions">
         <button class="answer" type="button" data-again>${icon("rotate-ccw")}Noch mal</button>
         <button class="answer" type="button" data-up="#/${game}">${icon("house")}Übersicht</button>
