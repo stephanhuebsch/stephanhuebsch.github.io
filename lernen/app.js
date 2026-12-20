@@ -552,6 +552,22 @@ function tone(freqs, { type = "sine", dur = 0.22, gap = 0.11, vol = 0.12 } = {})
 const chime = () => tone([659, 784, 1047], { dur: 0.35, gap: 0.1 });
 const boop = () => tone([220, 196], { type: "triangle", dur: 0.18, gap: 0.12, vol: 0.08 });
 const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.13 });
+// Dezenter Klick für Menüpunkte: ein kurzer Ton, dessen Höhe in wenigen ms von f0 nach f1 gleitet
+const CLICK = { type: "sine", f0: 900, f1: 250, dur: 0.05, vol: 0.1 }; // „Pop“: abwärts wie eine kleine Blase
+function clickSound() {
+  if (!soundOn()) return;
+  try {
+    const ctx = audio(), t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = CLICK.type;
+    o.frequency.setValueAtTime(CLICK.f0, t);
+    o.frequency.exponentialRampToValueAtTime(CLICK.f1, t + CLICK.dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(CLICK.vol, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + CLICK.dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + CLICK.dur + 0.02);
+  } catch (e) {}
+}
 
 /* ---------- Hell / Dunkel ---------- */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -659,6 +675,7 @@ settings.addEventListener("click", (e) => {
   }
   if (b.dataset.sound) {
     raw.set("sound", b.dataset.sound === "off" ? "off" : null);
+    clickSound(); // erst nach dem Umschalten: „Laut“ klickt hörbar, „Lautlos“ nicht mehr
   }
   if (b.hasAttribute("data-reset-all")) return resetAllStars();
   if (b.dataset.step) store.set("questions", clampQuestions(questionsPerLevel() + +b.dataset.step));
@@ -973,6 +990,15 @@ document.addEventListener("pointerup", (e) => {
 document.addEventListener("pointercancel", () => { tap = null; });
 window.addEventListener("click", (e) => {
   if (e.isTrusted && performance.now() < swallowClicksUntil) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+
+/* ---------- Klick-Ton ----------
+   Für jeden Button außer Antworten und Memory-Karten (die haben eigene Klänge). Läuft in der
+   Capture-Phase nach dem Verschlucken doppelter Klicks oben, klickt also nur einmal. */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled || b.matches(".mem, .answer[data-i], [data-sound]")) return;
+  clickSound();
 }, true);
 
 /* ---------- Kein Zoomen ----------
