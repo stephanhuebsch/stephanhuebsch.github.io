@@ -452,7 +452,8 @@ const LEVELS = {
     {
       name: "Groß, klein, gedreht", icon: "rotate-3d", desc: "Egal wie sie liegt",
       make: (used) => unique(used, () => {
-        const f = pick(["triangle", "star", "heart", "pentagon", "square", "circle"]), c = objColor();
+        // kein Kreis: an ihm sieht man keine Drehung
+        const f = pick(["triangle", "star", "heart", "pentagon", "square"]), c = objColor();
         const turn = pick(SHAPES[f].turns), scale = pick([0.55, 0.7, 1]);
         const style = `transform: rotate(${turn}deg) scale(${scale})`;
         return { key: f, text: "Welche Form ist gleich?", prompt: card(shapeSVG(f, c, style), "shape-big"),
