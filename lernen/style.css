@@ -791,6 +791,8 @@ html .sheet button { touch-action: pan-y; }
 }
 .seg button svg { font-size: 1.15rem; }
 .seg button[aria-checked="true"] { background: var(--tile-2); color: var(--ink); }
+/* Papier hell: --tile-2 ist dort weiß wie die Leiste selbst, die Auswahl wäre unsichtbar */
+:root:not([data-theme="dark"])[data-design="papier"] .seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
 
 .set .reset-all { margin: 0 auto; color: var(--danger); }
 .set .version { margin: 0; padding-left: 4px; font-size: 1.05rem; color: var(--muted); font-variant-numeric: tabular-nums; }
