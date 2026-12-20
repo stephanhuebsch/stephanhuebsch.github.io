@@ -393,11 +393,7 @@ main {
 }
 
 /* Startseite und Spiel (html.fixed): genau bildschirmhoch – nichts scrollt oder federt */
-/* overflow: hidden nur am body, nicht am <html>: das ist in der installierten iOS-App um die
-   Statusleiste zu kurz und schnitte sonst auch die Abdunkelung hinter dem Einstellungsdialog ab
-   (unten bliebe ein heller Streifen). Der body ist fixiert, scrollen kann ohnehin nichts. */
-html.fixed { height: 100%; overscroll-behavior: none; }
-html.fixed body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.fixed, html.fixed body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.fixed body { position: fixed; inset: 0; min-height: 0; }
 html.fixed main { min-height: 0; }
 html.fixed .screen { min-height: 0; }
@@ -725,16 +721,14 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .sheet:focus { outline: none; }
 :root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
 /* Abdunkelung über alle Ränder hinaus, damit die weichgezeichneten Kanten des Blurs außerhalb
-   des Bildschirms liegen. Zusätzlich bekommt der Seitenhintergrund (Canvas) den Ton, den das
-   Overlay über var(--bg) ergibt – für den Fall, dass unten doch ein Streifen frei bleibt
-   (s. html.fixed unten). */
+   des Bildschirms liegen. Den Streifen unten auf Startseite und im Level (dort füllt iOS mit
+   theme-color) dunkelt syncThemeColor() in app.js ab. */
 .sheet::backdrop {
   inset: calc(-1 * env(safe-area-inset-top, 0px) - 60px) -60px; /* env(): ::backdrop erbt keine Variablen */
   background: rgba(0, 0, 0, .32);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
-html:has(.sheet[open]) { background: color-mix(in srgb, var(--bg), #000 32%); }
 .sheet[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.15) both; }
 .sheet-body { padding: 0 22px 24px; }
 .sheet-head {
