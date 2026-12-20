@@ -17,6 +17,7 @@
   --ok-ink: #2c6b3b;
   --bad: #f4b9b9;
   --bad-ink: #8e2f2f;
+  --danger: #c43d3d;  /* Löschen in den Einstellungen */
   --hit: #6fba80;     /* Fortschrittspunkt einer richtig beantworteten Frage */
   --miss: #e07b7b;    /* … einer falsch beantworteten */
   --star: #e5b03d;
@@ -47,6 +48,7 @@
   --ok-ink: #e2fbe8;
   --bad: #6f3d47;
   --bad-ink: #ffe1e5;
+  --danger: #ff8a8a;
   --hit: #95d4a5;
   --miss: #e88b8b;
   --star: #f1cd72;
@@ -779,7 +781,7 @@ html .sheet button { touch-action: pan-y; }
 .seg button svg { font-size: 1.15rem; }
 .seg button[aria-checked="true"] { background: var(--tile-2); color: var(--ink); }
 
-.set .reset-all { margin: 0; padding-left: 4px; }
+.set .reset-all { margin: 0 auto; color: var(--danger); }
 .set .version { margin: 0; padding-left: 4px; font-size: 1.05rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .stepper output { min-width: 2ch; text-align: center; font-size: 2.6rem; font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
