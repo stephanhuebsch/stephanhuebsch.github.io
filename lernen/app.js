@@ -199,8 +199,9 @@ function countLevel(min, max, cols) {
 }
 
 /* ---------- Memory (jeweils Level 11) ----------
-   memory(n) liefert n Paare: [{ a: { html, label }, b: { html, label } }]. Die Anzahl der
-   Paare folgt der Einstellung „Fragen pro Level“ (bei Formen höchstens 9, so viele gibt es). */
+   memory(n) liefert n Paare: [{ a: { html, label }, b: { html, label } }]. Immer MEMORY_PAIRS
+   Paare (3 × 4 Karten), unabhängig von „Fragen pro Level“. */
+const MEMORY_PAIRS = 6;
 
 // Icons in Reihen, so dass die Gruppe ungefähr quadratisch ist (passt auf eine Karte)
 const MEM_ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4], 9: [3, 3, 3], 10: [5, 5] };
@@ -796,17 +797,17 @@ function answer(btn) {
 }
 
 /* ---------- Memory-Spiel ----------
-   Jedes gefundene Paar füllt einen Punkt oben. Rot wird er, wenn das Kind das Paar „vergessen“
-   hat: Es deckte eine Karte auf, deren Partner es schon gesehen hatte, und griff daneben.
-   Einfaches Danebengreifen gehört zum Memory und zählt nicht als Fehler. */
+   Ein Paar zählt für die Sterne als Fehler, wenn das Kind es „vergessen“ hat: Es deckte eine
+   Karte auf, deren Partner es schon gesehen hatte, und griff daneben. Einfaches Danebengreifen
+   gehört zum Memory und zählt nicht. */
 
 function startMemory() {
   const s = session;
-  const pairs = s.level.memory(s.total);
+  const pairs = s.level.memory(MEMORY_PAIRS);
   s.total = pairs.length;
   s.cards = shuffle(pairs.flatMap((p, i) => [{ pair: i, ...p.a }, { pair: i, ...p.b }]));
   s.open = []; s.seen = new Set(); s.forgot = new Set();
-  setBar({ title: "", back: true, progress: { done: 0 } });
+  setBar({ title: "", back: true }); // keine Punkte oben: Memory hat kein Richtig/Falsch je Zug
   show(`
     <div class="prompt-text mem-prompt">Finde die Paare!</div>
     <div class="memory">${s.cards.map((c, i) => `
@@ -816,13 +817,13 @@ function startMemory() {
   layoutMemory();
 }
 
-// Spalten so wählen, dass die Karten möglichst groß und annähernd quadratisch werden
+// 3 × 4 oder 4 × 3: was die Karten größer macht (hochkant 3 Spalten, quer 4)
 function layoutMemory() {
   const grid = $(".memory");
   if (!grid) return;
   const n = grid.children.length, { width: W, height: H } = grid.getBoundingClientRect();
-  let best = { size: 0, cols: 2 };
-  for (let cols = 2; cols <= 6; cols++) {
+  let best = { size: 0, cols: 3 };
+  for (const cols of [3, 4]) {
     const rows = Math.ceil(n / cols), size = Math.min(W / cols, (H / rows) * 1.15);
     if (size > best.size + 1) best = { size, cols };
   }
@@ -845,11 +846,7 @@ function flip(btn) {
     buttons.forEach((b) => b.classList.add("found"));
     chime(); confetti(btn);
     if (s.forgot.has(a.pair)) s.missed.add(s.index);
-    const dots = $("#progress").children;
-    dots[s.index]?.classList.replace("now", "done");
-    if (s.forgot.has(a.pair)) dots[s.index]?.classList.add("bad");
     s.index++;
-    dots[s.index]?.classList.add("now");
     if (s.index >= s.total) s.timer = setTimeout(renderDone, 1300);
   } else {
     // Partner der ersten Karte war schon bekannt → vergessen
@@ -866,7 +863,7 @@ function renderDone() {
   const { game, id } = session;
   const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
   current = null;
-  setBar({ title: "", back: true, progress: { done: session.total } });
+  setBar({ title: "", back: true, progress: session.level.memory ? null : { done: session.total } });
   // Sterne im Verhältnis der richtig (ohne Fehlversuch) beantworteten Fragen, von fünf
   const stars = Math.round(5 * (session.total - session.missed.size) / session.total);
   show(`
