@@ -507,8 +507,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: 1.9rem;
-  font-weight: 600;
+  font-size: 30px; /* Größe des Icons */
   background: var(--lv);
 }
 /* Farbe je Level (reihum), für die Nummer und die Stufen-Knöpfe */

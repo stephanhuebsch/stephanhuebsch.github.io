@@ -246,7 +246,7 @@ const memoryPairs = {
     };
   }),
 };
-const memoryLevel = (game, desc) => ({ name: "Memory", desc, memory: memoryPairs[game] });
+const memoryLevel = (game, desc) => ({ name: "Memory", icon: "brain", desc, memory: memoryPairs[game] });
 
 // Gleichen Buchstaben finden, alles groß bzw. alles klein
 function sameCase(lower) {
@@ -273,7 +273,7 @@ const LEVELS = {
   zahlen: [
     {
       section: "Zahlen",
-      name: "Zählen", desc: "Dinge zählen",
+      name: "Zählen", icon: "hand", desc: "Dinge zählen",
       tiers: [
         { label: "1–5", make: countLevel(1, 5, 3) },
         { label: "1–9", make: countLevel(1, 9, 4) },
@@ -282,7 +282,7 @@ const LEVELS = {
       ],
     },
     {
-      name: "Würfelbilder", desc: "Augen zählen",
+      name: "Würfelbilder", icon: "dice-5", desc: "Augen zählen",
       make: (used) => unique(used, () => {
         const n = rnd(1, 6);
         return { key: n, text: "Wie viele Punkte?",
@@ -290,7 +290,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Menge finden", desc: "Menge und Zahl",
+      name: "Menge finden", icon: "apple", desc: "Menge und Zahl",
       tiers: [
         { label: "Bild → Zahl", html: `${icon("apple", 'class="tier-icon"')} → 1`, make: (used) => unique(used, () => {
           const n = rnd(1, 6), thing = pick(THINGS);
@@ -308,7 +308,7 @@ const LEVELS = {
       ],
     },
     {
-      name: "Mehr oder weniger", desc: "Wo sind mehr?",
+      name: "Mehr oder weniger", icon: "scale", desc: "Wo sind mehr?",
       make: (used) => unique(used, () => {
         const a = rnd(1, 8); let b; do { b = rnd(1, 8); } while (Math.abs(a - b) < 2);
         const thing = pick(THINGS), color = objColor();
@@ -320,7 +320,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Was kommt danach?", desc: "Zahlenreihe bis 10",
+      name: "Was kommt danach?", icon: "train-front", desc: "Zahlenreihe bis 10",
       make: (used) => unique(used, () => {
         const s = rnd(1, 8);
         return { key: s, text: "Welche Zahl kommt danach?",
@@ -330,7 +330,7 @@ const LEVELS = {
     },
     {
       section: "Rechnen",
-      name: "Plus bis 5", desc: "Zusammenzählen",
+      name: "Plus bis 5", icon: "plus", desc: "Zusammenzählen",
       make: (used) => unique(used, () => {
         const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
         return { key: `${a}+${b}`, text: "Wie viele zusammen?",
@@ -339,7 +339,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Minus bis 5", desc: "Was bleibt übrig?",
+      name: "Minus bis 5", icon: "minus", desc: "Was bleibt übrig?",
       make: (used) => unique(used, () => {
         const a = rnd(2, 5), b = rnd(1, a - 1), thing = pick(THINGS);
         return { key: `${a}-${b}`, text: "Wie viele bleiben?",
@@ -353,7 +353,7 @@ const LEVELS = {
   buchstaben: [
     {
       section: "Buchstaben",
-      name: "Vokale", desc: "A, E, I, O, U",
+      name: "Vokale", icon: "crown", desc: "A, E, I, O, U",
       make: (used) => unique(used, () => {
         const l = pick(VOWELS);
         return { key: l, text: `Finde das ${l}`,
@@ -361,7 +361,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Paare finden", desc: "Passende Buchstaben",
+      name: "Paare finden", icon: "case-sensitive", desc: "Passende Buchstaben",
       tiers: [
         { label: "A ↔ A", make: sameCase(false) },
         { label: "a ↔ a", make: sameCase(true) },
@@ -370,7 +370,7 @@ const LEVELS = {
       ],
     },
     {
-      name: "Groß und klein", desc: "Groß oder klein",
+      name: "Groß und klein", icon: "a-large-small", desc: "Groß oder klein",
       make: (used) => unique(used, () => {
         let L, shown, opts;
         do {
@@ -383,7 +383,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Ähnliche Buchstaben", desc: "b, d, p, q …",
+      name: "Ähnliche Buchstaben", icon: "eye", desc: "b, d, p, q …",
       make: (used) => unique(used, () => {
         const set = pick(LOOKALIKES), l = pick(set);
         const opts = shuffle(set).slice(0, 3); if (!opts.includes(l)) opts[0] = l;
@@ -392,7 +392,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "ABC-Reihe", desc: "Was kommt danach?",
+      name: "ABC-Reihe", icon: "train-front", desc: "Was kommt danach?",
       make: (used) => unique(used, () => {
         const s = rnd(0, 23), next = ABC[s + 2];
         return { key: s, text: "Was kommt danach?",
@@ -402,7 +402,7 @@ const LEVELS = {
     },
     {
       section: "Lesen",
-      name: "Anlaute", desc: "Erster Buchstabe",
+      name: "Anlaute", icon: "ear", desc: "Erster Buchstabe",
       make: (used) => unique(used, () => {
         const w = pick(ANLAUT_WORDS), l = w.word[0];
         return { key: w.word, text: "Womit fängt es an?",
@@ -411,7 +411,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Kurze Wörter", desc: "Bild und Wort",
+      name: "Kurze Wörter", icon: "book-open", desc: "Bild und Wort",
       make: (used) => unique(used, () => {
         const shorts = WORDS.filter((w) => w.short), w = pick(shorts);
         const others = shuffle(shorts.filter((o) => o.word !== w.word && o.icon !== w.icon && !synonyms(w, o))).slice(0, 2).map((o) => o.word);
@@ -421,7 +421,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Lückenwort", desc: "Was fehlt?",
+      name: "Lückenwort", icon: "pencil", desc: "Was fehlt?",
       make: (used) => unique(used, () => {
         const w = pick(WORDS.filter((x) => x.short && x.word.length >= 3)), i = rnd(0, w.word.length - 1), l = w.word[i];
         const shown = w.word.split("").map((c, j) => (j === i ? "<b>_</b>" : esc(c))).join("");
@@ -435,7 +435,7 @@ const LEVELS = {
   formen: [
     {
       section: "Formen",
-      name: "Gleiche Form", desc: "Kreis, Quadrat …",
+      name: "Gleiche Form", icon: "circle", desc: "Kreis, Quadrat …",
       make: (used) => unique(used, () => {
         const f = pick(BASIC), c = objColor();
         return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
@@ -443,7 +443,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Mehr Formen", desc: "Stern, Herz, Raute",
+      name: "Mehr Formen", icon: "shapes", desc: "Stern, Herz, Raute",
       make: (used) => unique(used, () => {
         const f = pick(SIX), c = objColor();
         return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
@@ -451,7 +451,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Andere Farbe", desc: "Nur die Form zählt",
+      name: "Andere Farbe", icon: "palette", desc: "Nur die Form zählt",
       make: (used) => unique(used, () => {
         const f = pick(SIX), [c1, c2, c3] = shuffle(OBJ_COLORS);
         const opts = withAnswer(f, SIX, 3);
@@ -463,7 +463,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Groß, klein, gedreht", desc: "Egal wie sie liegt",
+      name: "Groß, klein, gedreht", icon: "rotate-3d", desc: "Egal wie sie liegt",
       make: (used) => unique(used, () => {
         const f = pick(["triangle", "star", "heart", "pentagon", "square", "circle"]), c = objColor();
         const turn = pick(SHAPES[f].turns), scale = pick([0.55, 0.7, 1]);
@@ -473,7 +473,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Schatten", desc: "Passender Schatten",
+      name: "Schatten", icon: "lamp", desc: "Passender Schatten",
       make: (used) => unique(used, () => {
         const all = Object.keys(SILHOUETTES), o = pick(all), others = shuffle(all.filter((x) => x !== o)).slice(0, 2);
         return { key: o, text: "Welcher Schatten passt?", prompt: card(icon(o), "object-big"),
@@ -481,7 +481,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Formen im Alltag", desc: "Welche Form hat es?",
+      name: "Formen im Alltag", icon: "traffic-cone", desc: "Welche Form hat es?",
       make: (used) => unique(used, () => {
         const [thing, f] = pick(EVERYDAY);
         return { key: thing, text: "Welche Form hat das?", prompt: card(icon(thing), "object-big"),
@@ -489,7 +489,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Formen zählen", desc: "Wie viele Kreise?",
+      name: "Formen zählen", icon: "hash", desc: "Wie viele Kreise?",
       make: (used) => unique(used, () => {
         const f = pick(BASIC), n = rnd(1, 5);
         const rest = BASIC.filter((x) => x !== f);
@@ -501,7 +501,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Ecken zählen", desc: "Wie viele Ecken?",
+      name: "Ecken zählen", icon: "pentagon", desc: "Wie viele Ecken?",
       make: (used) => unique(used, () => {
         const f = pick(["circle", "triangle", "square", "diamond", "pentagon", "hexagon", "octagon"]), n = SHAPES[f].corners;
         const others = shuffle([0, 3, 4, 5, 6, 8].filter((x) => x !== n)).slice(0, 2);
@@ -511,7 +511,7 @@ const LEVELS = {
     },
     {
       section: "Muster",
-      name: "Was passt nicht?", desc: "Eine ist anders",
+      name: "Was passt nicht?", icon: "duck", desc: "Eine ist anders",
       make: (used) => unique(used, () => {
         const [same, odd] = shuffle(pick(Math.random() < 0.5 ? EASY_PAIRS : HARD_PAIRS)), c = objColor();
         const opts = shuffle([odd, same, same, same]);
@@ -521,7 +521,7 @@ const LEVELS = {
       }),
     },
     {
-      name: "Muster fortsetzen", desc: "Wie geht es weiter?",
+      name: "Muster fortsetzen", icon: "rainbow", desc: "Wie geht es weiter?",
       make: (used) => unique(used, () => {
         const pattern = pick(PATTERNS), kinds = shuffle(SIX).slice(0, 3);
         const color = Object.fromEntries(kinds.map((k, i) => [k, `var(--obj-${i + 1})`]));
@@ -848,7 +848,7 @@ function renderLevels(game) {
   const won = store.get("won", {});
   const tile = (l) => l.tiers ? `
     <div class="level tiered">
-      <span class="level-num">${l.id}</span>
+      <span class="level-num">${icon(l.icon)}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
         <span class="tiers${l.tiers.length === 2 ? " two" : ""}">${l.tiers.map((t, i) => `
           <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
@@ -857,7 +857,7 @@ function renderLevels(game) {
       </span>
     </div>` : `
     <button class="level ${won[wonKey(game, l.id)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
-      <span class="level-num">${l.id}</span>
+      <span class="level-num">${icon(l.icon)}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
       <span class="level-star">${icon("star")}</span>
     </button>`;
