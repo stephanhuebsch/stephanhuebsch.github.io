@@ -831,6 +831,25 @@ html .sheet button { touch-action: pan-y; }
 .design-name svg { display: none; font-size: 1.1rem; stroke-width: 2.6; }
 .design[aria-checked="true"] .design-name svg { display: block; }
 
+/* ---------- Rückfrage (ask) ---------- */
+.ask { width: min(400px, calc(100% - 2 * var(--pad))); padding: 26px 20px 20px; text-align: center; }
+.ask p { margin: 0 4px 22px; font-size: 1.25rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.ask-actions { display: flex; gap: 10px; }
+.ask-actions button {
+  flex: 1;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 1.1rem;
+  font-weight: 550;
+  transition: transform .15s ease;
+}
+.ask-actions button:active { transform: scale(.97); }
+.ask-actions button[hidden] { display: none; }
+.ask-actions .danger { background: var(--danger); color: var(--bg); box-shadow: none; }
+
 /* ---------- Konfetti ---------- */
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 

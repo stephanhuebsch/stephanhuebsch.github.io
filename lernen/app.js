@@ -631,10 +631,33 @@ if (!DESIGNS.some((d) => d.id === currentDesign())) applyDesign("bonbon");
 
 /* ---------- Einstellungen (Dialog hinter dem Zahnrad) ---------- */
 
+/* ---------- Rückfrage (eigener Dialog statt alert/confirm, sieht aus wie die App) ----------
+   ask(text) zeigt nur „OK“; mit cancel zusätzlich einen Abbrechen-Knopf. Liefert ein Promise:
+   true nur für den OK-Knopf (Abbrechen, Tipp daneben und Escape ergeben false). */
+const askBox = $("#askDialog");
+function ask(text, { ok = "OK", cancel = null, danger = false } = {}) {
+  return new Promise((resolve) => {
+    $("#askText").textContent = text;
+    const no = askBox.querySelector('[data-answer="no"]'), yes = askBox.querySelector('[data-answer="yes"]');
+    no.hidden = !cancel;
+    no.textContent = cancel || "";
+    yes.textContent = ok;
+    yes.classList.toggle("danger", danger);
+    askBox.returnValue = "";
+    askBox.addEventListener("close", () => resolve(askBox.returnValue === "yes"), { once: true });
+    askBox.showModal();
+  });
+}
+askBox.addEventListener("click", (e) => {
+  if (e.target === askBox) return askBox.close("no"); // Tipp neben das Fenster
+  const b = e.target.closest("[data-answer]");
+  if (b) askBox.close(b.dataset.answer);
+});
+
 // Alle Sterne aller Kategorien löschen (mit Rückfrage); offene Levelliste neu zeichnen
-function resetAllStars() {
-  if (!Object.keys(store.get("won", {})).length) return alert("Es gibt noch keine Sterne.");
-  if (!confirm("Alle Sterne in allen Kategorien löschen?")) return;
+async function resetAllStars() {
+  if (!Object.keys(store.get("won", {})).length) return ask("Es gibt noch keine Sterne.");
+  if (!await ask("Alle Sterne in allen Kategorien löschen?", { ok: "Löschen", cancel: "Abbrechen", danger: true })) return;
   store.set("won", {});
   if (!document.documentElement.classList.contains("fixed")) route(); // nur die Levelliste zeigt Sterne
 }
@@ -772,8 +795,8 @@ function renderLevels(game) {
 }
 
 // Sterne einer Kategorie löschen (mit Rückfrage, damit Kinder das nicht aus Versehen tun)
-function resetStars(game) {
-  if (!confirm(`Alle Sterne bei „${GAMES[game].title}“ zurücksetzen?`)) return;
+async function resetStars(game) {
+  if (!await ask(`Alle Sterne bei „${GAMES[game].title}“ zurücksetzen?`, { ok: "Zurücksetzen", cancel: "Abbrechen", danger: true })) return;
   const won = store.get("won", {});
   for (const k of Object.keys(won)) if (k.startsWith(`${game}/`)) delete won[k];
   store.set("won", won);
@@ -983,8 +1006,8 @@ document.addEventListener("pointerup", (e) => {
   if (!t.btn.isConnected || getComputedStyle(t.btn).pointerEvents === "none") return;
   swallowClicksUntil = performance.now() + 600;
   t.btn.click();
-  // Nach dem Klick neu stempeln: alert()/confirm() blockieren, bis man sie wegtippt – sonst ist
-  // die Frist danach abgelaufen, der echte Klick kommt durch und die Meldung erscheint doppelt.
+  // Nach dem Klick neu stempeln: Blockiert der Klick (z. B. ein alert()), wäre die Frist danach
+  // abgelaufen, der echte Klick käme durch und die Aktion liefe doppelt.
   swallowClicksUntil = performance.now() + 600;
 });
 document.addEventListener("pointercancel", () => { tap = null; });
