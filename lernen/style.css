@@ -453,18 +453,24 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 
 /* Levelauswahl */
 .levels {
+  --unit: 104px; /* Rasterhöhe: jede Kachel ist 1, 2, … Einheiten hoch (layoutLevels in app.js) */
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: var(--unit);
   gap: 14px;
 }
+.levels > .level { grid-row-end: span var(--span, 1); }
+/* Zum Messen: natürliche Höhe jeder Kachel in ihrer endgültigen Breite */
+.levels.measuring { grid-auto-rows: auto; grid-template-rows: none; grid-auto-flow: row; align-items: start; }
+.levels.measuring > .level { grid-row-end: auto; }
 /* Abschnitte der Levelliste (Zahlen, Rechnen, Spiele …): wie die Überschriften in den Einstellungen */
 .level-section { margin: 28px 4px 10px; font-size: 1.05rem; font-weight: 550; color: var(--muted); }
 .level-section:first-child { margin-top: 0; }
-/* Breit: zwei Spalten als Masonry (CSS-Spalten) – jede Kachel behält ihre eigene Höhe, statt sich
-   an eine höhere daneben (z. B. mit Schwierigkeitsstufen) anzugleichen. Reihenfolge spaltenweise. */
+/* Breit: zwei Spalten als Masonry – spaltenweise gefüllt, die linke Spalte hat --rows Einheiten
+   (so gewählt, dass sie die längere ist); jede Kachel behält ihre eigene Höhe in Einheiten. */
 @media (min-width: 560px) {
-  .levels { display: block; columns: 2; column-gap: 14px; margin-bottom: -14px; }
-  .levels > .level { width: 100%; margin-bottom: 14px; break-inside: avoid; }
+  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), var(--unit)); grid-auto-flow: column; }
+  .levels.measuring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .reset-stars {
   display: flex;
@@ -483,7 +489,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 92px;
   padding: 14px 18px;
   text-align: left;
   border-radius: var(--radius-sm);

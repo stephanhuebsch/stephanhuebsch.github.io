@@ -872,6 +872,7 @@ function renderLevels(game) {
     <div class="levels">${g.levels.map(tile).join("")}</div>`).join("")}
     ${Object.keys(won).some((k) => k.startsWith(`${game}/`))
       ? `<button class="reset-stars" type="button" data-reset="${game}">${icon("rotate-ccw")}Sterne zurücksetzen</button>` : ""}`);
+  layoutLevels();
 }
 
 // Sterne einer Kategorie löschen (mit Rückfrage, damit Kinder das nicht aus Versehen tun)
@@ -969,6 +970,27 @@ function layoutMemory() {
   grid.style.setProperty("--rows", Math.ceil(n / best.cols));
 }
 window.addEventListener("resize", layoutMemory);
+
+// Levelliste im Raster: jede Kachel bekommt so viele Einheiten (--unit) Höhe, wie sie braucht.
+// Breit zwei Spalten, spaltenweise gefüllt; die linke bekommt die Kacheln bis einschließlich der,
+// mit der sie mindestens die Hälfte erreicht – so ist links die längere Spalte.
+const wideLevels = matchMedia("(min-width: 560px)");
+function layoutLevels() {
+  for (const list of document.querySelectorAll(".levels")) {
+    const tiles = [...list.children];
+    list.classList.add("measuring");
+    const cs = getComputedStyle(list), unit = parseFloat(cs.getPropertyValue("--unit")), gap = parseFloat(cs.rowGap);
+    const spans = tiles.map((t) => Math.max(1, Math.ceil((t.offsetHeight + gap) / (unit + gap) - 0.01)));
+    list.classList.remove("measuring");
+    tiles.forEach((t, i) => t.style.setProperty("--span", spans[i]));
+    const total = spans.reduce((a, b) => a + b, 0);
+    let left = 0;
+    for (const n of spans) { if (left * 2 >= total) break; left += n; }
+    list.style.setProperty("--rows", wideLevels.matches ? left : total);
+  }
+}
+window.addEventListener("resize", layoutLevels);
+document.fonts?.ready.then(layoutLevels); // Jost lädt nach: Höhen ändern sich
 
 function flip(btn) {
   const s = session, i = +btn.dataset.c, c = s.cards[i];
