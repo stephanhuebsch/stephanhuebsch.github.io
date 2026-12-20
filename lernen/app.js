@@ -971,7 +971,20 @@ document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.prev
 /* ---------- Start ---------- */
 
 if (!location.hash) history.replaceState(null, "", "#/");
-route();
+// iOS, installierte App (black-translucent): direkt nach dem Start ist der Viewport um die
+// Statusleiste zu kurz – unten bleibt z. B. hinter dem Einstellungsdialog ein heller Streifen.
+// Erst wenn die Seite einmal scrollbar war (Levelliste), stimmt er. Deshalb beim Start kurz
+// scrollbar machen und einen Pixel scrollen, dann erst die eigentliche Seite zeigen.
+if (navigator.standalone) {
+  const root = document.documentElement;
+  root.style.minHeight = "calc(100dvh + 2px)";
+  window.scrollTo(0, 1);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    root.style.minHeight = "";
+    route();
+  }));
+} else route();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
