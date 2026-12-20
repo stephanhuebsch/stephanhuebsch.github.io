@@ -570,7 +570,9 @@ function restyle(change) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   const done = () => requestAnimationFrame(() => root.classList.remove("theme-switching"));
-  if (document.startViewTransition && !reduceMotion.matches) {
+  // Nicht bei offenem Einstellungsdialog: Die View Transition zeigt während der Überblendung
+  // nur ein flaches Standbild, der Blur hinter dem Dialog fiele so lange weg. Dort sofort wechseln.
+  if (document.startViewTransition && !reduceMotion.matches && !document.getElementById("settingsDialog")?.open) {
     document.startViewTransition(change).finished.finally(done);
   } else {
     change();
