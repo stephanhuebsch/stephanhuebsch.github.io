@@ -539,7 +539,8 @@ const GAMES = {
 /* Schwierigkeitsstufen: Ein Level kann statt make eine Liste tiers: [{ label, make }] haben
    (label auch als Vorlesetext; optional html für die Beschriftung, z. B. mit Icon).
    Die Kachel zeigt dann je Stufe einen Knopf; Adresse #/spiel/level/stufe (Stufe ab 1).
-   Sterne gelten je Stufe (Schlüssel "spiel/level/stufe"). */
+   Gespeichert wird je Stufe (Schlüssel "spiel/level/stufe"); die Kachel zeigt den Stern, sobald
+   irgendeine Stufe geschafft ist. */
 const levelsOf = (game) => LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
 const wonKey = (game, id, tier) => (tier ? `${game}/${id}/${tier}` : `${game}/${id}`);
 
@@ -845,14 +846,15 @@ function renderLevels(game) {
   setBar({ title: GAMES[game].title, back: true });
   const won = store.get("won", {});
   const tile = (l) => l.tiers ? `
-    <div class="level tiered">
+    <div class="level tiered ${l.tiers.some((t, i) => won[wonKey(game, l.id, i + 1)]) ? "won" : ""}">
       <span class="level-num">${icon(l.icon)}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
         <span class="tiers${l.tiers.length === 2 ? " two" : ""}">${l.tiers.map((t, i) => `
-          <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
-            aria-label="${esc(l.name)} ${esc(t.label)}">${(t.html ?? esc(t.label)).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}${icon("star", 'class="tier-star"')}</button>`).join("")}
+          <button class="tier" type="button" data-go="#/${game}/${l.id}/${i + 1}"
+            aria-label="${esc(l.name)} ${esc(t.label)}">${(t.html ?? esc(t.label)).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}</button>`).join("")}
         </span>
       </span>
+      <span class="level-star">${icon("star")}</span>
     </div>` : `
     <button class="level ${won[wonKey(game, l.id)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
       <span class="level-num">${icon(l.icon)}</span>

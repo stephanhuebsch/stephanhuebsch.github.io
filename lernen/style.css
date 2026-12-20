@@ -524,7 +524,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level:not(.won) .level-star { display: none; } /* kein Platz reservieren → Text bricht nicht unnötig um */
 .level-star svg { fill: currentColor; }
 /* Level mit Schwierigkeitsstufen: Kachel selbst ist kein Knopf, die Stufen darin (2 × 2) schon */
-.level.tiered { align-items: flex-start; }
+.level.tiered { position: relative; align-items: flex-start; }
+/* Stern oben rechts über der Kachel, damit die Stufen-Knöpfe gewonnen wie ungewonnen gleich breit sind */
+.level.tiered .level-star { position: absolute; top: 16px; right: 18px; }
 .level.tiered:active { transform: none; box-shadow: var(--shadow); }
 .tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .level.tiered .level-text { min-width: 0; }
@@ -547,8 +549,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 .tier:active { transform: scale(.96); }
 .tier-arrow { font-size: .9em; }
-.tier-star { font-size: 1.05rem; color: var(--star); fill: currentColor; }
-.tier:not(.won) .tier-star { display: none; }
 .tier-icon { font-size: 1.25em; stroke-width: 2.2; }
 
 /* ---------- Spiel ---------- */
