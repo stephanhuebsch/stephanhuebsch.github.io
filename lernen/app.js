@@ -774,7 +774,8 @@ let pieces = [], confettiRAF = 0;
 function confetti(originEl) {
   if (reduceMotion.matches) return;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  // tatsächliche Größe der Leinwand (kann in der iOS-App höher sein als innerHeight, s. CSS)
+  canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const colors = getComputedStyle(document.documentElement).getPropertyValue("--confetti").split(",").map((s) => s.trim()).filter(Boolean);
   const r = originEl ? originEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
@@ -790,8 +791,8 @@ function confetti(originEl) {
   if (!confettiRAF) confettiRAF = requestAnimationFrame(tick);
 }
 function tick() {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  pieces = pieces.filter((p) => p.life < 150 && p.y < innerHeight + 30);
+  ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  pieces = pieces.filter((p) => p.life < 150 && p.y < canvas.clientHeight + 30);
   for (const p of pieces) {
     p.life++;
     p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.16;
@@ -805,7 +806,7 @@ function tick() {
   }
   ctx.globalAlpha = 1;
   confettiRAF = pieces.length ? requestAnimationFrame(tick) : 0;
-  if (!pieces.length) ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!pieces.length) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 }
 
 /* ---------- Bildschirme ---------- */
