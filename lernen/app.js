@@ -97,13 +97,11 @@ function letterOptions(answer, count, pool = LETTERS) {
 }
 const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
 // Groß und klein sehen im Wesentlichen gleich aus (nur die Größe unterscheidet sich): beim
-// Zuordnen von groß und klein zu leicht, darum dort nur mit einem Zehntel des Gewichts
+// Zuordnen von groß und klein zu leicht, darum dort (Level 5, Memory) nur ein Zehntel des Gewichts
 const SAME_SHAPE = new Set(["C", "O", "S", "U", "V", "W", "X", "Z", "Ö", "Ü"]);
-function pickCasePair() {
-  const weight = (l) => (SAME_SHAPE.has(l) ? 0.1 : 1);
-  let r = Math.random() * LETTERS.reduce((sum, l) => sum + weight(l), 0);
-  return LETTERS.find((l) => (r -= weight(l)) < 0) ?? LETTERS[LETTERS.length - 1];
-}
+// Buchstaben gewichtet gemischt (Efraimidis–Spirakis): vorne landen seltener die gleichförmigen
+const caseShuffle = () => LETTERS.map((l) => ({ l, k: Math.random() ** (SAME_SHAPE.has(l) ? 10 : 1) }))
+  .sort((a, b) => b.k - a.k).map((x) => x.l);
 // Großes I und kleines l sind in Jost zwei gleiche Striche: nie zusammen anzeigen
 const confusable = (shown) => shown.includes("I") && shown.includes("l");
 
@@ -230,7 +228,7 @@ const memoryPairs = {
   },
   buchstaben: (n) => {
     // Großes I und kleines l nie gemeinsam (in Jost zwei gleiche Striche)
-    let pool = shuffle(LETTERS);
+    let pool = caseShuffle();
     if (pool.slice(0, n).includes("I") && pool.slice(0, n).includes("L")) pool = pool.filter((l) => l !== "L");
     return pool.slice(0, n).map((l) => ({
       a: { html: memText(l), label: `großes ${l}` },
@@ -356,7 +354,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         let L, lower, opts;
         do {
-          L = pickCasePair(); lower = Math.random() < .5; opts = letterOptions(L, 4);
+          L = caseShuffle()[0]; lower = Math.random() < .5; opts = letterOptions(L, 4);
         } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
           prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
