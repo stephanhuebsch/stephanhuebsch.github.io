@@ -614,37 +614,9 @@ function resetAllStars() {
 }
 
 // Version: das ?v= dieses Scripts, also die tatsächlich geladene Fassung (zum Prüfen von Updates)
-const APP_VERSION = new URL(document.currentScript.src).searchParams.get("v") || "–";
-
-// iOS, installierte App (black-translucent): nach einem frischen Start ist der Viewport um die
-// Statusleiste zu kurz – das Layout endet über dem unteren Rand, hinter dem Einstellungsdialog
-// bleibt ein heller Streifen. Erst nachdem die Seite einmal scrollbar war (Levelliste), stimmt
-// er. Daher: ist innerHeight kürzer als der Bildschirm, die Seite für zwei Bilder scrollbar
-// machen und einen Pixel scrollen.
-const screenHeight = () => (matchMedia("(orientation: portrait)").matches ? Math.max : Math.min)(screen.width, screen.height);
-const viewportShort = () => navigator.standalone === true && innerHeight < screenHeight() - 1;
-let settling = null;
-function settleViewport() {
-  if (!viewportShort()) return Promise.resolve();
-  return settling ??= new Promise((done) => {
-    const root = document.documentElement, fixed = root.classList.contains("fixed");
-    root.classList.remove("fixed");
-    root.style.minHeight = "calc(100% + 2px)";
-    window.scrollTo(0, 1);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      window.scrollTo(0, 0);
-      root.style.minHeight = "";
-      root.classList.toggle("fixed", fixed);
-      settling = null;
-      done();
-    }));
-  });
-}
-window.addEventListener("load", () => setTimeout(settleViewport, 300));
+$("#appVersion").textContent = new URL(document.currentScript.src).searchParams.get("v") || "–";
 const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad-Icon im Sprite
 function syncSettings() {
-  // Messwerte nur in der iOS-App: sichtbare Höhe / Bildschirmhöhe (gleich = Viewport stimmt)
-  $("#appVersion").textContent = APP_VERSION + (navigator.standalone === true ? ` · ${innerHeight} / ${screenHeight()}` : "");
   const mode = savedMode();
   for (const b of settings.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === mode);
   const n = questionsPerLevel();
@@ -659,7 +631,7 @@ $("#designs").innerHTML = DESIGNS.map((d) => `
     <span class="design-tiles">${[1, 2, 3, 4].map((i) => `<i style="background:var(--tile-${i});color:var(--obj-${i})"></i>`).join("")}</span>
     <span class="design-name">${icon("check")}${esc(d.name)}</span>
   </button>`).join("");
-$("#settingsBtn").addEventListener("click", () => settleViewport().then(() => { syncSettings(); settings.showModal(); settings.scrollTop = 0; }));
+$("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); settings.scrollTop = 0; });
 settings.addEventListener("click", (e) => {
   if (e.target === settings) return settings.close(); // Tipp neben das Fenster
   const b = e.target.closest("button");
