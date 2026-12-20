@@ -434,6 +434,8 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .card:active { transform: translateY(2px) scale(.985); box-shadow: var(--shadow-press); }
 .card-glyphs { display: flex; align-items: center; min-height: 1em; gap: .04em; /* min-height: Formen-Zeile so hoch wie Ziffern/Buchstaben */ font-size: clamp(2.6rem, min(15vw, 8.5svh), 5.5rem); font-weight: var(--glyph-weight); line-height: 1; }
 .card-glyphs svg { width: .78em; height: .78em; margin: 0 .05em; }
+/* Umrisse so dick wie die senkrechten Striche von „123“/„AbC“ (nachgemessen: je ~13px bei 2x) */
+.card-glyphs .shape.outline { stroke-width: 3.2; }
 .card-glyphs span:nth-child(1) { color: var(--obj-1); }
 .card-glyphs span:nth-child(2) { color: var(--obj-2); }
 .card-glyphs span:nth-child(3) { color: var(--obj-3); }

@@ -826,7 +826,7 @@ function renderHome() {
       ${Object.entries(GAMES).map(([id, g]) => `
         <button class="card" type="button" data-go="#/${id}">
           <span class="card-glyphs">${g.glyphs ? g.glyphs.map((c) => `<span>${c}</span>`).join("")
-            : g.shapes.map((f, i) => shapeSVG(f, `var(--obj-${i + 1})`)).join("")}</span>
+            : g.shapes.map((f, i) => shapeSVG(f, `var(--obj-${i + 1})`, "", "outline")).join("")}</span>
           <span class="card-label">${g.title}</span>
         </button>`).join("")}
     </div>`);
