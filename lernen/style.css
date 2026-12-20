@@ -63,14 +63,13 @@
 }
 
 /* ---------- Designs ----------
-   Jedes Design setzt Farben (und Rundung) für hell und dunkel. Die Selektoren treffen
+   Jedes Design setzt Farben für hell und dunkel; die Rundung ist überall gleich (:root). Die Selektoren treffen
    <html data-design> und zugleich die Vorschaukarten im Einstellungsdialog, die dasselbe
    Attribut tragen. Dunkel: Grund immer #000, Kacheln sind abgedunkelte, Figuren aufgehellte
    Varianten der hellen Farben. Neues Design: hier eintragen und in DESIGNS (app.js). */
 
 /* Bonbon (Standard): Pastell auf Creme */
 :root, [data-design="bonbon"] {
-  --radius: 30px;  --radius-sm: 26px;
   --bg: #fffaf3;  --surface: #ffffff;  --ink: #4b4453;
   --muted: #8d8596;  --btn: #ffffff;
   --tile-1: #ffd9e0;  --tile-2: #d6e9ff;  --tile-3: #d9f2dd;
@@ -89,7 +88,6 @@
 
 /* Salbei: Grün und Hafer */
 [data-design="salbei"] {
-  --radius: 26px;  --radius-sm: 22px;
   --bg: #f6f7f2;  --surface: #ffffff;  --ink: #3b4a40;
   --muted: #86938a;  --btn: #ffffff;
   --tile-1: #dfe9da;  --tile-2: #ece6d6;  --tile-3: #dae6e7;
@@ -108,7 +106,6 @@
 
 /* Meer: Blau und Sand */
 [data-design="meer"] {
-  --radius: 32px;  --radius-sm: 28px;
   --bg: #f3f8fa;  --surface: #ffffff;  --ink: #2f4250;
   --muted: #81939f;  --btn: #ffffff;
   --tile-1: #d5e9f2;  --tile-2: #d8eee7;  --tile-3: #f2e9d7;
@@ -127,7 +124,6 @@
 
 /* Erde: Ton und Ocker */
 [data-design="erde"] {
-  --radius: 22px;  --radius-sm: 18px;
   --bg: #faf5ef;  --surface: #fffdfa;  --ink: #4a3c33;
   --muted: #9a8b7f;  --btn: #fffdfa;
   --tile-1: #f1dccd;  --tile-2: #ebe2cc;  --tile-3: #dfe5d2;
@@ -146,7 +142,6 @@
 
 /* Lavendel: Flieder und Rosé */
 [data-design="lavendel"] {
-  --radius: 30px;  --radius-sm: 26px;
   --bg: #f8f6fb;  --surface: #ffffff;  --ink: #45405a;
   --muted: #918aa3;  --btn: #ffffff;
   --tile-1: #e6dff5;  --tile-2: #f4dfe9;  --tile-3: #dce4f5;
@@ -165,7 +160,6 @@
 
 /* Wald: Moos und Rinde */
 [data-design="wald"] {
-  --radius: 20px;  --radius-sm: 16px;
   --bg: #f3f5ee;  --surface: #ffffff;  --ink: #33402e;
   --muted: #848c7c;  --btn: #ffffff;
   --tile-1: #d9e3cd;  --tile-2: #e8dfca;  --tile-3: #d1e0db;
@@ -184,7 +178,6 @@
 
 /* Papier: Ruhig, mit feinen Linien */
 [data-design="papier"] {
-  --radius: 16px;  --radius-sm: 14px;
   --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
   --bg: #f7f7f4;  --surface: #ffffff;  --ink: #2a2a2a;
   --muted: #8a8a85;  --btn: #ffffff;
@@ -205,7 +198,6 @@
 
 /* Herbst: Rost, Senf und Oliv */
 [data-design="herbst"] {
-  --radius: 24px;  --radius-sm: 20px;
   --bg: #fbf6ee;  --surface: #fffdf9;  --ink: #483a32;
   --muted: #9c8c80;  --btn: #fffdf9;
   --tile-1: #f3dccb;  --tile-2: #f0e5c3;  --tile-3: #e2e2ca;
@@ -224,7 +216,6 @@
 
 /* Fjord: Kühles Grau-Blau, flach */
 [data-design="fjord"] {
-  --radius: 18px;  --radius-sm: 16px;
   --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
   --bg: #f1f4f6;  --surface: #ffffff;  --ink: #2d3640;
   --muted: #86909b;  --btn: #ffffff;
@@ -245,7 +236,6 @@
 
 /* Pfirsich: Apricot und Creme */
 [data-design="pfirsich"] {
-  --radius: 34px;  --radius-sm: 30px;
   --bg: #fff7f1;  --surface: #ffffff;  --ink: #4d3f3c;
   --muted: #a08f8a;  --btn: #ffffff;
   --tile-1: #ffdfd0;  --tile-2: #ffeccb;  --tile-3: #f8dde3;
