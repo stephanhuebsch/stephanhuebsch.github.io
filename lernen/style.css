@@ -525,6 +525,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   transition: transform .15s ease;
 }
 .tier:active { transform: scale(.96); }
+.tier-arrow { font-size: 1.35em; line-height: 0; margin: 0 -.05em; } /* Pfeile sind in Jost sehr klein */
 .tier svg { font-size: 1.05rem; color: var(--star); fill: currentColor; }
 .tier:not(.won) svg { display: none; }
 

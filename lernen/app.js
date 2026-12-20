@@ -97,7 +97,7 @@ function letterOptions(answer, count, pool = LETTERS) {
 }
 const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
 // Groß und klein sehen im Wesentlichen gleich aus (nur die Größe unterscheidet sich): beim
-// Zuordnen von groß und klein zu leicht, darum dort (Level 5, Memory) nur ein Zehntel des Gewichts
+// Zuordnen von groß und klein zu leicht, darum dort („A → a“, „a → A“, Memory) nur ein Zehntel des Gewichts
 const SAME_SHAPE = new Set(["C", "O", "S", "U", "V", "W", "X", "Z", "Ö", "Ü"]);
 // Buchstaben gewichtet gemischt (Efraimidis–Spirakis): vorne landen seltener die gleichförmigen
 const caseShuffle = () => LETTERS.map((l) => ({ l, k: Math.random() ** (SAME_SHAPE.has(l) ? 10 : 1) }))
@@ -245,6 +245,27 @@ const memoryPairs = {
 };
 const memoryLevel = (game, desc) => ({ name: "Memory", desc, memory: memoryPairs[game] });
 
+// Gleichen Buchstaben finden, alles groß bzw. alles klein
+function sameCase(lower) {
+  return (used) => unique(used, () => {
+    const l = caseOf(pick(LETTERS), lower);
+    return { key: l, text: `Finde das ${l}`,
+      prompt: glyph(l), options: textOpts(letterOptions(l, 3).map((x) => caseOf(x, lower))), answer: l, cols: 3 };
+  });
+}
+// Zum gezeigten Buchstaben den anderen finden: lower = gezeigt groß, gesucht klein (und umgekehrt)
+function otherCase(lower) {
+  return (used) => unique(used, () => {
+    let L, opts;
+    do {
+      L = caseShuffle()[0]; opts = letterOptions(L, 4);
+    } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
+    return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
+      prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
+      options: opts.map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
+  });
+}
+
 const LEVELS = {
   zahlen: [
     {
@@ -326,20 +347,13 @@ const LEVELS = {
       }),
     },
     {
-      name: "Großbuchstaben", desc: "Den gleichen Buchstaben finden",
-      make: (used) => unique(used, () => {
-        const l = pick(LETTERS);
-        return { key: l, text: `Finde das ${l}`,
-          prompt: glyph(l), options: textOpts(letterOptions(l, 3)), answer: l, cols: 3 };
-      }),
-    },
-    {
-      name: "Kleinbuchstaben", desc: "Den gleichen Buchstaben finden",
-      make: (used) => unique(used, () => {
-        const l = pick(LETTERS).toLowerCase();
-        return { key: l, text: `Finde das ${l}`,
-          prompt: glyph(l), options: textOpts(letterOptions(l, 3).map((x) => x.toLowerCase())), answer: l, cols: 3 };
-      }),
+      name: "Paare finden", desc: "Den passenden Buchstaben finden",
+      tiers: [
+        { label: "A ↔ A", make: sameCase(false) },
+        { label: "a ↔ a", make: sameCase(true) },
+        { label: "A → a", make: otherCase(true) },
+        { label: "a → A", make: otherCase(false) },
+      ],
     },
     {
       name: "Groß und klein", desc: "Gemischt – groß oder klein zählt",
@@ -352,18 +366,6 @@ const LEVELS = {
         return { key: L, text: `Finde das ${shown}`,
           prompt: glyph(shown), answer: L, cols: 3,
           options: opts.map((v) => ({ html: esc(v), value: v.toUpperCase() })) };
-      }),
-    },
-    {
-      name: "Paare: groß und klein", desc: "Den passenden großen oder kleinen Buchstaben finden",
-      make: (used) => unique(used, () => {
-        let L, lower, opts;
-        do {
-          L = caseShuffle()[0]; lower = Math.random() < .5; opts = letterOptions(L, 4);
-        } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
-        return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
-          prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
-          options: opts.map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
       }),
     },
     {
@@ -549,6 +551,19 @@ if (store.get("schema", 1) < 2) {
   }
   store.set("won", next);
   store.set("schema", 2);
+}
+// Einmalig: Buchstaben 2, 3, 5 wurden Stufen von „Paare finden“ (Level 2); die alte 5 hatte beide
+// Richtungen gemischt, ihr Stern gilt für beide Richtungsstufen.
+if (store.get("schema", 1) < 3) {
+  const map = { 1: ["1"], 2: ["2/1"], 3: ["2/2"], 5: ["2/3", "2/4"], 4: ["3"], 6: ["4"], 7: ["5"], 8: ["6"], 9: ["7"], 10: ["8"], 11: ["9"] };
+  const won = store.get("won", {}), next = {};
+  for (const k of Object.keys(won)) {
+    const [game, id, tier] = k.split("/");
+    if (game === "buchstaben" && !tier && map[id]) for (const n of map[id]) next[`buchstaben/${n}`] = won[k];
+    else next[k] = won[k];
+  }
+  store.set("won", next);
+  store.set("schema", 3);
 }
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
@@ -818,7 +833,7 @@ function renderLevels(game) {
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
         <span class="tiers">${l.tiers.map((t, i) => `
           <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
-            aria-label="${esc(l.name)} ${esc(t.label)}">${esc(t.label)}${icon("star")}</button>`).join("")}
+            aria-label="${esc(l.name)} ${esc(t.label)}">${esc(t.label).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}${icon("star")}</button>`).join("")}
         </span>
       </span>
     </div>` : `
