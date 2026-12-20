@@ -370,19 +370,6 @@ const LEVELS = {
       ],
     },
     {
-      name: "Groß und klein", icon: "a-large-small", desc: "Groß oder klein",
-      make: (used) => unique(used, () => {
-        let L, shown, opts;
-        do {
-          L = pick(LETTERS); shown = caseOf(L, Math.random() < .5);
-          opts = letterOptions(L, 3).map((x) => caseOf(x, Math.random() < .5));
-        } while (confusable([shown, ...opts]));
-        return { key: L, text: `Finde das ${shown}`,
-          prompt: glyph(shown), answer: L, cols: 3,
-          options: opts.map((v) => ({ html: esc(v), value: v.toUpperCase() })) };
-      }),
-    },
-    {
       name: "Ähnliche Buchstaben", icon: "eye", desc: "b, d, p, q …",
       make: (used) => unique(used, () => {
         const set = pick(LOOKALIKES), l = pick(set);
@@ -584,6 +571,8 @@ migrateStars(4, {
   buchstaben: { 8: "5", 5: "6", 6: "7", 7: "8" },
   formen: { 10: "8", 8: "9", 9: "10" },
 });
+// 5: Buchstaben 3 „Groß und klein“ gestrichen (zufällige Mischung aus „Paare finden“); die übrigen rücken auf
+migrateStars(5, { buchstaben: { 3: [], 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
