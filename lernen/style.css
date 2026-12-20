@@ -461,16 +461,18 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 .levels > .level { grid-row-end: span var(--span, 1); }
 /* Zum Messen: natürliche Höhe jeder Kachel in ihrer endgültigen Breite */
-.levels.measuring { grid-auto-rows: auto; grid-template-rows: none; grid-auto-flow: row; align-items: start; }
+.levels.measuring { grid-auto-rows: auto; align-items: start; }
 .levels.measuring > .level { grid-row-end: auto; }
 /* Abschnitte der Levelliste (Zahlen, Rechnen, Spiele …): wie die Überschriften in den Einstellungen */
 .level-section { margin: 28px 4px 10px; font-size: 1.05rem; font-weight: 550; color: var(--muted); }
 .level-section:first-child { margin-top: 0; }
-/* Breit: zwei Spalten als Masonry – spaltenweise gefüllt, die linke Spalte hat --rows Einheiten
-   (so gewählt, dass sie die längere ist); jede Kachel behält ihre eigene Höhe in Einheiten. */
+/* Breit: zwei Spalten als Masonry – jede Kachel steht in der Spalte --col (layoutLevels), darin
+   der Reihe nach untereinander; jede behält ihre eigene Höhe in Einheiten. */
 @media (min-width: 700px) {
-  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), var(--unit)); grid-auto-flow: column; }
-  .levels.measuring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* dense: rechte Spalte beginnt oben (normal liefe die Platzierung nie zurück nach oben) */
+  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
+  .levels > .level { grid-column: var(--col, auto); }
+  .levels.measuring > .level { grid-column: auto; }
 }
 .reset-stars {
   display: flex;

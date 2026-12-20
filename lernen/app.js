@@ -972,9 +972,7 @@ function layoutMemory() {
 window.addEventListener("resize", layoutMemory);
 
 // Levelliste im Raster: jede Kachel bekommt so viele Einheiten (--unit) Höhe, wie sie braucht.
-// Breit zwei Spalten, spaltenweise gefüllt; die linke bekommt die Kacheln bis einschließlich der,
-// mit der sie mindestens die Hälfte erreicht – so ist links die längere Spalte.
-const wideLevels = matchMedia("(min-width: 700px)");
+// Breit zwei Spalten, spaltenweise gefüllt, so ausgeglichen wie möglich (links bei Gleichstand länger).
 function layoutLevels() {
   for (const list of document.querySelectorAll(".levels")) {
     const tiles = [...list.children];
@@ -984,9 +982,16 @@ function layoutLevels() {
     list.classList.remove("measuring");
     tiles.forEach((t, i) => t.style.setProperty("--span", spans[i]));
     const total = spans.reduce((a, b) => a + b, 0);
-    let left = 0;
-    for (const n of spans) { if (left * 2 >= total) break; left += n; }
-    list.style.setProperty("--rows", wideLevels.matches ? left : total);
+    // ausgeglichenste Teilung (Reihenfolge bleibt); bei Gleichstand die mit der längeren linken Spalte
+    let left = total, sum = 0;
+    for (const n of spans) {
+      sum += n;
+      const d = Math.abs(2 * sum - total), best = Math.abs(2 * left - total);
+      if (d < best || (d === best && sum > left)) left = sum;
+    }
+    // Kacheln bis zur Teilung in Spalte 1, die übrigen in Spalte 2 (CSS nutzt --col nur breit)
+    let acc = 0;
+    tiles.forEach((t, i) => { t.style.setProperty("--col", acc < left ? 1 : 2); acc += spans[i]; });
   }
 }
 window.addEventListener("resize", layoutLevels);
