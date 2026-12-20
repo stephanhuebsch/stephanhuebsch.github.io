@@ -626,6 +626,8 @@ function resetAllStars() {
   if (!document.documentElement.classList.contains("fixed")) route(); // nur die Levelliste zeigt Sterne
 }
 
+// Version: das ?v= dieses Scripts, also die tatsächlich geladene Fassung (zum Prüfen von Updates)
+$("#appVersion").textContent = new URL(document.currentScript.src).searchParams.get("v") || "–";
 const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad-Icon im Sprite
 function syncSettings() {
   const mode = savedMode();

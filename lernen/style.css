@@ -776,6 +776,7 @@ html .sheet button { touch-action: pan-y; }
 .seg button[aria-checked="true"] { background: var(--tile-2); color: var(--ink); }
 
 .set .reset-all { margin: 0; padding-left: 4px; }
+.set .version { margin: 0; padding-left: 4px; font-size: 1.05rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .stepper output { min-width: 2ch; text-align: center; font-size: 2.6rem; font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
 .stepper .icon-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
