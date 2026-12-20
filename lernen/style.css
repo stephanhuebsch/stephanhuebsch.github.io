@@ -453,7 +453,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 
 /* Levelauswahl */
 .levels {
-  --unit: 104px; /* Rasterhöhe: jede Kachel ist 1, 2, … Einheiten hoch (layoutLevels in app.js) */
+  --unit: 94px; /* Rasterhöhe: jede Kachel ist 1, 2, … Einheiten hoch (layoutLevels in app.js) */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: var(--unit);
@@ -525,6 +525,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level.tiered:active { transform: none; box-shadow: var(--shadow); }
 .tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .level.tiered .level-text { min-width: 0; }
+.tiers.two { grid-template-columns: minmax(0, 1fr); } /* nur zwei Stufen: breit untereinander */
 .tier {
   display: flex;
   align-items: center;

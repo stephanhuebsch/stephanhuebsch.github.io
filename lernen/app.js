@@ -850,7 +850,7 @@ function renderLevels(game) {
     <div class="level tiered">
       <span class="level-num">${l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
-        <span class="tiers">${l.tiers.map((t, i) => `
+        <span class="tiers${l.tiers.length === 2 ? " two" : ""}">${l.tiers.map((t, i) => `
           <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
             aria-label="${esc(l.name)} ${esc(t.label)}">${(t.html ?? esc(t.label)).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}${icon("star", 'class="tier-star"')}</button>`).join("")}
         </span>
