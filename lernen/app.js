@@ -438,7 +438,7 @@ const LEVELS = {
         shapeTier(["circle", "square", "triangle"], "Kreis, Quadrat, Dreieck"),
         shapeTier(["star", "heart", "diamond"], "Stern, Herz, Raute"),
         shapeTier(["pentagon", "hexagon", "octagon"], "Fünfeck, Sechseck, Achteck"),
-        { label: "Alle", make: sameShape(Object.keys(SHAPES), 4) },
+        { label: "alle", make: sameShape(Object.keys(SHAPES), 4) },
       ],
     },
     {
@@ -581,7 +581,7 @@ migrateStars(4, {
 migrateStars(5, { buchstaben: { 3: [], 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8" } });
 // 6: Formen 1 „Gleiche Form“ und 2 „Mehr Formen“ wurden Stufen eines Levels; die übrigen rücken auf
 migrateStars(6, { formen: { 1: "1/1", 2: "1/2", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "10" } });
-// 7: „Gleiche Form“ hat vier Stufen; die alte Stufe 2 (sechs Formen gemischt) entspricht am ehesten „Alle“
+// 7: „Gleiche Form“ hat vier Stufen; die alte Stufe 2 (sechs Formen gemischt) entspricht am ehesten „alle“
 migrateStars(7, { formen: { "1/2": "1/4" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
