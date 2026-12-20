@@ -423,9 +423,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   min-height: 0;
   max-height: 760px;
 }
-@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
-  .choices { grid-template-rows: none; grid-template-columns: repeat(3, 1fr); max-height: 420px; }
-}
 .card {
   position: relative;
   display: flex;
@@ -442,12 +439,24 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .card:nth-child(2) { background: var(--tile-2); }
 .card:nth-child(3) { background: var(--tile-3); }
 .card:active { transform: translateY(2px) scale(.985); box-shadow: var(--shadow-press); }
-.card-glyphs { display: flex; align-items: center; gap: .04em; font-size: clamp(2.6rem, min(15vw, 8.5svh), 5.5rem); font-weight: var(--glyph-weight); line-height: 1; }
+.card-glyphs { display: flex; align-items: center; min-height: 1em; gap: .04em; /* min-height: Formen-Zeile so hoch wie Ziffern/Buchstaben */ font-size: clamp(2.6rem, min(15vw, 8.5svh), 5.5rem); font-weight: var(--glyph-weight); line-height: 1; }
 .card-glyphs svg { width: .78em; height: .78em; margin: 0 .05em; }
 .card-glyphs span:nth-child(1) { color: var(--obj-1); }
 .card-glyphs span:nth-child(2) { color: var(--obj-2); }
 .card-glyphs span:nth-child(3) { color: var(--obj-3); }
 .card-label { font-size: clamp(1.2rem, min(5.5vw, 3.4svh), 2rem); font-weight: 550; }
+/* Breite Bildschirme (Desktop, Tablet quer): drei gleich große Karten nebeneinander.
+   minmax(0, 1fr) statt 1fr, sonst wird eine Spalte mit breiterem Inhalt (Formen) breiter.
+   Feste Seitenverhältnisse statt Bildschirmhöhe; Gruppe senkrecht mittig. Die Schrift richtet
+   sich nach der Kartenbreite (höchstens ~220px), damit „AbC“ nicht an den Rand stößt. */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  html.home .screen { justify-content: center; padding-bottom: calc(var(--bar-h) + var(--content-gap)); }
+  html.fixed.home .hello { margin: 0 0 clamp(20px, 4svh, 40px); }
+  .choices { flex: none; grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; }
+  .card { aspect-ratio: 5 / 6; padding: 12px; }
+  .card-glyphs { font-size: clamp(2.6rem, 6vw, 4.2rem); }
+  .card-label { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
+}
 
 /* Levelauswahl */
 .levels {
