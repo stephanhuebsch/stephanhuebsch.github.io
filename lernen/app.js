@@ -204,7 +204,7 @@ function countLevel(min, max, cols) {
   });
 }
 
-/* ---------- Memory (jeweils Level 11) ----------
+/* ---------- Memory (jeweils das letzte Level) ----------
    memory(n) liefert n Paare: [{ a: { html, label }, b: { html, label } }]. Immer MEMORY_PAIRS
    Paare (3 × 4 Karten), unabhängig von „Fragen pro Level“. */
 const MEMORY_PAIRS = 6;
@@ -247,7 +247,15 @@ const memoryLevel = (game, desc) => ({ name: "Memory", desc, memory: memoryPairs
 
 const LEVELS = {
   zahlen: [
-    { name: "Zählen bis 5", desc: "Dinge zählen, Zahl antippen", make: countLevel(1, 5, 3) },
+    {
+      name: "Zählen", desc: "Dinge zählen, Zahl antippen",
+      tiers: [
+        { label: "1–5", make: countLevel(1, 5, 3) },
+        { label: "1–9", make: countLevel(1, 9, 4) },
+        { label: "10–20", make: countLevel(10, 20, 3) },
+        { label: "1–20", make: countLevel(1, 20, 4) },
+      ],
+    },
     {
       name: "Würfelbilder", desc: "Augen auf dem Würfel 1–6",
       make: (used) => unique(used, () => {
@@ -256,7 +264,6 @@ const LEVELS = {
           prompt: card(dieHTML(n)), options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
       }),
     },
-    { name: "Zählen bis 9", desc: "Dinge zählen, Zahl antippen", make: countLevel(1, 9, 4) },
     {
       name: "Menge finden", desc: "Zahl sehen, passende Menge wählen",
       make: (used) => unique(used, () => {
@@ -288,8 +295,6 @@ const LEVELS = {
           options: textOpts(numberOptions(s + 2, 1, 10, 3)), answer: s + 2, cols: 3 };
       }),
     },
-    { name: "Zahlen 10–20", desc: "Viele Dinge zählen (in 5er-Reihen)", make: countLevel(10, 20, 3) },
-    { name: "Zahlen 1–20", desc: "Gemischt von klein bis groß", make: countLevel(1, 20, 4) },
     {
       name: "Plus bis 5", desc: "Zwei Gruppen zusammenzählen",
       make: (used) => unique(used, () => {
@@ -520,7 +525,11 @@ const GAMES = {
 };
 
 // Level eines Spiels mit ihrer Nummer (id, 1-basiert; auch Schlüssel für die Sterne)
+/* Schwierigkeitsstufen: Ein Level kann statt make eine Liste tiers: [{ label, make }] haben.
+   Die Kachel zeigt dann je Stufe einen Knopf; Adresse #/spiel/level/stufe (Stufe ab 1).
+   Sterne gelten je Stufe (Schlüssel "spiel/level/stufe"). */
 const levelsOf = (game) => LEVELS[game].map((l, i) => ({ ...l, id: i + 1 }));
+const wonKey = (game, id, tier) => (tier ? `${game}/${id}/${tier}` : `${game}/${id}`);
 
 /* ---------- Speicher ---------- */
 
@@ -528,6 +537,19 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("lernen." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
 };
+
+// Einmalig: Zahlen-Level 3, 7, 8 wurden Stufen von Level 1, die übrigen rückten auf.
+// Schon verdiente Sterne auf die neuen Schlüssel umschreiben.
+if (store.get("schema", 1) < 2) {
+  const map = { 1: "1/1", 3: "1/2", 7: "1/3", 8: "1/4", 2: "2", 4: "3", 5: "4", 6: "5", 9: "6", 10: "7", 11: "8" };
+  const won = store.get("won", {}), next = {};
+  for (const k of Object.keys(won)) {
+    const [game, id] = k.split("/");
+    next[game === "zahlen" && map[id] ? `zahlen/${map[id]}` : k] = won[k];
+  }
+  store.set("won", next);
+  store.set("schema", 2);
+}
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
@@ -790,8 +812,17 @@ function renderHome() {
 function renderLevels(game) {
   setBar({ title: GAMES[game].title, back: true });
   const won = store.get("won", {});
-  show(`<div class="levels">${levelsOf(game).map((l) => `
-    <button class="level ${won[`${game}/${l.id}`] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
+  show(`<div class="levels">${levelsOf(game).map((l) => l.tiers ? `
+    <div class="level tiered">
+      <span class="level-num">${l.id}</span>
+      <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span>
+        <span class="tiers">${l.tiers.map((t, i) => `
+          <button class="tier ${won[wonKey(game, l.id, i + 1)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}/${i + 1}"
+            aria-label="${esc(l.name)} ${esc(t.label)}">${esc(t.label)}${icon("star")}</button>`).join("")}
+        </span>
+      </span>
+    </div>` : `
+    <button class="level ${won[wonKey(game, l.id)] ? "won" : ""}" type="button" data-go="#/${game}/${l.id}">
       <span class="level-num">${l.id}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${esc(l.desc)}</span></span>
       <span class="level-star">${icon("star")}</span>
@@ -809,11 +840,16 @@ async function resetStars(game) {
   renderLevels(game);
 }
 
-function startLevel(game, id) {
-  const level = LEVELS[game][id - 1];
+function startLevel(game, id, tier = 0) {
+  let level = LEVELS[game][id - 1];
   if (!level) return go(`#/${game}`, true);
+  if (level.tiers) {
+    // ohne oder mit ungültiger Stufe: die leichteste
+    if (!level.tiers[tier - 1]) tier = 1;
+    level = { ...level, make: level.tiers[tier - 1].make };
+  } else tier = 0;
   clearTimeout(session?.timer);
-  session = { game, id, level, index: 0, total: questionsPerLevel(), used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
+  session = { game, id, tier, level, index: 0, total: questionsPerLevel(), used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
   if (level.memory) return startMemory();
   nextQuestion();
 }
@@ -919,8 +955,8 @@ function flip(btn) {
 }
 
 function renderDone() {
-  const { game, id } = session;
-  const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
+  const { game, id, tier } = session;
+  const won = store.get("won", {}); won[wonKey(game, id, tier)] = true; store.set("won", won);
   current = null;
   setBar({ title: "", back: true, progress: session.level.memory ? null : { done: session.total } });
   // Sterne im Verhältnis der richtig (ohne Fehlversuch) beantworteten Fragen, von fünf
@@ -956,13 +992,13 @@ function up(target) {
 
 function route() {
   clearTimeout(session?.timer);
-  const [, game, id] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)/) || []);
+  const [, game, id, tier] = (location.hash.replace(/^#\/?/, "#/").match(/^#\/([a-z]*)\/?(\d*)\/?(\d*)/) || []);
   // Startseite und Spiel scrollen nicht, nur die Levelliste
   document.documentElement.classList.remove("home");
   document.documentElement.classList.toggle("fixed", !!(game && id));
   document.documentElement.classList.toggle("game", !!(game && id));
   current = null;
-  if (game && GAMES[game] && id) return startLevel(game, +id);
+  if (game && GAMES[game] && id) return startLevel(game, +id, +tier || 0);
   if (game && GAMES[game]) return renderLevels(game);
   if (game) return go("#/", true);
   renderHome();
@@ -982,7 +1018,7 @@ app.addEventListener("click", (e) => {
   if (t.dataset.up) return up(t.dataset.up);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.classList.contains("mem")) return flip(t);
-  if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);
+  if (t.hasAttribute("data-again")) return startLevel(session.game, session.id, session.tier);
   if (t.dataset.reset) return resetStars(t.dataset.reset);
 });
 

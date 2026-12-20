@@ -505,6 +505,28 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level-star { font-size: 28px; color: var(--star); }
 .level:not(.won) .level-star { display: none; } /* kein Platz reservieren → Text bricht nicht unnötig um */
 .level-star svg { fill: currentColor; }
+/* Level mit Schwierigkeitsstufen: Kachel selbst ist kein Knopf, die Stufen darin (2 × 2) schon */
+.level.tiered { align-items: flex-start; }
+.level.tiered:active { transform: none; box-shadow: var(--shadow); }
+.tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.tier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--shadow-press);
+  font-size: 1.15rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition: transform .15s ease;
+}
+.tier:active { transform: scale(.96); }
+.tier svg { font-size: 1.05rem; color: var(--star); fill: currentColor; }
+.tier:not(.won) svg { display: none; }
 
 /* ---------- Spiel ---------- */
 .stage {
