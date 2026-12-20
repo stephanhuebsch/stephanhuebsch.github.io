@@ -96,6 +96,14 @@ function letterOptions(answer, count, pool = LETTERS) {
   return shuffle([answer, ...others]);
 }
 const caseOf = (l, lower) => (lower ? l.toLowerCase() : l.toUpperCase());
+// Groß und klein sehen im Wesentlichen gleich aus (nur die Größe unterscheidet sich): beim
+// Zuordnen von groß und klein zu leicht, darum dort nur mit einem Zehntel des Gewichts
+const SAME_SHAPE = new Set(["C", "O", "S", "U", "V", "W", "X", "Z", "Ö", "Ü"]);
+function pickCasePair() {
+  const weight = (l) => (SAME_SHAPE.has(l) ? 0.1 : 1);
+  let r = Math.random() * LETTERS.reduce((sum, l) => sum + weight(l), 0);
+  return LETTERS.find((l) => (r -= weight(l)) < 0) ?? LETTERS[LETTERS.length - 1];
+}
 // Großes I und kleines l sind in Jost zwei gleiche Striche: nie zusammen anzeigen
 const confusable = (shown) => shown.includes("I") && shown.includes("l");
 
@@ -348,7 +356,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         let L, lower, opts;
         do {
-          L = pick(LETTERS); lower = Math.random() < .5; opts = letterOptions(L, 4);
+          L = pickCasePair(); lower = Math.random() < .5; opts = letterOptions(L, 4);
         } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]));
         return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
           prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
