@@ -562,6 +562,14 @@ if (!DESIGNS.some((d) => d.id === currentDesign())) applyDesign("bonbon");
 
 /* ---------- Einstellungen (Dialog hinter dem Zahnrad) ---------- */
 
+// Alle Sterne aller Kategorien löschen (mit Rückfrage); offene Levelliste neu zeichnen
+function resetAllStars() {
+  if (!Object.keys(store.get("won", {})).length) return alert("Es gibt noch keine Sterne.");
+  if (!confirm("Alle Sterne in allen Kategorien löschen?")) return;
+  store.set("won", {});
+  if (!document.documentElement.classList.contains("fixed")) route(); // nur die Levelliste zeigt Sterne
+}
+
 const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad-Icon im Sprite
 function syncSettings() {
   const mode = savedMode();
@@ -593,6 +601,7 @@ settings.addEventListener("click", (e) => {
     raw.set("design", id === "bonbon" ? null : id);
     restyle(() => { applyDesign(id); syncSettings(); });
   }
+  if (b.hasAttribute("data-reset-all")) return resetAllStars();
   if (b.dataset.step) store.set("questions", clampQuestions(questionsPerLevel() + +b.dataset.step));
   syncSettings();
 });
