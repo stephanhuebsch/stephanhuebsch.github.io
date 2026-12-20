@@ -457,7 +457,12 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   grid-template-columns: 1fr;
   gap: 14px;
 }
-@media (min-width: 560px) { .levels { grid-template-columns: 1fr 1fr; } }
+/* Breit: zwei Spalten als Masonry (CSS-Spalten) – jede Kachel behält ihre eigene Höhe, statt sich
+   an eine höhere daneben (z. B. mit Schwierigkeitsstufen) anzugleichen. Reihenfolge spaltenweise. */
+@media (min-width: 560px) {
+  .levels { display: block; columns: 2; column-gap: 14px; margin-bottom: -14px; }
+  .levels > .level { width: 100%; margin-bottom: 14px; break-inside: avoid; }
+}
 .reset-stars {
   display: flex;
   align-items: center;
