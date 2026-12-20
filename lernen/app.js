@@ -558,20 +558,7 @@ const raw = {
 const savedMode = () => { const t = raw.get("theme"); return t === "light" || t === "dark" ? t : "auto"; };
 const modeTheme = (m) => (m === "auto" ? (darkQuery.matches ? "dark" : "light") : m);
 // Statusleiste (Android) in der Grundfarbe des aktuellen Designs
-// Auf Startseite und im Level reicht die Seite in der installierten iOS-App nicht ganz bis unten
-// (um die Statusleiste zu kurz); den Rest füllt iOS mit theme-color. Bei offenem Einstellungsdialog
-// deshalb abgedunkelt, im selben Ton wie dessen Overlay (32 % Schwarz über --bg), sonst bleibt unten
-// ein heller Streifen.
-const dim = (hex) => {
-  let h = hex.replace("#", "");
-  if (h.length === 3) h = [...h].map((c) => c + c).join("");
-  if (!/^[0-9a-f]{6}$/i.test(h)) return hex;
-  return "#" + [0, 2, 4].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.68).toString(16).padStart(2, "0")).join("");
-};
-const syncThemeColor = () => {
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fffaf3";
-  themeMeta.content = document.getElementById("settingsDialog")?.open ? dim(bg) : bg;
-};
+const syncThemeColor = () => { themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fffaf3"; };
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   syncThemeColor();

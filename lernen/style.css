@@ -725,8 +725,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .sheet:focus { outline: none; }
 :root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
 /* Abdunkelung über alle Ränder hinaus, damit die weichgezeichneten Kanten des Blurs außerhalb
-   des Bildschirms liegen. Den Streifen unten auf Startseite und im Level (dort füllt iOS mit
-   theme-color) dunkelt syncThemeColor() in app.js ab. */
+   des Bildschirms liegen. */
 .sheet::backdrop {
   inset: calc(-1 * env(safe-area-inset-top, 0px) - 60px) -60px; /* env(): ::backdrop erbt keine Variablen */
   background: rgba(0, 0, 0, .32);
