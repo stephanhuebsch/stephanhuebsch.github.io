@@ -466,6 +466,70 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .done-actions .answer { font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 550; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .done-actions .answer svg { font-size: 2.1rem; }
 
+/* ---------- Einstellungen ---------- */
+.sheet {
+  width: min(560px, calc(100% - 2 * var(--pad)));
+  max-width: none;
+  max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 24px 70px rgba(0, 0, 0, .6); }
+.sheet::backdrop { background: rgba(0, 0, 0, .32); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sheet[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.15) both; }
+.sheet-body { padding: 0 22px 24px; }
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 8px;
+  background: var(--bg);
+}
+.sheet h2 { margin: 0; font-size: 1.6rem; font-weight: 550; }
+.sheet .icon-btn { background: var(--surface); }
+/* Der Dialog darf scrollen: senkrechtes Wischen auf einem Button bleibt Scrollen */
+html .sheet button { touch-action: pan-y; }
+.set { margin-top: 18px; }
+.set h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 550; color: var(--muted); }
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  transition: background-color .2s ease;
+}
+.seg button svg { font-size: 1.15rem; }
+.seg button[aria-checked="true"] { background: var(--tile-2); color: var(--ink); }
+
+.stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.stepper output { min-width: 2ch; text-align: center; font-size: 2.6rem; font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
+.stepper .icon-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+
 /* ---------- Konfetti ---------- */
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 

@@ -4,7 +4,11 @@
 
 /* ---------- Einstellungen ---------- */
 
-const QUESTIONS_PER_LEVEL = 5;
+// Fragen pro Level: in den Einstellungen wählbar (2–10). Ein laufendes Level behält seine
+// Zahl (session.total); eine Änderung gilt ab dem nächsten Start.
+const QUESTIONS = { min: 2, max: 10, standard: 5 };
+const clampQuestions = (n) => Math.min(QUESTIONS.max, Math.max(QUESTIONS.min, Math.round(+n) || QUESTIONS.standard));
+const questionsPerLevel = () => clampQuestions(store.get("questions", QUESTIONS.standard));
 
 /* ---------- Daten ---------- */
 
@@ -501,40 +505,61 @@ const fanfare = () => tone([523, 659, 784, 1047, 784, 1047], { dur: 0.4, gap: 0.
 /* ---------- Hell / Dunkel ---------- */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 // Startwert setzt das Script im <head>; hier nur umschalten und merken.
+// Gespeichert wird roh (nicht über store/JSON), weil das Script im <head> den Rohwert liest.
 const themeMeta = $('meta[name="theme-color"]');
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const raw = {
+  get(k) { try { return localStorage.getItem("lernen." + k); } catch (e) { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem("lernen." + k) : localStorage.setItem("lernen." + k, v); } catch (e) {} },
+};
+const savedMode = () => { const t = raw.get("theme"); return t === "light" || t === "dark" ? t : "auto"; };
+const modeTheme = (m) => (m === "auto" ? (darkQuery.matches ? "dark" : "light") : m);
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   themeMeta.content = t === "dark" ? "#000000" : "#fffaf3"; // Statusleiste (Android)
-  const b = $("#themeToggle");
-  $("use", b).setAttribute("href", t === "dark" ? "#sun" : "#moon");
-  b.setAttribute("aria-label", t === "dark" ? "Hell anzeigen" : "Dunkel anzeigen");
 }
 // Alles gleichzeitig umfärben: Übergänge der einzelnen Elemente aus, die ganze Seite
 // blendet einheitlich über (wo der Browser View Transitions kann, sonst sofortiger Wechsel).
-function switchTheme(t) {
+function restyle(change) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   const done = () => requestAnimationFrame(() => root.classList.remove("theme-switching"));
   if (document.startViewTransition && !reduceMotion.matches) {
-    document.startViewTransition(() => applyTheme(t)).finished.finally(done);
+    document.startViewTransition(change).finished.finally(done);
   } else {
-    applyTheme(t);
+    change();
     done();
   }
 }
-$("#themeToggle").addEventListener("click", () => {
-  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  // roh speichern (nicht über store/JSON), weil das Script im <head> den Rohwert liest
-  try { localStorage.setItem("lernen.theme", t); } catch (e) {}
-  switchTheme(t);
-});
+const switchTheme = (t) => { if (document.documentElement.dataset.theme !== t) restyle(() => applyTheme(t)); };
 // Ohne eigene Wahl der Geräteeinstellung live folgen
-darkQuery.addEventListener("change", (e) => {
-  let saved = null; try { saved = localStorage.getItem("lernen.theme"); } catch (err) {}
-  if (saved !== "light" && saved !== "dark") switchTheme(e.matches ? "dark" : "light");
-});
+darkQuery.addEventListener("change", (e) => { if (savedMode() === "auto") switchTheme(e.matches ? "dark" : "light"); });
 applyTheme(document.documentElement.dataset.theme || "light");
+
+/* ---------- Einstellungen (Dialog hinter dem Zahnrad) ---------- */
+
+const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad-Icon im Sprite
+function syncSettings() {
+  const mode = savedMode();
+  for (const b of settings.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === mode);
+  const n = questionsPerLevel();
+  $("#questionCount").textContent = n;
+  settings.querySelector('[data-step="-1"]').disabled = n <= QUESTIONS.min;
+  settings.querySelector('[data-step="1"]').disabled = n >= QUESTIONS.max;
+}
+$("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); });
+settings.addEventListener("click", (e) => {
+  if (e.target === settings) return settings.close(); // Tipp neben das Fenster
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.hasAttribute("data-close")) return settings.close();
+  if (b.dataset.mode) {
+    raw.set("theme", b.dataset.mode === "auto" ? null : b.dataset.mode);
+    switchTheme(modeTheme(b.dataset.mode));
+  }
+  if (b.dataset.step) store.set("questions", clampQuestions(questionsPerLevel() + +b.dataset.step));
+  syncSettings();
+});
 
 /* ---------- Konfetti (ruhig: langsam fallend, sanftes Schaukeln) ---------- */
 
@@ -588,7 +613,7 @@ function setBar({ title = "", back = false, progress = null }) {
   $("#barTitle").textContent = title;
   $("#backBtn").hidden = !back;
   const p = $("#progress");
-  p.innerHTML = progress ? Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) =>
+  p.innerHTML = progress ? Array.from({ length: session.total }, (_, i) =>
     `<i class="${i < progress.done ? "done" : i === progress.done ? "now" : ""}${session?.missed.has(i) ? " bad" : ""}"></i>`).join("") : "";
 }
 
@@ -638,13 +663,13 @@ function startLevel(game, id) {
   const level = LEVELS[game][id - 1];
   if (!level) return go(`#/${game}`, true);
   clearTimeout(session?.timer);
-  session = { game, id, level, index: 0, used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
+  session = { game, id, level, index: 0, total: questionsPerLevel(), used: new Set(), missed: new Set() }; // missed: Fragen mit Fehlversuch
   nextQuestion();
 }
 
 function nextQuestion() {
   const s = session;
-  if (s.index >= QUESTIONS_PER_LEVEL) return renderDone();
+  if (s.index >= s.total) return renderDone();
   current = s.level.make(s.used);
   setBar({ title: "", back: true, progress: { done: s.index } });
   const cls = `answers ${current.layout || ""}`;
@@ -683,9 +708,9 @@ function renderDone() {
   const { game, id } = session;
   const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
   current = null;
-  setBar({ title: "", back: true, progress: { done: QUESTIONS_PER_LEVEL } });
+  setBar({ title: "", back: true, progress: { done: session.total } });
   // Sterne im Verhältnis der richtig (ohne Fehlversuch) beantworteten Fragen, von fünf
-  const stars = Math.round(5 * (QUESTIONS_PER_LEVEL - session.missed.size) / QUESTIONS_PER_LEVEL);
+  const stars = Math.round(5 * (session.total - session.missed.size) / session.total);
   show(`
     <div class="done">
       <div class="done-stars" role="img" aria-label="${stars} von 5 Sternen">${Array.from({ length: 5 }, (_, i) =>
