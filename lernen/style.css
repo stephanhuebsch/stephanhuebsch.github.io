@@ -1,5 +1,5 @@
 /* Lernen – Zahlen, Buchstaben & Formen
-   Design „Bonbon“: alle Farben kommen aus den Tokens in :root. */
+   Alle Farben kommen aus den Tokens (siehe „Designs“); zehn Designs, je hell und dunkel. */
 
 @font-face {
   font-family: "Jost";
@@ -10,32 +10,23 @@
 }
 
 /* ---------- Tokens ---------- */
+/* Für alle Designs gleich: Rückmeldefarben (richtig/falsch, Sterne), Schatten, Maße */
 :root {
-  --bg: #fffaf3;
-  --surface: #ffffff;
-  --ink: #4b4453;
-  --muted: #8d8596;
-  --btn: #ffffff;
   --btn-ink: var(--ink);
-  --tile-1: #ffd9e0;
-  --tile-2: #d6e9ff;
-  --tile-3: #d9f2dd;
-  --tile-4: #fff0c4;
-  --obj-1: #e3849a;
-  --obj-2: #6f9fd8;
-  --obj-3: #6fba80;
-  --obj-4: #e5b03d;
   --ok: #c9efd0;
   --ok-ink: #2c6b3b;
   --bad: #f4b9b9;
   --bad-ink: #8e2f2f;
-  --miss: #e07b7b;    /* Fortschrittspunkt einer falsch beantworteten Frage */
+  --hit: #6fba80;     /* Fortschrittspunkt einer richtig beantworteten Frage */
+  --miss: #e07b7b;    /* … einer falsch beantworteten */
+  --star: #e5b03d;
+  --hair: rgba(40, 30, 50, .11);                  /* feine Linie (flache Designs) */
   --radius: 30px;
   --radius-sm: 26px;
   --shadow: 0 6px 16px rgba(120, 90, 110, .10);
   --shadow-press: 0 2px 8px rgba(120, 90, 110, .10);
   --glyph-weight: 500;
-  --confetti: #ffd9e0, #d6e9ff, #d9f2dd, #fff0c4, #eadcff;
+  --confetti: var(--tile-1), var(--tile-2), var(--tile-3), var(--tile-4);
   --bar-bg: rgba(255, 255, 255, .72);
   --bar-shadow: 0 6px 20px rgba(120, 90, 110, .12);
 
@@ -49,33 +40,225 @@
   --content-gap: clamp(14px, 3svh, 28px);          /* Abstand Kopfzeile → Inhalt */
   color-scheme: light;
 }
-
-/* Dunkel: gedämpfter Pflaumen-Grund, Pastelltöne etwas heller, Kacheln abgedunkelt */
+/* Dunkel: in jedem Design echtes Schwarz als Grund */
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #2a2631;
-  --ink: #f1ecf5;
-  --muted: #a69daf;
-  --btn: #343040;
-  --tile-1: #553944;
-  --tile-2: #33435a;
-  --tile-3: #344c3e;
-  --tile-4: #574a2e;
-  --obj-1: #f2a7b8;
-  --obj-2: #9fc3f0;
-  --obj-3: #95d4a5;
-  --obj-4: #f1cd72;
   --ok: #3d6a4b;
   --ok-ink: #e2fbe8;
   --bad: #6f3d47;
   --bad-ink: #ffe1e5;
+  --hit: #95d4a5;
   --miss: #e88b8b;
+  --star: #f1cd72;
+  --hair: rgba(255, 255, 255, .16);
   --shadow: 0 6px 16px rgba(0, 0, 0, .28);
   --shadow-press: 0 2px 8px rgba(0, 0, 0, .28);
-  --confetti: #f2a7b8, #9fc3f0, #95d4a5, #f1cd72, #cdbcf5;
-  --bar-bg: rgba(52, 48, 64, .78);
+  --confetti: var(--obj-1), var(--obj-2), var(--obj-3), var(--obj-4);
+  --bar-bg: rgba(46, 44, 52, .8);
   --bar-shadow: 0 6px 20px rgba(0, 0, 0, .3);
   color-scheme: dark;
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root[data-theme="dark"] { --bar-bg: color-mix(in srgb, var(--btn) 80%, transparent); }
+}
+
+/* ---------- Designs ----------
+   Jedes Design setzt Farben (und Rundung) für hell und dunkel. Die Selektoren treffen
+   <html data-design> und zugleich die Vorschaukarten im Einstellungsdialog, die dasselbe
+   Attribut tragen. Dunkel: Grund immer #000, Kacheln sind abgedunkelte, Figuren aufgehellte
+   Varianten der hellen Farben. Neues Design: hier eintragen und in DESIGNS (app.js). */
+
+/* Bonbon (Standard): Pastell auf Creme */
+:root, [data-design="bonbon"] {
+  --radius: 30px;  --radius-sm: 26px;
+  --bg: #fffaf3;  --surface: #ffffff;  --ink: #4b4453;
+  --muted: #8d8596;  --btn: #ffffff;
+  --tile-1: #ffd9e0;  --tile-2: #d6e9ff;  --tile-3: #d9f2dd;
+  --tile-4: #fff0c4;
+  --obj-1: #e3849a;  --obj-2: #6f9fd8;  --obj-3: #6fba80;
+  --obj-4: #e5b03d;
+}
+:root[data-theme="dark"], [data-theme="dark"] [data-design="bonbon"] {
+  --bg: #000000;  --surface: #2a2631;  --ink: #f1ecf5;
+  --muted: #a69daf;  --btn: #343040;
+  --tile-1: #553944;  --tile-2: #33435a;  --tile-3: #344c3e;
+  --tile-4: #574a2e;
+  --obj-1: #f2a7b8;  --obj-2: #9fc3f0;  --obj-3: #95d4a5;
+  --obj-4: #f1cd72;
+}
+
+/* Salbei: Grün und Hafer */
+[data-design="salbei"] {
+  --radius: 26px;  --radius-sm: 22px;
+  --bg: #f6f7f2;  --surface: #ffffff;  --ink: #3b4a40;
+  --muted: #86938a;  --btn: #ffffff;
+  --tile-1: #dfe9da;  --tile-2: #ece6d6;  --tile-3: #dae6e7;
+  --tile-4: #efe2d8;
+  --obj-1: #76a183;  --obj-2: #c49a62;  --obj-3: #6894a4;
+  --obj-4: #c48473;
+}
+[data-theme="dark"][data-design="salbei"], [data-theme="dark"] [data-design="salbei"] {
+  --bg: #000000;  --surface: #282c29;  --ink: #f9f9f6;
+  --muted: #a4aea7;  --btn: #323633;
+  --tile-1: #2d3a31;  --tile-2: #453928;  --tile-3: #29363b;
+  --tile-4: #45322d;
+  --obj-1: #9fbda8;  --obj-2: #d6b891;  --obj-3: #95b4bf;
+  --obj-4: #d6a99d;
+}
+
+/* Meer: Blau und Sand */
+[data-design="meer"] {
+  --radius: 32px;  --radius-sm: 28px;
+  --bg: #f3f8fa;  --surface: #ffffff;  --ink: #2f4250;
+  --muted: #81939f;  --btn: #ffffff;
+  --tile-1: #d5e9f2;  --tile-2: #d8eee7;  --tile-3: #f2e9d7;
+  --tile-4: #e2e4f3;
+  --obj-1: #4f8db4;  --obj-2: #45a094;  --obj-3: #cfa257;
+  --obj-4: #8a8fca;
+}
+[data-theme="dark"][data-design="meer"], [data-theme="dark"] [data-design="meer"] {
+  --bg: #000000;  --surface: #272c30;  --ink: #f7fafc;
+  --muted: #a0aeb7;  --btn: #30363b;
+  --tile-1: #21343f;  --tile-2: #1e3935;  --tile-3: #493b25;
+  --tile-4: #353648;
+  --obj-1: #84afca;  --obj-2: #7dbcb4;  --obj-3: #ddbe89;
+  --obj-4: #adb1da;
+}
+
+/* Erde: Ton und Ocker */
+[data-design="erde"] {
+  --radius: 22px;  --radius-sm: 18px;
+  --bg: #faf5ef;  --surface: #fffdfa;  --ink: #4a3c33;
+  --muted: #9a8b7f;  --btn: #fffdfa;
+  --tile-1: #f1dccd;  --tile-2: #ebe2cc;  --tile-3: #dfe5d2;
+  --tile-4: #e4e0e8;
+  --obj-1: #c26f4f;  --obj-2: #8b9a58;  --obj-3: #b8873b;
+  --obj-4: #7f8fa8;
+}
+[data-theme="dark"][data-design="erde"], [data-theme="dark"] [data-design="erde"] {
+  --bg: #000000;  --surface: #2e2a26;  --ink: #fcf8f4;
+  --muted: #b3a89f;  --btn: #39332f;
+  --tile-1: #432a21;  --tile-2: #333723;  --tile-3: #40311b;
+  --tile-4: #30353d;
+  --obj-1: #d49a84;  --obj-2: #aeb88a;  --obj-3: #cdab76;
+  --obj-4: #a5b1c2;
+}
+
+/* Lavendel: Flieder und Rosé */
+[data-design="lavendel"] {
+  --radius: 30px;  --radius-sm: 26px;
+  --bg: #f8f6fb;  --surface: #ffffff;  --ink: #45405a;
+  --muted: #918aa3;  --btn: #ffffff;
+  --tile-1: #e6dff5;  --tile-2: #f4dfe9;  --tile-3: #dce4f5;
+  --tile-4: #e1efe5;
+  --obj-1: #9781cf;  --obj-2: #d08aa8;  --obj-3: #7896d0;
+  --obj-4: #79b294;
+}
+[data-theme="dark"][data-design="lavendel"], [data-theme="dark"] [data-design="lavendel"] {
+  --bg: #000000;  --surface: #2c2931;  --ink: #faf9fc;
+  --muted: #aca7ba;  --btn: #36333c;
+  --tile-1: #393249;  --tile-2: #4a363e;  --tile-3: #2f3849;
+  --tile-4: #2f4037;
+  --obj-1: #b6a7dd;  --obj-2: #deadc2;  --obj-3: #a0b6de;
+  --obj-4: #a1c9b4;
+}
+
+/* Wald: Moos und Rinde */
+[data-design="wald"] {
+  --radius: 20px;  --radius-sm: 16px;
+  --bg: #f3f5ee;  --surface: #ffffff;  --ink: #33402e;
+  --muted: #848c7c;  --btn: #ffffff;
+  --tile-1: #d9e3cd;  --tile-2: #e8dfca;  --tile-3: #d1e0db;
+  --tile-4: #ebded3;
+  --obj-1: #5d8953;  --obj-2: #a8824d;  --obj-3: #4c8178;
+  --obj-4: #b7725c;
+}
+[data-theme="dark"][data-design="wald"], [data-theme="dark"] [data-design="wald"] {
+  --bg: #000000;  --surface: #282a25;  --ink: #f7f8f3;
+  --muted: #a3a99d;  --btn: #31342e;
+  --tile-1: #233020;  --tile-2: #3b3020;  --tile-3: #1f2e2c;
+  --tile-4: #402b25;
+  --obj-1: #8eac87;  --obj-2: #c2a882;  --obj-3: #82a7a0;
+  --obj-4: #cd9c8d;
+}
+
+/* Papier: Ruhig, mit feinen Linien */
+[data-design="papier"] {
+  --radius: 16px;  --radius-sm: 14px;
+  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
+  --bg: #f7f7f4;  --surface: #ffffff;  --ink: #2a2a2a;
+  --muted: #8a8a85;  --btn: #ffffff;
+  --tile-1: #ffffff;  --tile-2: #ffffff;  --tile-3: #ffffff;
+  --tile-4: #ffffff;
+  --obj-1: #c2605a;  --obj-2: #4f75a8;  --obj-3: #5a8e63;
+  --obj-4: #c49733;
+}
+[data-theme="dark"][data-design="papier"], [data-theme="dark"] [data-design="papier"] {
+  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
+  --bg: #000000;  --surface: #292928;  --ink: #f9f9f7;
+  --muted: #a7a7a4;  --btn: #333331;
+  --tile-1: #261716;  --tile-2: #141a22;  --tile-3: #151d17;
+  --tile-4: #272011;
+  --obj-1: #d4908c;  --obj-2: #849ec2;  --obj-3: #8cb092;
+  --obj-4: #d6b670;
+}
+
+/* Herbst: Rost, Senf und Oliv */
+[data-design="herbst"] {
+  --radius: 24px;  --radius-sm: 20px;
+  --bg: #fbf6ee;  --surface: #fffdf9;  --ink: #483a32;
+  --muted: #9c8c80;  --btn: #fffdf9;
+  --tile-1: #f3dccb;  --tile-2: #f0e5c3;  --tile-3: #e2e2ca;
+  --tile-4: #ecd9dc;
+  --obj-1: #bf6740;  --obj-2: #c49c36;  --obj-3: #7d8e48;
+  --obj-4: #9a6a85;
+}
+[data-theme="dark"][data-design="herbst"], [data-theme="dark"] [data-design="herbst"] {
+  --bg: #000000;  --surface: #2f2a26;  --ink: #fcf9f3;
+  --muted: #b5a9a0;  --btn: #3a342f;
+  --tile-1: #41271c;  --tile-2: #44381a;  --tile-3: #2d321e;
+  --tile-4: #372931;
+  --obj-1: #d29579;  --obj-2: #d6ba72;  --obj-3: #a4b07f;
+  --obj-4: #b897aa;
+}
+
+/* Fjord: Kühles Grau-Blau, flach */
+[data-design="fjord"] {
+  --radius: 18px;  --radius-sm: 16px;
+  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
+  --bg: #f1f4f6;  --surface: #ffffff;  --ink: #2d3640;
+  --muted: #86909b;  --btn: #ffffff;
+  --tile-1: #e2e8ef;  --tile-2: #e5eae3;  --tile-3: #ede6e1;
+  --tile-4: #e5e4ef;
+  --obj-1: #5a7ea3;  --obj-2: #6a9377;  --obj-3: #b17868;
+  --obj-4: #897dad;
+}
+[data-theme="dark"][data-design="fjord"], [data-theme="dark"] [data-design="fjord"] {
+  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
+  --bg: #000000;  --surface: #282b2e;  --ink: #f5f7f9;
+  --muted: #a4acb4;  --btn: #323539;
+  --tile-1: #161c21;  --tile-2: #191f1b;  --tile-3: #241b19;
+  --tile-4: #1f1d24;
+  --obj-1: #8ca5bf;  --obj-2: #97b3a0;  --obj-3: #c8a095;
+  --obj-4: #aca4c6;
+}
+
+/* Pfirsich: Apricot und Creme */
+[data-design="pfirsich"] {
+  --radius: 34px;  --radius-sm: 30px;
+  --bg: #fff7f1;  --surface: #ffffff;  --ink: #4d3f3c;
+  --muted: #a08f8a;  --btn: #ffffff;
+  --tile-1: #ffdfd0;  --tile-2: #ffeccb;  --tile-3: #f8dde3;
+  --tile-4: #dcecdc;
+  --obj-1: #df8a6b;  --obj-2: #dca648;  --obj-3: #d27e8f;
+  --obj-4: #74aa83;
+}
+[data-theme="dark"][data-design="pfirsich"], [data-theme="dark"] [data-design="pfirsich"] {
+  --bg: #000000;  --surface: #302b29;  --ink: #fff9f5;
+  --muted: #b8aba7;  --btn: #3b3533;
+  --tile-1: #4e342b;  --tile-2: #4c3c21;  --tile-3: #4a3136;
+  --tile-4: #2d3d31;
+  --obj-1: #e9ad97;  --obj-2: #e6c17f;  --obj-3: #e0a5b1;
+  --obj-4: #9ec4a8;
 }
 
 * { box-sizing: border-box; }
@@ -188,7 +371,7 @@ html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
   opacity: .55;
   transition: background-color .4s ease, opacity .4s ease, transform .4s ease;
 }
-.progress i.done { background: var(--obj-3); border-color: var(--obj-3); opacity: 1; }
+.progress i.done { background: var(--hit); border-color: var(--hit); opacity: 1; }
 .progress i.now { opacity: 1; transform: scale(1.2); }
 .progress i.bad { background: var(--miss); border-color: var(--miss); opacity: 1; } /* Frage mit Fehlversuch */
 
@@ -317,7 +500,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .level-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .level-name { font-size: 1.3rem; font-weight: 550; }
 .level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; }
-.level-star { font-size: 28px; color: var(--obj-4); }
+.level-star { font-size: 28px; color: var(--star); }
 .level:not(.won) .level-star { display: none; } /* kein Platz reservieren → Text bricht nicht unnötig um */
 .level-star svg { fill: currentColor; }
 
@@ -458,7 +641,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 
 /* ---------- Geschafft ---------- */
 .done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3svh; text-align: center; }
-.done-stars { display: flex; gap: 6px; font-size: clamp(40px, 13vw, 68px); color: var(--obj-4); }
+.done-stars { display: flex; gap: 6px; font-size: clamp(40px, 13vw, 68px); color: var(--star); }
 .done-stars svg.off { fill: none; color: var(--muted); opacity: .45; } /* nicht erreichte Sterne */
 .done-stars svg { fill: currentColor; animation: pop .55s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--i) * 120ms); }
 .done h2 { margin: 0; font-size: clamp(2rem, 9vw, 3rem); font-weight: 550; }
@@ -529,6 +712,36 @@ html .sheet button { touch-action: pan-y; }
 .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .stepper output { min-width: 2ch; text-align: center; font-size: 2.6rem; font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums; }
 .stepper .icon-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+
+/* Designauswahl: jede Karte trägt data-design und rechnet daher mit den Farben ihres Designs */
+.designs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 520px) { .designs { grid-template-columns: repeat(3, 1fr); } }
+.design {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--hair), var(--shadow);
+  text-align: left;
+  transition: box-shadow .2s ease, transform .15s ease;
+}
+.design:active { transform: scale(.97); }
+.design[aria-checked="true"] { box-shadow: 0 0 0 3px var(--ink), var(--shadow); }
+.design-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.design-tiles i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-sm) * .4);
+  box-shadow: var(--shadow-press);
+}
+.design-tiles i::after { content: ""; width: 46%; height: 46%; border-radius: 50%; background: currentColor; }
+.design-name { display: flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 1.1rem; font-weight: 550; }
+.design-name svg { display: none; font-size: 1.1rem; stroke-width: 2.6; }
+.design[aria-checked="true"] .design-name svg { display: block; }
 
 /* ---------- Konfetti ---------- */
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }

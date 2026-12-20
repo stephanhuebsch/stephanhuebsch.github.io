@@ -7,13 +7,14 @@
   <meta name="description" content="Zahlen, Buchstaben und Formen spielerisch lernen – für Kinder ab 3 Jahren.">
   <meta name="theme-color" content="#fffaf3">
   <script>
-    // Hell/Dunkel vor dem ersten Zeichnen setzen (kein Aufblitzen): gespeicherte Wahl,
-    // sonst die Einstellung des Geräts.
+    // Hell/Dunkel und Design vor dem ersten Zeichnen setzen (kein Aufblitzen): gespeicherte
+    // Wahl, sonst die Einstellung des Geräts bzw. „bonbon“.
     (function () {
-      var t = null;
-      try { t = localStorage.getItem("lernen.theme"); } catch (e) {}
+      var t = null, d = null;
+      try { t = localStorage.getItem("lernen.theme"); d = localStorage.getItem("lernen.design"); } catch (e) {}
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.design = /^[a-z]+$/.test(d || "") ? d : "bonbon";
       document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#fffaf3";
     })();
   </script>
@@ -24,11 +25,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=21">
+  <link rel="manifest" href="manifest.json?v=22">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <header class="bar">
@@ -72,12 +73,16 @@
           <button class="icon-btn" type="button" data-step="1" aria-label="Mehr Fragen"><svg><use href="#plus"/></svg></button>
         </div>
       </section>
+      <section class="set">
+        <h3 id="designLabel">Design</h3>
+        <div class="designs" id="designs" role="radiogroup" aria-labelledby="designLabel"></div>
+      </section>
     </div>
   </dialog>
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="icons.js?v=22"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

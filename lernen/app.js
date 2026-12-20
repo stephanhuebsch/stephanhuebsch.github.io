@@ -514,9 +514,11 @@ const raw = {
 };
 const savedMode = () => { const t = raw.get("theme"); return t === "light" || t === "dark" ? t : "auto"; };
 const modeTheme = (m) => (m === "auto" ? (darkQuery.matches ? "dark" : "light") : m);
+// Statusleiste (Android) in der Grundfarbe des aktuellen Designs
+const syncThemeColor = () => { themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fffaf3"; };
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  themeMeta.content = t === "dark" ? "#000000" : "#fffaf3"; // Statusleiste (Android)
+  syncThemeColor();
 }
 // Alles gleichzeitig umfärben: Übergänge der einzelnen Elemente aus, die ganze Seite
 // blendet einheitlich über (wo der Browser View Transitions kann, sonst sofortiger Wechsel).
@@ -536,6 +538,28 @@ const switchTheme = (t) => { if (document.documentElement.dataset.theme !== t) r
 darkQuery.addEventListener("change", (e) => { if (savedMode() === "auto") switchTheme(e.matches ? "dark" : "light"); });
 applyTheme(document.documentElement.dataset.theme || "light");
 
+/* ---------- Designs ---------- */
+// Farben je Design stehen in style.css ([data-design="…"]); hier nur Name und Auswahl.
+const DESIGNS = [
+  { id: "bonbon", name: "Bonbon" },
+  { id: "salbei", name: "Salbei" },
+  { id: "meer", name: "Meer" },
+  { id: "erde", name: "Erde" },
+  { id: "lavendel", name: "Lavendel" },
+  { id: "wald", name: "Wald" },
+  { id: "papier", name: "Papier" },
+  { id: "herbst", name: "Herbst" },
+  { id: "fjord", name: "Fjord" },
+  { id: "pfirsich", name: "Pfirsich" },
+];
+const currentDesign = () => document.documentElement.dataset.design;
+function applyDesign(id) {
+  document.documentElement.dataset.design = id;
+  syncThemeColor();
+}
+// Unbekanntes gespeichertes Design (z. B. später entfernt) → Standard
+if (!DESIGNS.some((d) => d.id === currentDesign())) applyDesign("bonbon");
+
 /* ---------- Einstellungen (Dialog hinter dem Zahnrad) ---------- */
 
 const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad-Icon im Sprite
@@ -546,7 +570,14 @@ function syncSettings() {
   $("#questionCount").textContent = n;
   settings.querySelector('[data-step="-1"]').disabled = n <= QUESTIONS.min;
   settings.querySelector('[data-step="1"]').disabled = n >= QUESTIONS.max;
+  for (const b of settings.querySelectorAll("[data-design]")) b.setAttribute("aria-checked", b.dataset.design === currentDesign());
 }
+// Vorschaukarten: tragen selbst data-design und zeigen so die Farben des jeweiligen Designs
+$("#designs").innerHTML = DESIGNS.map((d) => `
+  <button class="design" type="button" role="radio" data-design="${d.id}">
+    <span class="design-tiles">${[1, 2, 3, 4].map((i) => `<i style="background:var(--tile-${i});color:var(--obj-${i})"></i>`).join("")}</span>
+    <span class="design-name">${icon("check")}${esc(d.name)}</span>
+  </button>`).join("");
 $("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); });
 settings.addEventListener("click", (e) => {
   if (e.target === settings) return settings.close(); // Tipp neben das Fenster
@@ -556,6 +587,11 @@ settings.addEventListener("click", (e) => {
   if (b.dataset.mode) {
     raw.set("theme", b.dataset.mode === "auto" ? null : b.dataset.mode);
     switchTheme(modeTheme(b.dataset.mode));
+  }
+  if (b.dataset.design && b.dataset.design !== currentDesign()) {
+    const id = b.dataset.design;
+    raw.set("design", id === "bonbon" ? null : id);
+    restyle(() => { applyDesign(id); syncSettings(); });
   }
   if (b.dataset.step) store.set("questions", clampQuestions(questionsPerLevel() + +b.dataset.step));
   syncSettings();
