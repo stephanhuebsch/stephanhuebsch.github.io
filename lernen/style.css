@@ -189,6 +189,12 @@ html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .progress i.done { background: var(--obj-3); border-color: var(--obj-3); opacity: 1; }
 .progress i.now { opacity: 1; transform: scale(1.2); }
 
+/* Wackelfreies Tippen (siehe app.js): Wo nichts scrollt, gehört jede Berührung eines Buttons
+   uns – sonst bricht der Browser sie beim Verrutschen als Wischgeste ab. In der scrollbaren
+   Levelliste bleibt senkrechtes Wischen Scrollen, nur seitliches Verrutschen wird toleriert. */
+html.fixed button, .bar button { touch-action: none; }
+.level { touch-action: pan-y; }
+
 /* ---------- Hauptbereich ---------- */
 main {
   flex: 1;
