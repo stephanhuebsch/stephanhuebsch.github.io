@@ -269,6 +269,17 @@ function otherCase(lower) {
   });
 }
 
+// Gleiche Form finden aus pool, mit count Antworten
+function sameShape(pool, count) {
+  return (used) => unique(used, () => {
+    const f = pick(pool), c = objColor();
+    return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
+      options: shapeOpts(withAnswer(f, pool, count), () => c), answer: f, cols: count };
+  });
+}
+// Stufe mit genau diesen Formen; die Beschriftung zeigt sie als Umrisse
+const shapeTier = (forms, label) => ({ label, html: forms.map((f) => icon(f, 'class="tier-icon"')).join(""), make: sameShape(forms, forms.length) });
+
 const LEVELS = {
   zahlen: [
     {
@@ -424,18 +435,10 @@ const LEVELS = {
       section: "Formen",
       name: "Gleiche Form", icon: "shapes", desc: "Form wiederfinden",
       tiers: [
-        { label: "Kreis, Quadrat, Dreieck", html: ["circle", "square", "triangle"].map((f) => icon(f, 'class="tier-icon"')).join(""),
-          make: (used) => unique(used, () => {
-            const f = pick(BASIC), c = objColor();
-            return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
-              options: shapeOpts(shuffle(BASIC), () => c), answer: f, cols: 3 };
-          }) },
-        { label: "Mit Stern, Herz, Raute", html: ["star", "heart", "diamond"].map((f) => icon(f, 'class="tier-icon"')).join(""),
-          make: (used) => unique(used, () => {
-            const f = pick(SIX), c = objColor();
-            return { key: f, text: `Finde ${SHAPES[f].acc}`, prompt: card(shapeSVG(f, c), "shape-big"),
-              options: shapeOpts(withAnswer(f, SIX, 4), () => c), answer: f, cols: 4 };
-          }) },
+        shapeTier(["circle", "square", "triangle"], "Kreis, Quadrat, Dreieck"),
+        shapeTier(["star", "heart", "diamond"], "Stern, Herz, Raute"),
+        shapeTier(["pentagon", "hexagon", "octagon"], "Fünfeck, Sechseck, Achteck"),
+        { label: "Alle", make: sameShape(Object.keys(SHAPES), 4) },
       ],
     },
     {
@@ -577,6 +580,8 @@ migrateStars(4, {
 migrateStars(5, { buchstaben: { 3: [], 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8" } });
 // 6: Formen 1 „Gleiche Form“ und 2 „Mehr Formen“ wurden Stufen eines Levels; die übrigen rücken auf
 migrateStars(6, { formen: { 1: "1/1", 2: "1/2", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "10" } });
+// 7: „Gleiche Form“ hat vier Stufen; die alte Stufe 2 (sechs Formen gemischt) entspricht am ehesten „Alle“
+migrateStars(7, { formen: { "1/2": "1/4" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
