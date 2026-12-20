@@ -679,7 +679,6 @@ function answer(btn) {
 function renderDone() {
   const { game, id } = session;
   const won = store.get("won", {}); won[`${game}/${id}`] = true; store.set("won", won);
-  const next = levelsOf(game)[id]; // id ist 1-basiert → Index id = nächstes Level
   current = null;
   setBar({ title: "", back: true, progress: { done: QUESTIONS_PER_LEVEL } });
   show(`
@@ -687,7 +686,6 @@ function renderDone() {
       <div class="done-stars">${Array.from({ length: 5 }, (_, i) => icon("star", `style="--i:${i}"`)).join("")}</div>
       <h2>Super gemacht!</h2>
       <div class="done-actions">
-        ${next ? `<button class="answer primary" type="button" data-next="#/${game}/${next.id}">${icon("chevron-right")}Nächstes Level</button>` : ""}
         <button class="answer" type="button" data-again>${icon("rotate-ccw")}Noch mal</button>
         <button class="answer" type="button" data-up="#/${game}">${icon("house")}Übersicht</button>
       </div>
@@ -736,7 +734,6 @@ app.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
-  if (t.dataset.next) return go(t.dataset.next, true); // nächstes Level ersetzt das aktuelle
   if (t.dataset.up) return up(t.dataset.up);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.hasAttribute("data-again")) return startLevel(session.game, session.id);

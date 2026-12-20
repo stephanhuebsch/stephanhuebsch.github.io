@@ -461,7 +461,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 460px; }
 .done-actions .answer { font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 550; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .done-actions .answer svg { font-size: 2.1rem; }
-.done-actions .answer.primary { grid-column: 1 / -1; background: var(--tile-3); }
 
 /* ---------- Konfetti ---------- */
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
