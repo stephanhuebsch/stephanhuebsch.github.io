@@ -393,11 +393,7 @@ main {
 }
 
 /* Startseite und Spiel (html.fixed): genau bildschirmhoch – nichts scrollt oder federt */
-/* 100dvh statt 100 %: in der installierten iOS-App (black-translucent) ist 100 % um die
-   Statusleiste zu kurz. Die Seite endete dann über dem unteren Rand, und dort blieb beim
-   Einstellungsdialog ein nicht abgedunkelter Streifen (die scrollbare Levelliste ist mit
-   min-height: 100dvh nicht betroffen). */
-html.fixed, html.fixed body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+html.fixed, html.fixed body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.fixed body { position: fixed; inset: 0; min-height: 0; }
 html.fixed main { min-height: 0; }
 html.fixed .screen { min-height: 0; }
