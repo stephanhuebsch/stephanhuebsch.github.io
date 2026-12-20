@@ -280,6 +280,16 @@ function sameShape(pool, count) {
 // Stufe mit genau diesen Formen; die Beschriftung zeigt sie als Umrisse
 const shapeTier = (forms, label) => ({ label, html: forms.map((f) => icon(f, 'class="tier-icon"')).join(""), make: sameShape(forms, forms.length) });
 
+// Zahlenreihe: zwei aufeinanderfolgende Zahlen aus min–max, gesucht die dritte
+function nextNumber(min, max) {
+  return (used) => unique(used, () => {
+    const s = rnd(min, max - 2);
+    return { key: s, text: "Welche Zahl kommt danach?",
+      prompt: `<div class="seq"><span>${s}</span><span>${s + 1}</span><span class="q">?</span></div>`,
+      options: textOpts(numberOptions(s + 2, min, max, 3)), answer: s + 2, cols: 3 };
+  });
+}
+
 const LEVELS = {
   zahlen: [
     {
@@ -331,13 +341,13 @@ const LEVELS = {
       }),
     },
     {
-      name: "Was kommt danach?", icon: "train-front", desc: "Zahlenreihe bis 10",
-      make: (used) => unique(used, () => {
-        const s = rnd(1, 8);
-        return { key: s, text: "Welche Zahl kommt danach?",
-          prompt: `<div class="seq"><span>${s}</span><span>${s + 1}</span><span class="q">?</span></div>`,
-          options: textOpts(numberOptions(s + 2, 1, 10, 3)), answer: s + 2, cols: 3 };
-      }),
+      name: "Was kommt danach?", icon: "train-front", desc: "Reihe fortsetzen",
+      tiers: [
+        { label: "1–10", make: nextNumber(1, 10) },
+        { label: "10–20", make: nextNumber(10, 20) },
+        { label: "1–20", make: nextNumber(1, 20) },
+        { label: "1–99", make: nextNumber(1, 99) },
+      ],
     },
     {
       section: "Rechnen",
@@ -583,6 +593,8 @@ migrateStars(5, { buchstaben: { 3: [], 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9
 migrateStars(6, { formen: { 1: "1/1", 2: "1/2", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "10" } });
 // 7: „Gleiche Form“ hat vier Stufen; die alte Stufe 2 (sechs Formen gemischt) entspricht am ehesten „alle“
 migrateStars(7, { formen: { "1/2": "1/4" } });
+// 8: Zahlen 5 „Was kommt danach?“ hat Stufen; bisher war es 1–10
+migrateStars(8, { zahlen: { 5: "5/1" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
