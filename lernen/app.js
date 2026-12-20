@@ -523,14 +523,21 @@ const store = {
   set(k, v) { try { localStorage.setItem("lernen." + k, JSON.stringify(v)); } catch (e) {} },
 };
 
-/* ---------- Ton: sanfte Klänge (immer an – leise stellen geht am Handy) ---------- */
+/* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
 let audioCtx = null;
+// Roh gespeichert wie theme/design: "off" = lautlos, kein Eintrag = laut
+const soundOn = () => { try { return localStorage.getItem("lernen.sound") !== "off"; } catch (e) { return true; } };
+function audio() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
 
 function tone(freqs, { type = "sine", dur = 0.22, gap = 0.11, vol = 0.12 } = {}) {
+  if (!soundOn()) return;
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    audio();
     freqs.forEach((f, i) => {
       const t = audioCtx.currentTime + i * gap, o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = type; o.frequency.value = f;
@@ -622,6 +629,7 @@ const settings = $("#settingsDialog"); // nicht #settings: so heißt das Zahnrad
 function syncSettings() {
   const mode = savedMode();
   for (const b of settings.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === mode);
+  for (const b of settings.querySelectorAll("[data-sound]")) b.setAttribute("aria-checked", (b.dataset.sound === "on") === soundOn());
   const n = questionsPerLevel();
   $("#questionCount").textContent = n;
   settings.querySelector('[data-step="-1"]').disabled = n <= QUESTIONS.min;
@@ -648,6 +656,9 @@ settings.addEventListener("click", (e) => {
     const id = b.dataset.design;
     raw.set("design", id === "bonbon" ? null : id);
     restyle(() => { applyDesign(id); syncSettings(); });
+  }
+  if (b.dataset.sound) {
+    raw.set("sound", b.dataset.sound === "off" ? "off" : null);
   }
   if (b.hasAttribute("data-reset-all")) return resetAllStars();
   if (b.dataset.step) store.set("questions", clampQuestions(questionsPerLevel() + +b.dataset.step));
