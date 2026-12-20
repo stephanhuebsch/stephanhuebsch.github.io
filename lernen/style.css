@@ -494,11 +494,13 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   border-radius: 50%;
   font-size: 1.9rem;
   font-weight: 600;
-  background: var(--tile-1);
+  background: var(--lv);
 }
-.level:nth-child(4n+2) .level-num { background: var(--tile-2); }
-.level:nth-child(4n+3) .level-num { background: var(--tile-3); }
-.level:nth-child(4n+4) .level-num { background: var(--tile-4); }
+/* Farbe je Level (reihum), für die Nummer und die Stufen-Knöpfe */
+.level { --lv: var(--tile-1); }
+.level:nth-child(4n+2) { --lv: var(--tile-2); }
+.level:nth-child(4n+3) { --lv: var(--tile-3); }
+.level:nth-child(4n+4) { --lv: var(--tile-4); }
 .level-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .level-name { font-size: 1.3rem; font-weight: 550; }
 .level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; }
@@ -517,7 +519,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   min-height: 48px;
   padding: 0 10px;
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--lv);
   box-shadow: var(--shadow-press);
   font-size: 1.15rem;
   font-weight: 550;
@@ -525,7 +527,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   transition: transform .15s ease;
 }
 .tier:active { transform: scale(.96); }
-.tier-arrow { font-size: 1.35em; line-height: 0; margin: 0 -.05em; } /* Pfeile sind in Jost sehr klein */
+.tier-arrow { font-size: .9em; }
 .tier svg { font-size: 1.05rem; color: var(--star); fill: currentColor; }
 .tier:not(.won) svg { display: none; }
 
