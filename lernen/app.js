@@ -644,8 +644,7 @@ $("#designs").innerHTML = DESIGNS.map((d) => `
     <span class="design-tiles">${[1, 2, 3, 4].map((i) => `<i style="background:var(--tile-${i});color:var(--obj-${i})"></i>`).join("")}</span>
     <span class="design-name">${icon("check")}${esc(d.name)}</span>
   </button>`).join("");
-$("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); syncThemeColor(); });
-settings.addEventListener("close", syncThemeColor);
+$("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); settings.scrollTop = 0; });
 settings.addEventListener("click", (e) => {
   if (e.target === settings) return settings.close(); // Tipp neben das Fenster
   const b = e.target.closest("button");
