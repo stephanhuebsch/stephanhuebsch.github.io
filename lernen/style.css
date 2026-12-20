@@ -27,8 +27,9 @@
   --shadow-press: 0 2px 8px rgba(120, 90, 110, .10);
   --glyph-weight: 500;
   --confetti: var(--tile-1), var(--tile-2), var(--tile-3), var(--tile-4);
-  --bar-bg: rgba(255, 255, 255, .72);
-  --bar-shadow: 0 6px 20px rgba(120, 90, 110, .12);
+  --bar-bg: rgba(255, 255, 255, .85);
+  /* feine, scharfe Kante + enger Schatten; nur ein breiter weicher Schatten wirkt schwammig */
+  --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(120, 90, 110, .09);
 
   --pad: clamp(14px, 4vw, 28px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -54,7 +55,7 @@
   --shadow-press: 0 2px 8px rgba(0, 0, 0, .28);
   --confetti: var(--obj-1), var(--obj-2), var(--obj-3), var(--obj-4);
   --bar-bg: rgba(46, 44, 52, .8);
-  --bar-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+  --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
