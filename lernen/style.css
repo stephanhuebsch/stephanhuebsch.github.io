@@ -541,6 +541,11 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
 }
 .tier:active { transform: scale(.96); }
+/* Mit den bekannten Buchstaben nicht spielbar (s. Einstellungen): blass und ohne Reaktion */
+.level.off, .tier:disabled { opacity: .4; cursor: default; }
+.level.off:not(.tiered) { pointer-events: none; }
+.level.off .tier:disabled { opacity: 1; } /* nicht doppelt verblassen */
+.tier:disabled { pointer-events: none; }
 .tier-arrow { font-size: .9em; }
 .tier-icon { font-size: 1.25em; stroke-width: 2.2; }
 
@@ -895,6 +900,36 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .design-name { display: flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 1.1rem; font-weight: 550; }
 .design-name svg { display: none; font-size: 1.1rem; stroke-width: 2.6; }
 .design[aria-checked="true"] .design-name svg { display: block; }
+
+/* Bekannte Buchstaben: ein Knopf je Buchstabe, gewählt = gefüllt */
+.set-hint { margin: -4px 4px 12px; font-size: .95rem; line-height: 1.35; color: var(--muted); }
+.letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.letter {
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-sm) * .6);
+  background: var(--bg);
+  color: var(--muted);
+  box-shadow: 0 0 0 1.5px var(--hair);
+  font-size: 1.35rem;
+  font-weight: 550;
+  transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+.letter:active { transform: scale(.94); }
+.letter[aria-pressed="true"] { background: var(--tile-2); color: var(--ink); box-shadow: var(--shadow-press); }
+/* Papier hell: --tile-2 ist dort weiß, die Auswahl wäre unsichtbar (wie bei .seg) */
+:root:not([data-theme="dark"])[data-design="papier"] .letter[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.letter-all { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.letter-all button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.letter-all button:active { transform: scale(.97); }
+.letter-all button:disabled { opacity: .4; cursor: default; box-shadow: none; }
 
 /* ---------- Rückfrage (ask) ---------- */
 .ask { width: min(400px, calc(100% - 2 * var(--pad))); padding: 26px 20px 20px; text-align: center; }

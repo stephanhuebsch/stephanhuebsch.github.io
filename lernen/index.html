@@ -25,11 +25,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=67">
+  <link rel="manifest" href="manifest.json?v=68">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=67">
+  <link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
   <header class="bar">
@@ -85,6 +85,15 @@
         <div class="designs" id="designs" role="radiogroup" aria-labelledby="designLabel"></div>
       </section>
       <section class="set">
+        <h3 id="lettersLabel">Bekannte Buchstaben</h3>
+        <p class="set-hint">Die Buchstaben-Levels verwenden nur diese. Reichen sie für ein Level nicht, ist es ausgegraut.</p>
+        <div class="letter-grid" id="letterGrid" role="group" aria-labelledby="lettersLabel"></div>
+        <div class="letter-all">
+          <button type="button" data-letters="all">Alle</button>
+          <button type="button" data-letters="none">Keine</button>
+        </div>
+      </section>
+      <section class="set">
         <h3>Sterne</h3>
         <button class="reset-stars reset-all" type="button" data-reset-all><svg><use href="#rotate-ccw"/></svg>Alle Sterne löschen</button>
       </section>
@@ -105,7 +114,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=67"></script>
-  <script src="app.js?v=67"></script>
+  <script src="icons.js?v=68"></script>
+  <script src="app.js?v=68"></script>
 </body>
 </html>
