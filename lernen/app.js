@@ -1208,18 +1208,20 @@ app.addEventListener("click", (e) => {
 
 /* ---------- Wackelfreies Tippen ----------
    Kinder verrutschen oft mit dem Finger, bevor sie loslassen; der Browser wertet das dann
-   als Wischen und löst keinen Klick aus. Deshalb selbst entscheiden: Beginnt eine Berührung
-   in einem Button, bleibt der Finger die ganze Zeit innerhalb dieses Buttons und endet sie
-   dort, ist das ein Klick – egal wie weit er sich darin bewegt hat. Den Klick, den der
-   Browser bei kleiner Bewegung zusätzlich schickt, verschlucken wir dann.
-   Voraussetzung: touch-action: none auf den Buttons (CSS), sonst bricht der Browser die
+   als Wischen und löst keinen Klick aus. Deshalb bei den Antwort-Buttons im Spiel selbst
+   entscheiden: Beginnt eine Berührung in einem solchen Button, bleibt der Finger die ganze Zeit
+   innerhalb dieses Buttons und endet sie dort, ist das ein Klick – egal wie weit er sich darin
+   bewegt hat. Den Klick, den der Browser bei kleiner Bewegung zusätzlich schickt, verschlucken
+   wir dann. Alle anderen Buttons behalten das normale Verhalten des Browsers.
+   Voraussetzung: touch-action: none auf den Antwort-Buttons (CSS), sonst bricht der Browser die
    Berührung beim ersten Verrutschen mit pointercancel ab. Die Mausbedienung bleibt unberührt. */
+const WOBBLE_TAP = ".answer[data-i]";
 let tap = null;              // { id, btn, rect, inside }
 let swallowClicksUntil = 0;
 const within = (r, e) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
 document.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" || !e.isPrimary) return;
-  const btn = e.target.closest("button");
+  const btn = e.target.closest(WOBBLE_TAP);
   tap = btn && !btn.disabled ? { id: e.pointerId, btn, rect: btn.getBoundingClientRect(), inside: true } : null;
 });
 document.addEventListener("pointermove", (e) => {

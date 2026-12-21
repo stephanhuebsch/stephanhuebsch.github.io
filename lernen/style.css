@@ -356,11 +356,10 @@ html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .progress i.now { opacity: 1; transform: scale(1.2); }
 .progress i.bad { background: var(--miss); border-color: var(--miss); opacity: 1; } /* Frage mit Fehlversuch */
 
-/* Wackelfreies Tippen (siehe app.js): Wo nichts scrollt, gehört jede Berührung eines Buttons
-   uns – sonst bricht der Browser sie beim Verrutschen als Wischgeste ab. In der scrollbaren
-   Levelliste bleibt senkrechtes Wischen Scrollen, nur seitliches Verrutschen wird toleriert. */
-html.fixed button, .bar button { touch-action: none; }
-.level { touch-action: pan-y; }
+/* Wackelfreies Tippen (siehe app.js): Nur bei den Antwort-Buttons im Spiel gehört jede
+   Berührung uns – sonst bricht der Browser sie beim Verrutschen als Wischgeste ab. Alle anderen
+   Buttons verhalten sich wie gewohnt: Wer den Finger wegzieht, bricht den Tipp ab. */
+.answer[data-i] { touch-action: none; }
 
 /* ---------- Hauptbereich ---------- */
 main {
@@ -831,8 +830,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 .sheet h2 { margin: 0; font-size: 1.6rem; font-weight: 550; }
 .sheet .icon-btn { background: var(--surface); }
-/* Der Dialog darf scrollen: senkrechtes Wischen auf einem Button bleibt Scrollen */
-html .sheet button { touch-action: pan-y; }
 .set { margin-top: 18px; }
 .set h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 550; color: var(--muted); }
 
