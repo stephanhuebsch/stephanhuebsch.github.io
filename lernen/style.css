@@ -67,8 +67,9 @@
 /* ---------- Designs ----------
    Jedes Design setzt Farben für hell und dunkel; die Rundung ist überall gleich (:root). Die Selektoren treffen
    <html data-design> und zugleich die Vorschaukarten im Einstellungsdialog, die dasselbe
-   Attribut tragen. Dunkel: Grund immer #000, Kacheln sind abgedunkelte, Figuren aufgehellte
-   Varianten der hellen Farben. Neues Design: hier eintragen und in DESIGNS (app.js). */
+   Attribut tragen. Dunkel: Grund und Flächen schwarz (gemeinsamer Block nach den Designs),
+   Farbe nur in Konturen und Figuren (aufgehellte Varianten der hellen Farben).
+   Neues Design: hier eintragen und in DESIGNS (app.js). */
 
 /* Bonbon (Standard): Pastell auf Creme */
 :root, [data-design="bonbon"] {
@@ -80,10 +81,8 @@
   --obj-4: #e5b03d;
 }
 :root[data-theme="dark"], [data-theme="dark"] [data-design="bonbon"] {
-  --bg: #000000;  --surface: #2a2631;  --ink: #f1ecf5;
-  --muted: #a69daf;  --btn: #343040;
-  --tile-1: #553944;  --tile-2: #33435a;  --tile-3: #344c3e;
-  --tile-4: #574a2e;
+  --bg: #000000;  --ink: #f1ecf5;
+  --muted: #a69daf;
   --obj-1: #f2a7b8;  --obj-2: #9fc3f0;  --obj-3: #95d4a5;
   --obj-4: #f1cd72;
 }
@@ -98,10 +97,8 @@
   --obj-4: #c48473;
 }
 [data-theme="dark"][data-design="salbei"], [data-theme="dark"] [data-design="salbei"] {
-  --bg: #000000;  --surface: #282c29;  --ink: #f9f9f6;
-  --muted: #a4aea7;  --btn: #323633;
-  --tile-1: #2d3a31;  --tile-2: #453928;  --tile-3: #29363b;
-  --tile-4: #45322d;
+  --bg: #000000;  --ink: #f9f9f6;
+  --muted: #a4aea7;
   --obj-1: #9fbda8;  --obj-2: #d6b891;  --obj-3: #95b4bf;
   --obj-4: #d6a99d;
 }
@@ -116,10 +113,8 @@
   --obj-4: #8a8fca;
 }
 [data-theme="dark"][data-design="meer"], [data-theme="dark"] [data-design="meer"] {
-  --bg: #000000;  --surface: #272c30;  --ink: #f7fafc;
-  --muted: #a0aeb7;  --btn: #30363b;
-  --tile-1: #21343f;  --tile-2: #1e3935;  --tile-3: #493b25;
-  --tile-4: #353648;
+  --bg: #000000;  --ink: #f7fafc;
+  --muted: #a0aeb7;
   --obj-1: #84afca;  --obj-2: #7dbcb4;  --obj-3: #ddbe89;
   --obj-4: #adb1da;
 }
@@ -134,10 +129,8 @@
   --obj-4: #7f8fa8;
 }
 [data-theme="dark"][data-design="erde"], [data-theme="dark"] [data-design="erde"] {
-  --bg: #000000;  --surface: #2e2a26;  --ink: #fcf8f4;
-  --muted: #b3a89f;  --btn: #39332f;
-  --tile-1: #432a21;  --tile-2: #333723;  --tile-3: #40311b;
-  --tile-4: #30353d;
+  --bg: #000000;  --ink: #fcf8f4;
+  --muted: #b3a89f;
   --obj-1: #d49a84;  --obj-2: #aeb88a;  --obj-3: #cdab76;
   --obj-4: #a5b1c2;
 }
@@ -152,10 +145,8 @@
   --obj-4: #79b294;
 }
 [data-theme="dark"][data-design="lavendel"], [data-theme="dark"] [data-design="lavendel"] {
-  --bg: #000000;  --surface: #2c2931;  --ink: #faf9fc;
-  --muted: #aca7ba;  --btn: #36333c;
-  --tile-1: #393249;  --tile-2: #4a363e;  --tile-3: #2f3849;
-  --tile-4: #2f4037;
+  --bg: #000000;  --ink: #faf9fc;
+  --muted: #aca7ba;
   --obj-1: #b6a7dd;  --obj-2: #deadc2;  --obj-3: #a0b6de;
   --obj-4: #a1c9b4;
 }
@@ -170,10 +161,8 @@
   --obj-4: #b7725c;
 }
 [data-theme="dark"][data-design="wald"], [data-theme="dark"] [data-design="wald"] {
-  --bg: #000000;  --surface: #282a25;  --ink: #f7f8f3;
-  --muted: #a3a99d;  --btn: #31342e;
-  --tile-1: #233020;  --tile-2: #3b3020;  --tile-3: #1f2e2c;
-  --tile-4: #402b25;
+  --bg: #000000;  --ink: #f7f8f3;
+  --muted: #a3a99d;
   --obj-1: #8eac87;  --obj-2: #c2a882;  --obj-3: #82a7a0;
   --obj-4: #cd9c8d;
 }
@@ -189,11 +178,8 @@
   --obj-4: #c49733;
 }
 [data-theme="dark"][data-design="papier"], [data-theme="dark"] [data-design="papier"] {
-  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
-  --bg: #000000;  --surface: #292928;  --ink: #f9f9f7;
-  --muted: #a7a7a4;  --btn: #333331;
-  --tile-1: #261716;  --tile-2: #141a22;  --tile-3: #151d17;
-  --tile-4: #272011;
+  --bg: #000000;  --ink: #f9f9f7;
+  --muted: #a7a7a4;
   --obj-1: #d4908c;  --obj-2: #849ec2;  --obj-3: #8cb092;
   --obj-4: #d6b670;
 }
@@ -208,10 +194,8 @@
   --obj-4: #9a6a85;
 }
 [data-theme="dark"][data-design="herbst"], [data-theme="dark"] [data-design="herbst"] {
-  --bg: #000000;  --surface: #2f2a26;  --ink: #fcf9f3;
-  --muted: #b5a9a0;  --btn: #3a342f;
-  --tile-1: #41271c;  --tile-2: #44381a;  --tile-3: #2d321e;
-  --tile-4: #372931;
+  --bg: #000000;  --ink: #fcf9f3;
+  --muted: #b5a9a0;
   --obj-1: #d29579;  --obj-2: #d6ba72;  --obj-3: #a4b07f;
   --obj-4: #b897aa;
 }
@@ -227,11 +211,8 @@
   --obj-4: #897dad;
 }
 [data-theme="dark"][data-design="fjord"], [data-theme="dark"] [data-design="fjord"] {
-  --shadow: 0 0 0 1.5px var(--hair);  --shadow-press: 0 0 0 1.5px var(--hair);
-  --bg: #000000;  --surface: #282b2e;  --ink: #f5f7f9;
-  --muted: #a4acb4;  --btn: #323539;
-  --tile-1: #161c21;  --tile-2: #191f1b;  --tile-3: #241b19;
-  --tile-4: #1f1d24;
+  --bg: #000000;  --ink: #f5f7f9;
+  --muted: #a4acb4;
   --obj-1: #8ca5bf;  --obj-2: #97b3a0;  --obj-3: #c8a095;
   --obj-4: #aca4c6;
 }
@@ -246,12 +227,19 @@
   --obj-4: #74aa83;
 }
 [data-theme="dark"][data-design="pfirsich"], [data-theme="dark"] [data-design="pfirsich"] {
-  --bg: #000000;  --surface: #302b29;  --ink: #fff9f5;
-  --muted: #b8aba7;  --btn: #3b3533;
-  --tile-1: #4e342b;  --tile-2: #4c3c21;  --tile-3: #4a3136;
-  --tile-4: #2d3d31;
+  --bg: #000000;  --ink: #fff9f5;
+  --muted: #b8aba7;
   --obj-1: #e9ad97;  --obj-2: #e6c17f;  --obj-3: #e0a5b1;
   --obj-4: #9ec4a8;
+}
+
+/* Dunkel, alle Designs: schwarze Flächen statt farbiger, keine Schatten (auf Schwarz unsichtbar).
+   Die Farbe kommt als Kontur dazu (s. „Dunkel: Konturen“ weiter unten). Steht nach den Designs,
+   damit es deren Werte schlägt – auch in den Vorschaukarten der Designauswahl. */
+:root[data-theme="dark"], [data-theme="dark"] [data-design] {
+  --surface: #000000;  --btn: #000000;
+  --tile-1: #000000;  --tile-2: #000000;  --tile-3: #000000;  --tile-4: #000000;
+  --shadow: 0 0 #0000;  --shadow-press: 0 0 #0000;
 }
 
 * { box-sizing: border-box; }
@@ -434,8 +422,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   box-shadow: var(--shadow);
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
-.card:nth-child(2) { background: var(--tile-2); }
-.card:nth-child(3) { background: var(--tile-3); }
+.card { --c: var(--obj-1); }
+.card:nth-child(2) { background: var(--tile-2); --c: var(--obj-2); }
+.card:nth-child(3) { background: var(--tile-3); --c: var(--obj-3); }
 .card:active { transform: translateY(2px) scale(.985); box-shadow: var(--shadow-press); }
 .card-glyphs { display: flex; align-items: center; min-height: 1em; gap: .04em; /* min-height: Formen-Zeile so hoch wie Ziffern/Buchstaben */ font-size: clamp(2.6rem, min(15vw, 8.5svh), 5.5rem); font-weight: var(--glyph-weight); line-height: 1; }
 .card-glyphs svg { width: .78em; height: .78em; margin: 0 .05em; }
@@ -517,11 +506,11 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   font-size: 30px; /* Größe des Icons */
   background: var(--lv);
 }
-/* Farbe je Level (reihum), für die Nummer und die Stufen-Knöpfe */
-.level { --lv: var(--tile-1); }
-.level:nth-child(4n+2) { --lv: var(--tile-2); }
-.level:nth-child(4n+3) { --lv: var(--tile-3); }
-.level:nth-child(4n+4) { --lv: var(--tile-4); }
+/* Farbe je Level (reihum), für die Nummer und die Stufen-Knöpfe; --c: passende Figurfarbe (Kontur im Dunkeln) */
+.level { --lv: var(--tile-1); --c: var(--obj-1); }
+.level:nth-child(4n+2) { --lv: var(--tile-2); --c: var(--obj-2); }
+.level:nth-child(4n+3) { --lv: var(--tile-3); --c: var(--obj-3); }
+.level:nth-child(4n+4) { --lv: var(--tile-4); --c: var(--obj-4); }
 .level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .level-name { font-size: 1.3rem; font-weight: 550; }
 .level-desc { font-size: 1rem; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* immer eine Zeile */
@@ -799,7 +788,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 /* autofocus am <dialog>: beim Öffnen bekommt der Dialog selbst den Fokus statt des
    Schließen-Knopfs (sonst trägt der sofort einen Fokusring). Mit Tab ist er wieder da. */
 .sheet:focus { outline: none; }
-:root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--surface), 0 8px 28px rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] .sheet { box-shadow: 0 0 0 1.5px var(--hair), 0 8px 28px rgba(0, 0, 0, .6); }
 /* Nur weichzeichnen, nicht abdunkeln: In der installierten iOS-App ist der Viewport nach einem
    frischen Start um die Statusleiste zu kurz (innerHeight 793 statt 852, bis die Seite einmal
    gescrollt hat). Darunter zeichnet iOS nur noch die Hintergrundfarbe, das Overlay erreicht den
@@ -931,13 +920,18 @@ html .sheet button { touch-action: pan-y; }
    heller) und ein enger, dezenter Schatten dazu; nichts bewegt sich. :not(:active), damit beim
    Klicken weiterhin das Eindrücken gilt; gesperrte/abgeblendete Antworten bleiben ruhig. */
 :root { --hover-filter: brightness(.95) saturate(1.15); --hover-shadow: 0 3px 8px rgba(120, 90, 110, .12); }
-:root[data-theme="dark"] { --hover-filter: brightness(1.18); --hover-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"] { --hover-filter: none; --hover-shadow: 0 0 #0000; }
 @media (hover: hover) and (pointer: fine) {
   .card:hover:not(:active),
   .level:not(.tiered):hover:not(:active),
   .answers:not(.locked) .answer:not(.dim):hover:not(:active),
   .done-actions .answer:hover:not(:active) { filter: var(--hover-filter); box-shadow: var(--shadow), var(--hover-shadow); }
   .tier:hover:not(:active) { filter: var(--hover-filter); box-shadow: var(--shadow-press), var(--hover-shadow); }
+  /* Dunkel: Fläche nimmt einen Hauch der Konturfarbe an */
+  :root[data-theme="dark"] :is(.card:hover, .tier:hover, .answers:not(.locked) .answer:not(.dim, .right, .wrong):hover, .done-actions .answer:hover):not(:active) {
+    background: color-mix(in srgb, var(--c) 14%, #000);
+  }
+  :root[data-theme="dark"] .level:not(.tiered):hover:not(:active) { background: color-mix(in srgb, var(--ink) 7%, #000); }
 }
 
 /* ---------- Konfetti ---------- */
@@ -954,9 +948,26 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 }
 
 /* Antworten in wechselnden Pastellfarben */
-.answer:nth-child(4n+1) { background: var(--tile-1); }
-.answer:nth-child(4n+2) { background: var(--tile-2); }
-.answer:nth-child(4n+3) { background: var(--tile-3); }
-.answer:nth-child(4n+4) { background: var(--tile-4); }
+.answer:nth-child(4n+1) { background: var(--tile-1); --c: var(--obj-1); }
+.answer:nth-child(4n+2) { background: var(--tile-2); --c: var(--obj-2); }
+.answer:nth-child(4n+3) { background: var(--tile-3); --c: var(--obj-3); }
+.answer:nth-child(4n+4) { background: var(--tile-4); --c: var(--obj-4); }
 .answers .answer.wrong { background: var(--bad); }
 .answers .answer.right { background: var(--ok); }
+
+/* ---------- Dunkel: Konturen ----------
+   Flächen sind schwarz (s. Tokens); farbige Elemente bekommen eine Kontur in ihrer Farbe (--c),
+   neutrale eine feine graue Linie. Richtig/falsch bleiben gefüllt, als deutliche Rückmeldung. */
+:root[data-theme="dark"] :is(.card, .answer, .tier, .level-num, .mem-back) { border: 2px solid color-mix(in srgb, var(--c) 80%, #000); }
+:root[data-theme="dark"] .level-num { color: var(--c); }
+:root[data-theme="dark"] :is(.level, .icon-btn, .seq span:not(.q), .calc-num:not(.q), .prompt-card, .mem-front, .seg, .ask-actions button:not(.danger)) { border: 1.5px solid var(--hair); }
+:root[data-theme="dark"] .bar .icon-btn { border: 0; }
+:root[data-theme="dark"].home .bar .icon-btn { border: 1.5px solid var(--hair); }
+:root[data-theme="dark"] .answers .answer:is(.right, .wrong) { border-color: transparent; }
+/* Memory: Rückseite in Farbe 2 umrandet, mit farbigem Punkt */
+.mem-back { --c: var(--obj-2); }
+:root[data-theme="dark"] .mem-back::after { background: var(--c); opacity: .5; }
+/* Einstellungen: Auswahl als Kontur, Designvorschau als umrandete Kästchen */
+:root[data-theme="dark"] .seg button[aria-checked="true"] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj-2) 80%, #000); }
+:root[data-theme="dark"] .design-tiles i { border: 1.5px solid currentColor; }
+:root[data-theme="dark"] .reset-stars:active { background: color-mix(in srgb, var(--ink) 10%, #000); }
