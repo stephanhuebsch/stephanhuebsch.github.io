@@ -106,14 +106,13 @@ const caseShuffle = () => LETTERS.map((l) => ({ l, k: Math.random() ** (SAME_SHA
 const confusable = (shown) => shown.includes("I") && shown.includes("l");
 
 // Gezählte Icons: Reihen à 5, alle Reihen gleich weit auseinander
-function countHTML(n, thing, color, { crossFrom = Infinity, size } = {}) {
-  size = size || (n <= 3 ? "clamp(64px, 21vw, 112px)" : n <= 5 ? "clamp(52px, 15vw, 88px)" : n <= 10 ? "clamp(44px, 13vw, 76px)" : "clamp(36px, 10.5vw, 60px)");
+function countHTML(n, thing, color) {
+  const size = n <= 3 ? "clamp(64px, 21vw, 112px)" : n <= 5 ? "clamp(52px, 15vw, 88px)" : n <= 10 ? "clamp(44px, 13vw, 76px)" : "clamp(36px, 10.5vw, 60px)";
   let html = `<div class="count" style="--s:${size};color:${color}">`;
   for (let r = 0; r < n; r += 5) {
     html += `<div class="count-row">`;
     for (let i = r; i < Math.min(r + 5, n); i++) {
-      const svg = icon(thing.icon, `style="--i:${i}"`);
-      html += i >= crossFrom ? `<span class="crossed">${svg}</span>` : svg;
+      html += icon(thing.icon, `style="--i:${i}"`);
     }
     html += `</div>`;
   }
@@ -130,7 +129,28 @@ function dieHTML(n) {
   for (let i = 0; i < 9; i++) html += `<i class="${DIE[n].includes(i) ? "on" : ""}"></i>`;
   return html + `</div>`;
 }
-const SUM_SIZE = "clamp(34px, 11vw, 64px)";
+// Rechenaufgabe „3 + 1 = ?“ in Zahlen, unter jeder Zahl ihre Icons (je Reihe zwei). Bei Minus
+// sind die weggenommenen durchgestrichen: unter a die letzten b, unter b alle.
+function calcHTML(a, op, b, thing, color) {
+  let n = 0; // fortlaufend für die Einblend-Verzögerung
+  const icons = (count, crossFrom) => {
+    let html = `<div class="calc-icons">`;
+    for (let r = 0; r < count; r += 2) {
+      html += `<span>`;
+      for (let i = r; i < Math.min(r + 2, count); i++) {
+        const svg = icon(thing.icon, `style="--i:${n++}"`);
+        html += i >= crossFrom ? `<span class="crossed">${svg}</span>` : svg;
+      }
+      html += `</span>`;
+    }
+    return html + `</div>`;
+  };
+  const minus = op === "−";
+  const said = `${a} ${minus ? "minus" : "plus"} ${b} gleich wie viel?`;
+  return `<div class="calc" role="img" aria-label="${said}" style="color:${color}">
+    <b class="calc-num">${a}</b><b class="calc-op">${op}</b><b class="calc-num">${b}</b><b class="calc-op">=</b><b class="calc-num q">?</b>
+    ${icons(a, minus ? a - b : Infinity)}<i></i>${icons(b, minus ? 0 : Infinity)}</div>`;
+}
 const card = (inner, cls = "") => `<div class="prompt-card ${cls}" style="color:${objColor()}">${inner}</div>`;
 const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;
 
@@ -216,9 +236,6 @@ function memDotsHTML(n, thing, color) {
   return `<span class="mem-dots" style="color:${color};--c:${rows[0]};--r:${rows.length}">${rows.map((r) =>
     `<span>${icon(thing.icon).repeat(r)}</span>`).join("")}</span>`;
 }
-// Menge auf einen Blick: Icons in kompakten Reihen wie bei den Memory-Karten (5 = 3 + 2, 6 = 3 + 3)
-const pileHTML = (n, thing, size) => `<div class="pile" style="--s:${size}">${MEM_ROWS[n].map((r) =>
-  `<span>${icon(thing.icon).repeat(r)}</span>`).join("")}</div>`;
 const memText = (t) => `<b class="mem-text">${esc(t)}</b>`;
 
 const memoryPairs = {
@@ -311,22 +328,14 @@ const LEVELS = {
       }),
     },
     {
-      name: "Menge finden", icon: "apple", desc: "Menge und Zahl",
-      tiers: [
-        { label: "Bild → Zahl", html: `${icon("apple", 'class="tier-icon"')} → 1`, make: (used) => unique(used, () => {
-          const n = rnd(1, 6), thing = pick(THINGS);
-          return { key: n, text: "Wie viele sind es?",
-            prompt: card(pileHTML(n, thing, "clamp(52px, 16vw, 92px)")),
-            options: textOpts(numberOptions(n, 1, 6, 3)), answer: n, cols: 3 };
-        }) },
-        { label: "Zahl → Bild", html: `1 → ${icon("apple", 'class="tier-icon"')}`, make: (used) => unique(used, () => {
-          const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
-          const values = numberOptions(n, 1, 6, 3);
-          return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
-            prompt: glyph(n), answer: n, cols: 1, layout: "stack",
-            options: values.map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color) })) };
-        }) },
-      ],
+      name: "Menge finden", icon: "apple", desc: "Passende Menge",
+      make: (used) => unique(used, () => {
+        const n = rnd(1, 6), thing = pick(THINGS), color = objColor();
+        const values = numberOptions(n, 1, 6, 3);
+        return { key: n, text: n === 1 ? "Wo ist nur 1?" : `Wo sind ${n}?`,
+          prompt: glyph(n), answer: n, cols: 1, layout: "stack",
+          options: values.map((v) => ({ value: v, label: String(v), html: groupHTML(v, thing, color) })) };
+      }),
     },
     {
       name: "Mehr oder weniger", icon: "scale", desc: "Wo sind mehr?",
@@ -355,7 +364,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
         return { key: `${a}+${b}`, text: "Wie viele zusammen?",
-          prompt: `<div class="sum">${countHTML(a, thing, color, { size: SUM_SIZE })}<span>+</span>${countHTML(b, thing, color, { size: SUM_SIZE })}</div>`,
+          prompt: calcHTML(a, "+", b, thing, color),
           options: textOpts(numberOptions(a + b, 1, 6, 3)), answer: a + b, cols: 3 };
       }),
     },
@@ -364,7 +373,7 @@ const LEVELS = {
       make: (used) => unique(used, () => {
         const a = rnd(2, 5), b = rnd(1, a - 1), thing = pick(THINGS);
         return { key: `${a}-${b}`, text: "Wie viele bleiben?",
-          prompt: countHTML(a, thing, objColor(), { crossFrom: a - b }),
+          prompt: calcHTML(a, "−", b, thing, objColor()),
           options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
       }),
     },
@@ -595,6 +604,8 @@ migrateStars(6, { formen: { 1: "1/1", 2: "1/2", 3: "2", 4: "3", 5: "4", 6: "5", 
 migrateStars(7, { formen: { "1/2": "1/4" } });
 // 8: Zahlen 5 „Was kommt danach?“ hat Stufen; bisher war es 1–10
 migrateStars(8, { zahlen: { 5: "5/1" } });
+// 9: „Menge finden“ verliert die Stufe „Bild → Zahl“ (wie „Zählen“); „Zahl → Bild“ ist jetzt das ganze Level
+migrateStars(9, { zahlen: { "3/1": [], "3/2": "3" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 

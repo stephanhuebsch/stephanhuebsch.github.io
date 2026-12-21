@@ -610,7 +610,33 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 }
 .seq span.q { color: var(--muted); background: transparent; box-shadow: none; border: 3px dashed var(--muted); }
 
-.sum { display: flex; align-items: center; flex-wrap: nowrap; justify-content: center; gap: clamp(8px, 3vw, 18px); font-size: clamp(2.4rem, 10vw, 3.6rem); font-weight: 500; color: var(--muted); }
+/* Rechenaufgabe: oben „3 + 1 = ?“, darunter unter jeder Zahl ihre Icons */
+.calc {
+  --s: clamp(30px, 9.5vw, 52px);
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-items: center;
+  align-items: start;
+  column-gap: clamp(4px, 1.6vw, 12px);
+  row-gap: clamp(14px, 4vw, 24px);
+}
+.calc-num {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 21vw, 116px);
+  height: clamp(80px, 26vw, 140px);
+  font-size: clamp(3rem, 14vw, 5rem);
+  font-weight: var(--glyph-weight);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--obj-1);
+}
+.calc-num.q { color: var(--muted); background: transparent; box-shadow: none; border: 3px dashed var(--muted); }
+.calc-op { align-self: center; font-size: clamp(2rem, 9vw, 3.2rem); font-weight: 500; color: var(--muted); }
+.calc-icons { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * .22); }
+.calc-icons > span { display: flex; gap: calc(var(--s) * .22); }
+.calc-icons svg { width: var(--s); height: var(--s); stroke-width: 1.75; animation: pop .45s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: calc(var(--i) * 45ms); }
 .crossed { position: relative; display: block; }
 .crossed svg { opacity: .3; }
 .crossed::after { content: ""; position: absolute; left: -6%; right: -6%; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--bad-ink); opacity: .7; transform: rotate(-35deg); }
@@ -690,9 +716,6 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 @keyframes bounce { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
 .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
-.pile { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * .22); }
-.pile span { display: flex; gap: calc(var(--s) * .22); }
-.pile svg { width: var(--s); height: var(--s); stroke-width: 1.75; }
 
 /* ---------- Memory ---------- */
 .mem-prompt { text-align: center; margin: 0 0 clamp(8px, 2svh, 16px); }

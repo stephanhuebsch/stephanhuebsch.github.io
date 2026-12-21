@@ -9,7 +9,7 @@
 //    ohne dass man die PWA neu installieren muss.
 //  - Die neue VERSION macht sw.js byte-verschieden; der Browser installiert den neuen
 //    Worker, der alles neu vorab lädt und den alten Cache löscht.
-const VERSION = 58;
+const VERSION = 59;
 const CACHE = `lernen-v${VERSION}`;
 const V = `?v=${VERSION}`;
 const CORE = [
@@ -24,6 +24,9 @@ const CORE = [
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
 ];
+
+// Adressen, unter denen die Startseite geladen wird (Start-URL der PWA ist "./")
+const START = /\/(index\.html)?$/;
 
 // "no-cache" heißt: beim Server nachfragen (304 ist billig), nie blind den HTTP-Cache
 // nehmen. GitHub Pages liefert alles mit max-age=600 aus.
@@ -57,20 +60,30 @@ async function page(req) {
     let res = await withTimeout(fresh(req.url), 4000);
     // Eine umgeleitete Antwort darf eine Navigation nicht beantworten: dann normal laden
     if (res.redirected) res = await fetch(req);
-    if (res.ok && !res.redirected) cache.put("./", res.clone());
+    // Nur die Startseite selbst merken (nicht z. B. ein direkt geöffnetes Bild)
+    if (res.ok && !res.redirected && START.test(new URL(req.url).pathname)) cache.put("./", res.clone());
     return res;
   } catch (err) {
     return (await cache.match("./")) || Response.error();
   }
 }
 
+// ignoreVary: GitHub Pages schickt „Vary: Accept-Encoding“; der Treffer soll nicht an
+// Kopfzeilen der Anfrage scheitern (z. B. Schrift per preload mit crossorigin).
+const MATCH = { ignoreVary: true };
+
 async function asset(req) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(req);
+  const hit = await cache.match(req, MATCH);
   if (hit) return hit; // versionierte Adressen ändern sich nie → Cache genügt
-  const res = await fresh(req.url);
-  if (res.ok) cache.put(req, res.clone());
-  return res;
+  try {
+    const res = await fresh(req.url);
+    if (res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (err) {
+    // Offline und nicht im Cache: notfalls dieselbe Datei mit anderem ?v=
+    return (await cache.match(req, { ...MATCH, ignoreSearch: true })) || Response.error();
+  }
 }
 
 self.addEventListener("fetch", (e) => {
