@@ -130,7 +130,7 @@ function dieHTML(n) {
   return html + `</div>`;
 }
 // Rechenaufgabe „3 + 1 = ?“ in Zahlen, unter jeder Zahl ihre Icons (je Reihe zwei). Bei Minus
-// sind die weggenommenen durchgestrichen: unter a die letzten b, unter b alle.
+// sind unter a die letzten b durchgestrichen (die weggenommenen); unter b stehen sie normal.
 function calcHTML(a, op, b, thing, color) {
   let n = 0; // fortlaufend für die Einblend-Verzögerung
   const icons = (count, crossFrom) => {
@@ -149,7 +149,7 @@ function calcHTML(a, op, b, thing, color) {
   const said = `${a} ${minus ? "minus" : "plus"} ${b} gleich wie viel?`;
   return `<div class="calc" role="img" aria-label="${said}" style="color:${color}">
     <b class="calc-num">${a}</b><b class="calc-op">${op}</b><b class="calc-num">${b}</b><b class="calc-op">=</b><b class="calc-num q">?</b>
-    ${icons(a, minus ? a - b : Infinity)}<i></i>${icons(b, minus ? 0 : Infinity)}</div>`;
+    ${icons(a, minus ? a - b : Infinity)}<i></i>${icons(b, Infinity)}</div>`;
 }
 const card = (inner, cls = "") => `<div class="prompt-card ${cls}" style="color:${objColor()}">${inner}</div>`;
 const glyph = (t, cls = "") => `<div class="glyph ${cls}">${esc(t)}</div>`;

@@ -550,7 +550,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   font-size: 1.15rem;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
-  transition: transform .15s ease;
+  transition: transform .15s ease, box-shadow .15s ease;
 }
 .tier:active { transform: scale(.96); }
 .tier-arrow { font-size: .9em; }
@@ -925,6 +925,17 @@ html .sheet button { touch-action: pan-y; }
 .ask-actions button:active { transform: scale(.97); }
 .ask-actions button[hidden] { display: none; }
 .ask-actions .danger { background: var(--danger); color: var(--bg); box-shadow: none; }
+
+/* ---------- Hover (nur mit Maus/Trackpad) ----------
+   Klickbare Kacheln, Stufen und Antworten heben sich leicht an. :not(:active), damit beim
+   Klicken weiterhin das Eindrücken von oben gilt; gesperrte/abgeblendete Antworten bleiben ruhig. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover:not(:active),
+  .level:not(.tiered):hover:not(:active),
+  .answers:not(.locked) .answer:not(.dim):hover:not(:active),
+  .done-actions .answer:hover:not(:active) { transform: translateY(-3px); }
+  .tier:hover:not(:active) { transform: translateY(-2px); box-shadow: var(--shadow); }
+}
 
 /* ---------- Konfetti ---------- */
 /* + --safe-t: s. html.fixed – sonst endet das Konfetti in der iOS-App über dem unteren Rand */
