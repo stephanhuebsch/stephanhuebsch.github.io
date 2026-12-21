@@ -432,7 +432,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   border-radius: var(--radius);
   background: var(--tile-1);
   box-shadow: var(--shadow);
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 .card:nth-child(2) { background: var(--tile-2); }
 .card:nth-child(3) { background: var(--tile-3); }
@@ -504,7 +504,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   background: var(--btn);
   color: var(--btn-ink);
   box-shadow: var(--shadow);
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 .level:active { transform: translateY(2px) scale(.985); box-shadow: var(--shadow-press); }
 .level-num {
@@ -550,7 +550,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   font-size: 1.15rem;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
-  transition: transform .15s ease, box-shadow .15s ease;
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
 }
 .tier:active { transform: scale(.96); }
 .tier-arrow { font-size: .9em; }
@@ -697,7 +697,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
   font-size: clamp(2.8rem, 12vw, 4.4rem);
   font-weight: var(--glyph-weight);
   line-height: 1;
-  transition: transform .18s ease, box-shadow .18s ease, background-color .3s ease, opacity .3s ease;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, background-color .3s ease, opacity .3s ease;
 }
 .answers.stack .answer { min-height: clamp(76px, 18vw, 104px); font-size: clamp(2rem, 9vw, 3rem); letter-spacing: .08em; }
 .answers.words .answer { font-size: clamp(1.7rem, 7.5vw, 2.6rem); letter-spacing: .06em; }
@@ -927,14 +927,17 @@ html .sheet button { touch-action: pan-y; }
 .ask-actions .danger { background: var(--danger); color: var(--bg); box-shadow: none; }
 
 /* ---------- Hover (nur mit Maus/Trackpad) ----------
-   Klickbare Kacheln, Stufen und Antworten heben sich leicht an. :not(:active), damit beim
-   Klicken weiterhin das Eindrücken von oben gilt; gesperrte/abgeblendete Antworten bleiben ruhig. */
+   Klickbare Kacheln, Stufen und Antworten: Farbe etwas tiefer (hell dunkler und satter, dunkel
+   heller) und ein enger, dezenter Schatten dazu; nichts bewegt sich. :not(:active), damit beim
+   Klicken weiterhin das Eindrücken gilt; gesperrte/abgeblendete Antworten bleiben ruhig. */
+:root { --hover-filter: brightness(.95) saturate(1.15); --hover-shadow: 0 3px 8px rgba(120, 90, 110, .12); }
+:root[data-theme="dark"] { --hover-filter: brightness(1.18); --hover-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
 @media (hover: hover) and (pointer: fine) {
   .card:hover:not(:active),
   .level:not(.tiered):hover:not(:active),
   .answers:not(.locked) .answer:not(.dim):hover:not(:active),
-  .done-actions .answer:hover:not(:active) { transform: translateY(-3px); }
-  .tier:hover:not(:active) { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .done-actions .answer:hover:not(:active) { filter: var(--hover-filter); box-shadow: var(--shadow), var(--hover-shadow); }
+  .tier:hover:not(:active) { filter: var(--hover-filter); box-shadow: var(--shadow-press), var(--hover-shadow); }
 }
 
 /* ---------- Konfetti ---------- */
