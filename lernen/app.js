@@ -131,7 +131,7 @@ function dieHTML(n) {
 }
 // Rechenaufgabe „3 + 1 = ?“ in Zahlen, unter jeder Zahl ihre Icons (je Reihe zwei). Bei Minus
 // sind unter a die letzten b durchgestrichen (die weggenommenen); unter b stehen sie normal.
-function calcHTML(a, op, b, thing, color) {
+function calcHTML(a, op, b, thing, color, size = null) {
   let n = 0; // fortlaufend für die Einblend-Verzögerung
   const icons = (count, crossFrom) => {
     let html = `<div class="calc-icons">`;
@@ -147,7 +147,7 @@ function calcHTML(a, op, b, thing, color) {
   };
   const minus = op === "−";
   const said = `${a} ${minus ? "minus" : "plus"} ${b} gleich wie viel?`;
-  return `<div class="calc" role="img" aria-label="${said}" style="color:${color}">
+  return `<div class="calc" role="img" aria-label="${said}" style="color:${color}${size ? `;--s:${size}` : ""}">
     <b class="calc-num">${a}</b><b class="calc-op">${op}</b><b class="calc-num">${b}</b><b class="calc-op">=</b><b class="calc-num q">?</b>
     ${icons(a, minus ? a - b : Infinity)}<i></i>${icons(b, Infinity)}</div>`;
 }
@@ -307,6 +307,29 @@ function nextNumber(min, max) {
   });
 }
 
+// Rechnen bis max: jede Aufgabe gleich wahrscheinlich (nicht jede Zahl), Ergebnis höchstens max
+// bzw. bei Minus Startzahl höchstens max; ab 6 kleinere Icons, damit bis zu 10 in die Spalte passen
+const pairs = (max, ok) => Array.from({ length: max }, (_, a) => Array.from({ length: max }, (_, b) => [a + 1, b + 1])).flat().filter(ok);
+const calcSize = (max) => (max > 5 ? "clamp(24px, 8vw, 44px)" : null);
+function plusLevel(max) {
+  const all = pairs(max, ([a, b]) => a + b <= max);
+  return (used) => unique(used, () => {
+    const [a, b] = pick(all), thing = pick(THINGS);
+    return { key: `${a}+${b}`, text: "Wie viele zusammen?",
+      prompt: calcHTML(a, "+", b, thing, objColor(), calcSize(max)),
+      options: textOpts(numberOptions(a + b, 1, max + 1, 3)), answer: a + b, cols: 3 };
+  });
+}
+function minusLevel(max) {
+  const all = pairs(max, ([a, b]) => b < a);
+  return (used) => unique(used, () => {
+    const [a, b] = pick(all), thing = pick(THINGS);
+    return { key: `${a}-${b}`, text: "Wie viele bleiben?",
+      prompt: calcHTML(a, "−", b, thing, objColor(), calcSize(max)),
+      options: textOpts(numberOptions(a - b, 0, max, 3)), answer: a - b, cols: 3 };
+  });
+}
+
 const LEVELS = {
   zahlen: [
     {
@@ -360,22 +383,18 @@ const LEVELS = {
     },
     {
       section: "Rechnen",
-      name: "Plus bis 5", icon: "plus", desc: "Zusammenzählen",
-      make: (used) => unique(used, () => {
-        const a = rnd(1, 4), b = rnd(1, 5 - a), thing = pick(THINGS), color = objColor();
-        return { key: `${a}+${b}`, text: "Wie viele zusammen?",
-          prompt: calcHTML(a, "+", b, thing, color),
-          options: textOpts(numberOptions(a + b, 1, 6, 3)), answer: a + b, cols: 3 };
-      }),
+      name: "Plus", icon: "plus", desc: "Zusammenzählen",
+      tiers: [
+        { label: "bis 5", make: plusLevel(5) },
+        { label: "bis 10", make: plusLevel(10) },
+      ],
     },
     {
-      name: "Minus bis 5", icon: "minus", desc: "Was bleibt übrig?",
-      make: (used) => unique(used, () => {
-        const a = rnd(2, 5), b = rnd(1, a - 1), thing = pick(THINGS);
-        return { key: `${a}-${b}`, text: "Wie viele bleiben?",
-          prompt: calcHTML(a, "−", b, thing, objColor()),
-          options: textOpts(numberOptions(a - b, 0, 5, 3)), answer: a - b, cols: 3 };
-      }),
+      name: "Minus", icon: "minus", desc: "Was bleibt übrig?",
+      tiers: [
+        { label: "bis 5", make: minusLevel(5) },
+        { label: "bis 10", make: minusLevel(10) },
+      ],
     },
     { section: "Spiele", ...memoryLevel("zahlen", "Zahl und Menge") },
   ],
@@ -606,6 +625,8 @@ migrateStars(7, { formen: { "1/2": "1/4" } });
 migrateStars(8, { zahlen: { 5: "5/1" } });
 // 9: „Menge finden“ verliert die Stufe „Bild → Zahl“ (wie „Zählen“); „Zahl → Bild“ ist jetzt das ganze Level
 migrateStars(9, { zahlen: { "3/1": [], "3/2": "3" } });
+// 10: „Plus bis 5“ und „Minus bis 5“ wurden Stufe 1 von „Plus“ bzw. „Minus“ (Stufe 2: bis 10)
+migrateStars(10, { zahlen: { 6: "6/1", 7: "7/1" } });
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
