@@ -271,6 +271,9 @@ const memoryPairs = {
 };
 const memoryLevel = (game, desc) => ({ name: "Memory", icon: "brain", desc, memory: memoryPairs[game] });
 
+// Mit wenigen bekannten Buchstaben gibt es weniger Antworten (mindestens zwei): MIN_OPTIONS
+const MIN_OPTIONS = 2;
+const enoughLetters = () => knownLetters().length >= MIN_OPTIONS;
 // Bekannt genug für Memory: sechs Paare, I und L zählen zusammen nur einmal (s. memoryPairs)
 const memoryLetterCount = () => { const K = knownLetters(); return K.length - (K.includes("I") && K.includes("L") ? 1 : 0); };
 
@@ -278,8 +281,8 @@ const memoryLetterCount = () => { const K = knownLetters(); return K.length - (K
 function sameCase(lower) {
   return (used) => { const K = knownLetters(); return unique(used, () => {
     const l = caseOf(pick(K), lower);
-    return { key: l, text: `Finde das ${l}`,
-      prompt: glyph(l), options: textOpts(letterOptions(l, 3, K).map((x) => caseOf(x, lower))), answer: l, cols: 3 };
+    const opts = letterOptions(l, 3, K).map((x) => caseOf(x, lower));
+    return { key: l, text: `Finde das ${l}`, prompt: glyph(l), options: textOpts(opts), answer: l, cols: opts.length };
   }); };
 }
 // Zum gezeigten Buchstaben den anderen finden: lower = gezeigt groß, gesucht klein (und umgekehrt)
@@ -290,7 +293,7 @@ function otherCase(lower) {
       L = caseShuffle(K)[0]; opts = letterOptions(L, 4, K);
     } while (confusable([caseOf(L, !lower), ...opts.map((v) => caseOf(v, lower))]) && ++t < 100);
     return { key: L, text: lower ? "Welcher ist der kleine?" : "Welcher ist der große?",
-      prompt: glyph(caseOf(L, !lower)), answer: L, cols: 4,
+      prompt: glyph(caseOf(L, !lower)), answer: L, cols: opts.length,
       options: opts.map((v) => ({ html: esc(caseOf(v, lower)), value: v })) };
   }); };
 }
@@ -394,20 +397,20 @@ const pictureForLetter = (used) => { const words = pictureWords(); return unique
 
 // Die übrigen Buchstaben-Levels: was mit den bekannten Buchstaben möglich ist
 const knownVowels = () => { const K = knownLetters(); return VOWELS.filter((v) => K.includes(v)); };
-// Ähnliche Buchstaben: je Gruppe nur die bekannten, mindestens drei für drei Antworten
-const knownLookalikes = () => { const K = knownLetters(); return LOOKALIKES.map((s) => s.filter((c) => K.includes(c.toUpperCase()))).filter((s) => s.length >= 3); };
+// Ähnliche Buchstaben: je Gruppe nur die bekannten, mindestens zwei
+const knownLookalikes = () => { const K = knownLetters(); return LOOKALIKES.map((s) => s.filter((c) => K.includes(c.toUpperCase()))).filter((s) => s.length >= MIN_OPTIONS); };
 // ABC-Reihe: Startstellen, an denen alle drei gezeigten bzw. gesuchten Buchstaben bekannt sind
 const abcStarts = () => { const K = knownLetters(); return Array.from({ length: 24 }, (_, s) => s).filter((s) => [0, 1, 2].every((d) => K.includes(ABC[s + d]))); };
-// Anlaute: bekannter erster Buchstabe und noch zwei andere bekannte als falsche Antworten
+// Anlaute: bekannter erster Buchstabe und noch mindestens ein anderer bekannter als falsche Antwort
 const anlautWords = () => {
   const K = knownLetters();
-  return ANLAUT_WORDS.filter((w) => K.includes(w.word[0]) && K.filter((x) => x !== w.word[0] && !w.avoid.includes(x)).length >= 2);
+  return ANLAUT_WORDS.filter((w) => K.includes(w.word[0]) && K.filter((x) => x !== w.word[0] && !w.avoid.includes(x)).length >= MIN_OPTIONS - 1);
 };
-// Kurze Wörter: nur aus bekannten Buchstaben, je mit zwei passenden falschen Wörtern
+// Kurze Wörter: nur aus bekannten Buchstaben, je mit mindestens einem passenden falschen Wort
 const shortWordChoices = () => {
   const K = knownLetters(), shorts = WORDS.filter((w) => w.short && knownWord(w, K));
   return shorts.map((w) => ({ w, others: shorts.filter((o) => o.word !== w.word && o.icon !== w.icon && !synonyms(w, o)) }))
-    .filter((c) => c.others.length >= 2);
+    .filter((c) => c.others.length >= MIN_OPTIONS - 1);
 };
 const gapWords = () => { const K = knownLetters(); return WORDS.filter((x) => x.short && x.word.length >= 3 && knownWord(x, K)); };
 
@@ -487,20 +490,22 @@ const LEVELS = {
   buchstaben: [
     {
       section: "Buchstaben",
-      name: "Vokale", icon: "crown", desc: "A, E, I, O, U", ok: () => knownVowels().length >= 3,
-      make: (used) => { const pool = knownVowels(); return unique(used, () => {
-        const l = pick(pool);
-        return { key: l, text: `Finde das ${l}`,
-          prompt: glyph(l), options: textOpts(letterOptions(l, 3, pool)), answer: l, cols: 3 };
+      name: "Vokale", icon: "crown", desc: "A, E, I, O, U", ok: () => knownVowels().length > 0 && enoughLetters(),
+      make: (used) => { const K = knownLetters(), vowels = knownVowels(); return unique(used, () => {
+        // gefragt nur Vokale; falsche Antworten erst andere Vokale, fehlen die, andere bekannte Buchstaben
+        const l = pick(vowels);
+        const others = [...shuffle(vowels.filter((v) => v !== l)), ...shuffle(K.filter((x) => !VOWELS.includes(x)))].slice(0, 2);
+        const opts = shuffle([l, ...others]);
+        return { key: l, text: `Finde das ${l}`, prompt: glyph(l), options: textOpts(opts), answer: l, cols: opts.length };
       }); },
     },
     {
       name: "Paare finden", icon: "case-sensitive", desc: "Passende Buchstaben",
       tiers: [
-        { label: "A ↔ A", make: sameCase(false), ok: () => knownLetters().length >= 3 },
-        { label: "a ↔ a", make: sameCase(true), ok: () => knownLetters().length >= 3 },
-        { label: "A → a", make: otherCase(true), ok: () => knownLetters().length >= 4 },
-        { label: "a → A", make: otherCase(false), ok: () => knownLetters().length >= 4 },
+        { label: "A ↔ A", make: sameCase(false), ok: enoughLetters },
+        { label: "a ↔ a", make: sameCase(true), ok: enoughLetters },
+        { label: "A → a", make: otherCase(true), ok: enoughLetters },
+        { label: "a → A", make: otherCase(false), ok: enoughLetters },
       ],
     },
     {
@@ -509,7 +514,7 @@ const LEVELS = {
         const set = pick(sets), l = pick(set);
         const opts = shuffle(set).slice(0, 3); if (!opts.includes(l)) opts[0] = l;
         return { key: l, text: `Finde das ${l}`,
-          prompt: glyph(l), options: textOpts(shuffle(opts)), answer: l, cols: 3 };
+          prompt: glyph(l), options: textOpts(shuffle(opts)), answer: l, cols: opts.length };
       }); },
     },
     {
@@ -527,10 +532,9 @@ const LEVELS = {
       section: "Lesen",
       name: "Anlaute", icon: "ear", desc: "Erster Buchstabe", ok: () => anlautWords().length > 0,
       make: (used) => { const K = knownLetters(), words = anlautWords(); return unique(used, () => {
-        const w = pick(words), l = w.word[0];
+        const w = pick(words), l = w.word[0], opts = letterOptions(l, 3, K.filter((x) => !w.avoid.includes(x)));
         return { key: w.word, text: "Womit fängt es an?",
-          prompt: card(icon(w.icon), "object-big"),
-          options: textOpts(letterOptions(l, 3, K.filter((x) => !w.avoid.includes(x)))), answer: l, cols: 3 };
+          prompt: card(icon(w.icon), "object-big"), options: textOpts(opts), answer: l, cols: opts.length };
       }); },
     },
     { name: "Bild zum Buchstaben", icon: "image", desc: "Was fängt so an?", ok: () => pictureWords().length > 0, make: pictureForLetter },
@@ -544,13 +548,13 @@ const LEVELS = {
       }); },
     },
     {
-      name: "Lückenwort", icon: "pencil", desc: "Was fehlt?", ok: () => gapWords().length > 0 && knownLetters().length >= 3,
+      name: "Lückenwort", icon: "pencil", desc: "Was fehlt?", ok: () => gapWords().length > 0 && enoughLetters(),
       make: (used) => { const K = knownLetters(), words = gapWords(); return unique(used, () => {
         const w = pick(words), i = rnd(0, w.word.length - 1), l = w.word[i];
         const shown = w.word.split("").map((c, j) => (j === i ? "<b>_</b>" : esc(c))).join("");
         return { key: w.word, text: "Welcher Buchstabe fehlt?",
           prompt: card(`<div>${icon(w.icon)}<div class="word-gap">${shown}</div></div>`, "object-big"),
-          options: textOpts(letterOptions(l, 3, K)), answer: l, cols: 3 };
+          options: textOpts(letterOptions(l, 3, K)), answer: l, cols: Math.min(3, K.length) };
       }); },
     },
     { section: "Spiele", ...memoryLevel("buchstaben", "Groß und klein"), ok: () => memoryLetterCount() >= MEMORY_PAIRS },
@@ -903,7 +907,19 @@ $("#designs").innerHTML = DESIGNS.map((d) => `
     <span class="design-tiles">${[1, 2, 3, 4].map((i) => `<i style="background:var(--tile-${i});color:var(--obj-${i})"></i>`).join("")}</span>
     <span class="design-name">${icon("check")}${esc(d.name)}</span>
   </button>`).join("");
-$("#settingsBtn").addEventListener("click", () => { syncSettings(); settings.showModal(); settings.scrollTop = 0; });
+// Einstellungen öffnen, optional gleich bei einem Abschnitt (id seiner Überschrift)
+function openSettings(at = null) {
+  syncSettings();
+  settings.showModal();
+  settings.scrollTop = 0;
+  // unter die schwebende Kopfzeile des Dialogs: deren Höhe abziehen
+  if (at) settings.scrollTop = $("#" + at).offsetTop - $(".sheet-head", settings).offsetHeight - 8;
+}
+$("#settingsBtn").addEventListener("click", () => openSettings());
+// Ausgegrautes Level angetippt: sagen, warum es nicht geht, und den Weg zur Auswahl anbieten
+async function explainOff() {
+  if (await ask("Für dieses Spiel sind nicht genug Buchstaben ausgewählt.", { ok: "Einstellungen", cancel: "Schließen" })) openSettings("lettersLabel");
+}
 settings.addEventListener("click", (e) => {
   if (e.target === settings) return settings.close(); // Tipp neben das Fenster
   const b = e.target.closest("button");
@@ -1012,8 +1028,10 @@ function renderHome() {
 function renderLevels(game) {
   setBar({ title: GAMES[game].title, back: true });
   const won = store.get("won", {});
-  // Nicht spielbar (zu wenige bekannte Buchstaben): ausgegraut, mit Hinweis statt Beschreibung
+  // Nicht spielbar (zu wenige bekannte Buchstaben): ausgegraut, mit Hinweis statt Beschreibung;
+  // Antippen startet nichts, sondern erklärt es (data-off)
   const desc = (l, on) => on ? esc(l.desc) : "Mehr Buchstaben nötig";
+  const target = (on, hash) => on ? `data-go="${hash}"` : `data-off aria-disabled="true"`;
   const tile = (l) => {
     if (l.tiers) {
       const on = l.tiers.map(usable), any = on.some(Boolean);
@@ -1022,7 +1040,7 @@ function renderLevels(game) {
       <span class="level-num">${icon(l.icon)}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${desc(l, any)}</span>
         <span class="tiers${l.tiers.length === 2 ? " two" : ""}">${l.tiers.map((t, i) => `
-          <button class="tier" type="button" data-go="#/${game}/${l.id}/${i + 1}"${on[i] ? "" : " disabled"}
+          <button class="tier${on[i] ? "" : " off"}" type="button" ${target(on[i], `#/${game}/${l.id}/${i + 1}`)}
             aria-label="${esc(l.name)} ${esc(t.label)}">${(t.html ?? esc(t.label)).replace(/[↔→]/g, '<span class="tier-arrow">$&</span>')}</button>`).join("")}
         </span>
       </span>
@@ -1031,7 +1049,7 @@ function renderLevels(game) {
     }
     const on = usable(l);
     return `
-    <button class="level ${won[wonKey(game, l.id)] ? "won" : ""}${on ? "" : " off"}" type="button" data-go="#/${game}/${l.id}"${on ? "" : " disabled"}>
+    <button class="level ${won[wonKey(game, l.id)] ? "won" : ""}${on ? "" : " off"}" type="button" ${target(on, `#/${game}/${l.id}`)}>
       <span class="level-num">${icon(l.icon)}</span>
       <span class="level-text"><span class="level-name">${esc(l.name)}</span><span class="level-desc">${desc(l, on)}</span></span>
       <span class="level-star">${icon("star")}</span>
@@ -1043,7 +1061,13 @@ function renderLevels(game) {
     if (l.section || !groups.length) groups.push({ title: l.section, levels: [] });
     groups.at(-1).levels.push(l);
   }
-  show(`${groups.map((g) => `
+  // Gar keine Buchstaben ausgewählt: oben ein Hinweis, wo man das ändert
+  const hint = game === "buchstaben" && !knownLetters().length ? `
+    <div class="letters-hint">
+      <p>Es sind keine Buchstaben ausgewählt. In den Einstellungen kannst du unter „Bekannte Buchstaben“ welche aktivieren.</p>
+      <button type="button" data-open-letters>${icon("settings")}Buchstaben auswählen</button>
+    </div>` : "";
+  show(`${hint}${groups.map((g) => `
     ${g.title ? `<h3 class="level-section">${esc(g.title)}</h3>` : ""}
     <div class="levels">${g.levels.map(tile).join("")}</div>`).join("")}
     ${Object.keys(won).some((k) => k.startsWith(`${game}/`))
@@ -1265,6 +1289,8 @@ app.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
+  if (t.hasAttribute("data-off")) return explainOff();
+  if (t.hasAttribute("data-open-letters")) return openSettings("lettersLabel");
   if (t.dataset.up) return up(t.dataset.up);
   if (t.classList.contains("answer") && t.dataset.i !== undefined) return answer(t);
   if (t.classList.contains("mem")) return flip(t);
