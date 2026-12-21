@@ -71,24 +71,8 @@
    Farbe nur in Konturen und Figuren (aufgehellte Varianten der hellen Farben).
    Neues Design: hier eintragen und in DESIGNS (app.js). */
 
-/* Bonbon (Standard): Pastell auf Creme */
-:root, [data-design="bonbon"] {
-  --bg: #fffaf3;  --surface: #ffffff;  --ink: #4b4453;
-  --muted: #8d8596;  --btn: #ffffff;
-  --tile-1: #ffd9e0;  --tile-2: #d6e9ff;  --tile-3: #d9f2dd;
-  --tile-4: #fff0c4;
-  --obj-1: #e3849a;  --obj-2: #6f9fd8;  --obj-3: #6fba80;
-  --obj-4: #e5b03d;
-}
-:root[data-theme="dark"], [data-theme="dark"] [data-design="bonbon"] {
-  --bg: #000000;  --ink: #f1ecf5;
-  --muted: #a69daf;
-  --obj-1: #f2a7b8;  --obj-2: #9fc3f0;  --obj-3: #95d4a5;
-  --obj-4: #f1cd72;
-}
-
-/* Salbei: Grün und Hafer */
-[data-design="salbei"] {
+/* Salbei (Standard): Grün und Hafer */
+:root, [data-design="salbei"] {
   --bg: #f6f7f2;  --surface: #ffffff;  --ink: #3b4a40;
   --muted: #86938a;  --btn: #ffffff;
   --tile-1: #dfe9da;  --tile-2: #ece6d6;  --tile-3: #dae6e7;
@@ -96,11 +80,27 @@
   --obj-1: #76a183;  --obj-2: #c49a62;  --obj-3: #6894a4;
   --obj-4: #c48473;
 }
-[data-theme="dark"][data-design="salbei"], [data-theme="dark"] [data-design="salbei"] {
+:root[data-theme="dark"], [data-theme="dark"] [data-design="salbei"] {
   --bg: #000000;  --ink: #f9f9f6;
   --muted: #a4aea7;
   --obj-1: #9fbda8;  --obj-2: #d6b891;  --obj-3: #95b4bf;
   --obj-4: #d6a99d;
+}
+
+/* Bonbon: Pastell auf Creme */
+[data-design="bonbon"] {
+  --bg: #fffaf3;  --surface: #ffffff;  --ink: #4b4453;
+  --muted: #8d8596;  --btn: #ffffff;
+  --tile-1: #ffd9e0;  --tile-2: #d6e9ff;  --tile-3: #d9f2dd;
+  --tile-4: #fff0c4;
+  --obj-1: #e3849a;  --obj-2: #6f9fd8;  --obj-3: #6fba80;
+  --obj-4: #e5b03d;
+}
+[data-theme="dark"][data-design="bonbon"], [data-theme="dark"] [data-design="bonbon"] {
+  --bg: #000000;  --ink: #f1ecf5;
+  --muted: #a69daf;
+  --obj-1: #f2a7b8;  --obj-2: #9fc3f0;  --obj-3: #95d4a5;
+  --obj-4: #f1cd72;
 }
 
 /* Meer: Blau und Sand */

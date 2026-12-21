@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Lernen – Zahlen, Buchstaben &amp; Formen</title>
   <meta name="description" content="Zahlen, Buchstaben und Formen spielerisch lernen – für Kinder ab 3 Jahren.">
-  <meta name="theme-color" content="#fffaf3">
+  <meta name="theme-color" content="#f6f7f2">
   <script>
     // Hell/Dunkel und Design vor dem ersten Zeichnen setzen (kein Aufblitzen): gespeicherte
-    // Wahl, sonst die Einstellung des Geräts bzw. „bonbon“.
+    // Wahl, sonst die Einstellung des Geräts bzw. „salbei“.
     (function () {
       var t = null, d = null;
       try { t = localStorage.getItem("lernen.theme"); d = localStorage.getItem("lernen.design"); } catch (e) {}
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
-      document.documentElement.dataset.design = /^[a-z]+$/.test(d || "") ? d : "bonbon";
-      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#fffaf3";
+      document.documentElement.dataset.design = /^[a-z]+$/.test(d || "") ? d : "salbei";
+      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#f6f7f2";
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -25,11 +25,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=69">
+  <link rel="manifest" href="manifest.json?v=70">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=69">
+  <link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
   <header class="bar">
@@ -114,7 +114,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=69"></script>
-  <script src="app.js?v=69"></script>
+  <script src="icons.js?v=70"></script>
+  <script src="app.js?v=70"></script>
 </body>
 </html>

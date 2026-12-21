@@ -794,7 +794,7 @@ const raw = {
 const savedMode = () => { const t = raw.get("theme"); return t === "light" || t === "dark" ? t : "auto"; };
 const modeTheme = (m) => (m === "auto" ? (darkQuery.matches ? "dark" : "light") : m);
 // Statusleiste (Android) in der Grundfarbe des aktuellen Designs
-const syncThemeColor = () => { themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fffaf3"; };
+const syncThemeColor = () => { themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f6f7f2"; };
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   syncThemeColor();
@@ -822,8 +822,8 @@ applyTheme(document.documentElement.dataset.theme || "light");
 /* ---------- Designs ---------- */
 // Farben je Design stehen in style.css ([data-design="…"]); hier nur Name und Auswahl.
 const DESIGNS = [
-  { id: "bonbon", name: "Bonbon" },
   { id: "salbei", name: "Salbei" },
+  { id: "bonbon", name: "Bonbon" },
   { id: "meer", name: "Meer" },
   { id: "erde", name: "Erde" },
   { id: "lavendel", name: "Lavendel" },
@@ -839,7 +839,7 @@ function applyDesign(id) {
   syncThemeColor();
 }
 // Unbekanntes gespeichertes Design (z. B. später entfernt) → Standard
-if (!DESIGNS.some((d) => d.id === currentDesign())) applyDesign("bonbon");
+if (!DESIGNS.some((d) => d.id === currentDesign())) applyDesign("salbei");
 
 /* ---------- Einstellungen (Dialog hinter dem Zahnrad) ---------- */
 
@@ -931,7 +931,7 @@ settings.addEventListener("click", (e) => {
   }
   if (b.dataset.design && b.dataset.design !== currentDesign()) {
     const id = b.dataset.design;
-    raw.set("design", id === "bonbon" ? null : id);
+    raw.set("design", id === "salbei" ? null : id);
     restyle(() => { applyDesign(id); syncSettings(); });
   }
   if (b.dataset.sound) {
