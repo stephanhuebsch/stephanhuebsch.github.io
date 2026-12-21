@@ -28,7 +28,10 @@
   --shadow-press: 0 2px 8px rgba(120, 90, 110, .10);
   --glyph-weight: 500;
   --confetti: var(--tile-1), var(--tile-2), var(--tile-3), var(--tile-4);
-  --bar-bg: rgba(255, 255, 255, .85);
+  /* deckend statt durchscheinend + backdrop-filter: In der iOS-App zeichnet WebKit den Weichzeichner
+     als eigene Ebene mit weichen Kanten, die obere Kante der Leiste wirkte verschwommen. Optisch gleich
+     wie vorher (85 % Weiß über dem Grund); unter der oberen Hälfte liegt ohnehin der deckende Verlauf. */
+  --bar-bg: #fdfdfc;
   /* feine, scharfe Kante + enger Schatten; nur ein breiter weicher Schatten wirkt schwammig */
   --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(120, 90, 110, .09);
 
@@ -56,12 +59,13 @@
   --shadow: 0 6px 16px rgba(0, 0, 0, .28);
   --shadow-press: 0 2px 8px rgba(0, 0, 0, .28);
   --confetti: var(--obj-1), var(--obj-2), var(--obj-3), var(--obj-4);
-  --bar-bg: rgba(46, 44, 52, .8);
+  --bar-bg: #2e2c34;
   --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  :root[data-theme="dark"] { --bar-bg: color-mix(in srgb, var(--btn) 80%, transparent); }
+  :root { --bar-bg: color-mix(in srgb, #ffffff 85%, var(--bg)); }
+  :root[data-theme="dark"] { --bar-bg: color-mix(in srgb, var(--btn) 80%, var(--bg)); }
 }
 
 /* ---------- Designs ----------
@@ -293,8 +297,6 @@ svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: c
   padding: 0 6px;
   border-radius: 999px;
   background: var(--bar-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: var(--bar-shadow);
 }
 /* Weicher Übergang oben: Inhalt, der unter Statusleiste und Kopfzeile scrollt, blendet aus
@@ -315,7 +317,7 @@ body::before {
 .bar-center { display: flex; justify-content: center; min-width: 0; }
 .bar .icon-btn { box-shadow: none; background: var(--bg); }
 /* Startseite: keine Leiste, nur der Ton-Button schwebt für sich */
-html.home .bar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+html.home .bar { background: none; box-shadow: none; }
 html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .bar-title {
   text-align: center;
