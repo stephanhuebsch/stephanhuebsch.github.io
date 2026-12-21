@@ -665,6 +665,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 .shape-big .shape { width: clamp(120px, 40vw, 200px); height: clamp(120px, 40vw, 200px); transition: none; }
 .shape-opt { width: clamp(52px, 15vw, 80px); height: clamp(52px, 15vw, 80px); }
 .answers.quad .shape-opt { width: clamp(64px, 19vw, 104px); height: clamp(64px, 19vw, 104px); }
+.big-num { font-size: clamp(4.4rem, 22vw, 7rem); font-weight: var(--glyph-weight); line-height: 1; }
+.pic-opt { width: clamp(56px, 16vw, 84px); height: clamp(56px, 16vw, 84px); stroke-width: 1.6; }
+.answers .size-opt { width: clamp(64px, 20vw, 130px); height: clamp(64px, 20vw, 130px); transition: none; } /* Größe per transform: scale */
 .silhouette { width: clamp(56px, 16vw, 84px); height: clamp(56px, 16vw, 84px); fill: var(--muted); stroke: var(--muted); stroke-width: 1.5; opacity: .85; }
 .shape-mix { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 3vw, 18px); max-width: min(100%, 380px); }
 .shape-mix .shape { width: clamp(44px, 13vw, 64px); height: clamp(44px, 13vw, 64px); animation: pop .45s cubic-bezier(.2, .9, .3, 1.15) both; }

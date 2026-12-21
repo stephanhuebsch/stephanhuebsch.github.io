@@ -330,6 +330,56 @@ function minusLevel(max) {
   });
 }
 
+// Zahlenreihe mit Lücke in der Mitte: s, ?, s + 2
+function missingNumber(min, max) {
+  return (used) => unique(used, () => {
+    const s = rnd(min, max - 2);
+    return { key: s, text: "Welche Zahl fehlt?",
+      prompt: `<div class="seq"><span>${s}</span><span class="q">?</span><span>${s + 2}</span></div>`,
+      options: textOpts(numberOptions(s + 1, min, max, 3)), answer: s + 1, cols: 3 };
+  });
+}
+
+// Mehr oder weniger: zwei Mengen (mit Icons und Zahl) bzw. nur zwei Zahlen
+const moreWithIcons = (used) => unique(used, () => {
+  const a = rnd(1, 8); let b; do { b = rnd(1, 8); } while (Math.abs(a - b) < 2);
+  const thing = pick(THINGS), color = objColor();
+  return { key: `${a}-${b}`, text: "Wo sind mehr?",
+    prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
+    options: [a, b].map((v) => ({ value: v, label: String(v),
+      // Zahl oben, Icons mittig: unten ein unsichtbarer Zwilling der Zahl als Gegengewicht
+      html: `<div class="group-num"><b>${v}</b>${groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)")}<b class="ghost" aria-hidden="true">${v}</b></div>` })) };
+});
+const moreDigits = (used) => unique(used, () => {
+  const a = rnd(1, 10); let b; do { b = rnd(1, 10); } while (a === b);
+  return { key: `${a}-${b}`, text: "Welche Zahl ist größer?",
+    prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
+    options: [a, b].map((v) => ({ value: v, label: String(v), html: `<span class="big-num">${v}</span>` })) };
+});
+
+// Dieselbe Form in drei Größen; gesucht die größte (biggest) bzw. die kleinste
+const SIZES = [0.42, 0.7, 1];
+function sizeShape(biggest) {
+  return (used) => unique(used, () => {
+    const f = pick(SIX), c = objColor(), { acc, name } = SHAPES[f];
+    const art = acc.split(" ")[0], adj = biggest ? "größte" : "kleinste";
+    const answer = biggest ? SIZES.length - 1 : 0;
+    return { key: f, text: `Finde ${art} ${art === "den" ? adj + "n" : adj} ${name}`, prompt: "",
+      options: shuffle(SIZES.map((sc, i) => ({ value: i, label: `${name}, ${["klein", "mittel", "groß"][i]}`,
+        html: shapeSVG(f, c, `transform: scale(${sc})`, "shape-opt size-opt") }))),
+      answer, cols: 3, layout: "tall" };
+  });
+}
+
+// Bild zum Buchstaben: Buchstabe gezeigt, gesucht das Bild, das damit anfängt. Falsche Bilder
+// fangen anders an und haben auch kein Synonym mit diesem Buchstaben (BERG/HÜGEL).
+const pictureForLetter = (used) => unique(used, () => {
+  const w = pick(ANLAUT_WORDS), l = w.word[0];
+  const others = shuffle(ANLAUT_WORDS.filter((o) => o.word[0] !== l && !o.avoid.includes(l) && o.icon !== w.icon)).slice(0, 2);
+  return { key: l, text: `Was fängt mit ${l} an?`, prompt: glyph(l), answer: w.word, cols: 3,
+    options: shuffle([w, ...others]).map((o) => ({ value: o.word, label: o.word, html: icon(o.icon, 'class="pic-opt"') })) };
+});
+
 const LEVELS = {
   zahlen: [
     {
@@ -361,16 +411,11 @@ const LEVELS = {
       }),
     },
     {
-      name: "Mehr oder weniger", icon: "scale", desc: "Wo sind mehr?",
-      make: (used) => unique(used, () => {
-        const a = rnd(1, 8); let b; do { b = rnd(1, 8); } while (Math.abs(a - b) < 2);
-        const thing = pick(THINGS), color = objColor();
-        return { key: `${a}-${b}`, text: "Wo sind mehr?",
-          prompt: "", answer: Math.max(a, b), cols: 2, layout: "tall",
-          options: [a, b].map((v) => ({ value: v, label: String(v),
-            // Zahl oben, Icons mittig: unten ein unsichtbarer Zwilling der Zahl als Gegengewicht
-            html: `<div class="group-num"><b>${v}</b>${groupHTML(v, thing, color, "clamp(34px, 10vw, 52px)")}<b class="ghost" aria-hidden="true">${v}</b></div>` })) };
-      }),
+      name: "Mehr oder weniger", icon: "scale", desc: "Was ist mehr?",
+      tiers: [
+        { label: "mit Bildern", make: moreWithIcons },
+        { label: "nur Zahlen", make: moreDigits },
+      ],
     },
     {
       name: "Was kommt danach?", icon: "train-front", desc: "Reihe fortsetzen",
@@ -379,6 +424,15 @@ const LEVELS = {
         { label: "10–20", make: nextNumber(10, 20) },
         { label: "1–20", make: nextNumber(1, 20) },
         { label: "1–99", make: nextNumber(1, 99) },
+      ],
+    },
+    {
+      name: "Was fehlt?", icon: "search", desc: "Lücke in der Reihe",
+      tiers: [
+        { label: "1–10", make: missingNumber(1, 10) },
+        { label: "10–20", make: missingNumber(10, 20) },
+        { label: "1–20", make: missingNumber(1, 20) },
+        { label: "1–99", make: missingNumber(1, 99) },
       ],
     },
     {
@@ -446,6 +500,7 @@ const LEVELS = {
           options: textOpts(letterOptions(l, 3, LETTERS.filter((x) => !w.avoid.includes(x)))), answer: l, cols: 3 };
       }),
     },
+    { name: "Bild zum Buchstaben", icon: "image", desc: "Was fängt so an?", make: pictureForLetter },
     {
       name: "Kurze Wörter", icon: "book-open", desc: "Bild und Wort",
       make: (used) => unique(used, () => {
@@ -540,6 +595,13 @@ const LEVELS = {
       }),
     },
     {
+      name: "Größte und kleinste", icon: "ruler", desc: "Groß oder klein?",
+      tiers: [
+        { label: "größte", make: sizeShape(true) },
+        { label: "kleinste", make: sizeShape(false) },
+      ],
+    },
+    {
       section: "Muster",
       name: "Was passt nicht?", icon: "duck", desc: "Eine ist anders",
       make: (used) => unique(used, () => {
@@ -627,6 +689,13 @@ migrateStars(8, { zahlen: { 5: "5/1" } });
 migrateStars(9, { zahlen: { "3/1": [], "3/2": "3" } });
 // 10: „Plus bis 5“ und „Minus bis 5“ wurden Stufe 1 von „Plus“ bzw. „Minus“ (Stufe 2: bis 10)
 migrateStars(10, { zahlen: { 6: "6/1", 7: "7/1" } });
+// 11: Zahlen 4 „Mehr oder weniger“ bekam Stufen (bisher = „mit Bildern“), nach 5 kam „Was fehlt?“;
+// Buchstaben „Bild zum Buchstaben“ nach „Anlaute“ (5); Formen „Größte und kleinste“ nach „Ecken zählen“ (7)
+migrateStars(11, {
+  zahlen: { 4: "4/1", 6: "7", 7: "8", 8: "9" },
+  buchstaben: { 6: "7", 7: "8", 8: "9" },
+  formen: { 8: "9", 9: "10", 10: "11" },
+});
 
 /* ---------- Ton: sanfte Klänge (in den Einstellungen lautlos schaltbar) ---------- */
 
