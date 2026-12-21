@@ -9,7 +9,7 @@
 //    ohne dass man die PWA neu installieren muss.
 //  - Die neue VERSION macht sw.js byte-verschieden; der Browser installiert den neuen
 //    Worker, der alles neu vorab lädt und den alten Cache löscht.
-const VERSION = 66;
+const VERSION = 67;
 const CACHE = `lernen-v${VERSION}`;
 const V = `?v=${VERSION}`;
 const CORE = [

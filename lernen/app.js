@@ -1208,14 +1208,14 @@ app.addEventListener("click", (e) => {
 
 /* ---------- Wackelfreies Tippen ----------
    Kinder verrutschen oft mit dem Finger, bevor sie loslassen; der Browser wertet das dann
-   als Wischen und löst keinen Klick aus. Deshalb bei den Antwort-Buttons im Spiel selbst
+   als Wischen und löst keinen Klick aus. Deshalb bei den Antwort-Buttons und Memory-Karten im Spiel selbst
    entscheiden: Beginnt eine Berührung in einem solchen Button, bleibt der Finger die ganze Zeit
    innerhalb dieses Buttons und endet sie dort, ist das ein Klick – egal wie weit er sich darin
    bewegt hat. Den Klick, den der Browser bei kleiner Bewegung zusätzlich schickt, verschlucken
    wir dann. Alle anderen Buttons behalten das normale Verhalten des Browsers.
-   Voraussetzung: touch-action: none auf den Antwort-Buttons (CSS), sonst bricht der Browser die
+   Voraussetzung: touch-action: none auf diesen Buttons (CSS), sonst bricht der Browser die
    Berührung beim ersten Verrutschen mit pointercancel ab. Die Mausbedienung bleibt unberührt. */
-const WOBBLE_TAP = ".answer[data-i]";
+const WOBBLE_TAP = ".answer[data-i], .mem";
 let tap = null;              // { id, btn, rect, inside }
 let swallowClicksUntil = 0;
 const within = (r, e) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;

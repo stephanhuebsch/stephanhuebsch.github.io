@@ -356,10 +356,10 @@ html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
 .progress i.now { opacity: 1; transform: scale(1.2); }
 .progress i.bad { background: var(--miss); border-color: var(--miss); opacity: 1; } /* Frage mit Fehlversuch */
 
-/* Wackelfreies Tippen (siehe app.js): Nur bei den Antwort-Buttons im Spiel gehört jede
+/* Wackelfreies Tippen (siehe app.js): Nur bei Antwort-Buttons und Memory-Karten im Spiel gehört jede
    Berührung uns – sonst bricht der Browser sie beim Verrutschen als Wischgeste ab. Alle anderen
    Buttons verhalten sich wie gewohnt: Wer den Finger wegzieht, bricht den Tipp ab. */
-.answer[data-i] { touch-action: none; }
+.answer[data-i], .mem { touch-action: none; }
 
 /* ---------- Hauptbereich ---------- */
 main {
