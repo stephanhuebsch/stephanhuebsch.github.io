@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Icons zur Auswahl</title>
+  <meta name="theme-color" content="#241f1b">
+  <!-- ?icon=3 setzt Entwurf 3 als echtes Icon dieser Seite. Schon hier im Kopf, damit iOS es beim Hinzufügen zum
+       Homescreen findet. Kein Manifest: Sonst nähme iOS das Icon der App. -->
+  <script>
+    {
+      const n = Math.min(10, Math.max(1, parseInt(new URLSearchParams(location.search).get("icon"), 10) || 1));
+      const file = `icons/auswahl/${String(n).padStart(2, "0")}`;
+      document.documentElement.dataset.icon = n;
+      document.write(`
+        <link rel="icon" href="${file}-klein.svg?v=21" type="image/svg+xml" media="(prefers-color-scheme: light)">
+        <link rel="icon" href="${file}-klein-dunkel.svg?v=21" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+        <link rel="apple-touch-icon" href="${file}-180.png?v=21">
+        <meta name="apple-mobile-web-app-title" content="Icon ${n}">`);
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="auswahl.css?v=21">
+  <link rel="stylesheet" href="icons.css?v=21">
+  <script type="module" src="js/icons.js?v=21"></script>
+</head>
+<body>
+  <main class="overview" id="overview">
+    <h1>Icons zur Auswahl</h1>
+    <p>Zehn Entwürfe zur Mond-Karte. Tippe auf ein Icon, um zu seinen Einzelheiten zu springen. Zum Ausprobieren auf dem Handy: „Als Icon dieser Seite setzen“ antippen, dann die Seite zum Homescreen hinzufügen.</p>
+
+    <div class="modes" id="modes" role="group" aria-label="Darstellung">
+      <button type="button" data-mode="ios-hell">iPhone hell</button>
+      <button type="button" data-mode="ios-dunkel">iPhone dunkel</button>
+      <button type="button" data-mode="ios-getoent">iPhone getönt</button>
+      <button type="button" data-mode="android">Android</button>
+      <button type="button" data-mode="android-einfarbig">Android einfarbig</button>
+    </div>
+    <nav class="phone" id="phone" aria-label="Alle Icons auf dem Homescreen"></nav>
+    <p class="mode-hint" id="modeHint" aria-live="polite"></p>
+
+    <div id="designs"></div>
+  </main>
+
+  <template id="designTemplate">
+    <section class="design">
+      <header>
+        <div>
+          <h2></h2>
+          <p></p>
+        </div>
+        <a class="try"></a>
+      </header>
+      <div class="groups">
+        <figure class="g-ios"><div class="row">
+          <span class="cell wall light"><i class="ic ios-hell"></i><small>Hell</small></span>
+          <span class="cell wall dark"><i class="ic ios-dunkel"></i><small>Dunkel</small></span>
+          <span class="cell wall dark"><i class="ic ios-getoent"></i><small>Getönt</small></span>
+        </div><figcaption>iPhone-Homescreen</figcaption></figure>
+        <figure class="g-android"><div class="row">
+          <span class="cell wall light"><i class="ic android"></i><small>Kreis</small></span>
+          <span class="cell wall light"><i class="ic android eckig"></i><small>Abgerundet</small></span>
+          <span class="cell wall dark"><i class="ic android-einfarbig"></i><small>Einfarbig</small></span>
+        </div><figcaption>Android, maskiert</figcaption></figure>
+        <figure class="g-mask"><div class="row">
+          <span class="cell"><i class="ic roh"></i><small>Sicherer Bereich</small></span>
+        </div><figcaption>Vor dem Zuschnitt</figcaption></figure>
+        <figure class="g-tab"><div class="tabs light"><span class="tab"><img width="16" height="16" alt=""><span>Hanafuda</span></span></div>
+          <div class="tabs dark"><span class="tab"><img width="16" height="16" alt=""><span>Hanafuda</span></span></div>
+          <figcaption>Browser-Tab, 16 px</figcaption></figure>
+        <figure class="g-sizes"><div class="sizes light"></div><div class="sizes dark"></div>
+          <figcaption>Favicon und Taskleiste: 16, 24, 32, 48 px</figcaption></figure>
+      </div>
+    </section>
+  </template>
+</body>
+</html>
