@@ -9,7 +9,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 15;
+const VERSION = 16;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -22,8 +22,9 @@ const APP_FILES = [
     "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
-  ...["tatami.svg", "wellen.svg", "hanfblatt.svg", "mond.svg", "sterne.svg", "washi.svg", "struktur-wolken.webp", "struktur-flecken.webp", "struktur-korn.webp"].map((f) => `backgrounds/${f}`),
-  "lettering/titel.svg",
+  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
+  ...["spielmatte", "tatami", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "pfeilfedern", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
+  "lettering/blattgold.svg",
   ...["breit", "schmal"].flatMap((f) => [1, 2, 3, 4].flatMap((n) => [`stamps/${f}-${n}.svg`, `stamps/${f}-${n}-rahmen.svg`])),
 ];
 

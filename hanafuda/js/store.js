@@ -2,11 +2,16 @@
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
-// winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "tatami", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null };
+// rev: Fassung des Formats · winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
+const DEFAULTS = { design: "mantia", background: "spielmatte", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, rev: 1 };
 
 function load() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...DEFAULTS }; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
+    if (!saved.rev && saved.background === "tatami") delete saved.background;
+    return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
+  } catch { return { ...DEFAULTS }; }
 }
 
 const state = load();

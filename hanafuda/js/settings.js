@@ -98,7 +98,7 @@ export function setupSettings({ version, onDesign, onReset }) {
     fill($("backgrounds"), BACKGROUNDS.map((g) => {
       const swatch = document.createElement("span");
       swatch.className = "choice-swatch";
-      swatch.dataset.bg = g.id;
+      swatch.style.backgroundImage = `url("${new URL(`../backgrounds/klein/${g.id}.webp`, import.meta.url)}")`;
       return choice(g, g.id === currentBackground().id, swatch, (x) => { store.set("background", x.id); renderDesign(); applyBackground(); });
     }));
   }

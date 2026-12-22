@@ -1,55 +1,55 @@
 <!DOCTYPE html>
-<html lang="de" data-bg="tatami" data-view="home">
+<html lang="de" data-bg="spielmatte" data-view="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>花札 – Hanafuda</title>
   <meta name="description" content="Japanische Hanafuda-Karten spielen, auch offline.">
-  <meta name="theme-color" content="#3a4f3c">
+  <meta name="theme-color" content="#4d3121">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <!-- Nicht „black-translucent“: Damit zeichnet iOS 26 den oberen Rand immer unscharf (s. Kopfzeile in style.css) -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in hintergruende.html, schriftzug.html und buttons.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=15">
-  <link rel="icon" href="icons/favicon.svg?v=15" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=15" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=15">
-  <link rel="preload" href="lettering/titel.svg" as="image" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json?v=16">
+  <link rel="icon" href="icons/favicon.svg?v=16" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=16" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=16">
+  <link rel="preload" href="lettering/blattgold.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=15",
-      "./js/cards.js": "./js/cards.js?v=15",
-      "./js/designs.js": "./js/designs.js?v=15",
-      "./js/game-probe.js": "./js/game-probe.js?v=15",
-      "./js/home-hand.js": "./js/home-hand.js?v=15",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=15",
-      "./js/layout.js": "./js/layout.js?v=15",
-      "./js/rules.js": "./js/rules.js?v=15",
-      "./js/settings.js": "./js/settings.js?v=15",
-      "./js/sheet.js": "./js/sheet.js?v=15",
-      "./js/store.js": "./js/store.js?v=15",
-      "./js/table.js": "./js/table.js?v=15",
-      "./js/viewer.js": "./js/viewer.js?v=15"
+      "./js/achievements.js": "./js/achievements.js?v=16",
+      "./js/cards.js": "./js/cards.js?v=16",
+      "./js/designs.js": "./js/designs.js?v=16",
+      "./js/game-probe.js": "./js/game-probe.js?v=16",
+      "./js/home-hand.js": "./js/home-hand.js?v=16",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=16",
+      "./js/layout.js": "./js/layout.js?v=16",
+      "./js/rules.js": "./js/rules.js?v=16",
+      "./js/settings.js": "./js/settings.js?v=16",
+      "./js/sheet.js": "./js/sheet.js?v=16",
+      "./js/store.js": "./js/store.js?v=16",
+      "./js/table.js": "./js/table.js?v=16",
+      "./js/viewer.js": "./js/viewer.js?v=16"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=15"></script>
+  <script type="module" src="js/app.js?v=16"></script>
 </head>
 <body>
-  <header class="bar" data-bg="tatami">
+  <header class="bar" data-bg="spielmatte">
     <button class="icon-btn" id="backBtn" type="button" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
     <p class="status" id="status" role="status"></p>
     <button class="icon-btn" id="settingsBtn" type="button" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
   </header>
 
   <main class="home" id="home">
-    <h1 aria-label="Hanafuda"><img class="logo" src="lettering/titel.svg" alt="" draggable="false"></h1>
+    <h1 aria-label="Hanafuda"><img class="logo" src="lettering/blattgold.svg" alt="" draggable="false"></h1>
     <div class="menu">
       <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
       <button class="btn quiet" id="homeSettingsBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>

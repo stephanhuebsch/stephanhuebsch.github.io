@@ -1,20 +1,20 @@
-// Auswahlseite für neue Hintergründe (hintergruende.html): Übersicht und Vorschau in voller Größe,
+// Auswahlseite für die Hintergründe (hintergruende.html): Übersicht und Vorschau in voller Größe,
 // auf der Startseite und mit dem Testspiel.
-import { NEW_BACKGROUNDS, setupChooser } from "./auswahl.js";
+import { setupChooser } from "./auswahl.js";
 import { DECK, shuffled } from "./cards.js";
-import { renderFace } from "./designs.js";
+import { BACKGROUNDS, renderFace } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 
 const LIGHTS = DECK.filter((c) => c.type === "hikari");
-const names = NEW_BACKGROUNDS.map(({ name }, i) => `${i + 1}. ${name}`);
+const names = BACKGROUNDS.map(({ name }, i) => `${i + 1}. ${name}`);
 
 const $ = (id) => document.getElementById(id);
 const span = (className, text = "") => Object.assign(document.createElement("span"), { className, textContent: text });
 let stop = null; // beendet die laufende Szene
 let scene = ""; // "start" oder "spiel"
 
-$("tiles").append(...NEW_BACKGROUNDS.map(({ id }, i) => {
+$("tiles").append(...BACKGROUNDS.map(({ id }, i) => {
   const tile = document.createElement("button");
   tile.type = "button";
   tile.className = "tile";
@@ -45,7 +45,7 @@ function startGame() {
 
 function show(at) {
   const view = at?.view || "";
-  if (at) document.documentElement.dataset.bg = $("bar").dataset.bg = NEW_BACKGROUNDS[at.index].id;
+  if (at) document.documentElement.dataset.bg = $("bar").dataset.bg = BACKGROUNDS[at.index].id;
   else delete document.documentElement.dataset.bg;
   document.querySelector('meta[name="theme-color"]').content = at ? getComputedStyle($("bar")).backgroundColor : "#241f1b";
   $("home").hidden = view !== "start";

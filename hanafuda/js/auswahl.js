@@ -1,27 +1,12 @@
 // Gemeinsam für die Auswahlseiten: Liste aller Hintergründe, Blättern zwischen Übersicht und Vorschau.
 import { BACKGROUNDS } from "./designs.js";
 
-// Vorschläge, noch nicht in der App. Aussehen in hintergruende.css
-export const NEW_BACKGROUNDS = [
-  { id: "spielmatte", name: "Spielmatte" },
-  { id: "koiteich", name: "Koiteich" },
-  { id: "fuji", name: "Roter Fuji" },
-  { id: "bambus", name: "Bambushain" },
-  { id: "kirschzweig", name: "Kirschzweig" },
-  { id: "herbstlaub", name: "Herbstlaub" },
-  { id: "steingarten", name: "Steingarten" },
-  { id: "goldrisse", name: "Goldrisse" },
-  { id: "pfeilfedern", name: "Pfeilfedern" },
-  { id: "laternen", name: "Laternen" },
-];
-
 const $ = (id) => document.getElementById(id);
 
 // Runde Knöpfe für alle Hintergründe. Gibt eine Funktion zurück, die zum nächsten wechselt
 export function setupBackgroundPicker(box, onPick) {
-  const all = [...BACKGROUNDS, ...NEW_BACKGROUNDS];
   let index = 0;
-  const buttons = all.map(({ id, name }, i) => {
+  const buttons = BACKGROUNDS.map(({ id, name }, i) => {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.bg = id;
@@ -33,11 +18,11 @@ export function setupBackgroundPicker(box, onPick) {
   function pick(i) {
     index = i;
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    onPick(all[i].id);
+    onPick(BACKGROUNDS[i].id);
   }
   box.append(...buttons);
   pick(0);
-  return () => pick((index + 1) % all.length);
+  return () => pick((index + 1) % BACKGROUNDS.length);
 }
 
 // Übersicht (#overview) und Vorschau (#preview) hängen an der Adresse: #3 oder #3-spiel.

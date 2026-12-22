@@ -51,18 +51,30 @@ export const DESIGNS = [
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt auch die Statusleiste
 export const BACKGROUNDS = [
+  { id: "spielmatte", name: "Spielmatte", wins: 0, color: "#4d3121" },
   { id: "tatami", name: "Tatami", wins: 0, color: "#3a4f3c" },
   { id: "wellen", name: "Wellen", wins: 1, color: "#1f3157" },
   { id: "hanfblatt", name: "Hanfblatt", wins: 2, color: "#5b2338" },
+  { id: "koiteich", name: "Koiteich", wins: 4, color: "#0e3e46" },
   { id: "mondnacht", name: "Mondnacht", wins: 5, color: "#12152b" },
+  { id: "kirschzweig", name: "Kirschzweig", wins: 7, color: "#62344a" },
+  { id: "bambus", name: "Bambushain", wins: 9, color: "#1a3025" },
+  { id: "fuji", name: "Roter Fuji", wins: 12, color: "#1f3a5c" },
+  { id: "herbstlaub", name: "Herbstlaub", wins: 15, color: "#3a1e14" },
+  { id: "pfeilfedern", name: "Pfeilfedern", wins: 18, color: "#4a2f5e" },
+  { id: "steingarten", name: "Steingarten", wins: 22, color: "#59564e" },
+  { id: "goldrisse", name: "Goldrisse", wins: 26, color: "#3a4854" },
+  { id: "laternen", name: "Laternen", wins: 30, color: "#28182e" },
 ];
 
-export const isUnlocked = (item, wins = store.totals().won) => wins >= item.wins;
+// Nur zum Testen: true öffnet alle Designs. Vor der Veröffentlichung wieder auf false setzen.
+const ALL_UNLOCKED = true;
+export const isUnlocked = (item, wins = store.totals().won) => ALL_UNLOCKED || wins >= item.wins;
 
 // Was mit genau diesem Sieg neu dazugekommen ist
 export const unlockedBetween = (before, after) =>
   [...DESIGNS.map((d) => ({ ...d, kind: "Karten" })), ...BACKGROUNDS.map((b) => ({ ...b, kind: "Hintergrund" }))]
-    .filter((i) => i.wins > before && i.wins <= after);
+    .filter((i) => !ALL_UNLOCKED && i.wins > before && i.wins <= after);
 
 const pick = (list, id) => list.find((i) => i.id === id && isUnlocked(i)) || list[0];
 export const currentDesign = () => pick(DESIGNS, store.get("design"));
