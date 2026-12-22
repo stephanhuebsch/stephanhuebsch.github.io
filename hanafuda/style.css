@@ -13,6 +13,7 @@
   --line: #ddd2c1;
   --brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bar-h: calc(env(safe-area-inset-top, 0px) + 56px);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -28,7 +29,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
 
 /* ---------- Hintergründe ---------- */
-/* html trägt den Hintergrund der App, .choice-swatch die Vorschau in den Einstellungen */
+/* Sitzt auf html, deckungsgleich auf der Kopfzeile (.bar) und als Vorschau auf .choice-swatch */
 [data-bg="tatami"] {
   background: #3a4f3c;
   background-image:
@@ -46,8 +47,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   background-image:
     radial-gradient(circle at 78% 24%, #f4e6bd 0 min(9vmin, 34%), rgb(244 230 189 / .16) calc(min(9vmin, 34%) + 1px), transparent 46%),
     linear-gradient(#12152b, #2a2450 62%, #5a3358);
+  background-size: 100vw 100dvh; /* gleiche Bezugsgröße für html und Kopfzeile */
 }
-.choice-swatch[data-bg="mondnacht"] { background-image: radial-gradient(circle at 74% 34%, #f4e6bd 0 13px, rgb(244 230 189 / .16) 14px, transparent 60%), linear-gradient(#12152b, #2a2450 62%, #5a3358); }
+.choice-swatch[data-bg="mondnacht"] { background-image: radial-gradient(circle at 74% 34%, #f4e6bd 0 13px, rgb(244 230 189 / .16) 14px, transparent 60%), linear-gradient(#12152b, #2a2450 62%, #5a3358); background-size: auto; }
 
 /* ---------- Bausteine ---------- */
 .icon { display: inline-block; flex: none; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask-image: var(--icon); mask-image: var(--icon); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
@@ -67,8 +69,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .btn.primary:hover { background: var(--red-deep); }
 }
 
-.bar { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; min-height: 56px; padding: calc(var(--safe-t) + 4px) calc(var(--safe-r) + 8px) 4px calc(var(--safe-l) + 8px); pointer-events: none; }
+/* Kopfzeile: über die volle Breite, fix und deckend, mit demselben Muster an derselben Stelle wie die
+   Seite, darum unsichtbar. Warum so: iOS 26 legt in installierten Web-Apps einen Weichzeichner
+   über den oberen Rand, der rund 40px unter die Statusleiste reicht. WebKit lässt ihn nur weg,
+   wenn oben in der Mitte ein fixes Element sitzt, das fast so breit ist wie der Bildschirm, höher
+   als 10px und mit deckender background-color, ohne backdrop-filter (s. auch lernen/style.css).
+   Darum darf dort nichts anderes Fixes darüberliegen: Der Tisch beginnt erst unter der Leiste. */
+.bar { position: fixed; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; height: var(--bar-h); padding: calc(var(--safe-t) + 4px) calc(var(--safe-r) + 8px) 4px calc(var(--safe-l) + 8px); pointer-events: none; }
 .bar > button { pointer-events: auto; }
+/* Startseite: keine Knöpfe oben, es bleibt nur ein schmaler Streifen */
+[data-view="home"] .bar { height: calc(var(--safe-t) + 14px); padding: 0; }
+[data-view="home"] .bar > * { display: none; }
 .bar #settingsBtn { margin-left: auto; }
 .status { position: absolute; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); }
 
@@ -85,8 +96,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (max-height: 460px) { .home-fan { display: none; } }
 
 /* ---------- Tisch und Karten ---------- */
-.table { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  padding: calc(var(--safe-t) + 60px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }
+.table { position: fixed; z-index: 2; inset: var(--bar-h) 0 0; /* Karten dürfen beim Ziehen über die Kopfzeile ragen */ touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  padding: 6px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }
 .slot, .card { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.63867); margin: calc(var(--w) * -.819335) 0 0 calc(var(--w) * -.5); }
 .slot { padding: 0; border: 2px dashed rgb(255 246 230 / .42); border-radius: calc(var(--w) * .06); background: rgb(0 0 0 / .13); transition: background .15s, border-color .15s; }
 .choosing .slot:not(.filled) { border-color: var(--light); cursor: pointer; }

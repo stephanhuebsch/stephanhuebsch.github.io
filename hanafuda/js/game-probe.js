@@ -144,7 +144,7 @@ export function startProbe(root, { onStatus, onWin }) {
 
   function deal() {
     hand = shuffled(DECK).slice(0, COUNT).map((card) => new CardSprite(card));
-    const deck = { x: size.centerX, y: -size.cardH };
+    const deck = { x: size.centerX, y: -size.cardH * 1.2 - 60 };
     hand.forEach((s, i) => {
       table.add(s);
       s.placeAt(deck);

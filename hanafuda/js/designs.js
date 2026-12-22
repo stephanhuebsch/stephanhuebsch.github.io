@@ -71,6 +71,8 @@ export const currentBackground = () => pick(BACKGROUNDS, store.get("background")
 export function applyBackground() {
   const b = currentBackground();
   document.documentElement.dataset.bg = b.id;
+  const bar = document.querySelector(".bar"); // deckt das Muster der Seite nahtlos ab
+  if (bar) bar.dataset.bg = b.id;
   document.querySelector('meta[name="theme-color"]').content = b.color;
 }
 

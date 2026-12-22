@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-bg="tatami">
+<html lang="de" data-bg="tatami" data-view="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#3a4f3c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- Nicht „black-translucent“: Damit zeichnet iOS 26 den oberen Rand immer unscharf (s. Kopfzeile in style.css) -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier und in vergleich.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
@@ -35,7 +36,7 @@
   <script type="module" src="js/app.js?v=1"></script>
 </head>
 <body>
-  <header class="bar">
+  <header class="bar" data-bg="tatami">
     <button class="icon-btn" id="backBtn" type="button" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
     <p class="status" id="status" role="status"></p>
     <button class="icon-btn" id="settingsBtn" type="button" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
@@ -86,7 +87,7 @@
           </li>
           <li>
             <strong>Schrift: Geist</strong>
-            <span><a href="https://github.com/vercel/geist-font" target="_blank" rel="noopener">The Geist Project Authors</a>, <a href="vendor/fonts/LICENSE-Geist.txt" target="_blank">SIL Open Font License 1.1</a></span>
+            <span><a href="https://github.com/vercel/geist-font" target="_blank" rel="noopener">Vercel mit basement.studio</a>, <a href="vendor/fonts/LICENSE-Geist.txt" target="_blank">SIL Open Font License 1.1</a></span>
           </li>
           <li>
             <strong>Icons und App-Symbol: Lucide</strong>

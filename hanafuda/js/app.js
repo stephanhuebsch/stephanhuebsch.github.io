@@ -41,6 +41,7 @@ function showWin() {
 function route() {
   const playing = location.hash === "#koi-koi";
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  document.documentElement.dataset.view = playing ? "game" : "home";
   $("home").hidden = playing;
   $("table").hidden = !playing;
   $("backBtn").hidden = !playing;

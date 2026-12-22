@@ -5,7 +5,7 @@ body { display: flex; flex-direction: column; }
 .lab-tabs button { min-height: 44px; padding: 4px 8px; border: 1.5px solid rgb(255 246 230 / .45); border-radius: 8px; background: rgb(0 0 0 / .15); font: 600 .95rem/1.1 var(--sans); cursor: pointer; }
 .lab-tabs button[aria-pressed="true"] { border-color: transparent; background: var(--light); color: var(--ink); }
 .lab-info { max-width: 900px; min-height: 4.2em; margin: 8px auto 0; font-size: .9rem; line-height: 1.4; }
-.lab-table { position: relative; inset: auto; overflow: visible; flex: 1; min-height: 0; padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }
+.lab-table { position: relative; inset: auto; flex: 1; min-height: 0; padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }
 
 /* Anheben und Schatten für alle, deren Library das nicht selbst übernimmt */
 .lab .body { transition: transform .18s ease-out; }
