@@ -1,17 +1,7 @@
 /* Hanafuda */
 @font-face { font-family: "Yuji Syuku"; src: url("vendor/fonts/yuji-syuku-subset.woff2") format("woff2"); font-display: block; }
-/* Variable Schrift: eine Datei für alle Schnitte von 100 bis 900 */
-@font-face { font-family: "Geist"; src: url("vendor/fonts/geist-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-/* Schriftprobe (js/fonts.js). size-adjust gleicht die optische Größe an Geist an */
-@font-face { font-family: "Figtree"; src: url("vendor/fonts/figtree-variable.woff2") format("woff2"); font-weight: 300 900; font-display: swap; size-adjust: 104%; }
+/* Variable Schrift: eine Datei für alle Schnitte von 200 bis 800 */
 @font-face { font-family: "Bricolage Grotesque"; src: url("vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; size-adjust: 103%; }
-@font-face { font-family: "Fraunces"; src: url("vendor/fonts/fraunces-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 107%; }
-@font-face { font-family: "Alegreya Sans"; src: url("vendor/fonts/alegreya-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 114%; }
-@font-face { font-family: "Alegreya Sans"; src: url("vendor/fonts/alegreya-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 114%; }
-@font-face { font-family: "Alegreya Sans"; src: url("vendor/fonts/alegreya-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; size-adjust: 114%; }
-@font-face { font-family: "Zen Maru Gothic"; src: url("vendor/fonts/zen-maru-gothic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 107%; ascent-override: 99%; descent-override: 29%; }
-@font-face { font-family: "Zen Maru Gothic"; src: url("vendor/fonts/zen-maru-gothic-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 107%; ascent-override: 99%; descent-override: 29%; }
-@font-face { font-family: "Zen Maru Gothic"; src: url("vendor/fonts/zen-maru-gothic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; size-adjust: 107%; ascent-override: 99%; descent-override: 29%; }
 
 :root {
   --red: #b3261e;
@@ -22,7 +12,7 @@
   --ink-soft: #655c53;
   --line: #ddd2c1;
   --brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bar-h: calc(env(safe-area-inset-top, 0px) + 56px);
   --top: var(--bar-h); /* bis hier reicht die Kopfzeile, s. .bar */
   --safe-t: env(safe-area-inset-top, 0px);
@@ -204,10 +194,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievement progress::-moz-progress-bar { background: var(--red); border-radius: 4px; }
 
 #progress { margin-bottom: .8rem; }
-.stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.stepper p { text-align: center; }
-.stepper + .hint { margin-top: .4rem; }
-.font-toast { position: fixed; inset: calc(var(--bar-h) + 8px) 0 auto; width: max-content; margin: 0 auto; padding: .4em 1em; border: 0; border-radius: 99px; background: rgb(20 16 12 / .88); color: var(--light); font: 500 1rem/1.4 var(--sans); pointer-events: none; }
 .hint { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }
 .hint + section { margin-top: 1.2rem; }
 .achievements + .hint { margin: 16px 0 12px; }

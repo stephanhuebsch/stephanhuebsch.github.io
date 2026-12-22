@@ -18,7 +18,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css", "manifest.json",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/fonts.js", "js/game-probe.js", "js/home-hand.js", "js/layout.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/layout.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
     "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   ].map((f) => `${f}?v=${VERSION}`),
 ];
@@ -38,23 +38,9 @@ const ICONS = [
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",
-  "vendor/fonts/geist-variable.woff2",
-  "vendor/fonts/figtree-variable.woff2",
   "vendor/fonts/bricolage-grotesque-variable.woff2",
-  "vendor/fonts/fraunces-variable.woff2",
-  "vendor/fonts/alegreya-sans-400.woff2",
-  "vendor/fonts/alegreya-sans-500.woff2",
-  "vendor/fonts/alegreya-sans-700.woff2",
-  "vendor/fonts/zen-maru-gothic-400.woff2",
-  "vendor/fonts/zen-maru-gothic-500.woff2",
-  "vendor/fonts/zen-maru-gothic-700.woff2",
   "vendor/fonts/LICENSE-YujiSyuku.txt",
-  "vendor/fonts/LICENSE-Geist.txt",
-  "vendor/fonts/LICENSE-Figtree.txt",
   "vendor/fonts/LICENSE-BricolageGrotesque.txt",
-  "vendor/fonts/LICENSE-AlegreyaSans.txt",
-  "vendor/fonts/LICENSE-ZenMaruGothic.txt",
-  "vendor/fonts/LICENSE-Fraunces.txt",
   "vendor/lucide/LICENSE.txt",
   "vendor/cards-mantia/SOURCES.txt",
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),

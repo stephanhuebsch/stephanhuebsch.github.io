@@ -2,7 +2,6 @@
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { applyBackground, icon, unlockedBetween } from "./designs.js";
-import { setupFonts } from "./fonts.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { setupSettings } from "./settings.js";
@@ -78,7 +77,6 @@ addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.do
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
 applyBackground();
-setupFonts();
 setupSettings({
   version: VERSION,
   onDesign() {

@@ -180,7 +180,6 @@ export function setupViewer() {
   addEventListener("keydown", (e) => {
     if (!gallery() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    e.stopPropagation(); // sonst wechselt zugleich die Schrift (js/fonts.js)
     step(e.key === "ArrowLeft" ? -1 : 1);
   }, true);
 }
