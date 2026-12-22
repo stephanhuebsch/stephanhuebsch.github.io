@@ -64,8 +64,19 @@ function rewind(box, x) {
   back.onfinish = () => { rewinds.delete(box); band.style.willChange = ""; };
 }
 
+// Wo die Maus steht. Danach, nicht nach :hover, fragt wander(): Wählt man ein Design, baut die Auswahl ihre Knöpfe
+// neu auf, das Band zieht in den neuen um. Firefox gibt dem neuen Knopf sein :hover erst ein Bild später, und das Band
+// spränge so lange zurück und liefe danach von vorn an. elementFromPoint kennt den neuen Knopf sofort
+let mouse = null;
+addEventListener("pointermove", (e) => { mouse = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null; }, { capture: true, passive: true });
+document.addEventListener("mouseleave", () => { mouse = null; }); // aus dem Fenster
+function underMouse(box) {
+  const choice = box.closest(".choice");
+  return !!choice && !!mouse && document.elementFromPoint(...mouse)?.closest(".choice") === choice;
+}
+
 // Zieht das Band nach links, solange on() gilt (sonst: solange die Maus auf dem Knopf ist), und spult es dann zurück
-export function wander(box, on = () => box.closest(".choice:hover")) {
+export function wander(box, on = () => underMouse(box)) {
   if (wandering.has(box) || calm.matches) return;
   wandering.add(box);
   const band = box.firstChild, loop = loopOf(box);

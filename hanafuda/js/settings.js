@@ -25,8 +25,7 @@ function fill(group, buttons) {
 }
 
 // Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster.
-// onPick bekommt active mit: Das schon Gewählte noch einmal anzutippen baut nichts neu auf. Sonst verlöre Firefox
-// kurz das :hover des neuen Knopfs, und das Band der Lichter (s. wander() in lights.js) spränge zurück und liefe neu an
+// onPick bekommt active mit: Das schon Gewählte noch einmal anzutippen lädt nichts und baut nichts neu auf
 function choice(item, active, preview, onPick, onBuy) {
   const open = isOpen(item);
   const b = document.createElement("button");
