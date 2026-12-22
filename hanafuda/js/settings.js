@@ -160,6 +160,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     $("buyBtn").hidden = missing > 0;
     $("buyCancel").textContent = t(missing > 0 ? "close" : "cancel");
     openSheet($("buyDialog"));
+    if (item.kind === "design") wander(picture, () => picture.isConnected && $("buyDialog").open);
   }
   $("buyBtn").addEventListener("click", () => {
     const item = offered;

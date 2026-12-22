@@ -147,7 +147,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-settings { -webkit-mask-image: url("vendor/lucide/settings.svg"); mask-image: url("vendor/lucide/settings.svg"); }
 .i-languages { -webkit-mask-image: url("vendor/lucide/languages.svg"); mask-image: url("vendor/lucide/languages.svg"); }
 .i-images { -webkit-mask-image: url("vendor/lucide/images.svg"); mask-image: url("vendor/lucide/images.svg"); }
-.i-book-open { -webkit-mask-image: url("vendor/lucide/book-open.svg"); mask-image: url("vendor/lucide/book-open.svg"); }
+.i-book-open-text { -webkit-mask-image: url("vendor/lucide/book-open-text.svg"); mask-image: url("vendor/lucide/book-open-text.svg"); }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
@@ -380,7 +380,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
-.choice[aria-haspopup] { border-style: dashed; border-color: #b9aa94; } /* noch nicht gekauft */
+/* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */
+.choice[aria-haspopup] { border-style: dashed; border-color: #b9aa94; background: #f5f1e9; }
+.choice[aria-haspopup] :is(.choice-cards, .choice-swatch) { filter: grayscale(.4); opacity: .7; }
+.choice[aria-haspopup] .choice-name { color: var(--ink-soft); }
 .choice[aria-pressed="true"] { border-color: var(--red); }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-swatch { background: center / cover; }

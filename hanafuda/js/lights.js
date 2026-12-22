@@ -1,4 +1,4 @@
-// Die fünf Lichter eines Kartendesigns als Band für die Auswahl; unter der Maus wandern sie durch
+// Die fünf Lichter eines Kartendesigns als Band für die Auswahl; unter der Maus und im Kauffenster wandern sie durch
 import { DECK } from "./cards.js";
 import { designPreview, renderFace } from "./designs.js";
 
@@ -32,6 +32,7 @@ const rewinds = new Map(); // laufende Rückspul-Animationen
 function rewind(box, x) {
   const band = box.firstChild;
   band.style.transform = "";
+  if (!band.offsetParent) return; // nicht mehr zu sehen
   const back = band.animate({ transform: [`translateX(${-x}px)`, "translateX(0)"] }, {
     duration: REWIND * (1 + Math.abs(x) / LOOP) / 2,
     easing: EASING,
@@ -40,8 +41,8 @@ function rewind(box, x) {
   back.onfinish = () => rewinds.delete(box);
 }
 
-// Zieht das Band nach links, solange die Maus auf dem Knopf ist, und spult es dann zurück
-export function wander(box) {
+// Zieht das Band nach links, solange on() gilt (sonst: solange die Maus auf dem Knopf ist), und spult es dann zurück
+export function wander(box, on = () => box.closest(".choice:hover")) {
   if (wandering.has(box) || calm.matches) return;
   wandering.add(box);
   const band = box.firstChild;
@@ -52,7 +53,7 @@ export function wander(box) {
     rewinds.delete(box);
   }
   requestAnimationFrame(function step(now) {
-    if (!box.closest(".choice:hover")) {
+    if (!on()) {
       wandering.delete(box);
       rewind(box, x);
       return;
