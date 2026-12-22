@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 82;
+const VERSION = 83;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -47,7 +47,8 @@ const CARDS = [
 // Weitere Kartendesigns: vorab nur die Vorschau und die Quellen. Die Karten lädt die App erst, wenn man das Design
 // wählt; dann bleiben sie im Speicher
 const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", rot: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp", edo: "webp", minimal: "webp", lack: "webp", pop: "webp", klar: "svg", mon: "svg", scherenschnitt: "svg", neon: "svg", bauhaus: "svg" };
-const deckFiles = (id) => (DECKS[id] ? CARDS.map((c) => `vendor/cards-${id}/${c}.${DECKS[id]}`) : []);
+// Bild-Decks dazu in klein/ mit 400 px Breite für Tisch und Raster, s. imageFace() in js/designs.js
+const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]) : []);
 const ICONS = [
   "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check",
   "chevron-right", "coins", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",

@@ -19,9 +19,11 @@ export const icon = (name, className = "") => {
 
 const deckFile = (design, name) => new URL(`../vendor/cards-${design.id}/${name}`, import.meta.url).href;
 
-function imageFace(card, design) {
+// Bilder gibt es zweimal: groß für die Großansicht, sonst 400 px breit (klein/), was auf dem Tisch auch mit dreifacher
+// Pixeldichte reicht. Entpackt braucht ein großes Bild bis zu 8 MB Speicher, das Raster mit 48 Karten sonst Hunderte
+function imageFace(card, design, big) {
   const img = el("img");
-  img.src = deckFile(design, `${card.id}.${design.type}`);
+  img.src = deckFile(design, `${big || design.type === "svg" ? "" : "klein/"}${card.id}.${design.type}`);
   img.alt = "";
   img.draggable = false;
   img.decoding = "async";
@@ -156,8 +158,9 @@ export function applyIcon() {
 // Lädt alle Karten eines Designs; der Service Worker behält sie für offline. Scheitert ohne Verbindung
 export async function loadDesign(design) {
   if (!design.type) return;
-  await Promise.all(DECK.map(async (card) => {
-    const res = await fetch(deckFile(design, `${card.id}.${design.type}`));
+  const small = design.type === "svg" ? [] : DECK.map((card) => `klein/${card.id}.${design.type}`);
+  await Promise.all([...DECK.map((card) => `${card.id}.${design.type}`), ...small].map(async (name) => {
+    const res = await fetch(deckFile(design, name));
     if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
   }));
 }
@@ -167,15 +170,15 @@ export const designPreview = (design) => design.type && deckFile(design, "lichte
 // Dasselbe mit den neun Tane-Karten, für das Kauffenster; Mantia ist frei und hat darum keines
 export const designTane = (design) => deckFile(design, "tane.webp");
 
-// Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite)
-export function renderFace(card, design = currentDesign()) {
+// Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). big: das Bild in voller Größe
+export function renderFace(card, design = currentDesign(), big = false) {
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
   if (design.type) {
     face.classList.add("design-bild");
     face.style.setProperty("--edge", design.edge);
   }
-  face.append(...(design.type ? imageFace : textFace)(card, design));
+  face.append(...(design.type ? imageFace : textFace)(card, design, big));
   return face;
 }
 

@@ -185,7 +185,7 @@ function flyToGrid(vy = 0) {
   const el = document.createElement("div");
   el.className = "big-card viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.cards[index]), renderBack());
+  el.append(renderFace(view.cards[index], undefined, true), renderBack());
   $("viewer").append(el);
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
@@ -356,7 +356,7 @@ function paint() {
     const big = slide.firstChild;
     const off = i - pos;
     if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
-    if (!big.firstChild) big.append(renderFace(view.cards[i]), renderBack());
+    if (!big.firstChild) big.append(renderFace(view.cards[i], undefined, true), renderBack());
     const side = clamp(off, 1.5);
     const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
     const flip = view.flips.get(i)?.value || 0;
