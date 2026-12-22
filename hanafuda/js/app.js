@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, applyIcon, currentDesign, icon, unlockedBetween } from "./designs.js";
+import { applyBackground, applyIcon, currentDesign, icon } from "./designs.js";
 import { savedMatch, startKoikoi } from "./game-koikoi.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
@@ -10,7 +10,7 @@ import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { openViewer, setupViewer } from "./viewer.js";
-import { setupTrays, showTrays } from "./trays.js";
+import { applyAccessory, setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -51,13 +51,14 @@ function startGame() {
 
 function showEnd({ scores: [mine, theirs] }) {
   clock(false);
-  const won = mine > theirs, before = store.totals().won;
+  const won = mine > theirs;
   store.recordGame("koikoi", won);
+  store.earn(mine); // jeder Punkt eine Münze
   if (won) store.mark("koikoi", "sieg");
   if (won && !theirs) store.mark("koikoi", "weste");
   const fresh = [
+    ...(mine ? [{ icon: "coins", label: t("earnedCoins", mine, store.get("coins")) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
-    ...unlockedBetween(before, store.totals().won).map((i) => ({ icon: "lock-open", label: i.label })),
   ];
   $("winTitle").textContent = t(won ? "won" : mine < theirs ? "lost" : "tied");
   $("winText").textContent = t("finalScore", mine, theirs);
@@ -116,6 +117,7 @@ setupSettings({
     const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
     homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
   },
+  onAccessory: applyAccessory,
   onLanguage() { (game || homeHand)?.rename(); },
   onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
     const still = earned().map((a) => a.id);

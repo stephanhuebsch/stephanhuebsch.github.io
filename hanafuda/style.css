@@ -142,6 +142,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
+.i-coins { -webkit-mask-image: url("vendor/lucide/coins.svg"); mask-image: url("vendor/lucide/coins.svg"); }
 .i-chart-column { -webkit-mask-image: url("vendor/lucide/chart-column.svg"); mask-image: url("vendor/lucide/chart-column.svg"); }
 .i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
@@ -371,10 +372,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
 .choice[aria-pressed="true"] { border-color: var(--red); }
-.choice:disabled { cursor: default; color: var(--ink-soft); background: none; }
-.choice:disabled .choice-cards, .choice:disabled .choice-swatch { filter: grayscale(.7); opacity: .5; }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-swatch { background: center / cover; }
+.choice-swatch.accessory { background-size: auto 88%, cover; background-repeat: no-repeat; }
+.choice-swatch.accessory:not([style*="tablett"]) { background-size: cover; }
+.purse { display: grid; gap: 2px; margin-bottom: 1.2rem; }
+.purse strong, .price { display: flex; align-items: center; gap: .45em; font: 600 1.35rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.purse .icon, .price .icon { color: var(--red); }
+.purse > span { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
+.price { justify-content: center; margin: 12px 0 2px; }
+#buyPicture .choice-cards, #buyPicture .choice-swatch:not(.app-icon) { display: block; height: 130px; margin: 10px 0 0; }
+#buyPicture .choice-cards { height: 84px; }
+#buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
 .choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: #e9e1d2; }
 /* Fünf Lichter im Abstand von 43 px, fünfmal hintereinander; in Ruhe steht die zweite Karte (Vorhang) in der Mitte */
@@ -386,6 +395,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-name { overflow: hidden; font: 600 1rem/1.3 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
 .choice-note { display: flex; align-items: center; gap: .3em; font-size: .85rem; color: var(--ink-soft); }
 .choice-note:empty { display: none; }
+.choice-note.ready { font-weight: 600; color: var(--red); }
 .choice .icon { width: 1em; height: 1em; }
 
 .achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }

@@ -1,4 +1,4 @@
-// Kartendesigns, Hintergründe und App-Icons, samt Freischaltung.
+// Kartendesigns, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
 import { DECK, MONTHS, TYPES } from "./cards.js";
 import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
@@ -35,69 +35,83 @@ function textFace(card) {
   return [el("span", "t-number", m.number), el("span", "t-plant", m.kanji), el("span", "t-motif", card.kanji || ""), type];
 }
 
-// wins: so viele Siege braucht es bis zur Freischaltung
+// Münzen gibt es für jeden Punkt am Ende einer Partie, auch einer verlorenen. Je Sieg kommen so im Schnitt etwa 80
+// zusammen (12 Runden gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt)
+const PER_WIN = 80;
+const PRICES = { design: 10 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
+const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : PRICES[kind] }, kind);
+
+// free: von Anfang an dabei, alles andere kostet Münzen (s. PRICES)
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen
 export const DESIGNS = [
-  { id: "mantia", wins: 0, type: "svg", edge: "#000" },
-  { id: "schrift", wins: 1, edge: "#000" },
-  { id: "gruen", wins: 3, type: "svg", edge: "#992d17" },
-  { id: "hwatu", wins: 6, type: "svg", edge: "#ef1d1e" },
-  { id: "jahreszeiten", wins: 8, type: "svg", edge: "#000" },
-  { id: "holzschnitt", wins: 10, type: "webp", edge: "#1d1b22" },
-  { id: "rot", wins: 14, type: "svg", edge: "#992d17" },
-  { id: "nachtgarten", wins: 17, type: "webp", edge: "#f40000" },
-  { id: "hwatu-japan", wins: 20, type: "svg", edge: "#fc1c25" },
-  { id: "showa", wins: 24, type: "webp", edge: "#11181b" },
-  { id: "hwatu-schlicht", wins: 28, type: "webp", edge: "#d40000" },
-].map((d) => localize(d, "design"));
+  { id: "mantia", free: true, type: "svg", edge: "#000" },
+  { id: "schrift", edge: "#000" },
+  { id: "gruen", type: "svg", edge: "#992d17" },
+  { id: "hwatu", type: "svg", edge: "#ef1d1e" },
+  { id: "jahreszeiten", type: "svg", edge: "#000" },
+  { id: "holzschnitt", type: "webp", edge: "#1d1b22" },
+  { id: "rot", type: "svg", edge: "#992d17" },
+  { id: "nachtgarten", type: "webp", edge: "#f40000" },
+  { id: "hwatu-japan", type: "svg", edge: "#fc1c25" },
+  { id: "showa", type: "webp", edge: "#11181b" },
+  { id: "hwatu-schlicht", type: "webp", edge: "#d40000" },
+].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
 export const BACKGROUNDS = [
-  { id: "spielmatte", wins: 0, color: "#4d3121" },
-  { id: "tatami", wins: 0, color: "#4d3121" },
-  { id: "tatami-beige", wins: 0, color: "#4d3121" },
-  { id: "wellen", wins: 1, color: "#1f3157" },
-  { id: "hanfblatt", wins: 2, color: "#5b2338" },
-  { id: "koiteich", wins: 4, color: "#0e3e46" },
-  { id: "mondnacht", wins: 5, color: "#12152b" },
-  { id: "kirschzweig", wins: 7, color: "#62344a" },
-  { id: "bambus", wins: 9, color: "#1a3025" },
-  { id: "fuji", wins: 12, color: "#1f3a5c" },
-  { id: "herbstlaub", wins: 15, color: "#3a1e14" },
-  { id: "pfeilfedern", wins: 18, color: "#4a2f5e" },
-  { id: "steingarten", wins: 22, color: "#59564e" },
-  { id: "goldrisse", wins: 26, color: "#3a4854" },
-  { id: "laternen", wins: 30, color: "#28182e" },
-].map((b) => localize(b, "background"));
+  { id: "spielmatte", free: true, color: "#4d3121" },
+  { id: "tatami", free: true, color: "#4d3121" },
+  { id: "tatami-beige", free: true, color: "#4d3121" },
+  { id: "wellen", color: "#1f3157" },
+  { id: "hanfblatt", color: "#5b2338" },
+  { id: "koiteich", color: "#0e3e46" },
+  { id: "mondnacht", color: "#12152b" },
+  { id: "kirschzweig", color: "#62344a" },
+  { id: "bambus", color: "#1a3025" },
+  { id: "fuji", color: "#1f3a5c" },
+  { id: "herbstlaub", color: "#3a1e14" },
+  { id: "pfeilfedern", color: "#4a2f5e" },
+  { id: "steingarten", color: "#59564e" },
+  { id: "goldrisse", color: "#3a4854" },
+  { id: "laternen", color: "#28182e" },
+].map(offer("background"));
 
 // Bilder in icons/<id>/: hell (randvoll, für die Einstellungen), klein (vereinfacht, für den Tab), PNGs und Manifest
 export const APP_ICONS = [
-  { id: "gras", wins: 0 },
-  { id: "hang", wins: 2 },
-  { id: "karte", wins: 5 },
-  { id: "grossmond", wins: 8 },
-  { id: "susuki", wins: 11 },
-  { id: "siegel", wins: 13 },
-  { id: "bluetenmond", wins: 16 },
-  { id: "wildgaense", wins: 19 },
-  { id: "pinsel", wins: 21 },
-  { id: "lack", wins: 25 },
-].map((i) => localize(i, "icon"));
+  { id: "gras", free: true },
+  { id: "hang" },
+  { id: "karte" },
+  { id: "grossmond" },
+  { id: "susuki" },
+  { id: "siegel" },
+  { id: "bluetenmond" },
+  { id: "wildgaense" },
+  { id: "pinsel" },
+  { id: "lack" },
+].map(offer("icon"));
 
-// Nur zum Testen: true öffnet alle Designs. Vor der Veröffentlichung wieder auf false setzen.
-const ALL_UNLOCKED = true;
-export const isUnlocked = (item, wins = store.totals().won) => ALL_UNLOCKED || wins >= item.wins;
+// Tabletts am Bildschirmrand, Bilder in backgrounds/tablett/<id>-links.svg und -rechts.svg, s. js/trays.js
+export const ACCESSORIES = [
+  { id: "keines", free: true },
+  { id: "schwarz" },
+  { id: "hell" },
+  { id: "rot" },
+  { id: "bambus" },
+  { id: "pflaume" },
+  { id: "nuss" },
+].map(offer("accessory"));
 
-// Was mit genau diesem Sieg neu dazugekommen ist
-export const unlockedBetween = (before, after) =>
-  [[DESIGNS, "newDesign"], [BACKGROUNDS, "newBackground"], [APP_ICONS, "newIcon"]]
-    .flatMap(([list, key]) => list.map((i) => ({ wins: i.wins, label: t(key, i.name) })))
-    .filter((i) => !ALL_UNLOCKED && i.wins > before && i.wins <= after);
+// Nur zum Testen: blendet unter Einstellungen, Design einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
+export const TESTING = true;
+const key = (item) => `${item.kind}:${item.id}`;
+export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (TESTING && store.get("testOpen"));
+export const buy = (item) => store.spend(key(item), item.price);
 
-const pick = (list, id) => list.find((i) => i.id === id && isUnlocked(i)) || list[0];
+const pick = (list, id) => list.find((i) => i.id === id && isOpen(i)) || list[0];
 export const currentDesign = () => pick(DESIGNS, store.get("design"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
+export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
 
 const PHONE = matchMedia("(hover: none) and (pointer: coarse)"); // hier ist die Kopfzeile rot, s. .bar
@@ -108,7 +122,7 @@ export function applyBackground() {
   document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? "#c5301f" : b.color;
 }
 
-// Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch die Freischaltung
+// Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch, ob es gekauft ist
 export function applyIcon() {
   const { id } = currentIcon();
   for (const link of document.querySelectorAll('head link[href*="icons/"]')) {

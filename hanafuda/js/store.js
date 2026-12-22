@@ -6,8 +6,9 @@ const KEY = "hanafuda";
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
 // koikoi: Regeln und Stärke des Gegners · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
+// coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
@@ -16,6 +17,8 @@ const CHECKS = {
   plays: numbers,
   thrown: Number.isFinite,
   cards: Array.isArray,
+  coins: (v) => Number.isInteger(v) && v >= 0,
+  owned: Array.isArray,
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
   marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
@@ -88,6 +91,21 @@ export function recordGame(game, won) {
   save();
 }
 
+export function earn(coins) {
+  state.coins += coins;
+  save();
+}
+
+// Bezahlt und merkt sich den Kauf; false, wenn die Münzen nicht reichen
+export function spend(item, price) {
+  if (state.owned.includes(item)) return true;
+  if (state.coins < price) return false;
+  state.coins -= price;
+  state.owned = [...state.owned, item];
+  save();
+  return true;
+}
+
 // Merkt sich value in einer der Listen für die Erfolge, jedes nur einmal
 export function mark(list, value) {
   const old = state.marks[list] || [];
@@ -107,16 +125,16 @@ export function totals() {
   return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won, time: t.time + (s.time || 0) }), { played: 0, won: 0, time: 0 });
 }
 
-// Nur die Erfolge: Siege und damit freigeschaltete Designs bleiben
+// Nur die Erfolge: Siege, Münzen und Gekauftes bleiben
 export function resetAchievements() {
   Object.assign(state, { cards: [], throws: 0, marks: {}, winsBefore: totals().won });
   save();
 }
 
-// Siege, Statistik und damit Freischaltungen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
+// Siege, Statistik, Münzen und Gekauftes. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
 // negative Zahl erhält ihm die Siege, die er schon hatte
 export function resetWins() {
-  const { design, background, icon } = DEFAULTS;
-  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, thrown: 0, design, background, icon });
+  const { design, background, icon, accessory, coins, owned } = DEFAULTS;
+  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, thrown: 0, design, background, icon, accessory, coins, owned });
   save();
 }

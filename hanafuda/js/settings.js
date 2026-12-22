@@ -1,17 +1,18 @@
 // Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
-import { APP_ICONS, BACKGROUNDS, DESIGNS, applyBackground, applyIcon, currentBackground, currentDesign, currentIcon, designPreview, icon, isUnlocked, loadDesign, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isOpen, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { PRESETS, ROUNDS, SWITCHES, currentLevel, currentPreset, currentRounds, currentRules, customRules, setLevel, setRounds, setRules } from "./koikoi-rules.js";
 import { LEVELS } from "./koikoi-ai.js";
 import { lights, wander } from "./lights.js";
-import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
+import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
+const file = (path) => new URL(`../${path}`, import.meta.url);
 const CRANE = cardById("01-hikari");
 const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 
@@ -22,35 +23,40 @@ function fill(group, buttons) {
   group.children[index]?.focus();
 }
 
-function choice(item, active, preview, onPick) {
-  const open = isUnlocked(item);
+// Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster
+function choice(item, active, preview, onPick, onBuy) {
+  const open = isOpen(item);
   const b = document.createElement("button");
   b.type = "button";
   b.className = "choice";
-  b.disabled = !open;
-  b.setAttribute("aria-pressed", String(active));
+  b.dataset.id = item.id;
+  if (open) b.setAttribute("aria-pressed", String(active));
+  else b.setAttribute("aria-haspopup", "dialog");
   const name = document.createElement("span");
   name.className = "choice-name";
   name.textContent = item.name;
   const note = document.createElement("span");
   note.className = "choice-note";
-  if (!open) note.append(icon("lock"), t("winsToGo", item.wins - store.totals().won));
+  if (!open) {
+    note.classList.toggle("ready", store.get("coins") >= item.price);
+    note.append(icon("coins"), t("coins", item.price));
+  }
   b.append(preview, name, note);
-  b.addEventListener("click", () => { b.focus(); onPick(item, note); });
+  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note); else onBuy(item, preview); });
   return b;
 }
 
-// Bild über einem Eintrag der Auswahl
-function swatch(url, className = "") {
+// Bild über einem Eintrag der Auswahl; mehrere liegen übereinander, das erste zuoberst
+function swatch(urls, className = "") {
   const s = document.createElement("span");
   s.className = `choice-swatch ${className}`;
-  s.style.backgroundImage = `url("${url}")`;
+  s.style.backgroundImage = urls.map((url) => `url("${url}")`).join();
   return s;
 }
 
-function designChoice(design, active, onPick) {
+function designChoice(design, active, ...handlers) {
   const box = lights(design);
-  const b = choice(design, active, box, onPick);
+  const b = choice(design, active, box, ...handlers);
   b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") wander(box); });
   return b;
 }
@@ -105,7 +111,7 @@ function buildSwitches() {
   }));
 }
 
-export function setupSettings({ version, onDesign, onLanguage, onReset }) {
+export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
   async function pickDesign(design, note) {
@@ -121,14 +127,62 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
     onDesign();
   }
 
+  // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
+  const SECTIONS = {
+    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([file(`backgrounds/klein/${b.id}.webp`)]), "background", applyBackground],
+    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), file("backgrounds/klein/spielmatte.webp")], "accessory"), "accessory", onAccessory],
+    icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
+  };
+
   function renderDesign() {
-    fill($("designs"), DESIGNS.map((d) => designChoice(d, d.id === currentDesign().id, pickDesign)));
-    fill($("backgrounds"), BACKGROUNDS.map((g) => choice(g, g.id === currentBackground().id, swatch(new URL(`../backgrounds/klein/${g.id}.webp`, import.meta.url)),
-      (x) => { store.set("background", x.id); renderDesign(); applyBackground(); })));
-    fill($("icons"), APP_ICONS.map((i) => choice(i, i.id === currentIcon().id, swatch(new URL(`../icons/${i.id}/hell.svg`, import.meta.url), "app-icon"),
-      (x) => { store.set("icon", x.id); renderDesign(); applyIcon(); })));
+    $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
+    fill($("designs"), DESIGNS.map((d) => designChoice(d, d.id === currentDesign().id, pickDesign, askBuy)));
+    for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
+      const now = current().id;
+      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x) => { store.set(key, x.id); renderDesign(); apply(); }, askBuy)));
+    }
     $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
+    $("testBox").hidden = !TESTING;
+    $("testOpen").checked = store.get("testOpen");
   }
+
+  // Kaufen: erst fragen, dann bezahlen und gleich verwenden
+  let offered = null;
+  function askBuy(item, preview) {
+    offered = item;
+    const coins = store.get("coins"), missing = item.price - coins;
+    $("buyTitle").textContent = item.name;
+    const picture = preview.cloneNode(true);
+    for (const band of picture.querySelectorAll(".lights")) band.style.transform = "";
+    $("buyPicture").replaceChildren(picture);
+    $("buyPrice").replaceChildren(icon("coins"), t("coins", item.price));
+    $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);
+    $("buyBtn").hidden = missing > 0;
+    $("buyCancel").textContent = t(missing > 0 ? "close" : "cancel");
+    openSheet($("buyDialog"));
+  }
+  $("buyBtn").addEventListener("click", () => {
+    const item = offered;
+    if (!item || !buy(item)) return; // ein zweiter Druck, während sich das Fenster schließt, kauft nichts mehr
+    offered = null;
+    closeSheet($("buyDialog"));
+    renderDesign();
+    const group = { design: "designs", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
+    const button = $(group).querySelector(`[data-id="${item.id}"]`);
+    button.click(); // gekauft heißt auch gleich gewählt
+  });
+  $("buyCancel").addEventListener("click", () => closeSheet($("buyDialog")));
+  $("buyDialog").addEventListener("click", (e) => { if (e.target === $("buyDialog")) closeSheet($("buyDialog")); });
+  $("buyDialog").addEventListener("cancel", (e) => { e.preventDefault(); closeSheet($("buyDialog")); });
+
+  function applyAll() {
+    applyBackground();
+    applyIcon();
+    onAccessory();
+    onDesign();
+  }
+  $("testOpen").addEventListener("change", () => { store.set("testOpen", $("testOpen").checked); renderDesign(); applyAll(); });
+  $("testCoins").addEventListener("click", () => { store.earn(500); renderDesign(); });
 
   function renderProgress() {
     const { won, played } = store.totals();
@@ -180,16 +234,14 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();
-    applyBackground();
-    applyIcon();
+    applyAll();
     buildSwitches();
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
     else renderGame(); // sonst stünden die neuen Schalter alle auf „aus“
-    onDesign();
     onLanguage();
   });
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
-    setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); applyIcon(); onDesign(); onReset(); renderProgress(); });
+    setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyAll(); onReset(); renderProgress(); });
   }
 }

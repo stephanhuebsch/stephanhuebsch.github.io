@@ -1,18 +1,22 @@
-// Zwei Tabletts mit einer Schale Matcha, vom linken und rechten Bildschirmrand abgeschnitten. Sie gehören zum
-// Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede Ansicht
-// ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz am Rand gesucht.
-const PAIRS = ["schwarz", "hell", "rot", "bambus", "pflaume", "nuss"]; // backgrounds/tablett/<id>-links.svg und -rechts.svg
+// Zubehör: zwei Tabletts mit einer Schale Matcha, vom linken und rechten Bildschirmrand oder einer Ecke abgeschnitten.
+// Sie gehören zum Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede
+// Ansicht ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz gesucht.
+import { currentAccessory } from "./designs.js";
+import { isPhone } from "./layout.js";
+
 const GROUNDS = ["spielmatte", "tatami", "tatami-beige", "steingarten"];
 const REACH = .47; // halbe Breite eines Tabletts samt Drehung, als Anteil des Bilds
-const SHOWN = .56; // so viel vom Bild ist höchstens zu sehen
-const LEAST = .2; // darunter wäre die Schale nicht mehr zu erkennen, dann lieber keines
+const SHOWN = .56; // so viel von der Breite ist an der Seite höchstens zu sehen …
+const CORNER = .74; // … und so viel in einer Ecke, wo auch oben oder unten etwas fehlt
+const CUT = .3; // so viel darf oben oder unten höchstens fehlen
+const LEAST = .27; // Anteil der Fläche; darunter wäre die Schale nicht mehr zu erkennen, dann lieber keines
+const APART = .45; // so viel Höhenunterschied haben die beiden mindestens, als Anteil ihrer Größe
 const GAP = 8; // Pixel Abstand zu Karten und Knöpfen
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
-let pair = "";
+let pair = "keines"; // was gerade geladen ist
 let space = null; // liefert die Kästen der aktuellen Ansicht: [{ left, top, right, bottom }]
-let ready = false; // Bilder geladen
 let last = null; // wo die Tabletts gerade stehen, s. plan()
 
 // Wie weit darf die Mitte eines Tabletts vom linken Rand hereinragen? Runde Hindernisse (Steine) haben ein r
@@ -27,35 +31,52 @@ function limit(cy, r, square, things) {
   return most;
 }
 
-// Bester Platz an einem Rand: möglichst viel zu sehen, möglichst nah an der gewünschten Höhe
-function spot(things, { H, top, size, wish }) {
-  const r = REACH * size, square = pair === "hell";
-  let best = null;
-  for (let cy = top + r; cy <= H - r; cy += 4) {
-    const cx = Math.min((SHOWN - .5) * size, limit(cy, r, square, things));
-    const score = cx / size - Math.abs(cy - wish) / H * .15;
-    if (!best || score > best.score) best = { cx, cy, score, shown: cx / size + .5 };
+// Alle Plätze an einem Rand; cy und cx sind die Mitte, area der Anteil des Tabletts, der zu sehen ist
+function spots(things, { H, top, size }) {
+  const r = REACH * size, square = pair === "hell", all = [];
+  for (let cy = top + r - CUT * size; cy <= H - r + CUT * size; cy += 6) {
+    const cut = Math.max(0, top - (cy - r), cy + r - H) / size;
+    const most = SHOWN + (CORNER - SHOWN) * cut / CUT;
+    const cx = Math.min((most - .5) * size, limit(cy, r, square, things));
+    const shown = cx / size + .5;
+    const area = shown * (1 - cut);
+    if (area >= LEAST) all.push({ cx, cy, area });
   }
-  return best && best.shown >= LEAST ? best : null;
+  return all;
+}
+
+// Möglichst viel zu sehen und auf deutlich verschiedener Höhe, am liebsten links unten und rechts oben
+function rate(l, r, size, H, k) {
+  const apart = l.cy - r.cy;
+  if (Math.abs(apart) < APART * size) return -Infinity;
+  return l.area + r.area + Math.min(1, Math.abs(apart) / (H * .4)) * .5 + (apart > 0 ? .03 : 0) + k * .5;
 }
 
 function plan(boxes, stones) {
   const W = root.clientWidth, H = $("trays").clientHeight;
-  const top = document.querySelector(".bar").getBoundingClientRect().bottom + 12;
+  const bar = document.querySelector(".bar");
+  // Am Handy schauen sie unter der roten Leiste hervor. Am Desktop ist die Leiste durchsichtig, dort weichen sie den Knöpfen aus
+  const top = isPhone() ? bar.getBoundingClientRect().bottom : 0;
+  const buttons = isPhone() ? [] : [...bar.children].map((e) => e.getBoundingClientRect()).filter((b) => b.width);
   const full = Math.max(165, Math.min(W * .26, H * .42, 340));
-  const left = [...boxes, ...stones];
+  const left = [...boxes, ...buttons, ...stones];
   const right = left.map((o) => (o.r ? { ...o, x: W - o.x } : { left: W - o.right, top: o.top, bottom: o.bottom }));
   let best = null;
+  const offer = (next) => { if (!best || next.score > best.score) best = next; };
   for (const k of [1, .85, .7]) { // lieber etwas kleiner als kaum zu sehen
     const size = full * k;
-    const l = spot(left, { H, top, size, wish: H * .8 }), r = spot(right, { H, top, size, wish: top + H * .05 + size / 2 });
-    const score = (l?.score ?? -1) + (r?.score ?? -1) + k * .5;
-    if (!best || score > best.score) best = { score, W, H, size, links: l, rechts: r };
+    const ls = spots(left, { H, top, size }), rs = spots(right, { H, top, size });
+    const set = (links, rechts, score) => offer({ score, W, H, pair, size, k, links, rechts });
+    set(null, null, -9);
+    for (const l of ls) set(l, null, l.area + k * .5 - 1); // eines allein nur, wenn für zwei kein Platz ist
+    for (const r of rs) set(null, r, r.area + k * .5 - 1);
+    for (const l of ls) for (const r of rs) set(l, r, rate(l, r, size, H, k));
   }
-  // Was schon steht, bleibt stehen, solange es dort frei und nicht schlechter zu sehen ist
-  const stays = (now, next, things) => now && next && now.shown >= next.shown - .01 && now.cy >= top + REACH * last.size && now.cy <= H - REACH * last.size
-    && limit(now.cy, REACH * last.size, pair === "hell", things) >= now.cx;
-  if (last?.W === W && last.H === H && last.size >= best.size && stays(last.links, best.links, left) && stays(last.rechts, best.rechts, right)) return last;
+  // Was schon steht, bleibt stehen, solange es dort frei und nicht viel schlechter zu sehen ist
+  const free = (spot, things) => limit(spot.cy, REACH * last.size, pair === "hell", things) >= spot.cx
+    && spot.cy >= top + (REACH - CUT) * last.size;
+  if (last?.links && last.rechts && last.W === W && last.H === H && last.pair === pair && free(last.links, left) && free(last.rechts, right)
+    && rate(last.links, last.rechts, last.size, H, last.k) >= best.score - .15) return last;
   return best;
 }
 
@@ -71,10 +92,10 @@ function stones(ring) {
 }
 
 function place() {
-  if (!ready) return;
+  if (!space) return;
   const layer = $("trays");
   let at = null;
-  if (GROUNDS.includes(root.dataset.bg)) {
+  if (pair !== "keines" && GROUNDS.includes(root.dataset.bg)) {
     const boxes = space();
     at = plan(boxes, stones(.49)); // möglichst auch nicht auf dem geharkten Kreis um die Steine
     if (!at.links || !at.rechts) at = plan(boxes, stones(.28));
@@ -92,16 +113,23 @@ function place() {
   }
 }
 
-// Neue Ansicht: Das Paar bleibt, solange die App offen ist, und rückt nur zur Seite, wo es im Weg wäre
-export async function showTrays(boxes) {
+// Neue Ansicht: Die Tabletts bleiben stehen und rücken nur zur Seite, wo sie im Weg wären
+export function showTrays(boxes) {
   space = boxes;
-  if (pair) return place();
-  pair = PAIRS[Math.floor(Math.random() * PAIRS.length)];
-  await Promise.allSettled([...$("trays").children].map((tray) => {
-    tray.src = `backgrounds/tablett/${pair}-${tray.dataset.side}.svg`;
-    return tray.decode();
-  }));
-  ready = true;
+  place();
+}
+
+// Lädt das gewählte Zubehör; bis die Bilder da sind, bleibt alles, wie es ist
+export async function applyAccessory() {
+  const { id } = currentAccessory();
+  if (id === pair) return;
+  if (id !== "keines") {
+    const urls = [...$("trays").children].map((tray) => `backgrounds/tablett/${id}-${tray.dataset.side}.svg`);
+    await Promise.allSettled(urls.map((url) => Object.assign(new Image(), { src: url }).decode()));
+    if (currentAccessory().id !== id) return; // inzwischen anders gewählt
+    [...$("trays").children].forEach((tray, i) => { tray.src = urls[i]; });
+  }
+  pair = id;
   place();
 }
 
@@ -109,4 +137,5 @@ export function setupTrays() {
   // Nach dem Umbau der Ansicht, darum erst im nächsten Bild
   new ResizeObserver(() => requestAnimationFrame(place)).observe($("trays"));
   new MutationObserver(place).observe(root, { attributeFilter: ["data-bg"] });
+  applyAccessory();
 }
