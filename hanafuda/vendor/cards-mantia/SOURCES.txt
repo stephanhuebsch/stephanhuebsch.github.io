@@ -1,0 +1,56 @@
+Hanafuda-Karten: 48 SVG-Dateien von Wikimedia Commons
+
+Urheber:  Louie Mantia; bearbeitet von すけじょ (Fassungen "Alt")
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+Änderung: keine, nur umbenannt. Die App rundet die Ecken bei der Anzeige ab.
+Prüfung:  SHA-1 jeder Datei stimmt mit der Angabe von Wikimedia überein (22.12.2026).
+
+01-hikari.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_January_Hikari_Alt.svg
+01-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_January_Kasu_1_Alt.svg
+01-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_January_Kasu_2_Alt.svg
+01-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_January_Tanzaku_Alt.svg
+02-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_February_Kasu_1_Alt.svg
+02-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_February_Kasu_2_Alt.svg
+02-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_February_Tane_Alt.svg
+02-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_February_Tanzaku_Alt.svg
+03-hikari.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_March_Hikari_Alt.svg
+03-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_March_Kasu_1_Alt.svg
+03-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_March_Kasu_2_Alt.svg
+03-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_March_Tanzaku_Alt.svg
+04-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_April_Kasu_1_Alt.svg
+04-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_April_Kasu_2_Alt.svg
+04-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_April_Tane_Alt.svg
+04-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_April_Tanzaku_Alt.svg
+05-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_May_Kasu_1_Alt.svg
+05-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_May_Kasu_2_Alt.svg
+05-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_May_Tane_Alt.svg
+05-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_May_Tanzaku_Alt.svg
+06-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_June_Kasu_1_Alt.svg
+06-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_June_Kasu_2_Alt.svg
+06-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_June_Tane_Alt.svg
+06-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_June_Tanzaku_Alt.svg
+07-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_July_Kasu_1_Alt.svg
+07-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_July_Kasu_2_Alt.svg
+07-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_July_Tane_Alt.svg
+07-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_July_Tanzaku_Alt.svg
+08-hikari.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_August_Hikari_Alt.svg
+08-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_August_Kasu_1_Alt.svg
+08-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_August_Kasu_2_Alt.svg
+08-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_August_Tane_Alt.svg
+09-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_September_Kasu_1_Alt.svg
+09-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_September_Kasu_2_Alt.svg
+09-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_September_Tane_Alt.svg
+09-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_September_Tanzaku_Alt.svg
+10-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_October_Kasu_1_Alt.svg
+10-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_October_Kasu_2_Alt.svg
+10-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_October_Tane_Alt.svg
+10-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_October_Tanzaku_Alt.svg
+11-hikari.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_November_Hikari_Alt.svg
+11-kasu.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_November_Kasu_Alt.svg
+11-tane.svg        https://commons.wikimedia.org/wiki/File:Hanafuda_November_Tane_Alt.svg
+11-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hanafuda_November_Tanzaku_Alt.svg
+12-hikari.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_December_Hikari_Alt.svg
+12-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_December_Kasu_1_Alt.svg
+12-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_December_Kasu_2_Alt.svg
+12-kasu-3.svg      https://commons.wikimedia.org/wiki/File:Hanafuda_December_Kasu_3_Alt.svg
