@@ -1,6 +1,7 @@
 // Die Kartenhand auf der Startseite: greifen, werfen und umsortieren wie im Spiel. Ablegen kann
 // man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
-// unten ausgeteilt, lautlos, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns.
+// unten ausgeteilt, jede mit ihrem Klang, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns. Beim ersten
+// Laden bleibt das still: Vor der ersten Berührung spielt der Browser nichts (s. start() in sound.js), nach einem Spiel aber schon.
 import { cardBox } from "./layout.js";
 import { play } from "./sound.js";
 import { CardSprite, RATIO, Table } from "./table.js";
@@ -88,6 +89,7 @@ export function startHomeHand(root, cards, onLook) {
       waiting.delete(s);
       if (!calm.matches) s.y.velocity = -cardH * 26; // Schwung: etwas zu hoch, dann in den Fächer
       layout();
+      play("austeilen", { gain: .5, delay: 90 });
       if (!calm.matches) await wait(DEAL_GAP);
     }
   }
