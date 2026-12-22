@@ -162,7 +162,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
   const SECTIONS = {
     backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([file(`backgrounds/klein/${b.id}.webp`)]), "background", applyBackground],
-    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), file("backgrounds/klein/spielmatte.webp")], "accessory"), "accessory", onAccessory],
+    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), file(`backgrounds/klein/${currentBackground().id}.webp`)], "accessory"), "accessory", onAccessory],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
   };
 
