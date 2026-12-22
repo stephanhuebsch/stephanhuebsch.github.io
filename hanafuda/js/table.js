@@ -14,7 +14,10 @@ const TAP_DISTANCE = 8;
 const HOLD_TIME = 200; // ab hier gilt ein ruhender Finger als Halten: Die Karte wird aufgenommen
 const TAP_TIME = 350; // so lange zählt Loslassen ohne Bewegung noch als Tap
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// Gemerkt statt jedes Mal gefragt: Firefox und Safari berechnen bei jeder Abfrage erst alle Stile neu
+const calmQuery = matchMedia("(prefers-reduced-motion: reduce)");
+let calm = calmQuery.matches;
+calmQuery.addEventListener("change", () => { calm = calmQuery.matches; });
 
 export class Spring {
   constructor(value, stiffness, damping) {
@@ -22,7 +25,7 @@ export class Spring {
   }
   jump(value) { this.value = this.to = value; this.velocity = 0; }
   step(dt) {
-    if (calm.matches) return this.jump(this.to);
+    if (calm) return this.jump(this.to);
     this.velocity += ((this.to - this.value) * this.stiffness - this.velocity * this.damping) * dt;
     this.value += this.velocity * dt;
   }
@@ -94,6 +97,12 @@ export class CardSprite {
     this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
     this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0) scale(${this.size.value.toFixed(4)})`;
     this.body.style.transform = `perspective(900px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
+    const flip = this.flip.value; // ganz auf- oder zugedeckt ist nur eine Seite zu zeichnen
+    if (flip !== this.paintedFlip) {
+      this.body.classList.toggle("up", flip === 0);
+      this.body.classList.toggle("under", flip === 180);
+      this.paintedFlip = flip;
+    }
     this.shadow.style.transform = `translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
     this.shadow.style.opacity = (.75 - lift * .3).toFixed(2);
   }
@@ -252,8 +261,9 @@ export class Table {
     this.frame = requestAnimationFrame((t) => this.tick(t));
   }
 
+  // frame bleibt bis zum Schluss gesetzt: Ein wake() aus onMove heraus darf kein zweites Bild anfordern, sonst
+  // verdoppeln sich die Durchläufe mit jedem Bild
   tick(now) {
-    this.frame = 0;
     const dt = Math.min(.05, Math.max(.001, (now - this.last) / 1000));
     this.last = now;
     if (this.held) this.follow(this.held, dt);
@@ -270,7 +280,7 @@ export class Table {
       else busy = true;
       s.paint();
     }
-    if (busy) this.frame = requestAnimationFrame((t) => this.tick(t));
+    this.frame = busy && !this.destroyed ? requestAnimationFrame((t) => this.tick(t)) : 0;
   }
 
   follow(s, dt) {

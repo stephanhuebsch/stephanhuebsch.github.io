@@ -82,13 +82,13 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
   const table = new Table(root, {
     canGrab: (sp) => shown.hands[ME].includes(number(sp)) || (number(sp) === shown.drawn && choosing()),
     onMove(sp) {
-      const c = number(sp);
+      const c = number(sp), before = [dragged, selected, spot, shown.hands[ME]];
       dragged = c;
       selected = null;
       const at = { x: sp.x.value, y: sp.y.value };
       spot = canPlay() && c !== shown.drawn && !matches(s.field, c).length && inside(at) ? freeCell(at) : null;
       if (c !== shown.drawn && sp.y.value > L.handTop) reorder(c, sp.x.value);
-      layout();
+      if ([dragged, selected, spot, shown.hands[ME]].some((x, i) => x !== before[i])) layout(); // kommt in jedem Bild
     },
     onDrop(sp, at) {
       const c = number(sp);

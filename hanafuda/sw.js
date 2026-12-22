@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 47;
+const VERSION = 48;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -25,7 +25,7 @@ const APP_FILES = [
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
-  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "kartenruecken.webp", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami-beige.svg", "tatami-gruen.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
+  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "kartenruecken.webp", "kartenschatten.webp", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami-beige.svg", "tatami-gruen.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
   ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "pfeilfedern", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),

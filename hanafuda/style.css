@@ -299,9 +299,13 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 .card.match { cursor: pointer; }
 .card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045) var(--gold), 0 0 0 calc(var(--w) * .085) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
 .card.flat .shadow, .card.buried { visibility: hidden; }
-.body, .shadow { position: absolute; inset: 0; border-radius: calc(var(--w) * .05); }
+.body { position: absolute; inset: 0; border-radius: calc(var(--w) * .05); }
 .body { transform-style: preserve-3d; will-change: transform; }
-.shadow { background: rgb(0 0 0 / .55); box-shadow: 0 0 calc(var(--w) * .1) calc(var(--w) * .01) rgb(0 0 0 / .6); }
+/* Die abgewandte Seite einer ruhenden Karte muss niemand zeichnen */
+.body.up .back, .body.under .front { visibility: hidden; }
+/* Der weiche Schatten ist ein fertiges Bild, ringsum 15 % der Kartenbreite größer: Ein weichgezeichneter box-shadow
+   wird bei jeder Bewegung neu gerechnet, und das bei allen Karten, über die die gezogene hinwegstreicht */
+.shadow { position: absolute; inset: calc(var(--w) * -.15); background: url("backgrounds/kartenschatten.webp") 0 0 / 100% 100%; }
 [data-keys] .card:focus-visible .body { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 /* Punktetafeln: Siegel mit Name und Punkten, rot, wer am Zug ist. Antippen zeigt die Kombinationen */
@@ -324,7 +328,7 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
    Stufen. Ein praktisch unsichtbarer Schatten macht die Ebene etwas größer als die Karte. So liegt
    die Kartenkante im Inneren des Bildes und wird beim Neigen weich gerechnet. */
 :root { --soft-edge: 0 0 0 4px rgb(0 0 0 / .01); }
-.front, .back { --soft-edge: 0 0 0 4px rgb(0 0 0 / .01), 0 0 1.5px rgb(0 0 0 / .8); } /* dazu ein weicher Auslauf */
+.front, .back { --soft-edge: 0 0 0 4px rgb(0 0 0 / .01), 0 0 0 .75px rgb(0 0 0 / .4); } /* dazu ein zarter Rand, ohne Weichzeichnen */
 .face { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--w) * .05); background: #fff; color: #17130f; box-shadow: var(--soft-edge); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .design-bild { background: var(--edge); } /* sonst schimmert an Rand und Ecken Weiß durch die Nähte */
 .face img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
