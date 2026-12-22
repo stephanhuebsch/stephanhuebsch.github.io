@@ -3,7 +3,7 @@
 import { DECK } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
-import { setupConfirm, setupSheet } from "./sheet.js";
+import { setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 const played = () => {
@@ -78,8 +78,6 @@ function render() {
     list.append(...items(s));
     return section;
   }));
-  $("achievementsReset").hidden = ACHIEVEMENTS.every((a) => !a.count());
-  $("achievementsConfirm").hidden = true;
 }
 
 function items({ list, soon }) {
@@ -113,5 +111,4 @@ function items({ list, soon }) {
 
 export function setupAchievements() {
   setupSheet($("achievementsDialog"), [$("achievementsBtn")], render);
-  setupConfirm($("achievementsReset"), $("achievementsConfirm"), () => { store.resetAchievements(); render(); });
 }

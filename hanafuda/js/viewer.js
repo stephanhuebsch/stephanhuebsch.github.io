@@ -2,7 +2,7 @@
 // Das ganze Deck gibt es auch als Raster, nach Monaten geordnet; ein Tipp auf eine Karte zeigt sie groß.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { MONTHS, cardLabel, monthName, motifName, plantName, typeName } from "./cards.js";
-import { currentBackground, renderBack, renderFace } from "./designs.js";
+import { currentBackground, currentDesign, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { Spring } from "./table.js";
 
@@ -35,6 +35,10 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   tiltY.jump(0);
   viewer.classList.toggle("gallery", gallery);
   $("viewerBg").dataset.bg = currentBackground().id;
+  // Die Quelle steht bei den Lizenzen in den Einstellungen; das selbst gestaltete Design hat keine
+  const source = document.querySelector(`[data-deck="${currentDesign().id}"] a[rel="noopener"]`);
+  $("viewerSource").hidden = !source;
+  if (source) $("viewerSource").href = source.href;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
   $("viewerTrack").replaceChildren(...view.slides);
   $("viewerModes").hidden = !browse;
@@ -354,7 +358,7 @@ export function setupViewer() {
   viewer.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return close();
     // Ohne press stammt der Klick noch von dem Tap, der die Ansicht geöffnet hat
-    if (!view?.press || view.press.moved) return;
+    if (!view?.press || view.press.moved || e.target.closest("a")) return;
     if (!gallery()) return close();
     const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);
     if (index === view.shown) turn();
