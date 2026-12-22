@@ -435,6 +435,11 @@ export function setupViewer() {
     const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);
     if (index === view.shown) turn();
     else if (index >= 0) scrollToCard(index);
+    // Ein Tipp daneben, nicht auf die Beschreibung und keinen Knopf, führt aus dem Cover-Flow zurück ins Raster
+    else if (!isGrid() && !$("viewerModes").hidden && !view.closing && !e.target.closest("#viewerInfo, button")) {
+      setMode("grid", Math.max(0, view.shown));
+      showMode();
+    }
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {
