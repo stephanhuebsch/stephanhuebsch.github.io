@@ -554,11 +554,11 @@ export function setupViewer() {
     if (e.target.closest("[data-close]")) return close();
     if (!view?.press || view.press.moved || view.closing || isGrid() || e.target.closest("a")) return;
     // Überall gleich: Ein Tipp auf die Karte dreht sie um, einer auf eine Nachbarkarte holt sie in die Mitte, einer daneben
-    // (nicht auf die Beschreibung und keinen Knopf) führt eine Ebene zurück
+    // (auch links und rechts neben der Beschreibung, nur nicht auf sie und keinen Knopf) führt eine Ebene zurück
     const big = e.target.closest(".big-card"), index = view.slides.indexOf(big?.parentElement);
     if (index === view.shown) turn(Math.sign(e.clientX - middle(big)) || 1);
     else if (index >= 0) scrollToCard(index);
-    else if (!e.target.closest("#viewerInfo, button")) back();
+    else if (!e.target.closest(".viewer-plate, button")) back();
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); back(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
