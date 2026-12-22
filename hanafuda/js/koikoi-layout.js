@@ -4,13 +4,15 @@
 //
 // Alle Maße hängen an field, der Breite einer Karte im Feld. --w am Tisch ist die Breite der Handkarten; die übrigen
 // Karten sind im Verhältnis dazu verkleinert (size).
-import { cardBox, handDrop } from "./layout.js";
+import { cardBox, handDrop, isPhone } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
 const HAND_SIZE = 8;
 const PLATE = 66; // Breite der Punktetafeln
 const LARGEST = 132;
+const TUCK = .1; // am Handy steckt die Hand des Gegners so weit unter der roten Leiste
+const FRINGE = 8; // so weit reicht deren ausgefranste Kante in den oberen Innenabstand des Tischs
 
 export const PORTRAIT = { rows: 3, cols: 5, extra: 1 }, LANDSCAPE = { rows: 2, cols: 7, extra: 2 };
 
@@ -19,12 +21,13 @@ export function measure(root) {
   const pad = (side) => parseFloat(css[`padding${side}`]) || 0;
   const left = pad("Left"), top = pad("Top");
   const w = root.clientWidth - left - pad("Right"), h = root.clientHeight - top - pad("Bottom");
+  const tuck = isPhone() ? TUCK : 0, up = isPhone() ? FRINGE : 0;
   const seen = 1.06 - handDrop(); // so viel ihrer Höhe ragt die mittlere Handkarte ins Bild
   const gap = Math.max(4, Math.min(14, Math.min(w, h) * .014)); // zwischen den Karten im Feld
   const air = Math.max(6, Math.min(22, h * .016)); // zwischen den Bereichen
 
   const handStep = (field, most) => Math.min(field * HAND * .62, (most - field * HAND * 1.12) / (HAND_SIZE - 1));
-  const tall = Math.min(LARGEST, (w - gap * 4) / 5, (h - air * 4 - gap * 2) / (RATIO * (BACKS + TAKEN * 2 + 3 + HAND * seen)));
+  const tall = Math.min(LARGEST, (w - gap * 4) / 5, (h + up - air * 4 - gap * 2) / (RATIO * (BACKS * (1 - tuck) + TAKEN * 2 + 3 + HAND * seen)));
   // Quer müssen neben der Hand auf jeder Seite zwei Stöße gewonnener Karten Platz haben
   const flat = Math.min(LARGEST, (w - gap * 7) / 7.3, (h - air * 2 - gap) / (RATIO * (TAKEN + 2 + HAND * seen)),
     (w - 2 * PLATE - 8 * gap) / (HAND * 4.8 + TAKEN * 3 * 2));
@@ -39,7 +42,8 @@ export function measure(root) {
   const aside = wide ? field * .3 : 0; // quer hat der Stapel links eine eigene Spalte
   const fieldW = Math.min(w, field * cols + gap * (cols - 1) + aside), fieldH = field * RATIO * rows + gap * (rows - 1);
   const handH = field * HAND * RATIO * seen;
-  const above = top + (wide ? high(TAKEN) : high(BACKS) + air + high(TAKEN));
+  const backsTop = top - up - high(BACKS) * tuck;
+  const above = wide ? top + high(TAKEN) : backsTop + high(BACKS) + air + high(TAKEN);
   const below = bottom - handH - (wide ? 0 : air + high(TAKEN));
   const fieldTop = (above + below - fieldH) / 2, fieldLeft = middle - fieldW / 2;
   const slack = Math.min(24, Math.max(0, fieldTop - above - air)); // übriger Platz rückt die Reihen näher ans Feld
@@ -79,7 +83,7 @@ export function measure(root) {
     },
     theirs(i, n) {
       const off = i - (n - 1) / 2;
-      return { x: middle + off * field * BACKS * .62, y: top + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
+      return { x: middle + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
     },
     plate: (who) => ({ x: middle - strip / 2, y: rowY[who] - plateH / 2, w: PLATE, h: plateH }),
     // Lage aller gewonnenen Karten einer Seite. groups: vier Stöße (Lichter, Tane, Schleifen, Kasu)

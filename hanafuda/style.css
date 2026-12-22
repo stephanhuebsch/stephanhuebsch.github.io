@@ -216,6 +216,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .bar, .viewer-bar { background: var(--stamp-red); }
   :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: url("stamps/leiste.svg") 50% 0 / 460px 20px repeat-x; pointer-events: none; }
   .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--top); }
+  [data-view="game"] .bar { z-index: 3; } /* über dem Tisch: Die Hand des Gegners steckt ein Stück darunter (js/koikoi-layout.js) */
   .status { text-shadow: none; }
   .table { padding-top: 16px !important; } /* unter der ausgefransten Kante der Leiste */
   [data-view="game"] { --y: calc(var(--safe-t) + 14px); } /* die Matte beginnt gleich unter der höheren Leiste, damit alle Plätze darauf liegen */

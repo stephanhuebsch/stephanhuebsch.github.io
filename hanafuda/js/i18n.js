@@ -11,14 +11,9 @@ export const LANGUAGES = [
   { id: "en", name: "English", texts: en },
 ];
 
-// Ohne eigene Wahl gilt die erste Sprache des Browsers, die es hier gibt, sonst Englisch
-function detect() {
-  for (const code of navigator.languages || [navigator.language]) {
-    const hit = LANGUAGES.find((l) => l.id === code?.slice(0, 2).toLowerCase());
-    if (hit) return hit;
-  }
-  return LANGUAGES[1];
-}
+// Ohne eigene Wahl gilt die Sprache des Geräts: Deutsch für Deutschland, Österreich und die Schweiz (Firefox
+// meldet nur „de“), für alle anderen Englisch
+const detect = () => LANGUAGES[/^de(-(de|at|ch))?$/i.test(navigator.languages?.[0] || navigator.language) ? 0 : 1];
 export const currentLanguage = () => LANGUAGES.find((l) => l.id === store.get("language")) || detect();
 
 // Manche Texte sind Funktionen, etwa für Einzahl und Mehrzahl: t("wins", 3)

@@ -3,6 +3,7 @@ import { RATIO } from "./table.js";
 
 // So weit ragt die Hand nach unten, in Kartenhöhen: am Handy etwas weniger als am Desktop
 const PHONE = matchMedia("(hover: none) and (pointer: coarse)");
+export const isPhone = () => PHONE.matches;
 export const handDrop = () => (PHONE.matches ? .2 : .23);
 
 // Kasten einer gedrehten Karte im Fenster; root ist der Tisch, zu dem x und y gehören. Die Tabletts am Rand weichen
