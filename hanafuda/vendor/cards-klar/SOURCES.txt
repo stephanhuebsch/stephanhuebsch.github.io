@@ -1,0 +1,6 @@
+Kartendesign „Klar“: 48 SVG-Dateien, für Anfänger, ohne Kanji: Monat als Zahl, Wert der Karte und Art als Form, kleine Zeichen für Kombinationen
+
+Urheber:  für diese App erstellt
+Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
+          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanafuda: fünf neue Kartendesigns</title>
+<style>
+  :root { --w: 88px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2a2d33; color: #eceae4; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 28px 28px 8px; max-width: 1200px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  header p { color: #c4c7cc; max-width: 75ch; margin: 0; }
+  .controls { position: sticky; top: 0; z-index: 5; background: #2a2d33ee; backdrop-filter: blur(6px); padding: 10px 28px; display: flex; gap: 22px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #40444c; }
+  .controls a { color: #eceae4; text-decoration: none; padding: 4px 10px; border-radius: 99px; background: #3a3e46; }
+  .controls a:hover { background: #4a4f59; }
+  .controls label { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  section { padding: 26px 28px 10px; border-bottom: 1px solid #3a3e46; }
+  h2 { font-size: 1.3rem; margin: 0 0 4px; }
+  section > p { color: #c4c7cc; max-width: 85ch; margin: 0 0 16px; }
+  .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w), 1fr)); gap: 14px 10px; }
+  .month { display: contents; }
+  .col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .col .m { font-size: 11px; color: #9aa0aa; text-align: center; min-height: 2.6em; line-height: 1.25; }
+  .card { width: var(--w); aspect-ratio: 100 / 164; border-radius: calc(var(--w) * .05); overflow: hidden; box-shadow: 0 3px 10px #0007; cursor: zoom-in; background: #fff; flex: none; }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .extra { display: flex; gap: 22px; margin-top: 18px; align-items: flex-end; flex-wrap: wrap; }
+  .extra figure { margin: 0; text-align: center; color: #9aa0aa; font-size: 12px; }
+  .extra figure .card { margin-bottom: 6px; }
+  .table { display: flex; gap: 0; padding: 18px 26px; background: #1f4a3a; border-radius: 12px; }
+  .table .card { --w: 62px; margin-left: -14px; box-shadow: 0 2px 6px #0008; }
+  .table .card:first-child { margin-left: 0; }
+  dialog { border: 0; padding: 0; background: transparent; }
+  dialog::backdrop { background: #000c; }
+  dialog .big { --w: min(460px, 84vw, calc(86vh * .61)); width: var(--w); aspect-ratio: 100 / 164; border-radius: calc(var(--w) * .05); overflow: hidden; box-shadow: 0 10px 40px #000; }
+  dialog .big svg { width: 100%; height: 100%; display: block; }
+  dialog .cap { color: #ddd; text-align: center; margin-top: 10px; font-size: 14px; }
+  dialog button { position: fixed; top: 50%; transform: translateY(-50%); background: #fff2; color: #fff; border: 0; font-size: 28px; width: 48px; height: 64px; border-radius: 10px; cursor: pointer; }
+  dialog .prev { left: 14px; } dialog .next { right: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fünf neue Kartendesigns</h1>
+  <p>Alle 48 Karten jedes Designs, als SVG gezeichnet und darum in jeder Größe gestochen scharf. Mit dem Regler stellst du die Kartengröße ein; ein Klick auf eine Karte zeigt sie groß, die Pfeiltasten blättern weiter. Unter jedem Design: Rückseite und ein Blick auf eine Hand am Tisch.</p>
+</header>
+<div class="controls" id="nav"><label>Kartenbreite <input type="range" id="w" min="60" max="200" value="88"> <span id="wv">88 px</span></label></div>
+<main id="main"></main>
+<dialog id="dlg"><div class="big" id="big"></div><div class="cap" id="cap"></div><button class="prev" id="prev" aria-label="Zurück">‹</button><button class="next" id="next" aria-label="Weiter">›</button></dialog>
+
+<script>
+/*CODE*/
+const TYPE_NAME = { hikari: "Licht (20)", tane: "Tier/Ding (10)", tanzaku: "Band (5)", kasu: "Kasu (1)" };
+const main = document.getElementById("main"), nav = document.getElementById("nav");
+document.body.insertAdjacentHTML("afterbegin", DEFS);
+const all = [];
+for (const d of DESIGNS) {
+  const sec = document.createElement("section"); sec.id = d.id;
+  sec.innerHTML = `<h2>${d.name}</h2><p>${d.about}</p>`;
+  const deck = document.createElement("div"); deck.className = "deck";
+  for (let m = 0; m < 12; m++) {
+    const col = document.createElement("div"); col.className = "col";
+    col.innerHTML = `<div class="m">${MONTH_NAMES[m].replace(" · ", "<br>")}</div>`;
+    for (const c of DECK.filter((x) => x.month === m)) {
+      const el = document.createElement("div"); el.className = "card"; el.innerHTML = d.card(c);
+      const idx = all.push({ d, c, svg: el.innerHTML }) - 1;
+      el.title = `${MONTH_NAMES[m]} · ${TYPE_NAME[c.type]}`;
+      el.onclick = () => open(idx);
+      col.append(el);
+    }
+    deck.append(col);
+  }
+  sec.append(deck);
+  const hand = ["01-hikari", "03-tanzaku", "06-tane", "08-hikari", "09-tane", "11-hikari", "12-kasu-1", "10-tanzaku"].map((id) => DECK.find((c) => c.id === id));
+  sec.insertAdjacentHTML("beforeend", `<div class="extra"><figure><div class="card">${d.back()}</div>Rückseite</figure><figure><div class="table">${hand.map((c) => `<div class="card">${d.card(c)}</div>`).join("")}</div>Hand am Tisch (etwa Handygröße)</figure></div>`);
+  main.append(sec);
+  nav.insertAdjacentHTML("beforeend", `<a href="#${d.id}">${d.name}</a>`);
+}
+nav.append(nav.querySelector("label"));
+const dlg = document.getElementById("dlg"); let cur = 0;
+function open(i) { cur = (i + all.length) % all.length; const a = all[cur]; document.getElementById("big").innerHTML = a.svg; document.getElementById("cap").textContent = `${a.d.name} · ${MONTH_NAMES[a.c.month]} · ${TYPE_NAME[a.c.type]}`; if (!dlg.open) dlg.showModal(); }
+document.getElementById("prev").onclick = (e) => { e.stopPropagation(); open(cur - 1); };
+document.getElementById("next").onclick = (e) => { e.stopPropagation(); open(cur + 1); };
+dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+addEventListener("keydown", (e) => { if (!dlg.open) return; if (e.key === "ArrowRight") open(cur + 1); if (e.key === "ArrowLeft") open(cur - 1); });
+const w = document.getElementById("w");
+w.oninput = () => { document.documentElement.style.setProperty("--w", w.value + "px"); document.getElementById("wv").textContent = w.value + " px"; };
+</script>
+</body>
+</html>

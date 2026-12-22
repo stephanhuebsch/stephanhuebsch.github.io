@@ -44,6 +44,7 @@ export default {
   "design.minimal.name": "Minimal",
   "design.lack.name": "Lacquer",
   "design.pop.name": "Pop",
+  "design.klar.name": "Clear",
   "background.spielmatte.name": "Playing mat",
   "background.tatami.name": "Green tatami",
   "background.tatami-beige.name": "Beige tatami",

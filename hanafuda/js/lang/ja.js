@@ -45,6 +45,7 @@ export default {
   "design.minimal.name": "ミニマル",
   "design.lack.name": "漆",
   "design.pop.name": "ポップ",
+  "design.klar.name": "はじめて",
   "background.spielmatte.name": "花札マット",
   "background.tatami.name": "青畳",
   "background.tatami-beige.name": "日焼け畳",
