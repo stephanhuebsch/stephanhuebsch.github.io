@@ -2,7 +2,7 @@
 // man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
 // unten ausgeteilt, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns.
 import { cardBox } from "./layout.js";
-import { play } from "./sound.js";
+import { play, ready } from "./sound.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const SPREAD = 11; // Grad zwischen zwei Karten
@@ -81,8 +81,8 @@ export function startHomeHand(root, cards, onLook) {
       hand.forEach((s) => s.redraw());
       await free;
     }
-    // Ohne fertige Bilder flögen leere Karten ein; nach einer Sekunde dann eben doch
-    await Promise.race([wait(1000), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))]);
+    // Ohne fertige Bilder flögen leere Karten ein, ohne geladenen Klang stumme; nach einer Sekunde dann eben doch
+    await Promise.race([wait(1000), Promise.allSettled([...[...root.querySelectorAll("img")].map((img) => img.decode()), ready("austeilen")])]);
     for (const s of [...hand]) {
       if (me !== run) return;
       waiting.delete(s);
