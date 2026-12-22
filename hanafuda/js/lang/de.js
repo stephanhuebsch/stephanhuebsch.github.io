@@ -47,6 +47,7 @@ export default {
   "design.klar.name": "Klar",
   "design.mon.name": "Mon",
   "design.scherenschnitt.name": "Scherenschnitt",
+  "design.neon.name": "Neon",
   "background.spielmatte.name": "Spielmatte",
   "background.tatami.name": "Tatami grün",
   "background.tatami-beige.name": "Tatami beige",

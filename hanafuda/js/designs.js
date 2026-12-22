@@ -63,6 +63,7 @@ export const DESIGNS = [
   { id: "klar", type: "svg", edge: "#f6f1e4" },
   { id: "mon", type: "svg", edge: "#1c1a24" },
   { id: "scherenschnitt", type: "svg", edge: "#efe6d2" },
+  { id: "neon", type: "svg", edge: "#0c0f22" },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
