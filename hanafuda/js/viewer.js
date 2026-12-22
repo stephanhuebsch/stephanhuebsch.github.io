@@ -226,12 +226,13 @@ function swipeTo(dy) {
   $("viewerInfo").style.opacity = Math.max(0, 1 - Math.abs(dy) / 220).toFixed(3);
 }
 
-// Beim Loslassen: weit oder schnell genug, dann ins Raster, sonst federt die Karte zurück
+// Beim Loslassen: weit oder schnell genug, dann ins Raster oder, wo es keines gibt, weg (zurück an ihren Platz im Spiel),
+// sonst federt die Karte zurück
 function endSwipe(p, cancelled) {
   const trail = p.trail.filter(([at]) => p.trail.at(-1)[0] - at < 90);
   const [t0, y0] = trail[0], [t1, y1] = trail.at(-1);
   const vy = t1 > t0 ? (y1 - y0) / (t1 - t0) * 1000 : 0, dy = y1 - p.y;
-  if (!cancelled && Math.abs(dy + vy * .12) > 110 && vy * dy >= 0) return flyToGrid(vy);
+  if (!cancelled && Math.abs(dy + vy * .12) > 110 && vy * dy >= 0) return $("viewerModes").hidden ? close(Math.sign(dy)) : flyToGrid(vy);
   const slide = view.slides[view.shown], info = $("viewerInfo");
   const now = [slide.style.transform, info.style.opacity];
   unswipe();
@@ -290,22 +291,27 @@ function putBack() {
   view.from.el.style.opacity = "";
 }
 
-async function close() {
+// dir: weggewischt nach oben (-1) oder unten (1); dann fliegt die Karte von dort, wo der Finger sie losgelassen hat
+async function close(dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
   land();
+  const slide = view.slides[view.shown], swiped = slide?.style.transform || "";
+  if (slide) slide.style.transform = ""; // flight() misst die Karte ohne das Wischen
   const { from, push } = view;
   play("zu");
   tiltX.to = tiltY.to = 0;
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
   const way = view.from && flight();
-  const runs = [$("viewerBg"), $("viewerInfo"), $("viewerModes"), $("viewerClose"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("viewerModes"), $("viewerClose"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
+  $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt));
-  runs.push(view.from
-    ? view.slides[0].animate({ transform: way.css }, { ...opt, easing: BACK_EASING })
-    : $("viewerTrack").animate({ opacity: 0 }, opt));
+  if (view.from) runs.push(view.slides[0].animate({ transform: swiped ? [swiped, way.css] : way.css }, { ...opt, easing: BACK_EASING }));
+  else if (swiped) runs.push(slide.animate({ transform: [swiped, `translateY(${dir * innerHeight}px)`], opacity: [1, 0] }, { ...opt, easing: "ease-in" }));
+  else runs.push($("viewerTrack").animate({ opacity: 0 }, opt));
   await Promise.allSettled(runs.map((r) => r.finished));
   putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
@@ -480,10 +486,11 @@ export function setupViewer() {
     if (!view || !e.isPrimary) return;
     release();
     const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e, swipe: null, trail: [] };
-    // Nach oben oder unten wischen führt ins Raster zurück; ob es ein solches Wischen ist, entscheidet die erste Bewegung
-    if (e.pointerType === "mouse" || isGrid() || $("viewerModes").hidden || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
-    if (!gallery()) tiltTo(e);
-    else if (e.pointerType !== "mouse" && e.target.closest(".near .big-card")) p.timer = setTimeout(hold, HOLD, p);
+    // Nach oben oder unten wischen führt ins Raster zurück oder schließt; ob es ein solches Wischen ist, entscheidet die
+    // erste Bewegung. Neigen lässt sich die Karte mit dem Finger erst, wenn er still auf ihr liegt, s. hold()
+    if (e.pointerType === "mouse" || isGrid() || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
+    if (e.pointerType === "mouse") { if (!gallery()) tiltTo(e); }
+    else if (e.target.closest(".near .big-card")) p.timer = setTimeout(hold, HOLD, p);
   });
   viewer.addEventListener("pointermove", (e) => {
     if (!view || view.closing) return;
@@ -498,7 +505,7 @@ export function setupViewer() {
       p.trail.push([e.timeStamp, e.clientY]);
       return swipeTo(e.clientY - p.y);
     }
-    if (e.pointerType === "mouse" || !gallery() || p?.tilting) tiltTo(e);
+    if (e.pointerType === "mouse" || p?.tilting) tiltTo(e);
   });
   viewer.addEventListener("pointerup", (e) => {
     release();
@@ -536,6 +543,7 @@ export function setupViewer() {
   viewer.addEventListener("close", () => {
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat
     land();
+    $("viewerInfo").style.opacity = "";
     $("viewerTrack").replaceChildren();
     $("viewerGrid").replaceChildren();
     view = null;
