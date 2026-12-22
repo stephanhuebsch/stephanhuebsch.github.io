@@ -118,6 +118,7 @@ export function startProbe(root, { onStatus, onWin }) {
     s.el.removeAttribute("aria-pressed");
     s.el.setAttribute("aria-hidden", "true"); // der Platz nennt die Karte schon
     s.moveTo({ x: slot.x, y: slot.y, angle: slot.angle, z: 1 });
+    s.flying = true;
     selected = null;
     root.classList.remove("choosing");
     layoutHand();
@@ -156,6 +157,7 @@ export function startProbe(root, { onStatus, onWin }) {
     all.forEach((s, i) => later(() => {
       hand.push(s);
       s.flip.to = 0;
+      s.flying = true;
       layoutHand();
     }, 120 + i * 110));
     status();

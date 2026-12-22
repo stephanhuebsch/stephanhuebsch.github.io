@@ -40,6 +40,7 @@ export class CardSprite {
     this.springs = [this.x, this.y, this.angle, this.lift, this.flip, this.tiltX, this.tiltY];
     this.z = 0;
     this.drag = null;
+    this.flying = false; // unterwegs zu einem neuen Ort: über allen anderen Karten
 
     this.el = document.createElement("div");
     this.el.className = "card";
@@ -80,8 +81,10 @@ export class CardSprite {
   paint() {
     const lift = this.lift.value;
     const angle = this.angle.value;
-    const far = Math.abs(this.x.to - this.x.value) + Math.abs(this.y.to - this.y.value) > 12;
-    this.el.style.zIndex = this.drag ? 1000 : (far || lift > .3 ? 500 : 0) + this.z;
+    if (Math.abs(this.x.to - this.x.value) + Math.abs(this.y.to - this.y.value) < 12) this.flying = false;
+    // Nur wer losgelassen, gelegt oder ausgeteilt wurde, fliegt über den anderen. Rückt eine Karte
+    // bloß zurecht (Überfahren, Platz machen), behält sie ihre Ebene und bleibt im Fächer stecken.
+    this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
     this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0)`;
     this.body.style.transform = `perspective(900px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
     this.shadow.style.transform = `translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
@@ -172,6 +175,7 @@ export class Table {
     const d = s.drag;
     this.held = null;
     s.drag = null;
+    s.flying = true;
     s.lift.to = 0;
     s.tiltX.to = s.tiltY.to = 0;
     s.x.velocity = clamp(d.vx, 3000);
