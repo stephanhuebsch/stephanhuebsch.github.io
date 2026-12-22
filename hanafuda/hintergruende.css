@@ -1,0 +1,80 @@
+/* Zehn Hintergründe zur Auswahl (hintergruende.html). Aufbau wie in style.css: --bg ist die Farbe, in
+   die alles nach oben ausläuft. --W und --H sind die Bildmaße; so liegt das Bild auf Seite und
+   Kopfzeile deckungsgleich, und die kleinen Vorschauen können eigene Maße setzen. */
+:root { --W: 100vw; --H: 100dvh; }
+
+[data-bg="spielmatte"] {
+  --bg: 77 49 33; --m: clamp(0px, var(--W) * .04 - 15px, 44px); /* am Handy ragt die Matte fast bis zum Rand, damit alle Plätze darauf liegen */
+  background:
+    url("backgrounds/matte.svg") var(--m) calc(var(--safe-t) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--safe-t) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
+    var(--fade),
+    #4d3121 url("backgrounds/holz.svg") 0 0 / 960px 384px;
+}
+[data-bg="koiteich"] {
+  --bg: 14 62 70; --s: clamp(250px, var(--W) * .26, 420px);
+  background:
+    var(--fade),
+    url("backgrounds/koi-oben.svg") calc(var(--W) - var(--s) * .92) calc(var(--safe-t) + 46px) / var(--s) auto no-repeat,
+    url("backgrounds/koi-unten.svg") calc(var(--s) * -.16) calc(var(--H) - var(--s) * 1.34) / var(--s) auto no-repeat,
+    url("backgrounds/seerosen.svg") calc(var(--W) - var(--s) * .5) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .66) auto no-repeat,
+    url("backgrounds/wasser.svg") 0 0 / 420px 420px,
+    #0e3e46 linear-gradient(#0e3e46, #125058 45%, #0a323b) 0 0 / var(--W) var(--H) no-repeat;
+}
+[data-bg="fuji"] { --bg: 31 58 92; background: var(--fade), #1f3a5c url("backgrounds/fuji.svg") 0 0 / var(--W) var(--H) no-repeat; }
+[data-bg="bambus"] {
+  --bg: 26 48 37;
+  background:
+    var(--fade),
+    url("backgrounds/bambus-vorn.svg") 0 0 / 610px 760px,
+    linear-gradient(rgb(26 48 37 / .2), rgb(120 150 110 / .2) 55%, rgb(26 48 37 / .45)) 0 0 / var(--W) var(--H) no-repeat,
+    url("backgrounds/bambus-hinten.svg") 0 0 / 330px 520px,
+    #1a3025;
+}
+[data-bg="kirschzweig"] {
+  --bg: 98 52 74; --s: clamp(300px, var(--W) * .36, 580px);
+  background:
+    url("backgrounds/kirschzweig.svg") calc(var(--W) - var(--s) * .97) calc(var(--safe-t) + 52px) / var(--s) auto no-repeat,
+    url("backgrounds/kirschzweig-unten.svg") calc(var(--s) * -.12) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .8) auto no-repeat,
+    var(--fade),
+    url("backgrounds/bluetenblaetter.svg") 0 0 / 520px 560px,
+    #62344a linear-gradient(#62344a, #7d4860 50%, #54304a) 0 0 / var(--W) var(--H) no-repeat;
+}
+[data-bg="herbstlaub"] { --bg: 58 30 20; background: var(--fade), linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 640px 700px; }
+[data-bg="steingarten"] {
+  --bg: 89 86 78; --s: clamp(270px, var(--W) * .32, 470px);
+  background:
+    var(--fade),
+    url("backgrounds/steine-oben.svg") calc(var(--W) - var(--s) * .74) calc(var(--safe-t) + 40px) / var(--s) auto no-repeat,
+    url("backgrounds/steine-unten.svg") calc(var(--s) * -.34) calc(var(--H) - var(--s) * 1.12) / calc(var(--s) * 1.12) auto no-repeat,
+    #59564e url("backgrounds/kies.svg") 0 0 / 26px 13px;
+}
+[data-bg="goldrisse"] { --bg: 58 72 84; background: var(--fade), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
+[data-bg="pfeilfedern"] { --bg: 74 47 94; background: var(--fade), #4a2f5e url("backgrounds/pfeilfedern.svg") 0 0 / 120px 132px; }
+[data-bg="laternen"] {
+  --bg: 40 24 46;
+  background:
+    url("backgrounds/laternen-vorn.svg") 0 calc(var(--safe-t) + 66px) / 468px 250px repeat-x,
+    var(--fade),
+    url("backgrounds/laternen-hinten.svg") -58px calc(var(--safe-t) + 36px) / 390px 150px repeat-x,
+    #28182e linear-gradient(#28182e, #43233f 55%, #6b3140) 0 0 / var(--W) var(--H) no-repeat;
+}
+
+/* ---------- Übersicht ---------- */
+.overview { position: fixed; inset: 0; overflow-y: auto; padding: calc(var(--safe-t) + 24px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 32px) calc(var(--safe-l) + 16px); background: #241f1b; }
+.overview > * { max-width: 1200px; margin-inline: auto; }
+.overview h1 { font: 600 1.8rem/1.2 var(--sans); }
+.overview > p { margin-top: 8px; color: #d8cbb9; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); gap: 20px 14px; margin-top: 24px; }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(5, 1fr); gap: 28px 22px; } }
+.tile { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.tile-frame { display: block; position: relative; overflow: hidden; aspect-ratio: 375 / 640; border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+.tile-name { display: block; margin-top: 8px; font: 600 1.05rem/1.3 var(--sans); }
+/* Ein ganzer Handybildschirm, verkleinert */
+.mini-screen { position: absolute; left: 0; top: 0; width: 375px; height: 640px; transform: scale(var(--scale, .4)); transform-origin: 0 0; --W: 375px; --H: 640px; --safe-t: 0px; --safe-b: 0px; --w: 84px; }
+.mini-title { position: absolute; inset: 205px 0 auto; text-align: center; font: 400 150px/1.05 var(--brush); text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
+.mini-card { position: absolute; left: 50%; bottom: -66px; width: var(--w); height: calc(var(--w) * 1.63867); margin-left: calc(var(--w) / -2); transform-origin: 50% 260%; transform: rotate(calc(var(--i) * 11deg)); }
+
+/* ---------- Vorschau ---------- */
+#prevBtn { margin-left: auto; }
+#prevBtn .icon { transform: scaleX(-1); }
+#preview .status { left: 60px; right: 108px; text-align: left; font-weight: 600; }

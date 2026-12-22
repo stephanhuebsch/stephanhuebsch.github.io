@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Hintergründe zur Auswahl</title>
+  <meta name="theme-color" content="#241f1b">
+  <link rel="icon" href="icons/favicon.svg?v=12" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="hintergruende.css?v=12">
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/cards.js": "./js/cards.js?v=12",
+      "./js/designs.js": "./js/designs.js?v=12",
+      "./js/game-probe.js": "./js/game-probe.js?v=12",
+      "./js/home-hand.js": "./js/home-hand.js?v=12",
+      "./js/layout.js": "./js/layout.js?v=12",
+      "./js/store.js": "./js/store.js?v=12",
+      "./js/table.js": "./js/table.js?v=12"
+    }
+  }
+  </script>
+  <script type="module" src="js/hintergruende.js?v=12"></script>
+</head>
+<body>
+  <main class="overview" id="overview">
+    <h1>Hintergründe zur Auswahl</h1>
+    <p>Tippe einen an, um ihn in voller Größe zu sehen, auch mit Karten auf dem Tisch. Dort blätterst du mit den Pfeilen weiter.</p>
+    <div class="tiles" id="tiles"></div>
+  </main>
+
+  <div id="preview" hidden>
+    <header class="bar" id="bar">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Zurück"><span class="icon i-arrow-left"></span></button>
+      <p class="status" id="name" role="status"></p>
+      <button class="icon-btn" id="prevBtn" type="button" aria-label="Voriger Hintergrund"><span class="icon i-chevron-right"></span></button>
+      <button class="icon-btn" id="nextBtn" type="button" aria-label="Nächster Hintergrund"><span class="icon i-chevron-right"></span></button>
+    </header>
+    <main class="home" id="home">
+      <h1 lang="ja" aria-label="Hanafuda">花札</h1>
+      <div class="menu"><button class="btn primary big" id="playBtn" type="button">Koi-Koi</button></div>
+      <div class="home-hand" id="homeHand" aria-hidden="true"></div>
+    </main>
+    <main class="table" id="table" aria-label="Spieltisch" hidden></main>
+  </div>
+</body>
+</html>
