@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hanafuda – Musik zum Probehören</title>
+  <link rel="icon" href="icons/gras/klein.svg" type="image/svg+xml">
+  <style>
+    :root { --paper: #f7f1e6; --ink: #2b2420; --soft: #6d625a; --red: #c5301f; --line: #e2d8c8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .lead { margin: 0 0 16px; color: var(--soft); }
+    .piece { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .piece h2 { margin: 0; font-size: 1.05rem; }
+    .piece p { margin: 2px 0 0; color: var(--soft); font-size: .9rem; }
+    button { min-width: 104px; height: 44px; border: 2px solid var(--red); border-radius: 22px; background: #fff; color: var(--red); font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--red); color: #fff; }
+    label { display: grid; gap: 4px; margin: 10px 0; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--red); }
+    .note { margin-top: 20px; color: var(--soft); font-size: .88rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Musik zum Probehören</h1>
+  <p class="lead">Alle Stücke entstehen live im Browser, ohne Audiodateien. Sie wiederholen sich nie: Jedes Mal klingt es etwas anders.</p>
+  <label>Lautstärke <input type="range" id="volume" min="0" max="100" value="70"></label>
+  <label>Hall <input type="range" id="reverb" min="0" max="100" value="40"></label>
+  <div id="pieces"></div>
+  <p class="note">Nur zum Testen, nicht Teil der App. Am iPhone den Stummschalter ausschalten.</p>
+</main>
+<script>
+"use strict";
+// Eigenbau-Musik: Koto als gezupfte Saite (Karplus-Strong, vorab in Puffer gerechnet), Shakuhachi, Shō und Wassertropfen
+// aus Oszillatoren und Rauschen. Jedes Stück besteht aus Stimmen; eine Stimme liefert immer das nächste Ereignis.
+
+let ctx = null, master = null, bus = null, wet = null, noise = null;
+const cache = new Map();
+const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const chance = (p) => Math.random() < p;
+
+// Tonleitern als Halbtonschritte über dem Grundton
+const HIRAJOSHI = [0, 2, 3, 7, 8];
+const MIYAKO = [0, 1, 5, 7, 8]; // In-Tonleiter
+const YO = [0, 2, 5, 7, 9];
+function scale(root, steps, lo, hi) {
+  const out = [];
+  for (let m = lo; m <= hi; m++) if (steps.includes(((m - root) % 12 + 12) % 12)) out.push(m);
+  return out;
+}
+
+function impulse(seconds) {
+  const sr = ctx.sampleRate, n = Math.floor(sr * seconds), buf = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * .02);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let lp = 0;
+    for (let i = pre; i < n; i++) {
+      const t = (i - pre) / (n - pre);
+      lp += (.25 + .5 * (1 - t)) * ((Math.random() * 2 - 1) - lp); // wird mit der Zeit dunkler
+      d[i] = lp * (1 - t) ** 3;
+    }
+  }
+  return buf;
+}
+
+function setup(context) {
+  ctx = context;
+  cache.clear();
+  master = ctx.createGain();
+  master.gain.value = volume();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16;
+  comp.ratio.value = 3;
+  master.connect(comp).connect(ctx.destination);
+  bus = ctx.createGain();
+  const verb = ctx.createConvolver();
+  verb.buffer = impulse(3.4);
+  wet = ctx.createGain();
+  wet.gain.value = reverb();
+  bus.connect(master);
+  bus.connect(verb).connect(wet).connect(master);
+  noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+
+// Gezupfte Saite: Rauschimpuls läuft durch eine verzögernde Schleife mit Mittelwertfilter
+function pluckBuffer(midi, bright) {
+  const key = `${midi}|${bright}`;
+  if (cache.has(key)) return cache.get(key);
+  const sr = ctx.sampleRate, freq = mtof(midi);
+  const t60 = Math.max(1.2, 4.2 - (midi - 48) * .07);
+  const n = Math.floor(sr * Math.min(t60 + .4, 5)), buf = ctx.createBuffer(1, n, sr), y = buf.getChannelData(0);
+  const P = sr / freq - .5, g = Math.pow(.001, 1 / (freq * t60));
+  const exLen = Math.round(sr / freq), ex = new Float32Array(exLen), a = .2 + .75 * bright;
+  let lp = 0;
+  for (let i = 0; i < exLen; i++) { lp += a * ((Math.random() * 2 - 1) - lp); ex[i] = lp; }
+  const pos = Math.max(1, Math.round(exLen * .12)); // nahe am Steg gezupft: heller, etwas hohl
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    const x = i < exLen ? ex[i] - (i >= pos ? ex[i - pos] : 0) : 0;
+    let fb = 0;
+    const r = i - P;
+    if (r >= 2) {
+      const i0 = Math.floor(r), f = r - i0;
+      fb = g * .5 * (y[i0] + (y[i0 + 1] - y[i0]) * f + y[i0 - 1] + (y[i0] - y[i0 - 1]) * f);
+    }
+    y[i] = x + fb;
+    peak = Math.max(peak, Math.abs(y[i]));
+  }
+  const fade = Math.floor(sr * .08);
+  for (let i = 0; i < n; i++) y[i] = y[i] / peak * .8 * (i > n - fade ? (n - i) / fade : 1);
+  cache.set(key, buf);
+  return buf;
+}
+
+// bend: Cent, um die die Saite nach dem Anschlag hinter dem Steg gedrückt wird (Oshide)
+function koto(time, midi, { vel = .6, bend = 0, bright = .6, out = bus } = {}) {
+  const src = ctx.createBufferSource(), g = ctx.createGain(), pan = ctx.createStereoPanner(), body = ctx.createBiquadFilter();
+  src.buffer = pluckBuffer(midi, bright);
+  if (bend) {
+    src.detune.setValueAtTime(0, time + .18);
+    src.detune.linearRampToValueAtTime(bend, time + .42);
+  }
+  body.type = "peaking";
+  body.frequency.value = 420;
+  body.gain.value = 4;
+  g.gain.value = vel;
+  pan.pan.value = Math.max(-.6, Math.min(.6, (midi - 64) / 30));
+  src.connect(body).connect(g).connect(pan).connect(out);
+  src.start(time);
+}
+
+function flute(time, midi, dur, { vel = .22, out = bus } = {}) {
+  const f = mtof(midi), end = time + dur;
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), h2 = ctx.createGain();
+  const lfo = ctx.createOscillator(), depth = ctx.createGain(), depth2 = ctx.createGain();
+  const env = ctx.createGain(), lp = ctx.createBiquadFilter(), pan = ctx.createStereoPanner();
+  o1.frequency.setValueAtTime(f * .965, time);
+  o1.frequency.exponentialRampToValueAtTime(f, time + .3); // von unten angeblasen
+  o1.frequency.setValueAtTime(f, end - .35);
+  o1.frequency.exponentialRampToValueAtTime(f * .985, end); // Meri am Ende
+  o2.frequency.setValueAtTime(f * 2 * .965, time);
+  o2.frequency.exponentialRampToValueAtTime(f * 2, time + .3);
+  h2.gain.value = .12;
+  lfo.frequency.value = rand(4.6, 5.6);
+  depth.gain.setValueAtTime(0, time);
+  depth.gain.setValueAtTime(0, time + dur * .45);
+  depth.gain.linearRampToValueAtTime(f * .009, end - .2);
+  depth2.gain.setValueAtTime(0, time);
+  depth2.gain.setValueAtTime(0, time + dur * .45);
+  depth2.gain.linearRampToValueAtTime(f * .018, end - .2);
+  lfo.connect(depth).connect(o1.frequency);
+  lfo.connect(depth2).connect(o2.frequency);
+  env.gain.setValueAtTime(0, time);
+  env.gain.linearRampToValueAtTime(vel, time + .25);
+  env.gain.setValueAtTime(vel, end - .5);
+  env.gain.linearRampToValueAtTime(vel * 1.15, end - .35); // leichtes Anschwellen vor dem Ende
+  env.gain.linearRampToValueAtTime(0, end);
+  lp.type = "lowpass";
+  lp.frequency.value = 2600;
+  pan.pan.value = rand(-.15, .15);
+  o1.connect(env);
+  o2.connect(h2).connect(env);
+  // Atem: gefiltertes Rauschen, beim Anblasen stärker
+  const air = ctx.createBufferSource(), band = ctx.createBiquadFilter(), airEnv = ctx.createGain();
+  air.buffer = noise;
+  air.loop = true;
+  band.type = "bandpass";
+  band.frequency.value = f * 1.5;
+  band.Q.value = 1.2;
+  airEnv.gain.setValueAtTime(0, time);
+  airEnv.gain.linearRampToValueAtTime(vel * .9, time + .06);
+  airEnv.gain.linearRampToValueAtTime(vel * .18, time + .4);
+  airEnv.gain.setValueAtTime(vel * .18, end - .3);
+  airEnv.gain.linearRampToValueAtTime(0, end);
+  air.connect(band).connect(airEnv).connect(lp);
+  env.connect(lp).connect(pan).connect(out);
+  for (const s of [o1, o2, lfo, air]) { s.start(time, s === air ? rand(0, 1.5) : undefined); s.stop(end + .05); }
+}
+
+function sho(time, midis, dur, { vel = .045, out = bus } = {}) {
+  const lp = ctx.createBiquadFilter(), env = ctx.createGain(), end = time + dur;
+  lp.type = "lowpass";
+  lp.frequency.value = 1300;
+  lp.Q.value = .4;
+  env.gain.setValueAtTime(0, time);
+  env.gain.linearRampToValueAtTime(vel, time + Math.min(3, dur / 3));
+  env.gain.setValueAtTime(vel, end - Math.min(3, dur / 3));
+  env.gain.linearRampToValueAtTime(0, end);
+  for (const m of midis) for (const cents of [-5, 4]) {
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.value = mtof(m);
+    o.detune.value = cents;
+    o.connect(lp);
+    o.start(time);
+    o.stop(end + .05);
+  }
+  env.connect(out);
+  lp.connect(env);
+}
+
+// Tropfen in einem Wasserbecken (Suikinkutsu): kurzer, glockiger Ton, der leicht nach oben zieht
+function drop(time, midi, { vel = .16, out = bus } = {}) {
+  const f = mtof(midi), pan = ctx.createStereoPanner();
+  pan.pan.value = rand(-.5, .5);
+  pan.connect(out);
+  for (const [ratio, level, decay] of [[1, 1, 1.3], [2.76, .25, .35], [5.4, .08, .15]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f * ratio * .93, time);
+    o.frequency.exponentialRampToValueAtTime(f * ratio, time + .03);
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vel * level, time + .004);
+    g.gain.exponentialRampToValueAtTime(.0001, time + decay);
+    o.connect(g).connect(pan);
+    o.start(time);
+    o.stop(time + decay + .05);
+  }
+}
+
+// Eine Stimme: Liste von Ereignissen [Wartezeit danach, Spielfunktion], wird bei Bedarf neu gefüllt
+function voice(fill) {
+  const queue = [];
+  return { next() { if (!queue.length) fill(queue); return queue.shift(); } };
+}
+
+// Melodie als Weg über die Tonleiter, meist in kleinen Schritten
+function walker(notes, start) {
+  let i = notes.indexOf(start) >= 0 ? notes.indexOf(start) : Math.floor(notes.length / 2);
+  return (steps = [-2, -1, -1, 1, 1, 2]) => {
+    i = Math.max(0, Math.min(notes.length - 1, i + pick(steps)));
+    return notes[i];
+  };
+}
+
+const PIECES = [
+  {
+    name: "Koto allein",
+    gain: 1.9, // Pegel an die anderen Stücke angeglichen
+    note: "Hirajōshi, ruhige Phrasen mit Pausen, manchmal gedrückte Saiten und ein Glissando",
+    voices(out) {
+      const beat = 60 / 64, notes = scale(62, HIRAJOSHI, 50, 86), step = walker(notes, 69);
+      return [voice((q) => {
+        if (chance(.12)) { // Sararin: schnell über die Saiten
+          const top = notes.length - 1 - Math.floor(rand(0, 4));
+          for (let k = 0; k < 7; k++) { const m = notes[top - k]; q.push([.07, (t) => koto(t, m, { vel: .35 + k * .03, out })]); }
+          q.push([beat * 1.5, () => {}]);
+        }
+        const len = Math.floor(rand(3, 8));
+        for (let k = 0; k < len; k++) {
+          const m = step(), last = k === len - 1;
+          const d = last ? beat * pick([2, 3]) : beat * pick([.5, .5, 1, 1, 1, 1.5]);
+          const bend = !last && chance(.12) ? pick([100, 200]) : 0;
+          const octave = chance(.18) && m - 12 >= 50;
+          q.push([d, (t) => { koto(t, m, { vel: rand(.45, .7), bend, out }); if (octave) koto(t, m - 12, { vel: .35, out }); }]);
+        }
+        q.push([beat * rand(2, 5), () => {}]);
+      })];
+    },
+  },
+  {
+    name: "Koto und Shakuhachi",
+    gain: 0.55, // Pegel an die anderen Stücke angeglichen
+    note: "Miyako-bushi, die Flöte singt lange Töne, die Koto begleitet tief",
+    voices(out) {
+      const beat = 1, fl = scale(62, MIYAKO, 62, 79), low = scale(62, MIYAKO, 45, 64), step = walker(fl, 69);
+      return [
+        voice((q) => {
+          const len = Math.floor(rand(2, 5));
+          for (let k = 0; k < len; k++) {
+            const m = step([-1, -1, 1, 1, 2, -2]), d = rand(1.8, k === len - 1 ? 5.5 : 3.5);
+            q.push([d + .1, (t) => flute(t, m, d, { out })]);
+          }
+          q.push([rand(3, 7), () => {}]);
+        }),
+        voice((q) => {
+          const root = pick([50, 50, 45, 55]), chord = low.filter((m) => m >= root && m < root + 14);
+          const pattern = [0, 2, 4, 2].map((i) => chord[Math.min(i, chord.length - 1)]);
+          for (const m of pattern) q.push([beat, (t) => { if (chance(.85)) koto(t, m, { vel: .32, bright: .4, out }); }]);
+          q.push([beat * pick([0, 2, 4]), () => {}]);
+        }),
+      ];
+    },
+  },
+  {
+    name: "Shō und Koto",
+    gain: 1.05, // Pegel an die anderen Stücke angeglichen
+    note: "Getragene Akkorde der Mundorgel, darüber vereinzelte hohe Koto-Töne",
+    voices(out) {
+      const chords = [[62, 69, 74], [62, 67, 74], [63, 70, 75], [62, 67, 70, 74], [58, 65, 70]];
+      const high = scale(62, MIYAKO, 74, 91), step = walker(high, 81);
+      let c = 0;
+      return [
+        voice((q) => {
+          const ch = chords[c++ % chords.length], d = rand(9, 13);
+          q.push([d - 2.5, (t) => sho(t, ch, d, { out })]); // Akkorde überlappen
+        }),
+        voice((q) => {
+          const m = step();
+          q.push([rand(1.5, 5), (t) => { koto(t, m, { vel: .4, out }); if (chance(.3)) koto(t + .35, step(), { vel: .3, out }); }]);
+        }),
+      ];
+    },
+  },
+  {
+    name: "Wassertropfen",
+    gain: 1.25, // Pegel an die anderen Stücke angeglichen
+    note: "Yo-Tonleiter, Tropfen wie in einem Steingarten-Brunnen über einem tiefen Klangteppich",
+    voices(out) {
+      const hi = scale(62, YO, 76, 98), low = scale(62, YO, 38, 57);
+      return [
+        voice((q) => {
+          const n = chance(.25) ? Math.floor(rand(2, 4)) : 1;
+          for (let k = 0; k < n; k++) { const m = pick(hi); q.push([k < n - 1 ? rand(.12, .3) : rand(.5, 2.4), (t) => drop(t, m, { vel: rand(.08, .18), out })]); }
+        }),
+        voice((q) => { const d = 16; q.push([d - 4, (t) => sho(t, pick([[38, 45, 50], [38, 45], [43, 50, 55]]), d, { vel: .03, out })]); }),
+        voice((q) => { const m = pick(low); q.push([rand(7, 14), (t) => koto(t, m, { vel: .3, bright: .35, out })]); }),
+      ];
+    },
+  },
+  {
+    name: "Teehaus",
+    gain: 1.5, // Pegel an die anderen Stücke angeglichen
+    note: "Yo-Tonleiter, etwas lebhafter: kurze Koto-Muster, die sich wiederholen und langsam verändern",
+    voices(out) {
+      const eighth = 60 / 84 / 2, notes = scale(62, YO, 62, 86);
+      let motif = [], rounds = 0;
+      const newMotif = () => { const step = walker(notes, pick([69, 74, 71])); motif = Array.from({ length: 8 }, () => (chance(.2) ? null : step())); };
+      return [
+        voice((q) => {
+          if (rounds++ % 4 === 0) newMotif();
+          else { const i = Math.floor(rand(0, 8)); motif[i] = chance(.3) ? null : pick(notes); }
+          motif.forEach((m, i) => q.push([eighth, (t) => { if (m) koto(t, m, { vel: i % 2 ? .32 : .45, bright: .7, out }); }]));
+          if (rounds % 8 === 0) q.push([eighth * 8, () => {}]); // ab und zu ein Takt Pause
+        }),
+        voice((q) => {
+          for (const m of pick([[50, 57], [50, 55], [47, 54], [45, 52]])) q.push([eighth * 4, (t) => koto(t, m, { vel: .38, bright: .3, out })]);
+        }),
+      ];
+    },
+  },
+];
+
+// Spielen: einige hundert Millisekunden vorausplanen
+let playing = null; // { index, out, voices: [{ v, at }] }
+function schedule() {
+  if (!playing) return;
+  const horizon = ctx.currentTime + .4;
+  for (const s of playing.voices) {
+    while (s.at < horizon) { const [wait, play] = s.v.next(); play(s.at); s.at += wait; }
+  }
+}
+function start(index) {
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0, ctx.currentTime);
+  out.gain.linearRampToValueAtTime(PIECES[index].gain, ctx.currentTime + .8);
+  out.connect(bus);
+  const at = ctx.currentTime + .1;
+  playing = { index, out, voices: PIECES[index].voices(out).map((v) => ({ v, at })) };
+  schedule();
+}
+function stop() {
+  if (!playing) return;
+  const { out } = playing, now = ctx.currentTime;
+  out.gain.cancelScheduledValues(now);
+  out.gain.setValueAtTime(out.gain.value, now);
+  out.gain.linearRampToValueAtTime(0, now + 1.2);
+  setTimeout(() => out.disconnect(), 4000);
+  playing = null;
+}
+
+const volume = () => (+document.getElementById("volume").value / 100) ** 1.5;
+const reverb = () => +document.getElementById("reverb").value / 100 * .9;
+document.getElementById("volume").addEventListener("input", () => { if (master) master.gain.value = volume(); });
+document.getElementById("reverb").addEventListener("input", () => { if (wet) wet.gain.value = reverb(); });
+
+const buttons = PIECES.map((p, i) => {
+  const row = document.createElement("div"), text = document.createElement("div"), h = document.createElement("h2"), d = document.createElement("p"), b = document.createElement("button");
+  row.className = "piece";
+  h.textContent = `${i + 1}. ${p.name}`;
+  d.textContent = p.note;
+  b.type = "button";
+  b.textContent = "Abspielen";
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    if (!ctx) {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      setup(new AudioContext({ latencyHint: "playback" }));
+      setInterval(schedule, 60);
+    }
+    ctx.resume();
+    const again = playing?.index === i;
+    stop();
+    if (!again) start(i);
+    buttons.forEach((x, k) => { const on = !again && k === i; x.setAttribute("aria-pressed", String(on)); x.textContent = on ? "Stopp" : "Abspielen"; });
+  });
+  text.append(h, d);
+  row.append(text, b);
+  document.getElementById("pieces").append(row);
+  return b;
+});
+
+// Für Tests: ein Stück offline rechnen und Pegel messen
+window.renderPiece = async (index, seconds = 20) => {
+  const off = new OfflineAudioContext(2, 44100 * seconds, 44100);
+  setup(off);
+  const out = off.createGain();
+  out.gain.value = PIECES[index].gain;
+  out.connect(bus);
+  const voices = PIECES[index].voices(out).map((v) => ({ v, at: .1 }));
+  for (const s of voices) while (s.at < seconds) { const [wait, play] = s.v.next(); play(s.at); s.at += wait; }
+  const buf = await off.startRendering();
+  let peak = 0, sum = 0;
+  for (let c = 0; c < 2; c++) for (const x of buf.getChannelData(c)) { peak = Math.max(peak, Math.abs(x)); sum += x * x; }
+  ctx = null;
+  return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / buf.length / 2).toFixed(4) };
+};
+</script>
+</body>
+</html>
