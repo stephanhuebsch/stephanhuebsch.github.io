@@ -71,7 +71,7 @@ export const BACKGROUNDS = [
   { id: "laternen", wins: 30, color: "#28182e" },
 ].map((b) => localize(b, "background"));
 
-// Bilder in icons/<id>/: hell und dunkel (randvoll), klein (vereinfacht, für den Tab), PNGs und Manifest
+// Bilder in icons/<id>/: hell (randvoll, für die Einstellungen), klein (vereinfacht, für den Tab), PNGs und Manifest
 export const APP_ICONS = [
   { id: "gras", wins: 0 },
   { id: "hang", wins: 2 },

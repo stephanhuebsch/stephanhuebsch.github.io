@@ -1,5 +1,0 @@
-/* Übersicht aller Hintergründe (hintergruende.html); ihr Aussehen steht in style.css */
-/* Ein ganzer Handybildschirm, verkleinert */
-.mini-screen { position: absolute; left: 0; top: 0; width: 375px; height: 640px; transform: scale(var(--scale, .4)); transform-origin: 0 0; --W: 375px; --H: 640px; --safe-t: 0px; --safe-b: 0px; --w: 84px; }
-.mini-title { position: absolute; inset: 205px 0 auto; text-align: center; font: 400 150px/1.05 var(--brush); text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
-.mini-card { position: absolute; left: 50%; bottom: -66px; width: var(--w); height: calc(var(--w) * 1.63867); margin-left: calc(var(--w) / -2); transform-origin: 50% 260%; transform: rotate(calc(var(--i) * 11deg)); }

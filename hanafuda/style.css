@@ -38,8 +38,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    Einstellungen sind fertige Bilder in backgrounds/klein/, sonst müsste das Handy alle auf einmal zeichnen.
    --y ist die Oberkante für alles, was oben im Bild sitzt (s. Handy bei .bar). */
 /* --wolken, --flecken, --korn, --druck und --washi liegen als halb durchsichtige Schicht über den Mustern und geben
-   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße: kleine
-   Vorschauen können eigene setzen. */
+   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße. */
 :root { --W: 100vw; --H: 100dvh; }
 [data-bg] {
   --wolken: url("backgrounds/struktur-wolken.webp") 0 0 / 1260px 1260px;

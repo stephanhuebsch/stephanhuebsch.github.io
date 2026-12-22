@@ -11,12 +11,12 @@
   <!-- Nicht „black-translucent“: Damit zeichnet iOS 26 den oberen Rand immer unscharf (s. Kopfzeile in style.css) -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
-  <!-- Bei jeder Änderung alle ?v= hier, in den übrigen HTML-Seiten sowie VERSION in sw.js auf dieselbe Zahl setzen -->
+  <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=39">
-  <link rel="icon" href="icons/gras/klein.svg?v=39" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=39" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=39">
+  <link rel="manifest" href="icons/gras/manifest.json?v=40">
+  <link rel="icon" href="icons/gras/klein.svg?v=40" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=40" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=40">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,34 +28,34 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="style.css?v=40">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=39",
-      "./js/cards.js": "./js/cards.js?v=39",
-      "./js/designs.js": "./js/designs.js?v=39",
-      "./js/game-probe.js": "./js/game-probe.js?v=39",
-      "./js/home-hand.js": "./js/home-hand.js?v=39",
-      "./js/i18n.js": "./js/i18n.js?v=39",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=39",
-      "./js/lang/de.js": "./js/lang/de.js?v=39",
-      "./js/lang/en.js": "./js/lang/en.js?v=39",
-      "./js/layout.js": "./js/layout.js?v=39",
-      "./js/lights.js": "./js/lights.js?v=39",
-      "./js/rules.js": "./js/rules.js?v=39",
-      "./js/settings.js": "./js/settings.js?v=39",
-      "./js/sheet.js": "./js/sheet.js?v=39",
-      "./js/stats.js": "./js/stats.js?v=39",
-      "./js/store.js": "./js/store.js?v=39",
-      "./js/table.js": "./js/table.js?v=39",
-      "./js/trays.js": "./js/trays.js?v=39",
-      "./js/viewer.js": "./js/viewer.js?v=39"
+      "./js/achievements.js": "./js/achievements.js?v=40",
+      "./js/cards.js": "./js/cards.js?v=40",
+      "./js/designs.js": "./js/designs.js?v=40",
+      "./js/game-probe.js": "./js/game-probe.js?v=40",
+      "./js/home-hand.js": "./js/home-hand.js?v=40",
+      "./js/i18n.js": "./js/i18n.js?v=40",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=40",
+      "./js/lang/de.js": "./js/lang/de.js?v=40",
+      "./js/lang/en.js": "./js/lang/en.js?v=40",
+      "./js/layout.js": "./js/layout.js?v=40",
+      "./js/lights.js": "./js/lights.js?v=40",
+      "./js/rules.js": "./js/rules.js?v=40",
+      "./js/settings.js": "./js/settings.js?v=40",
+      "./js/sheet.js": "./js/sheet.js?v=40",
+      "./js/stats.js": "./js/stats.js?v=40",
+      "./js/store.js": "./js/store.js?v=40",
+      "./js/table.js": "./js/table.js?v=40",
+      "./js/trays.js": "./js/trays.js?v=40",
+      "./js/viewer.js": "./js/viewer.js?v=40"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=39"></script>
+  <script type="module" src="js/app.js?v=40"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">

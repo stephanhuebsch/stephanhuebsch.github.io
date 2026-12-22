@@ -1,9 +1,0 @@
-/* Auswahlseite für den Schriftzug (schriftzug.html). .logo steht in style.css. */
-.logo-lasur { filter: none; } /* der Schatten schiene durch und machte sie grau */
-.home .lettering { text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
-
-.tiles { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
-@media (min-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
-.tile-frame { display: grid; place-items: center; aspect-ratio: 2 / 1; container-type: inline-size; --W: 420px; --H: 230px; --safe-t: -20px; }
-.tile-frame .lettering { font: 400 33cqw/1.05 var(--brush); color: var(--light); white-space: nowrap; text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
-#preview .status { right: 160px; }
