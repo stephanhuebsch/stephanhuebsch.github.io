@@ -4,7 +4,6 @@
 import { MONTHS, cardLabel, monthName, motifName, plantName, typeName } from "./cards.js";
 import { currentBackground, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
-import * as store from "./store.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
@@ -18,7 +17,7 @@ const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
 
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
-// browse: Wechsel zwischen Cover-Flow und Raster anbieten
+// browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
 export function openViewer(cards, { index = 0, from = null, browse = false } = {}) {
   const viewer = $("viewer");
   if (viewer.open) return;
@@ -39,7 +38,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   $("viewerTrack").replaceChildren(...view.slides);
   $("viewerModes").hidden = !browse;
   viewer.showModal();
-  setMode(browse ? store.get("gallery") : "flow", index);
+  setMode(browse ? "grid" : "flow", index);
 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
@@ -280,7 +279,6 @@ export function setupViewer() {
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {
       if (!view || view.closing || view.mode === b.dataset.mode) return;
-      store.set("gallery", b.dataset.mode);
       setMode(b.dataset.mode, Math.max(0, view.shown));
       (isGrid() ? $("viewerGrid") : $("viewerTrack")).animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220 });
     });
