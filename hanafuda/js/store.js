@@ -2,9 +2,9 @@
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
-// language: null = nach dem Browser · gallery: flow | grid, Ansicht aller Karten ·
-// rev: Fassung des Formats · winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, language: null, gallery: "flow", rev: 1 };
+// language: null = nach dem Browser · rev: Fassung des Formats ·
+// winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const CHECKS = {
@@ -75,14 +75,14 @@ export function resetAchievements() {
 // Nur Siege und damit Freischaltungen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
 // negative Zahl erhält ihm die Siege, die er schon hatte
 export function resetWins() {
-  const { design, background } = DEFAULTS;
-  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, design, background });
+  const { design, background, icon } = DEFAULTS;
+  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, design, background, icon });
   save();
 }
 
-// Alles, was man sich erspielt hat, und die Designs; Spieleinstellungen, Sprache und Ansichten bleiben
+// Alles, was man sich erspielt hat, samt Designs und Icon; Spieleinstellungen und Sprache bleiben
 export function resetProgress() {
-  const { koikoi, language, gallery } = state;
-  Object.assign(state, DEFAULTS, { koikoi, language, gallery });
+  const { koikoi, language } = state;
+  Object.assign(state, DEFAULTS, { koikoi, language });
   save();
 }

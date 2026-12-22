@@ -1,0 +1,57 @@
+Hwatu-Karten: 48 SVG-Dateien von Wikimedia Commons
+
+Urheber:  Spenĉjo
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+Änderung: keine, nur umbenannt. Die App rundet die Ecken bei der Anzeige ab.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan.
+Prüfung:  SHA-1 jeder Datei stimmt mit der Angabe von Wikimedia überein (22.12.2026).
+
+01-hikari.svg      https://commons.wikimedia.org/wiki/File:Hwatu_January_Hikari.svg
+01-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_January_Tanzaku.svg
+01-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_January_Kasu_1.svg
+01-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_January_Kasu_2.svg
+02-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_February_Tane.svg
+02-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_February_Tanzaku.svg
+02-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_February_Kasu_1.svg
+02-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_February_Kasu_2.svg
+03-hikari.svg      https://commons.wikimedia.org/wiki/File:Hwatu_March_Hikari.svg
+03-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_March_Tanzaku.svg
+03-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_March_Kasu_1.svg
+03-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_March_Kasu_2.svg
+04-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_April_Tane.svg
+04-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_April_Tanzaku.svg
+04-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_April_Kasu_1.svg
+04-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_April_Kasu_2.svg
+05-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_May_Tane.svg
+05-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_May_Tanzaku.svg
+05-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_May_Kasu_1.svg
+05-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_May_Kasu_2.svg
+06-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_June_Tane.svg
+06-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_June_Tanzaku.svg
+06-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_June_Kasu_1.svg
+06-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_June_Kasu_2.svg
+07-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_July_Tane.svg
+07-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_July_Tanzaku.svg
+07-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_July_Kasu_1.svg
+07-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_July_Kasu_2.svg
+08-hikari.svg      https://commons.wikimedia.org/wiki/File:Hwatu_August_Hikari.svg
+08-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_August_Tane.svg
+08-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_August_Kasu_1.svg
+08-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_August_Kasu_2.svg
+09-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_September_Tane.svg
+09-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_September_Tanzaku.svg
+09-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_September_Kasu_1.svg
+09-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_September_Kasu_2.svg
+10-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_October_Tane.svg
+10-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_October_Tanzaku.svg
+10-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_October_Kasu_1.svg
+10-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_October_Kasu_2.svg
+11-hikari.svg      https://commons.wikimedia.org/wiki/File:Hwatu_December_Hikari.svg
+11-tane.svg        https://commons.wikimedia.org/wiki/File:Hwatu_December_Tane.svg
+11-tanzaku.svg     https://commons.wikimedia.org/wiki/File:Hwatu_December_Tanzaku.svg
+11-kasu.svg        https://commons.wikimedia.org/wiki/File:Hwatu_December_Kasu.svg
+12-hikari.svg      https://commons.wikimedia.org/wiki/File:Hwatu_November_Hikari.svg
+12-kasu-1.svg      https://commons.wikimedia.org/wiki/File:Hwatu_November_Kasu_1.svg
+12-kasu-2.svg      https://commons.wikimedia.org/wiki/File:Hwatu_November_Kasu_2.svg
+12-kasu-3.svg      https://commons.wikimedia.org/wiki/File:Hwatu_November_Kasu_3.svg

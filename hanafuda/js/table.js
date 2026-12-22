@@ -5,7 +5,7 @@
 // übernimmt die Feder die Geschwindigkeit der Hand, deshalb reißt die Bewegung nie ab.
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
-import { renderFace } from "./designs.js";
+import { renderBack, renderFace } from "./designs.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
 
@@ -52,15 +52,13 @@ export class CardSprite {
     this.shadow.className = "shadow";
     this.body = document.createElement("div");
     this.body.className = "body";
-    const back = document.createElement("div");
-    back.className = "face back";
-    this.body.append(renderFace(card), back);
+    this.body.append(renderFace(card), renderBack());
     this.el.append(this.shadow, this.body);
   }
 
   rename() { this.el.setAttribute("aria-label", cardLabel(this.card)); }
 
-  redraw() { this.body.querySelector(".front").replaceWith(renderFace(this.card)); }
+  redraw() { this.body.replaceChildren(renderFace(this.card), renderBack()); }
 
   moveTo({ x, y, angle = 0, z = this.z }) {
     this.home = { x, y, angle };

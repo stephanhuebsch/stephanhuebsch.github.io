@@ -1,5 +1,5 @@
-// Kartendesigns und Hintergründe, samt Freischaltung.
-import { MONTHS, TYPES } from "./cards.js";
+// Kartendesigns, Hintergründe und App-Icons, samt Freischaltung.
+import { DECK, MONTHS, TYPES } from "./cards.js";
 import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
 
@@ -17,9 +17,11 @@ export const icon = (name, className = "") => {
   return i;
 };
 
-function mantiaFace(card) {
+const deckFile = (design, name) => new URL(`../vendor/cards-${design.id}/${name}`, import.meta.url).href;
+
+function imageFace(card, design) {
   const img = el("img");
-  img.src = new URL(`../vendor/cards-mantia/${card.id}.svg`, import.meta.url);
+  img.src = deckFile(design, `${card.id}.${design.type}`);
   img.alt = "";
   img.draggable = false;
   img.decoding = "async";
@@ -33,21 +35,19 @@ function textFace(card) {
   return [el("span", "t-number", m.number), el("span", "t-plant", m.kanji), el("span", "t-motif", card.kanji || ""), type];
 }
 
-function symbolFace(card) {
-  const parts = [el("span", "s-number", String(card.month + 1)), icon(MONTHS[card.month].icon, "s-plant")];
-  if (card.ribbon) {
-    const r = el("span", "s-motif");
-    r.dataset.ribbon = card.ribbon;
-    parts.push(r);
-  } else if (card.icon) parts.push(icon(card.icon, "s-motif"));
-  return parts;
-}
-
 // wins: so viele Siege braucht es bis zur Freischaltung
+// Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
+// Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen
 export const DESIGNS = [
-  { id: "mantia", wins: 0, face: mantiaFace },
-  { id: "schrift", wins: 1, face: textFace },
-  { id: "symbole", wins: 3, face: symbolFace },
+  { id: "mantia", wins: 0, type: "svg", edge: "#000" },
+  { id: "schrift", wins: 1, edge: "#000" },
+  { id: "gruen", wins: 3, type: "svg", edge: "#992d17" },
+  { id: "hwatu", wins: 6, type: "svg", edge: "#ef1d1e" },
+  { id: "jahreszeiten", wins: 8, type: "svg", edge: "#000" },
+  { id: "nachtgarten", wins: 17, type: "webp", edge: "#f40000" },
+  { id: "hwatu-japan", wins: 20, type: "svg", edge: "#fc1c25" },
+  { id: "showa", wins: 24, type: "webp", edge: "#11181b" },
+  { id: "hwatu-schlicht", wins: 28, type: "webp", edge: "#d40000" },
 ].map((d) => localize(d, "design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
@@ -68,18 +68,34 @@ export const BACKGROUNDS = [
   { id: "laternen", wins: 30, color: "#28182e" },
 ].map((b) => localize(b, "background"));
 
+// Bilder in icons/<id>/: hell und dunkel (randvoll), klein (vereinfacht, für den Tab), PNGs und Manifest
+export const APP_ICONS = [
+  { id: "gras", wins: 0 },
+  { id: "hang", wins: 2 },
+  { id: "karte", wins: 5 },
+  { id: "grossmond", wins: 8 },
+  { id: "susuki", wins: 11 },
+  { id: "siegel", wins: 13 },
+  { id: "bluetenmond", wins: 16 },
+  { id: "wildgaense", wins: 19 },
+  { id: "pinsel", wins: 21 },
+  { id: "lack", wins: 25 },
+].map((i) => localize(i, "icon"));
+
 // Nur zum Testen: true öffnet alle Designs. Vor der Veröffentlichung wieder auf false setzen.
 const ALL_UNLOCKED = true;
 export const isUnlocked = (item, wins = store.totals().won) => ALL_UNLOCKED || wins >= item.wins;
 
 // Was mit genau diesem Sieg neu dazugekommen ist
 export const unlockedBetween = (before, after) =>
-  [...DESIGNS.map((d) => ({ wins: d.wins, label: t("newDesign", d.name) })), ...BACKGROUNDS.map((b) => ({ wins: b.wins, label: t("newBackground", b.name) }))]
+  [[DESIGNS, "newDesign"], [BACKGROUNDS, "newBackground"], [APP_ICONS, "newIcon"]]
+    .flatMap(([list, key]) => list.map((i) => ({ wins: i.wins, label: t(key, i.name) })))
     .filter((i) => !ALL_UNLOCKED && i.wins > before && i.wins <= after);
 
 const pick = (list, id) => list.find((i) => i.id === id && isUnlocked(i)) || list[0];
 export const currentDesign = () => pick(DESIGNS, store.get("design"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
+export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
 
 const PHONE = matchMedia("(hover: none) and (pointer: coarse)"); // hier ist die Kopfzeile rot, s. .bar
 
@@ -89,10 +105,44 @@ export function applyBackground() {
   document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? "#c5301f" : b.color;
 }
 
+// Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch die Freischaltung
+export function applyIcon() {
+  const { id } = currentIcon();
+  for (const link of document.querySelectorAll('head link[href*="icons/"]')) {
+    const href = link.getAttribute("href");
+    const next = href.replace(/icons\/[a-z]+\//, `icons/${id}/`);
+    if (next !== href) link.setAttribute("href", next);
+  }
+}
+
+// Lädt alle Karten eines Designs; der Service Worker behält sie für offline. Scheitert ohne Verbindung
+export async function loadDesign(design) {
+  if (!design.type) return;
+  await Promise.all(DECK.map(async (card) => {
+    const res = await fetch(deckFile(design, `${card.id}.${design.type}`));
+    if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
+  }));
+}
+
+// Kleines Bild mit drei Karten für die Auswahl, auch offline da
+export const designPreview = (design) => design.type && deckFile(design, "vorschau.webp");
+
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite)
 export function renderFace(card, design = currentDesign()) {
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
-  face.append(...design.face(card));
+  if (design.type) {
+    face.classList.add("design-bild");
+    face.style.setProperty("--edge", design.edge);
+  }
+  face.append(...(design.type ? imageFace : textFace)(card, design));
   return face;
+}
+
+// Rückseite, für alle Karten eines Designs gleich. Wie bei echten Karten: Das Papier der Rückseite ist
+// nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe.
+export function renderBack(design = currentDesign()) {
+  const back = el("div", "face back");
+  back.style.setProperty("--edge", design.edge);
+  return back;
 }

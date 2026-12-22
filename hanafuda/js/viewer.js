@@ -2,16 +2,17 @@
 // Das ganze Deck gibt es auch als Raster, nach Monaten geordnet; ein Tipp auf eine Karte zeigt sie groß.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { MONTHS, cardLabel, monthName, motifName, plantName, typeName } from "./cards.js";
-import { currentBackground, renderFace } from "./designs.js";
+import { currentBackground, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
+const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const $ = (id) => document.getElementById(id);
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let view = null; // { cards, mode, from, covering, slides, shown, goal, stepped, press, closing }
+let view = null; // { cards, mode, from, covering, slides, flips, shown, goal, stepped, press, closing }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -22,7 +23,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   const viewer = $("viewer");
   if (viewer.open) return;
   const gallery = cards.length > 1;
-  view = { cards, mode: "flow", from, shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
+  view = { cards, mode: "flow", from, flips: new Map(), shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
     const slide = document.createElement("div");
     slide.className = "slide";
     const big = document.createElement("div");
@@ -49,11 +50,42 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     from.el.style.visibility = "hidden";
   } else {
-    (isGrid() ? $("viewerGrid") : $("viewerTrack")).animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: ms * .7, easing: "ease-out" });
+    showMode();
   }
 }
 
 const isGrid = () => view?.mode === "grid";
+
+// Der Cover-Flow blendet als Ganzes ein. Im Raster liegen erst alle Karten verdeckt; dann drehen sie sich
+// einzeln um, als Welle von links oben nach rechts unten; eine Karte, deren Bild noch lädt, wartet darauf.
+// Karten oberhalb des Bildschirms sind schon offen.
+function showMode() {
+  if (calm.matches) return;
+  if (!isGrid()) {
+    $("viewerTrack").animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: 260, easing: "ease-out" });
+    return;
+  }
+  const area = $("viewerGrid").getBoundingClientRect();
+  const places = [...$("viewerGrid").querySelectorAll(".mini")].map((mini) => [mini.firstChild, mini.getBoundingClientRect()]);
+  const start = performance.now();
+  for (const [leaf, box] of places) {
+    if (box.bottom <= area.top) continue;
+    leaf.querySelector(".back")?.remove(); // noch von einer unterbrochenen Welle
+    const back = renderBack();
+    leaf.append(back);
+    const way = (box.left - area.left + box.top - area.top) / (area.width + area.height);
+    const delay = 180 + way * WAVE;
+    const flip = leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 480, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" });
+    flip.onfinish = () => back.remove();
+    const picture = leaf.querySelector("img");
+    if (!picture) continue;
+    flip.pause();
+    picture.decode().catch(() => {}).then(() => {
+      flip.currentTime = Math.min(performance.now() - start, delay); // zu spät geladen: sofort umdrehen
+      flip.play();
+    });
+  }
+}
 
 function setMode(mode, index) {
   view.mode = mode;
@@ -64,6 +96,7 @@ function setMode(mode, index) {
     if (!grid.firstChild) grid.append(...months());
     grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
   } else {
+    view.flips.clear();
     view.goal = index;
     $("viewerTrack").scrollLeft = index * view.slides[0].offsetWidth;
     paint();
@@ -88,7 +121,10 @@ function months() {
       b.type = "button";
       b.className = "mini";
       b.setAttribute("aria-label", t("viewLarge", cardLabel(card)));
-      b.append(renderFace(card));
+      const leaf = document.createElement("span");
+      leaf.className = "leaf";
+      leaf.append(renderFace(card));
+      b.append(leaf);
       b.addEventListener("click", () => enlarge(b, view.cards.indexOf(card)));
       return b;
     }));
@@ -183,11 +219,12 @@ function paint() {
   view.slides.forEach((slide, i) => {
     const big = slide.firstChild;
     const off = i - pos;
-    if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); return; }
-    if (!big.firstChild) big.append(renderFace(view.cards[i]));
+    if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
+    if (!big.firstChild) big.append(renderFace(view.cards[i]), renderBack());
     const side = clamp(off, 1.5);
     const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
-    put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
+    const flip = view.flips.get(i)?.value || 0;
+    put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26 + flip).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
     put(big, "--shine", Math.min(1, Math.hypot(rx, ry) / TILT).toFixed(2));
     if (!rx && !ry) return; // ohne Neigung ist der Glanz unsichtbar
     put(big, "--shine-x", `${(50 + ry * 3.2).toFixed(1)}%`);
@@ -195,6 +232,7 @@ function paint() {
   });
   if (near !== view.shown) {
     view.shown = near;
+    for (const [i, flip] of view.flips) if (i !== near) flip.to = 0; // weitergeblättert: wieder aufdecken
     view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
     const c = view.cards[near];
     $("viewerKanji").textContent = MONTHS[c.month].kanji;
@@ -216,14 +254,16 @@ function tick(now) {
   const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
   last = now;
   const steps = Math.ceil(dt / .004);
-  for (const s of [tiltX, tiltY]) for (let i = 0; i < steps; i++) s.step(dt / steps);
+  const springs = [tiltX, tiltY, ...view.flips.values()];
+  for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
   paint();
-  if (!tiltX.resting(.05) || !tiltY.resting(.05)) frame = requestAnimationFrame(tick);
+  if (!springs.every((s) => s.resting(.05))) frame = requestAnimationFrame(tick);
 }
 
 function tiltTo(e) {
   if (isGrid()) return;
-  if (e.pointerType === "mouse" && e.target.closest("#viewerInfo")) return level(); // Maus liest oder blättert
+  // Die Maus liest oder blättert unten oder ist oben in der Zeile mit den Knöpfen
+  if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo") || e.clientY < $("viewer").querySelector(".viewer-close").getBoundingClientRect().bottom)) return level();
   const box = view.slides[view.shown].getBoundingClientRect();
   const big = view.slides[view.shown].firstChild;
   tiltY.to = clamp((e.clientX - box.left - box.width / 2) / (big.offsetWidth / 2), 1) * TILT;
@@ -241,6 +281,14 @@ function step(by) {
   const n = view.cards.length, start = heading();
   const goal = (start + by + n) % n;
   scrollToCard(goal, Math.abs(goal - start) === 1);
+}
+
+// Dreht die Karte in der Mitte um und wieder zurück
+function turn() {
+  const flip = view.flips.get(view.shown) || new Spring(0, 120, 17);
+  view.flips.set(view.shown, flip);
+  flip.to = flip.to ? 0 : 180;
+  wake();
 }
 
 const heading = () => (performance.now() - view.stepped < 500 ? view.goal : view.shown);
@@ -280,7 +328,7 @@ export function setupViewer() {
     b.addEventListener("click", () => {
       if (!view || view.closing || view.mode === b.dataset.mode) return;
       setMode(b.dataset.mode, Math.max(0, view.shown));
-      (isGrid() ? $("viewerGrid") : $("viewerTrack")).animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220 });
+      showMode();
     });
   }
   new ResizeObserver(() => {
@@ -309,7 +357,8 @@ export function setupViewer() {
     if (!view?.press || view.press.moved) return;
     if (!gallery()) return close();
     const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);
-    if (index >= 0 && index !== view.shown) scrollToCard(index);
+    if (index === view.shown) turn();
+    else if (index >= 0) scrollToCard(index);
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {

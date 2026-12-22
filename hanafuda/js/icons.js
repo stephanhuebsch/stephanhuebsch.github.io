@@ -1,6 +1,6 @@
-// Auswahlseite für das App-Icon. Die Bilder liegen fertig in icons/auswahl:
-// NN-hell, NN-dunkel (randvoll, iOS und Android schneiden zu), NN-klein(-dunkel) (vereinfacht, für Favicons),
-// NN-einfarbig (nur Deckkraft, für die Design-Icons von Android), NN-180.png (Homescreen auf iOS)
+// Auswahlseite für das App-Icon. Die Bilder liegen fertig in icons/<id>/:
+// hell, dunkel (randvoll, iOS und Android schneiden zu), klein(-dunkel) (vereinfacht, für Favicons),
+// einfarbig (nur Deckkraft, für die Design-Icons von Android), 180.png (Homescreen auf iOS)
 const DESIGNS = [
   ["Mond und Hang", "Die Karte aufs Nötigste gekürzt: roter Himmel, heller Mond, schwarzer Hang."],
   ["Großer Mond", "Der Mond füllt fast das ganze Icon und geht hinter dem Hügel auf."],
@@ -22,9 +22,9 @@ const HINTS = {
 };
 const $ = (id) => document.getElementById(id);
 const chosen = Number(document.documentElement.dataset.icon);
-const base = (i) => `icons/auswahl/${String(i + 1).padStart(2, "0")}`;
+const IDS = "hang grossmond karte susuki gras wildgaense lack siegel pinsel bluetenmond".split(" ");
 const version = new URL(import.meta.url).search;
-const bild = (i, art) => new URL(`${base(i)}-${art}.svg${version}`, document.baseURI).href;
+const bild = (i, art) => new URL(`icons/${IDS[i]}/${art}.svg${version}`, document.baseURI).href;
 
 // Umriss der iOS-Icons: Superellipse statt einfacher runder Ecken
 const points = Array.from({ length: 120 }, (_, k) => {

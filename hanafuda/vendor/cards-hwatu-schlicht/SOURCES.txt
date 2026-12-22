@@ -1,0 +1,57 @@
+Hwatu-Karten: 12 SVG-Bögen mit je vier Karten von Wikimedia Commons
+
+Urheber:  Pk0001
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+Änderung: Karten einzeln ausgeschnitten, Außenlinie entfernt, oberer und unterer Rand verbreitert, als WebP gespeichert.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan.
+Prüfung:  SHA-1 jedes Bogens stimmt mit der Angabe von Wikimedia überein (22.12.2026).
+
+01-hikari.webp     https://commons.wikimedia.org/wiki/File:Hwatu001.svg
+01-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu001.svg
+01-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu001.svg
+01-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu001.svg
+02-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu002.svg
+02-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu002.svg
+02-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu002.svg
+02-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu002.svg
+03-hikari.webp     https://commons.wikimedia.org/wiki/File:Hwatu003.svg
+03-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu003.svg
+03-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu003.svg
+03-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu003.svg
+04-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu004.svg
+04-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu004.svg
+04-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu004.svg
+04-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu004.svg
+05-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu005.svg
+05-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu005.svg
+05-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu005.svg
+05-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu005.svg
+06-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu006.svg
+06-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu006.svg
+06-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu006.svg
+06-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu006.svg
+07-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu007.svg
+07-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu007.svg
+07-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu007.svg
+07-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu007.svg
+08-hikari.webp     https://commons.wikimedia.org/wiki/File:Hwatu008.svg
+08-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu008.svg
+08-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu008.svg
+08-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu008.svg
+09-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu009.svg
+09-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu009.svg
+09-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu009.svg
+09-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu009.svg
+10-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu010.svg
+10-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu010.svg
+10-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu010.svg
+10-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu010.svg
+11-hikari.webp     https://commons.wikimedia.org/wiki/File:Hwatu012.svg
+11-tane.webp       https://commons.wikimedia.org/wiki/File:Hwatu012.svg
+11-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hwatu012.svg
+11-kasu.webp       https://commons.wikimedia.org/wiki/File:Hwatu012.svg
+12-hikari.webp     https://commons.wikimedia.org/wiki/File:Hwatu011.svg
+12-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hwatu011.svg
+12-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hwatu011.svg
+12-kasu-3.webp     https://commons.wikimedia.org/wiki/File:Hwatu011.svg

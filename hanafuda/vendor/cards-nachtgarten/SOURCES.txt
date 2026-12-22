@@ -1,0 +1,55 @@
+Hwatu-Karten aus dem Projekt hwatu-ai: 48 WebP-Dateien von GitHub
+
+Urheber:  devrei; Bilder am 09.12.2026 mit dem Bildgenerator von OpenAI erzeugt
+Lizenz:   MIT, Text in LICENSE.txt
+Änderung: weißer Rand abgeschnitten, auf 640 × 1049 Pixel verkleinert, umbenannt.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan.
+
+01-hikari.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/01-bright.webp
+01-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/01-ribbon.webp
+01-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/01-junk-1.webp
+01-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/01-junk-2.webp
+02-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/02-animal.webp
+02-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/02-ribbon.webp
+02-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/02-junk-1.webp
+02-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/02-junk-2.webp
+03-hikari.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/03-bright.webp
+03-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/03-ribbon.webp
+03-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/03-junk-1.webp
+03-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/03-junk-2.webp
+04-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/04-animal.webp
+04-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/04-ribbon.webp
+04-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/04-junk-1.webp
+04-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/04-junk-2.webp
+05-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/05-animal.webp
+05-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/05-ribbon.webp
+05-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/05-junk-1.webp
+05-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/05-junk-2.webp
+06-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/06-animal.webp
+06-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/06-ribbon.webp
+06-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/06-junk-1.webp
+06-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/06-junk-2.webp
+07-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/07-animal.webp
+07-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/07-ribbon.webp
+07-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/07-junk-1.webp
+07-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/07-junk-2.webp
+08-hikari.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/08-bright.webp
+08-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/08-animal.webp
+08-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/08-junk-1.webp
+08-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/08-junk-2.webp
+09-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/09-animal.webp
+09-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/09-ribbon.webp
+09-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/09-junk-1.webp
+09-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/09-junk-2.webp
+10-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/10-animal.webp
+10-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/10-ribbon.webp
+10-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/10-junk-1.webp
+10-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/10-junk-2.webp
+11-hikari.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/12-bright.webp
+11-tane.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/12-animal.webp
+11-tanzaku.webp    https://github.com/devrei/hwatu-ai/blob/main/assets/cards/12-ribbon.webp
+11-kasu.webp       https://github.com/devrei/hwatu-ai/blob/main/assets/cards/12-double-junk.webp
+12-hikari.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/11-bright.webp
+12-kasu-1.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/11-junk-1.webp
+12-kasu-2.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/11-junk-2.webp
+12-kasu-3.webp     https://github.com/devrei/hwatu-ai/blob/main/assets/cards/11-double-junk.webp

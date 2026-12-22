@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, currentDesign, icon, unlockedBetween } from "./designs.js";
+import { applyBackground, applyIcon, currentDesign, icon, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
@@ -81,6 +81,7 @@ addEventListener("pointerdown", () => { delete document.documentElement.dataset.
 
 applyLanguage();
 applyBackground();
+applyIcon();
 setupSettings({
   version: VERSION,
   onDesign() {
@@ -113,6 +114,6 @@ route();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
-  // Fehlende Dateien im Offline-Speicher nachladen, falls er von außen geleert wurde
-  navigator.serviceWorker.ready.then((r) => r.active?.postMessage("fill"));
+  // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs
+  navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ fill: currentDesign().id }));
 }

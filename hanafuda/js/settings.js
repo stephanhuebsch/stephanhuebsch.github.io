@@ -1,7 +1,7 @@
 // Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
-import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
+import { APP_ICONS, BACKGROUNDS, DESIGNS, applyBackground, applyIcon, currentBackground, currentDesign, currentIcon, designPreview, icon, isUnlocked, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
 import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
@@ -10,6 +10,7 @@ import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW = ["01-hikari", "08-hikari", "07-tanzaku"].map(cardById);
+const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 
 // Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
 function fill(group, buttons) {
@@ -33,8 +34,25 @@ function choice(item, active, preview, onPick) {
   if (open) { if (active) note.append(icon("check"), t("selected")); }
   else note.textContent = t("winsToGo", item.wins - store.totals().won);
   b.append(preview, name, note);
-  b.addEventListener("click", () => { b.focus(); onPick(item); });
+  b.addEventListener("click", () => { b.focus(); onPick(item, note); });
   return b;
+}
+
+// Bild über einem Eintrag der Auswahl
+function swatch(url, className = "") {
+  const s = document.createElement("span");
+  s.className = `choice-swatch ${className}`;
+  s.style.backgroundImage = `url("${url}")`;
+  return s;
+}
+
+function designCards(design) {
+  const url = designPreview(design);
+  if (url) return swatch(url, "preview");
+  const cards = document.createElement("span");
+  cards.className = "choice-cards";
+  cards.append(...PREVIEW.map((c) => renderFace(c, design)));
+  return cards;
 }
 
 function segment(label, active, onPick, disabled = false) {
@@ -87,19 +105,28 @@ function buildSwitches() {
 }
 
 export function setupSettings({ version, onDesign, onLanguage, onReset }) {
+  let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
+
+  async function pickDesign(design, note) {
+    wanted = design;
+    const patience = setTimeout(() => { note.textContent = t("loading"); }, 250);
+    try { await loadDesign(design); } catch {
+      note.textContent = t("needsNetwork");
+      return;
+    } finally { clearTimeout(patience); }
+    if (wanted !== design) { note.textContent = ""; return; }
+    store.set("design", design.id);
+    renderDesign();
+    onDesign();
+  }
+
   function renderDesign() {
-    fill($("designs"), DESIGNS.map((d) => {
-      const cards = document.createElement("span");
-      cards.className = "choice-cards";
-      cards.append(...PREVIEW.map((c) => renderFace(c, d)));
-      return choice(d, d.id === currentDesign().id, cards, (x) => { store.set("design", x.id); renderDesign(); onDesign(); });
-    }));
-    fill($("backgrounds"), BACKGROUNDS.map((g) => {
-      const swatch = document.createElement("span");
-      swatch.className = "choice-swatch";
-      swatch.style.backgroundImage = `url("${new URL(`../backgrounds/klein/${g.id}.webp`, import.meta.url)}")`;
-      return choice(g, g.id === currentBackground().id, swatch, (x) => { store.set("background", x.id); renderDesign(); applyBackground(); });
-    }));
+    fill($("designs"), DESIGNS.map((d) => choice(d, d.id === currentDesign().id, designCards(d), pickDesign)));
+    fill($("backgrounds"), BACKGROUNDS.map((g) => choice(g, g.id === currentBackground().id, swatch(new URL(`../backgrounds/klein/${g.id}.webp`, import.meta.url)),
+      (x) => { store.set("background", x.id); renderDesign(); applyBackground(); })));
+    fill($("icons"), APP_ICONS.map((i) => choice(i, i.id === currentIcon().id, swatch(new URL(`../icons/${i.id}/hell.svg`, import.meta.url), "app-icon"),
+      (x) => { store.set("icon", x.id); renderDesign(); applyIcon(); })));
+    $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
   }
 
   function renderProgress() {
@@ -144,6 +171,7 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   addEventListener("storage", () => {
     applyLanguage();
     applyBackground();
+    applyIcon();
     buildSwitches();
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
     else renderGame(); // sonst stünden die neuen Schalter alle auf „aus“
@@ -152,6 +180,6 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   });
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {
-    setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); onDesign(); onReset(); renderProgress(); });
+    setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); applyIcon(); onDesign(); onReset(); renderProgress(); });
   }
 }

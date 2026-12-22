@@ -12,45 +12,47 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in den übrigen HTML-Seiten sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=21">
-  <link rel="icon" href="icons/favicon.svg?v=21" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=21" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=21">
+  <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
+  <link rel="manifest" href="icons/gras/manifest.json?v=22">
+  <link rel="icon" href="icons/gras/klein.svg?v=22" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=22" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=22">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
-       app.js prüft die Angabe danach (applyBackground). -->
+       Das Icon auch, damit die Installation gleich das richtige findet. app.js prüft beides danach. -->
   <script>
     try {
       const s = JSON.parse(localStorage.getItem("hanafuda"));
       if (s?.rev && s.background) document.documentElement.dataset.bg = s.background;
+      if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=21",
-      "./js/cards.js": "./js/cards.js?v=21",
-      "./js/designs.js": "./js/designs.js?v=21",
-      "./js/game-probe.js": "./js/game-probe.js?v=21",
-      "./js/home-hand.js": "./js/home-hand.js?v=21",
-      "./js/i18n.js": "./js/i18n.js?v=21",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=21",
-      "./js/lang/de.js": "./js/lang/de.js?v=21",
-      "./js/lang/en.js": "./js/lang/en.js?v=21",
-      "./js/layout.js": "./js/layout.js?v=21",
-      "./js/rules.js": "./js/rules.js?v=21",
-      "./js/settings.js": "./js/settings.js?v=21",
-      "./js/sheet.js": "./js/sheet.js?v=21",
-      "./js/store.js": "./js/store.js?v=21",
-      "./js/table.js": "./js/table.js?v=21",
-      "./js/viewer.js": "./js/viewer.js?v=21"
+      "./js/achievements.js": "./js/achievements.js?v=22",
+      "./js/cards.js": "./js/cards.js?v=22",
+      "./js/designs.js": "./js/designs.js?v=22",
+      "./js/game-probe.js": "./js/game-probe.js?v=22",
+      "./js/home-hand.js": "./js/home-hand.js?v=22",
+      "./js/i18n.js": "./js/i18n.js?v=22",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=22",
+      "./js/lang/de.js": "./js/lang/de.js?v=22",
+      "./js/lang/en.js": "./js/lang/en.js?v=22",
+      "./js/layout.js": "./js/layout.js?v=22",
+      "./js/rules.js": "./js/rules.js?v=22",
+      "./js/settings.js": "./js/settings.js?v=22",
+      "./js/sheet.js": "./js/sheet.js?v=22",
+      "./js/store.js": "./js/store.js?v=22",
+      "./js/table.js": "./js/table.js?v=22",
+      "./js/viewer.js": "./js/viewer.js?v=22"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=21"></script>
+  <script type="module" src="js/app.js?v=22"></script>
 </head>
 <body>
   <header class="bar">
@@ -114,6 +116,11 @@
           <h3 id="backgroundsLabel" data-t="background">Hintergrund</h3>
           <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
         </section>
+        <section>
+          <h3 id="iconsLabel" data-t="appIcon">App-Icon</h3>
+          <div class="choices" id="icons" role="group" aria-labelledby="iconsLabel"></div>
+          <p class="hint below" id="iconNote"></p>
+        </section>
       </div>
       <div class="page" data-page="sprache" data-t-title="language" data-title="Sprache" hidden>
         <div class="segments two" id="languages" role="group" aria-labelledby="settingsTitle"></div>
@@ -123,7 +130,7 @@
         <p id="progressEarned"></p>
         <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Siege zurücksetzen</span></button>
         <div class="confirm" id="resetWinsConfirm" hidden>
-          <p data-t="resetWinsAsk">Deine Siege und die damit freigeschalteten Karten und Hintergründe werden gelöscht. Erfolge bleiben.</p>
+          <p data-t="resetWinsAsk">Deine Siege und die damit freigeschalteten Karten, Hintergründe und Icons werden gelöscht. Erfolge bleiben.</p>
           <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
           <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
@@ -148,6 +155,34 @@
             <span data-t="creditCardsText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
           <li>
+            <strong data-t="creditDeckGruen">Kartendesign „Grüne Pflanzen“</strong>
+            <span data-t="creditDeckGruenText">Louie Mantia. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-gruen/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckJahreszeiten">Kartendesign „Jahreszeiten“</strong>
+            <span data-t="creditDeckJahreszeitenText">Louie Mantia, neu eingefärbt von dotty-dev. Quelle: <a href="https://github.com/dotty-dev/Hanafuda-Louie-Recolor" target="_blank" rel="noopener">GitHub</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-jahreszeiten/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckHwatu">Kartendesign „Hwatu“</strong>
+            <span data-t="creditDeckHwatuText">Spenĉjo. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-hwatu/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckHwatuJapan">Kartendesign „Hwatu Japan“</strong>
+            <span data-t="creditDeckHwatuJapanText">Mliu92. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-hwatu-japan/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckHwatuSchlicht">Kartendesign „Hwatu schlicht“</strong>
+            <span data-t="creditDeckHwatuSchlichtText">Pk0001. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Aus Bögen mit je vier Karten einzeln ausgeschnitten. <a href="vendor/cards-hwatu-schlicht/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckShowa">Kartendesign „Shōwa“</strong>
+            <span data-t="creditDeckShowaText">Hachi-Hachi-Karten der Marke <span lang="ja">白美人印</span> (Hakubijin), Japan, 1926 bis 1945, gemeinfrei. Quelle: <a href="https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/" target="_blank" rel="noopener">Japan Playing Card Museum</a>, über <a href="https://commons.wikimedia.org/wiki/File:白美人印の八八花札（昭和前期）.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Aus einem Foto ausgeschnitten. <a href="vendor/cards-showa/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong data-t="creditDeckNachtgarten">Kartendesign „Nachtgarten“</strong>
+            <span data-t="creditDeckNachtgartenText">devrei, mit einem KI-Bildgenerator erzeugt. Quelle: <a href="https://github.com/devrei/hwatu-ai" target="_blank" rel="noopener">GitHub</a>, <a href="vendor/cards-nachtgarten/LICENSE.txt" target="_blank">MIT-Lizenz</a>. Zugeschnitten und verkleinert. <a href="vendor/cards-nachtgarten/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
             <strong data-t="creditYuji">Japanische Schrift: Yuji Syuku</strong>
             <span data-t="creditYujiText"><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
           </li>
@@ -156,11 +191,11 @@
             <span><a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">The Bricolage Grotesque Project Authors</a>, <a href="vendor/fonts/LICENSE-BricolageGrotesque.txt" target="_blank">SIL Open Font License 1.1</a></span>
           </li>
           <li>
-            <strong data-t="creditIcons">Icons und App-Symbol: Lucide</strong>
-            <span data-t="creditIconsText"><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>. App-Symbol: „playing-cards-fan“.</span>
+            <strong data-t="creditIcons">Symbole: Lucide</strong>
+            <span data-t="creditIconsText"><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>.</span>
           </li>
           <li>
-            <strong data-t="creditApp">Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Schaltflächen, Programm</strong>
+            <strong data-t="creditApp">Kartendesign „Schrift“, App-Icons, Hintergründe, Schaltflächen, Programm</strong>
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
@@ -179,7 +214,7 @@
       <p class="hint" data-t="achievementsNote">Deine Erfolge werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt.</p>
       <button class="btn red" id="achievementsReset" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetEarned">Erfolge zurücksetzen</span></button>
       <div class="confirm" id="achievementsConfirm" hidden>
-        <p data-t="achievementsAsk">Alle fünf Erfolge beginnen wieder bei null. Freigeschaltete Karten und Hintergründe bleiben.</p>
+        <p data-t="achievementsAsk">Alle fünf Erfolge beginnen wieder bei null. Freigeschaltete Karten, Hintergründe und Icons bleiben.</p>
         <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
         <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
       </div>

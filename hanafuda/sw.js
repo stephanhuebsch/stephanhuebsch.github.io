@@ -10,21 +10,24 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 21;
+const VERSION = 22;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
 
+const APP_ICONS = ["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"];
 const APP_FILES = [
   "./",
   ...[
-    "style.css", "manifest.json",
+    "style.css",
     "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
-    "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
+    "icons/gras/manifest.json", "icons/gras/192.png",
+    ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
-  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
+  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "kartenruecken.webp", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
   ...["spielmatte", "tatami", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "pfeilfedern", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
+  ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
   "stamps/leiste.svg",
   ...["breit", "schmal"].flatMap((f) => [1, 2, 3, 4].flatMap((n) => [`stamps/${f}-${n}.svg`, `stamps/${f}-${n}-rahmen.svg`])),
@@ -38,10 +41,12 @@ const CARDS = [
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].flatMap((n) => [`${month(n)}-kasu-1`, `${month(n)}-kasu-2`]),
   "11-kasu", "12-kasu-3",
 ];
+// Weitere Kartendesigns: vorab nur die Vorschau und die Quellen. Die Karten lädt die App erst, wenn man das Design
+// wählt; dann bleiben sie im Speicher
+const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp" };
+const deckFiles = (id) => (DECKS[id] ? CARDS.map((c) => `vendor/cards-${id}/${c}.${DECKS[id]}`) : []);
 const ICONS = [
-  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "gallery-horizontal", "layout-grid", "wind", "calendar-days", "layers",
-  "tree-pine", "flower", "cherry", "grape", "sprout", "flower-2", "clover", "wheat", "sun", "leaf", "leafy-green", "tree-deciduous",
-  "origami", "bird", "tent", "feather", "bridge", "bug", "piggy-bank", "moon", "wine", "paw-print", "umbrella", "flame", "zap",
+  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "gallery-horizontal", "layout-grid", "wind", "calendar-days", "layers", "sun",
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",
@@ -49,8 +54,9 @@ const VENDOR_FILES = [
   "vendor/fonts/LICENSE-YujiSyuku.txt",
   "vendor/fonts/LICENSE-BricolageGrotesque.txt",
   "vendor/lucide/LICENSE.txt",
-  "vendor/cards-mantia/SOURCES.txt",
+  ...["mantia", ...Object.keys(DECKS)].flatMap((id) => [`vendor/cards-${id}/vorschau.webp`, `vendor/cards-${id}/SOURCES.txt`]),
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
+  "vendor/cards-nachtgarten/LICENSE.txt",
   ...ICONS.map((i) => `vendor/lucide/${i}.svg`),
 ];
 
@@ -80,7 +86,7 @@ self.addEventListener("install", (e) => e.waitUntil(fillAll().then(() => self.sk
 
 async function prune() {
   const cache = await caches.open(VENDOR_CACHE);
-  const keep = new Set(VENDOR_FILES.map((f) => new URL(f, location.href).href));
+  const keep = new Set([...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)].map((f) => new URL(f, location.href).href));
   await Promise.all((await cache.keys()).filter((r) => !keep.has(r.url)).map((r) => cache.delete(r)));
 }
 
@@ -94,7 +100,7 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("message", (e) => {
-  if (e.data === "fill") e.waitUntil(fillAll().catch(() => {}));
+  if (e.data?.fill) e.waitUntil(fillAll().then(() => fill(VENDOR_CACHE, deckFiles(e.data.fill))).catch(() => {}));
 });
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
