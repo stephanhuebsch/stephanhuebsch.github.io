@@ -329,8 +329,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .switch input:checked { background: var(--red); }
 .switch input:checked::after { transform: translateX(20px); }
 .resets .btn { display: flex; }
-.resets > .btn { margin-top: 14px; }
-.resets .confirm { margin-top: 14px; }
+.resets > .btn { margin: 14px auto 0; }
+.resets .confirm { justify-content: center; margin-top: 14px; text-align: center; }
 .resets #progress { margin: 0; }
 .resets .nav { margin: 8px 0 20px; }
 .sheet .btn { font-size: 1rem; }
@@ -398,6 +398,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievements + .hint { margin: 16px 0 12px; }
 .games { display: grid; gap: 10px; }
 .rules { line-height: 1.5; }
+/* Rot ist, was sich in den Einstellungen ändern lässt */
+.rules :is(.red, #rulesRounds, [data-rule], [data-rule] > :not(.minis)) { color: var(--red); }
 .rules section { margin-top: 1.6rem; }
 .rules p + p, .rules ol + p, .rules ul + p { margin-top: .6rem; }
 .rules ul, .rules ol { margin: .5rem 0 0; padding-left: 1.2em; }
@@ -406,7 +408,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .rules .kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
 .rules .yaku li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
-.yaku .points { color: var(--red); font-weight: 600; }
+.yaku .points { font-weight: 600; }
 .yaku p, .yaku .minis { grid-column: 1 / -1; }
 .minis { --w: 46px; display: flex; flex-wrap: wrap; gap: 6px; }
 .yaku .minis { margin-top: 8px; }

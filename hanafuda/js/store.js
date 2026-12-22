@@ -106,10 +106,3 @@ export function resetWins() {
   Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, thrown: 0, design, background, icon });
   save();
 }
-
-// Alles, was man sich erspielt hat, samt Designs und Icon; Spieleinstellungen und Sprache bleiben
-export function resetProgress() {
-  const { koikoi, language } = state;
-  Object.assign(state, DEFAULTS, { koikoi, language });
-  save();
-}

@@ -136,8 +136,7 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
     $("progressEarned").textContent = t("earned", earned().length, ACHIEVEMENTS.length);
     $("resetWins").hidden = !counted;
     $("resetEarned").hidden = !reached;
-    $("resetAll").hidden = !counted || !reached; // sonst dasselbe wie der einzelne Knopf
-    for (const id of ["resetWins", "resetEarned", "resetAll"]) $(`${id}Confirm`).hidden = true;
+    for (const id of ["resetWins", "resetEarned"]) $(`${id}Confirm`).hidden = true;
   }
 
   function renderOverview() {
@@ -188,7 +187,7 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
     onLanguage();
   });
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
-  for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {
+  for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); applyIcon(); onDesign(); onReset(); renderProgress(); });
   }
 }
