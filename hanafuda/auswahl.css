@@ -1,0 +1,22 @@
+/* Gemeinsam für die Auswahlseiten: hintergruende.html, schriftzug.html, buttons.html */
+/* ---------- Übersicht ---------- */
+.overview { position: fixed; inset: 0; overflow-y: auto; padding: calc(var(--safe-t) + 24px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 32px) calc(var(--safe-l) + 16px); background: #241f1b; }
+.overview > * { max-width: 1200px; margin-inline: auto; }
+.overview h1 { font: 600 1.8rem/1.2 var(--sans); }
+.overview > p { margin-top: 8px; color: #d8cbb9; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); gap: 20px 14px; margin-top: 24px; }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(5, 1fr); gap: 28px 22px; } }
+.tile { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.tile-frame { display: block; position: relative; overflow: hidden; aspect-ratio: 375 / 640; border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+.tile-name { display: block; margin-top: 8px; font: 600 1.05rem/1.3 var(--sans); }
+/* ---------- Vorschau ---------- */
+#bar > .status + .icon-btn { margin-left: auto; }
+#prevBtn .icon { transform: scaleX(-1); }
+#preview .status { left: 60px; right: 108px; text-align: left; font-weight: 600; }
+
+/* Hintergrund wählen, auf dem alles gezeigt wird */
+.bg-picker { display: flex; gap: 8px; margin-top: 16px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.bg-picker::-webkit-scrollbar { display: none; }
+.bg-picker button { flex: none; width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background-clip: padding-box; cursor: pointer; --W: 130px; --H: 130px; --safe-t: -26px; }
+.bg-picker button[aria-pressed="true"] { outline: 3px solid var(--light); }
+.bg-picker [data-bg], .stage[data-bg] { --fade: linear-gradient(transparent, transparent); }

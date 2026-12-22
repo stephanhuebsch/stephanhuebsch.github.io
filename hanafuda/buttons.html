@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Buttons zur Auswahl</title>
+  <meta name="theme-color" content="#241f1b">
+  <link rel="icon" href="icons/favicon.svg?v=13" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="hintergruende.css?v=13">
+  <link rel="stylesheet" href="auswahl.css?v=13">
+  <link rel="stylesheet" href="buttons.css?v=13">
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/auswahl.js": "./js/auswahl.js?v=13",
+      "./js/cards.js": "./js/cards.js?v=13",
+      "./js/designs.js": "./js/designs.js?v=13",
+      "./js/store.js": "./js/store.js?v=13"
+    }
+  }
+  </script>
+  <script type="module" src="js/buttons.js?v=13"></script>
+</head>
+<body>
+  <main class="overview" id="overview">
+    <h1>Buttons zur Auswahl</h1>
+    <p>Alles lässt sich antippen, löst aber nichts aus. Du kannst auch mischen, zum Beispiel den Koi-Koi-Knopf aus 3 und die Regeln aus 7.</p>
+    <div class="bg-picker" id="bgPicker" role="group" aria-label="Hintergrund"></div>
+    <label class="more"><input type="checkbox" role="switch" id="moreGames"> Mit zwei weiteren Spielen zeigen</label>
+    <div class="sets" id="sets"></div>
+  </main>
+
+  <template id="setTemplate">
+    <section class="set">
+      <h2></h2>
+      <div class="stage">
+        <div class="set-menu">
+          <button class="b game koi" type="button"><span>Koi-Koi</span></button>
+          <button class="b game hana" type="button" hidden><span>Hana-Awase</span></button>
+          <button class="b game hachi" type="button" hidden><span>Hachi-Hachi</span></button>
+          <button class="b tool" type="button" aria-label="Einstellungen"><span class="icon i-settings"></span></button>
+          <button class="b tool" type="button" aria-label="Erfolge"><span class="icon i-award"></span></button>
+          <button class="b tool" type="button" aria-label="Spielregeln"><span class="icon i-book-open"></span></button>
+        </div>
+      </div>
+      <div class="paper">
+        <h3>Runden</h3>
+        <div class="row three" role="group" aria-label="Runden">
+          <button class="b seg" type="button" aria-pressed="false"><span>3</span></button>
+          <button class="b seg" type="button" aria-pressed="false"><span>6</span></button>
+          <button class="b seg" type="button" aria-pressed="true"><span>12</span></button>
+        </div>
+        <h3>Regeln</h3>
+        <div class="row three" role="group" aria-label="Regeln">
+          <button class="b seg" type="button" aria-pressed="true"><span>Nintendo</span></button>
+          <button class="b seg" type="button" aria-pressed="false"><span>Ohne Sake</span></button>
+          <button class="b seg" type="button" aria-pressed="false" disabled><span>Eigene</span></button>
+        </div>
+        <h3>Fortschritt</h3>
+        <button class="b reset" type="button"><span class="icon i-rotate-ccw"></span><span>Siege zurücksetzen</span></button>
+        <div class="row">
+          <button class="b yes" type="button"><span>Zurücksetzen</span></button>
+          <button class="b no" type="button"><span>Abbrechen</span></button>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

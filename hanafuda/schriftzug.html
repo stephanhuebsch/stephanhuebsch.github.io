@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Schriftzug zur Auswahl</title>
+  <meta name="theme-color" content="#241f1b">
+  <link rel="icon" href="icons/favicon.svg?v=13" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="hintergruende.css?v=13">
+  <link rel="stylesheet" href="auswahl.css?v=13">
+  <link rel="stylesheet" href="schriftzug.css?v=13">
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/auswahl.js": "./js/auswahl.js?v=13",
+      "./js/cards.js": "./js/cards.js?v=13",
+      "./js/designs.js": "./js/designs.js?v=13",
+      "./js/home-hand.js": "./js/home-hand.js?v=13",
+      "./js/layout.js": "./js/layout.js?v=13",
+      "./js/store.js": "./js/store.js?v=13",
+      "./js/table.js": "./js/table.js?v=13"
+    }
+  }
+  </script>
+  <script type="module" src="js/schriftzug.js?v=13"></script>
+</head>
+<body>
+  <main class="overview" id="overview">
+    <h1>Schriftzug zur Auswahl</h1>
+    <p>Die Schrift ist überall dieselbe. Tippe einen an, um ihn auf der Startseite zu sehen. Hier wechselst du den Hintergrund:</p>
+    <div class="bg-picker" id="bgPicker" role="group" aria-label="Hintergrund"></div>
+    <div class="tiles" id="tiles"></div>
+  </main>
+
+  <div id="preview" hidden>
+    <header class="bar" id="bar">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Zurück"><span class="icon i-arrow-left"></span></button>
+      <p class="status" id="name" role="status"></p>
+      <button class="icon-btn" id="bgBtn" type="button" aria-label="Nächster Hintergrund" title="Nächster Hintergrund"><span class="icon i-palette"></span></button>
+      <button class="icon-btn" id="prevBtn" type="button" aria-label="Voriger Schriftzug"><span class="icon i-chevron-right"></span></button>
+      <button class="icon-btn" id="nextBtn" type="button" aria-label="Nächster Schriftzug"><span class="icon i-chevron-right"></span></button>
+    </header>
+    <main class="home" id="home">
+      <h1 class="lettering" id="title" lang="ja" aria-label="Hanafuda"></h1>
+      <div class="menu" inert>
+        <button class="btn primary big" type="button">Koi-Koi</button>
+        <button class="btn quiet" type="button" aria-label="Einstellungen"><span class="icon i-settings"></span></button>
+        <button class="btn quiet" type="button" aria-label="Erfolge"><span class="icon i-award"></span></button>
+        <button class="btn quiet" type="button" aria-label="Spielregeln"><span class="icon i-book-open"></span></button>
+      </div>
+      <div class="home-hand" id="homeHand" aria-hidden="true"></div>
+    </main>
+  </div>
+</body>
+</html>

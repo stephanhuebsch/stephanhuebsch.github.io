@@ -109,7 +109,7 @@ export class Table {
     const opt = { signal: this.abort.signal };
     root.addEventListener("pointerdown", (e) => this.down(e), opt);
     // pointerdown statt click: Den meldet iOS für einfache Flächen nicht bis zum document
-    document.addEventListener("pointerdown", (e) => { if (e.button === 0 && !this.spriteOf(e.target)) this.on.onAway?.(e.target); }, opt);
+    document.addEventListener("pointerdown", (e) => { if (e.button === 0 && !this.spriteOf(e.target)) this.on.onAway(e.target); }, opt);
     root.addEventListener("pointermove", (e) => this.move(e), opt);
     root.addEventListener("pointerup", (e) => this.up(e), opt);
     root.addEventListener("pointercancel", (e) => this.up(e, true), opt);

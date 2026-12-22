@@ -59,22 +59,8 @@
     #28182e linear-gradient(#28182e, #43233f 55%, #6b3140) 0 0 / var(--W) var(--H) no-repeat;
 }
 
-/* ---------- Übersicht ---------- */
-.overview { position: fixed; inset: 0; overflow-y: auto; padding: calc(var(--safe-t) + 24px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 32px) calc(var(--safe-l) + 16px); background: #241f1b; }
-.overview > * { max-width: 1200px; margin-inline: auto; }
-.overview h1 { font: 600 1.8rem/1.2 var(--sans); }
-.overview > p { margin-top: 8px; color: #d8cbb9; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); gap: 20px 14px; margin-top: 24px; }
-@media (min-width: 900px) { .tiles { grid-template-columns: repeat(5, 1fr); gap: 28px 22px; } }
-.tile { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
-.tile-frame { display: block; position: relative; overflow: hidden; aspect-ratio: 375 / 640; border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
-.tile-name { display: block; margin-top: 8px; font: 600 1.05rem/1.3 var(--sans); }
+/* ---------- Kleine Vorschauen in der Übersicht ---------- */
 /* Ein ganzer Handybildschirm, verkleinert */
 .mini-screen { position: absolute; left: 0; top: 0; width: 375px; height: 640px; transform: scale(var(--scale, .4)); transform-origin: 0 0; --W: 375px; --H: 640px; --safe-t: 0px; --safe-b: 0px; --w: 84px; }
 .mini-title { position: absolute; inset: 205px 0 auto; text-align: center; font: 400 150px/1.05 var(--brush); text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
 .mini-card { position: absolute; left: 50%; bottom: -66px; width: var(--w); height: calc(var(--w) * 1.63867); margin-left: calc(var(--w) / -2); transform-origin: 50% 260%; transform: rotate(calc(var(--i) * 11deg)); }
-
-/* ---------- Vorschau ---------- */
-#prevBtn { margin-left: auto; }
-#prevBtn .icon { transform: scaleX(-1); }
-#preview .status { left: 60px; right: 108px; text-align: left; font-weight: 600; }
