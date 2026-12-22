@@ -173,6 +173,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 2) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
 :is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 3) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
 :is(.segment, .btn.quiet, .confirm .btn):nth-child(4n) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
+/* Rundenzahl, Regeln und Geberpunkt stehen untereinander: Jeder dieser Knöpfe hat seinen eigenen Abdruck */
+#rounds .segment:nth-child(1) { --stamp: url("stamps/schmal-5.svg"); --frame: url("stamps/schmal-5-rahmen.svg"); }
+#rounds .segment:nth-child(2) { --stamp: url("stamps/schmal-1.svg"); --frame: url("stamps/schmal-1-rahmen.svg"); }
+#rounds .segment:nth-child(3) { --stamp: url("stamps/schmal-7.svg"); --frame: url("stamps/schmal-7-rahmen.svg"); }
+#presets .segment:nth-child(1) { --stamp: url("stamps/schmal-8.svg"); --frame: url("stamps/schmal-8-rahmen.svg"); }
+#presets .segment:nth-child(2) { --stamp: url("stamps/schmal-6.svg"); --frame: url("stamps/schmal-6-rahmen.svg"); }
+#presets .segment:nth-child(3) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
+#dealerPoint .segment:nth-child(1) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
+#dealerPoint .segment:nth-child(2) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
 .btn.red { --stamp-color: var(--stamp-red); }
 .btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
 .btn.quiet { --shape: var(--stamp); --stamp-color: var(--light); }
