@@ -2,6 +2,10 @@
 // passt. Setzt die Kartenbreite als CSS-Variable --w am Tisch.
 import { RATIO } from "./table.js";
 
+// So weit ragt die Hand nach unten, in Kartenhöhen: am Handy etwas weniger als am Desktop
+const PHONE = matchMedia("(hover: none) and (pointer: coarse)");
+const handDrop = () => (PHONE.matches ? .2 : .23);
+
 // rowsFor(breit): Plätze je Reihe, z. B. [5] oder [3, 2]
 export function measure(root, rowsFor) {
   const css = getComputedStyle(root);
@@ -18,6 +22,7 @@ export function measure(root, rowsFor) {
   const cardH = cardW * RATIO;
   root.style.setProperty("--w", `${cardW}px`);
 
+  const drop = handDrop();
   const fieldH = rows.length * cardH + (rows.length - 1) * gap;
   const fieldTop = top + Math.max(0, (h - cardH * 1.12 - handGap - fieldH) / 2);
   const slots = rows.flatMap((n, row) => {
@@ -30,14 +35,13 @@ export function measure(root, rowsFor) {
 
   return {
     cardW, cardH, slots,
-    centerX: left + w / 2, right: left + w,
-    fieldBottom: fieldTop + fieldH, handY: top + h - cardH * .56,
-    handTop: top + h - cardH * 1.4, // ab hier gilt eine gezogene Karte als „über der Hand“
+    centerX: left + w / 2,
+    handTop: top + h - cardH * (1.4 - drop), // ab hier gilt eine gezogene Karte als „über der Hand“
     // Platz der i-ten von n Handkarten, als leichter Fächer
     hand(i, n) {
       const step = n > 1 ? Math.min(cardW * .8, (w - cardW * 1.15) / (n - 1)) : 0;
       const off = i - (n - 1) / 2;
-      return { x: left + w / 2 + off * step, y: top + h - cardH * .56 + off * off * cardH * .012, angle: off * 3.5, z: 10 + i };
+      return { x: left + w / 2 + off * step, y: top + h - cardH * (.56 - drop) + off * off * cardH * .012, angle: off * 3.5, z: 10 + i };
     },
   };
 }
