@@ -9,7 +9,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 14;
+const VERSION = 15;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -23,6 +23,8 @@ const APP_FILES = [
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
   ...["tatami.svg", "wellen.svg", "hanfblatt.svg", "mond.svg", "sterne.svg", "washi.svg", "struktur-wolken.webp", "struktur-flecken.webp", "struktur-korn.webp"].map((f) => `backgrounds/${f}`),
+  "lettering/titel.svg",
+  ...["breit", "schmal"].flatMap((f) => [1, 2, 3, 4].flatMap((n) => [`stamps/${f}-${n}.svg`, `stamps/${f}-${n}-rahmen.svg`])),
 ];
 
 const month = (n) => String(n).padStart(2, "0");

@@ -2,7 +2,7 @@
 import { setupBackgroundPicker } from "./auswahl.js";
 
 const SETS = [
-  { id: "jetzt", name: "Wie jetzt" },
+  { id: "jetzt", name: "Bisher" },
   { id: "karten", name: "1. Karten" },
   { id: "siegel", name: "2. Siegel" },
   { id: "pinsel", name: "3. Pinselstrich" },

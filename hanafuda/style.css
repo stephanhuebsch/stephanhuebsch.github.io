@@ -5,6 +5,7 @@
 
 :root {
   --red: #b3261e;
+  --stamp-red: #c5301f; /* Siegel */
   --red-deep: #8f1c16;
   --light: #fff6e6;
   --paper: #fbf6ec;
@@ -84,16 +85,36 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-rotate-ccw { -webkit-mask-image: url("vendor/lucide/rotate-ccw.svg"); mask-image: url("vendor/lucide/rotate-ccw.svg"); }
 
 .icon-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.4em; border: 1.5px solid currentColor; border-radius: 8px; background: none; font: 600 1.05rem/1.2 var(--sans); cursor: pointer; }
-.btn.primary { border-color: transparent; background: var(--red); color: var(--light); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.4em; font: 600 1.05rem/1.2 var(--sans); }
 .btn:active, .icon-btn:active { transform: scale(.97); }
-.btn.quiet { border-color: transparent; background: rgb(0 0 0 / .32); }
-.btn.big { min-height: 64px; padding: .5em 2em; font-size: 1.6rem; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
+.btn.red { color: var(--red); }
+.btn.primary { color: var(--light); }
+.btn.quiet { color: var(--red); }
+.btn.big { min-height: 70px; padding: .5em 2em; font-size: 1.6rem; }
+
+/* Knöpfe sind Siegelabdrücke: --stamp ist die gefüllte Fläche, --frame nur der Rand, --ink-red die Farbe.
+   Es gibt je vier Abdrücke. Welcher es ist, hängt von der Stelle in der Gruppe ab, darum sehen
+   benachbarte Knöpfe verschieden aus, auch wenn später weitere Spiele dazukommen. */
+.btn, .segment { position: relative; z-index: 0; border: 0; background: none; cursor: pointer; }
+:is(.btn, .segment)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-color, #8d7f70); -webkit-mask: var(--shape, var(--frame)) 0 0 / 100% 100%; mask: var(--shape, var(--frame)) 0 0 / 100% 100%; }
+:is(.btn, .segment):nth-child(4n + 1) { --stamp: url("stamps/breit-1.svg"); --frame: url("stamps/breit-1-rahmen.svg"); }
+:is(.btn, .segment):nth-child(4n + 2) { --stamp: url("stamps/breit-2.svg"); --frame: url("stamps/breit-2-rahmen.svg"); }
+:is(.btn, .segment):nth-child(4n + 3) { --stamp: url("stamps/breit-3.svg"); --frame: url("stamps/breit-3-rahmen.svg"); }
+:is(.btn, .segment):nth-child(4n) { --stamp: url("stamps/breit-4.svg"); --frame: url("stamps/breit-4-rahmen.svg"); }
+:is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 1) { --stamp: url("stamps/schmal-1.svg"); --frame: url("stamps/schmal-1-rahmen.svg"); }
+:is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 2) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
+:is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 3) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
+:is(.segment, .btn.quiet, .confirm .btn):nth-child(4n) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
+.btn.red { --stamp-color: var(--stamp-red); }
+.btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
+.btn.quiet { --shape: var(--stamp); --stamp-color: var(--light); }
+.btn.primary::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: var(--frame) 0 0 / 100% 100%; mask: var(--frame) 0 0 / 100% 100%; }
+.btn.big::after { inset: 6px; }
 @media (hover: hover) {
   .icon-btn:hover { background: rgb(128 128 128 / .22); }
-  .btn:hover { background: rgb(128 128 128 / .14); }
-  .btn.quiet:hover { background: rgb(0 0 0 / .48); }
-  .btn.primary:hover { background: var(--red-deep); }
+  .btn:hover, .segment:not(:disabled, [aria-pressed="true"]):hover { --stamp-color: var(--ink); }
+  .btn.red:hover, .btn.primary:hover { --stamp-color: var(--red-deep); }
+  .btn.quiet:hover { --stamp-color: #fff; }
 }
 
 /* Kopfzeile: über die volle Breite, fix und deckend, mit demselben Muster an derselben Stelle wie die
@@ -112,11 +133,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* ---------- Startseite ---------- */
 .home { user-select: none; -webkit-user-select: none; position: fixed; z-index: 2; inset: var(--top) 0 0; /* beginnt unter der Kopfzeile, wie der Tisch */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(5vh, 2.5rem); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); --w: clamp(84px, 15vmin, 150px); }
-.home h1 { font: 400 min(40vw, 36vh, 20rem)/1.05 var(--brush); white-space: nowrap; text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
+.home h1 { font: 400 min(40vw, 36vh, 20rem)/1.05 var(--brush); white-space: nowrap; }
+/* Das Bild reicht für Pinselstrich und Spritzer über die Zeichen hinaus; die Ränder rücken sie genau
+   auf die Lage der Schrift Yuji Syuku. */
+.logo { display: block; width: 2.5em; max-width: none; height: 1.3em; margin: -.069em -.25em -.181em; filter: drop-shadow(0 .02em .04em rgb(0 0 0 / .35)); pointer-events: none; }
 /* Koi-Koi über die ganze Breite, darunter drei Knöpfe nur mit Symbol */
 .menu { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(340px, 100vw - 40px); }
 .menu .big { grid-column: 1 / -1; }
-.menu .quiet { min-height: 56px; padding: 0; font-size: 1.25rem; }
+.menu .quiet { min-height: 58px; padding: 0; font-size: 1.25rem; }
 /* Über den Knöpfen, aber nur die Karten selbst fangen den Zeiger */
 .home-hand { position: absolute; z-index: 2; inset: 0; padding-bottom: var(--safe-b); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .home-hand .card { pointer-events: auto; }
@@ -200,9 +224,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Auswahl aus wenigen Möglichkeiten und Schalter */
 .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .segments.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.segment { min-height: 48px; padding: 6px 4px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font: 600 min(1rem, 4.4vw)/1.25 var(--sans); cursor: pointer; }
-.segment[aria-pressed="true"] { border-color: var(--red); background: var(--red); color: var(--light); }
-.segment:disabled { background: none; color: var(--ink-soft); opacity: .6; cursor: default; }
+.segment { min-height: 48px; padding: 6px 8px; font: 600 min(1rem, 4.2vw)/1.25 var(--sans); }
+.segment[aria-pressed="true"] { color: var(--light); }
+.segment:disabled { color: var(--ink-soft); opacity: .6; cursor: default; }
 .sheet h4 { margin: 1.1rem 0 .5rem; font: 600 1rem/1.3 var(--sans); }
 .switches { margin-top: 12px; }
 .switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }

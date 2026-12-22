@@ -12,34 +12,34 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in hintergruende.html, schriftzug.html und buttons.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=14">
-  <link rel="icon" href="icons/favicon.svg?v=14" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=14" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=14">
-  <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="manifest.json?v=15">
+  <link rel="icon" href="icons/favicon.svg?v=15" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=15" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=15">
+  <link rel="preload" href="lettering/titel.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=14",
-      "./js/cards.js": "./js/cards.js?v=14",
-      "./js/designs.js": "./js/designs.js?v=14",
-      "./js/game-probe.js": "./js/game-probe.js?v=14",
-      "./js/home-hand.js": "./js/home-hand.js?v=14",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=14",
-      "./js/layout.js": "./js/layout.js?v=14",
-      "./js/rules.js": "./js/rules.js?v=14",
-      "./js/settings.js": "./js/settings.js?v=14",
-      "./js/sheet.js": "./js/sheet.js?v=14",
-      "./js/store.js": "./js/store.js?v=14",
-      "./js/table.js": "./js/table.js?v=14",
-      "./js/viewer.js": "./js/viewer.js?v=14"
+      "./js/achievements.js": "./js/achievements.js?v=15",
+      "./js/cards.js": "./js/cards.js?v=15",
+      "./js/designs.js": "./js/designs.js?v=15",
+      "./js/game-probe.js": "./js/game-probe.js?v=15",
+      "./js/home-hand.js": "./js/home-hand.js?v=15",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=15",
+      "./js/layout.js": "./js/layout.js?v=15",
+      "./js/rules.js": "./js/rules.js?v=15",
+      "./js/settings.js": "./js/settings.js?v=15",
+      "./js/sheet.js": "./js/sheet.js?v=15",
+      "./js/store.js": "./js/store.js?v=15",
+      "./js/table.js": "./js/table.js?v=15",
+      "./js/viewer.js": "./js/viewer.js?v=15"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=14"></script>
+  <script type="module" src="js/app.js?v=15"></script>
 </head>
 <body>
   <header class="bar" data-bg="tatami">
@@ -49,7 +49,7 @@
   </header>
 
   <main class="home" id="home">
-    <h1 lang="ja" aria-label="Hanafuda">花札</h1>
+    <h1 aria-label="Hanafuda"><img class="logo" src="lettering/titel.svg" alt="" draggable="false"></h1>
     <div class="menu">
       <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
       <button class="btn quiet" id="homeSettingsBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
@@ -106,19 +106,19 @@
       <div class="page resets" data-page="fortschritt" data-title="Fortschritt" hidden>
         <p id="progress"></p>
         <p id="progressEarned"></p>
-        <button class="btn" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span>Siege zurücksetzen</button>
+        <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span>Siege zurücksetzen</button>
         <div class="confirm" id="resetWinsConfirm" hidden>
           <p>Deine Siege und die damit freigeschalteten Karten und Hintergründe werden gelöscht. Erfolge bleiben.</p>
           <button class="btn primary" data-yes type="button">Zurücksetzen</button>
           <button class="btn" data-no type="button">Abbrechen</button>
         </div>
-        <button class="btn" id="resetEarned" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
+        <button class="btn red" id="resetEarned" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
         <div class="confirm" id="resetEarnedConfirm" hidden>
           <p>Alle fünf Erfolge beginnen wieder bei null. Siege und Freischaltungen bleiben.</p>
           <button class="btn primary" data-yes type="button">Zurücksetzen</button>
           <button class="btn" data-no type="button">Abbrechen</button>
         </div>
-        <button class="btn" id="resetAll" type="button"><span class="icon i-rotate-ccw"></span>Alles zurücksetzen</button>
+        <button class="btn red" id="resetAll" type="button"><span class="icon i-rotate-ccw"></span>Alles zurücksetzen</button>
         <div class="confirm" id="resetAllConfirm" hidden>
           <p>Siege, Erfolge und Freischaltungen werden gelöscht. Deine Regeln für Koi-Koi bleiben.</p>
           <button class="btn primary" data-yes type="button">Zurücksetzen</button>
@@ -134,7 +134,7 @@
           </li>
           <li>
             <strong>Japanische Schrift: Yuji Syuku</strong>
-            <span><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert.</span>
+            <span><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
           </li>
           <li>
             <strong>Schrift: Bricolage Grotesque</strong>
@@ -145,7 +145,7 @@
             <span><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>. App-Symbol: „playing-cards-fan“.</span>
           </li>
           <li>
-            <strong>Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Programm</strong>
+            <strong>Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Schaltflächen, Programm</strong>
             <span>Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
@@ -162,7 +162,7 @@
     <div class="sheet-body">
       <ul class="achievements" id="achievements"></ul>
       <p class="hint">Deine Erfolge werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt.</p>
-      <button class="btn" id="achievementsReset" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
+      <button class="btn red" id="achievementsReset" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
       <div class="confirm" id="achievementsConfirm" hidden>
         <p>Alle fünf Erfolge beginnen wieder bei null. Freigeschaltete Karten und Hintergründe bleiben.</p>
         <button class="btn primary" data-yes type="button">Zurücksetzen</button>

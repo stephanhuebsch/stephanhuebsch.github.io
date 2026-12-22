@@ -5,7 +5,7 @@ import { DECK } from "./cards.js";
 import { startHomeHand } from "./home-hand.js";
 
 const DESIGNS = [
-  { name: "Wie jetzt" },
+  { name: "Bisher" },
   { id: "trocken", name: "Trockener Pinsel" },
   { id: "lasur", name: "Lasur" },
   { id: "rote-schwuenge", name: "Rote Schwünge" },
@@ -16,6 +16,7 @@ const DESIGNS = [
   { id: "wellen", name: "Wellen" },
   { id: "mond", name: "Mond und Hügel" },
   { id: "siegel", name: "Spritzer und Siegel" },
+  { id: "titel", name: "4 und 10 zusammen" },
 ];
 const names = DESIGNS.map(({ name }, i) => (i ? `${i}. ${name}` : name));
 
