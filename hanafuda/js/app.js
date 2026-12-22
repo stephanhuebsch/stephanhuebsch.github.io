@@ -4,6 +4,7 @@ import { DECK } from "./cards.js";
 import { applyBackground, currentDesign, icon, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
+import { applyLanguage, t } from "./i18n.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { openViewer, setupViewer } from "./viewer.js";
@@ -34,10 +35,10 @@ function showWin() {
   const before = store.totals().won;
   store.recordGame("probe", true);
   const fresh = [
-    ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: `Erfolg „${a.name}“` })),
-    ...unlockedBetween(before, before + 1).map((i) => ({ icon: "lock-open", label: `${i.kind} „${i.name}“` })),
+    ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
+    ...unlockedBetween(before, before + 1).map((i) => ({ icon: "lock-open", label: i.label })),
   ];
-  $("winText").textContent = fresh.length ? "Alle fünf Karten liegen. Neu dabei:" : "Alle fünf Karten liegen.";
+  $("winText").textContent = t(fresh.length ? "wonNew" : "won");
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -78,6 +79,7 @@ function goHome() {
 addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.documentElement.dataset.keys = ""; }, true);
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
+applyLanguage();
 applyBackground();
 setupSettings({
   version: VERSION,
@@ -89,6 +91,7 @@ setupSettings({
     const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
     homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
   },
+  onLanguage() { (game || homeHand)?.rename(); },
   onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
     const still = earned().map((a) => a.id);
     earnedBefore = earnedBefore.filter((id) => still.includes(id));

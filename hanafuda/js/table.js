@@ -47,7 +47,7 @@ export class CardSprite {
     this.el.className = "card";
     this.el.tabIndex = 0;
     this.el.setAttribute("role", "button");
-    this.el.setAttribute("aria-label", cardLabel(card));
+    this.rename();
     this.shadow = document.createElement("div");
     this.shadow.className = "shadow";
     this.body = document.createElement("div");
@@ -57,6 +57,8 @@ export class CardSprite {
     this.body.append(renderFace(card), back);
     this.el.append(this.shadow, this.body);
   }
+
+  rename() { this.el.setAttribute("aria-label", cardLabel(this.card)); }
 
   redraw() { this.body.querySelector(".front").replaceWith(renderFace(this.card)); }
 

@@ -1,6 +1,7 @@
-// Spielregeln zum Lesen. Die Texte stehen in index.html; gezeigt wird, was eingestellt ist.
+// Spielregeln zum Lesen. Die Texte stehen in index.html, übersetzt in js/lang/; gezeigt wird, was eingestellt ist.
 import { cardById, cardLabel } from "./cards.js";
 import { renderFace } from "./designs.js";
+import { t } from "./i18n.js";
 import { currentPreset, currentRounds, currentRules } from "./koikoi-rules.js";
 import { setupPages, setupSheet } from "./sheet.js";
 import { openViewer } from "./viewer.js";
@@ -13,8 +14,8 @@ function applyRules() {
   for (const node of dialog.querySelectorAll("[data-rule]")) {
     node.hidden = !node.dataset.rule.split(" ").every((r) => (r[0] === "!" ? !rules[r.slice(1)] : rules[r]));
   }
-  dialog.querySelector("#rulesPreset").textContent = `${currentPreset().name}, ${currentRounds()} Runden`;
-  dialog.querySelector("#rulesRounds").textContent = { 3: "drei", 6: "sechs", 12: "zwölf" }[currentRounds()];
+  dialog.querySelector("#rulesPreset").textContent = t("presetAndRounds", currentPreset().name, currentRounds());
+  dialog.querySelector("#rulesRounds").textContent = t("roundsWord")[currentRounds()];
 }
 
 // data-cards="id id …": Beispielkarten im gewählten Design, antippen zeigt sie groß
@@ -25,7 +26,7 @@ function drawCards() {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "mini";
-      b.setAttribute("aria-label", `${cardLabel(card)}, groß ansehen`);
+      b.setAttribute("aria-label", t("viewLarge", cardLabel(card)));
       b.append(renderFace(card));
       b.addEventListener("click", () => openViewer(cards, { index }));
       return b;

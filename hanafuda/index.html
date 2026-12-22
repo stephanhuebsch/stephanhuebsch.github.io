@@ -5,148 +5,155 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>花札 – Hanafuda</title>
   <meta name="description" content="Japanische Hanafuda-Karten spielen, auch offline.">
-  <meta name="theme-color" content="#4d3121">
+  <meta name="theme-color" content="#c5301f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <!-- Nicht „black-translucent“: Damit zeichnet iOS 26 den oberen Rand immer unscharf (s. Kopfzeile in style.css) -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in hintergruende.html, schriftzug.html und buttons.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=17">
-  <link rel="icon" href="icons/favicon.svg?v=17" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=17" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=17">
-  <link rel="preload" href="lettering/blattgold.svg" as="image" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json?v=18">
+  <link rel="icon" href="icons/favicon.svg?v=18" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=18" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=18">
+  <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=17",
-      "./js/cards.js": "./js/cards.js?v=17",
-      "./js/designs.js": "./js/designs.js?v=17",
-      "./js/game-probe.js": "./js/game-probe.js?v=17",
-      "./js/home-hand.js": "./js/home-hand.js?v=17",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=17",
-      "./js/layout.js": "./js/layout.js?v=17",
-      "./js/rules.js": "./js/rules.js?v=17",
-      "./js/settings.js": "./js/settings.js?v=17",
-      "./js/sheet.js": "./js/sheet.js?v=17",
-      "./js/store.js": "./js/store.js?v=17",
-      "./js/table.js": "./js/table.js?v=17",
-      "./js/viewer.js": "./js/viewer.js?v=17"
+      "./js/achievements.js": "./js/achievements.js?v=18",
+      "./js/cards.js": "./js/cards.js?v=18",
+      "./js/designs.js": "./js/designs.js?v=18",
+      "./js/game-probe.js": "./js/game-probe.js?v=18",
+      "./js/home-hand.js": "./js/home-hand.js?v=18",
+      "./js/i18n.js": "./js/i18n.js?v=18",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=18",
+      "./js/lang/de.js": "./js/lang/de.js?v=18",
+      "./js/lang/en.js": "./js/lang/en.js?v=18",
+      "./js/layout.js": "./js/layout.js?v=18",
+      "./js/rules.js": "./js/rules.js?v=18",
+      "./js/settings.js": "./js/settings.js?v=18",
+      "./js/sheet.js": "./js/sheet.js?v=18",
+      "./js/store.js": "./js/store.js?v=18",
+      "./js/table.js": "./js/table.js?v=18",
+      "./js/viewer.js": "./js/viewer.js?v=18"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=17"></script>
+  <script type="module" src="js/app.js?v=18"></script>
 </head>
 <body>
-  <header class="bar" data-bg="spielmatte">
-    <button class="icon-btn" id="backBtn" type="button" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
+  <header class="bar">
+    <button class="icon-btn" id="backBtn" type="button" data-t-label="toHome" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
     <p class="status" id="status" role="status"></p>
-    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
+    <button class="icon-btn" id="settingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
   </header>
 
   <main class="home" id="home">
-    <h1 aria-label="Hanafuda"><img class="logo" src="lettering/blattgold.svg" alt="" draggable="false"></h1>
+    <h1 aria-label="Hanafuda"><img class="logo" src="lettering/mond.svg" alt="" draggable="false"></h1>
     <div class="menu">
       <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
-      <button class="btn quiet" id="homeSettingsBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
-      <button class="btn quiet" id="achievementsBtn" type="button" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-award"></span></button>
-      <button class="btn quiet" id="rulesBtn" type="button" aria-label="Spielregeln" title="Spielregeln" aria-haspopup="dialog"><span class="icon i-book-open"></span></button>
+      <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
+      <button class="btn quiet" id="achievementsBtn" type="button" data-t-label="achievements" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-award"></span></button>
+      <button class="btn quiet" id="rulesBtn" type="button" data-t-label="howToPlay" aria-label="Spielregeln" title="Spielregeln" aria-haspopup="dialog"><span class="icon i-book-open"></span></button>
     </div>
     <div class="home-hand" id="homeHand" aria-hidden="true"></div>
   </main>
 
-  <main class="table" id="table" aria-label="Spieltisch" hidden></main>
+  <main class="table" id="table" data-t-label="gameTable" aria-label="Spieltisch" hidden></main>
 
   <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
     <div class="sheet-head">
-      <button class="icon-btn" type="button" data-back aria-label="Zurück zur Übersicht" hidden><span class="icon i-arrow-left"></span></button>
-      <h2 id="settingsTitle">Einstellungen</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+      <button class="icon-btn" type="button" data-back data-t-label="backToOverview" aria-label="Zurück zur Übersicht" hidden><span class="icon i-arrow-left"></span></button>
+      <h2 id="settingsTitle" data-t="settings">Einstellungen</h2>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
     <div class="sheet-body">
-      <div class="page" data-page="" data-title="Einstellungen">
-        <nav class="nav" aria-label="Bereiche">
-          <button class="nav-item" type="button" data-goto="spiel"><span class="icon i-sliders-horizontal"></span><span><strong>Spiel</strong><span id="sumGame"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="design"><span class="icon i-palette"></span><span><strong>Design</strong><span id="sumDesign"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong>Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong>Über die App</strong><span>Version, Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
+      <div class="page" data-page="" data-t-title="settings" data-title="Einstellungen">
+        <nav class="nav" data-t-label="sections" aria-label="Bereiche">
+          <button class="nav-item" type="button" data-goto="spiel"><span class="icon i-sliders-horizontal"></span><span><strong data-t="navGame">Spiel</strong><span id="sumGame"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="design"><span class="icon i-palette"></span><span><strong data-t="navDesign">Design</strong><span id="sumDesign"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="sprache"><span class="icon i-languages"></span><span><strong data-t="language">Sprache</strong><span id="sumLanguage"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong data-t="progress">Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Version, Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
-        <p class="hint">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
+        <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
       </div>
       <div class="page" data-page="spiel" data-title="Koi-Koi" hidden>
-        <p class="hint">Das vollständige Spiel folgt noch, das Testspiel nutzt diese Regeln nicht. Später gelten Änderungen immer ab dem nächsten Spiel.</p>
+        <p class="hint" data-t="gameNote">Das vollständige Spiel folgt noch, das Testspiel nutzt diese Regeln nicht. Später gelten Änderungen immer ab dem nächsten Spiel.</p>
         <section>
-          <h3 id="roundsLabel">Runden</h3>
+          <h3 id="roundsLabel" data-t="rounds">Runden</h3>
           <div class="segments" id="rounds" role="group" aria-labelledby="roundsLabel"></div>
         </section>
         <section>
-          <h3 id="presetsLabel">Regeln</h3>
+          <h3 id="presetsLabel" data-t="rules">Regeln</h3>
           <div class="segments" id="presets" role="group" aria-labelledby="presetsLabel"></div>
-          <p class="hint below">Änderst du unten eine Regel, werden daraus deine eigenen.</p>
+          <p class="hint below" data-t="customNote">Änderst du unten eine Regel, werden daraus deine eigenen.</p>
           <div class="switches" id="switches"></div>
-          <h4 id="dealerPointLabel">Runde ohne Gewinner</h4>
+          <h4 id="dealerPointLabel" data-t="noWinner">Runde ohne Gewinner</h4>
           <div class="segments two" id="dealerPoint" role="group" aria-labelledby="dealerPointLabel"></div>
         </section>
       </div>
-      <div class="page" data-page="design" data-title="Design" hidden>
+      <div class="page" data-page="design" data-t-title="navDesign" data-title="Design" hidden>
         <section>
-          <h3 id="designsLabel">Karten</h3>
+          <h3 id="designsLabel" data-t="cards">Karten</h3>
           <div class="choices" id="designs" role="group" aria-labelledby="designsLabel"></div>
-          <button class="btn below" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span>Alle 48 Karten ansehen</button>
+          <button class="btn below" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span><span data-t="allCards">Alle 48 Karten ansehen</span></button>
         </section>
         <section>
-          <h3 id="backgroundsLabel">Hintergrund</h3>
+          <h3 id="backgroundsLabel" data-t="background">Hintergrund</h3>
           <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
         </section>
       </div>
-      <div class="page resets" data-page="fortschritt" data-title="Fortschritt" hidden>
+      <div class="page" data-page="sprache" data-t-title="language" data-title="Sprache" hidden>
+        <div class="segments two" id="languages" role="group" aria-labelledby="settingsTitle"></div>
+      </div>
+      <div class="page resets" data-page="fortschritt" data-t-title="progress" data-title="Fortschritt" hidden>
         <p id="progress"></p>
         <p id="progressEarned"></p>
-        <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span>Siege zurücksetzen</button>
+        <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Siege zurücksetzen</span></button>
         <div class="confirm" id="resetWinsConfirm" hidden>
-          <p>Deine Siege und die damit freigeschalteten Karten und Hintergründe werden gelöscht. Erfolge bleiben.</p>
-          <button class="btn primary" data-yes type="button">Zurücksetzen</button>
-          <button class="btn" data-no type="button">Abbrechen</button>
+          <p data-t="resetWinsAsk">Deine Siege und die damit freigeschalteten Karten und Hintergründe werden gelöscht. Erfolge bleiben.</p>
+          <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
+          <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
-        <button class="btn red" id="resetEarned" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
+        <button class="btn red" id="resetEarned" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetEarned">Erfolge zurücksetzen</span></button>
         <div class="confirm" id="resetEarnedConfirm" hidden>
-          <p>Alle fünf Erfolge beginnen wieder bei null. Siege und Freischaltungen bleiben.</p>
-          <button class="btn primary" data-yes type="button">Zurücksetzen</button>
-          <button class="btn" data-no type="button">Abbrechen</button>
+          <p data-t="resetEarnedAsk">Alle fünf Erfolge beginnen wieder bei null. Siege und Freischaltungen bleiben.</p>
+          <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
+          <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
-        <button class="btn red" id="resetAll" type="button"><span class="icon i-rotate-ccw"></span>Alles zurücksetzen</button>
+        <button class="btn red" id="resetAll" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetAll">Alles zurücksetzen</span></button>
         <div class="confirm" id="resetAllConfirm" hidden>
-          <p>Siege, Erfolge und Freischaltungen werden gelöscht. Deine Regeln für Koi-Koi bleiben.</p>
-          <button class="btn primary" data-yes type="button">Zurücksetzen</button>
-          <button class="btn" data-no type="button">Abbrechen</button>
+          <p data-t="resetAllAsk">Siege, Erfolge und Freischaltungen werden gelöscht. Deine Regeln für Koi-Koi und die Sprache bleiben.</p>
+          <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
+          <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
       </div>
-      <div class="page" data-page="ueber" data-title="Über die App" hidden>
-        <h3>Quellen und Lizenzen</h3>
+      <div class="page" data-page="ueber" data-t-title="about" data-title="Über die App" hidden>
+        <h3 data-t="sources">Quellen und Lizenzen</h3>
         <ul class="credits">
           <li>
-            <strong>Kartendesign „Klassisch“</strong>
-            <span>Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+            <strong data-t="creditCards">Kartendesign „Klassisch“</strong>
+            <span data-t="creditCardsText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
           <li>
-            <strong>Japanische Schrift: Yuji Syuku</strong>
-            <span><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
+            <strong data-t="creditYuji">Japanische Schrift: Yuji Syuku</strong>
+            <span data-t="creditYujiText"><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
           </li>
           <li>
-            <strong>Schrift: Bricolage Grotesque</strong>
+            <strong data-t="creditFont">Schrift: Bricolage Grotesque</strong>
             <span><a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">The Bricolage Grotesque Project Authors</a>, <a href="vendor/fonts/LICENSE-BricolageGrotesque.txt" target="_blank">SIL Open Font License 1.1</a></span>
           </li>
           <li>
-            <strong>Icons und App-Symbol: Lucide</strong>
-            <span><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>. App-Symbol: „playing-cards-fan“.</span>
+            <strong data-t="creditIcons">Icons und App-Symbol: Lucide</strong>
+            <span data-t="creditIconsText"><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>. App-Symbol: „playing-cards-fan“.</span>
           </li>
           <li>
-            <strong>Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Schaltflächen, Programm</strong>
-            <span>Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+            <strong data-t="creditApp">Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Schaltflächen, Programm</strong>
+            <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
         <p class="version" id="version"></p>
@@ -156,174 +163,175 @@
 
   <dialog class="sheet" id="achievementsDialog" aria-labelledby="achievementsTitle">
     <div class="sheet-head">
-      <h2 id="achievementsTitle">Erfolge</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+      <h2 id="achievementsTitle" data-t="achievements">Erfolge</h2>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
     <div class="sheet-body">
       <ul class="achievements" id="achievements"></ul>
-      <p class="hint">Deine Erfolge werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt.</p>
-      <button class="btn red" id="achievementsReset" type="button"><span class="icon i-rotate-ccw"></span>Erfolge zurücksetzen</button>
+      <p class="hint" data-t="achievementsNote">Deine Erfolge werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt.</p>
+      <button class="btn red" id="achievementsReset" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetEarned">Erfolge zurücksetzen</span></button>
       <div class="confirm" id="achievementsConfirm" hidden>
-        <p>Alle fünf Erfolge beginnen wieder bei null. Freigeschaltete Karten und Hintergründe bleiben.</p>
-        <button class="btn primary" data-yes type="button">Zurücksetzen</button>
-        <button class="btn" data-no type="button">Abbrechen</button>
+        <p data-t="achievementsAsk">Alle fünf Erfolge beginnen wieder bei null. Freigeschaltete Karten und Hintergründe bleiben.</p>
+        <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
+        <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
       </div>
     </div>
   </dialog>
 
   <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
     <div class="sheet-head">
-      <button class="icon-btn" type="button" data-back aria-label="Zur Spielauswahl" hidden><span class="icon i-arrow-left"></span></button>
-      <h2 id="rulesTitle">Spielregeln</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+      <button class="icon-btn" type="button" data-back data-t-label="backToGames" aria-label="Zur Spielauswahl" hidden><span class="icon i-arrow-left"></span></button>
+      <h2 id="rulesTitle" data-t="howToPlay">Spielregeln</h2>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
     <div class="sheet-body">
-      <div class="page games" data-page="" data-title="Spielregeln">
+      <div class="page games" data-page="" data-t-title="howToPlay" data-title="Spielregeln">
         <button class="btn" type="button" data-goto="koi-koi">Koi-Koi</button>
       </div>
       <article class="page rules" data-page="koi-koi" data-title="Koi-Koi" hidden>
-        <p class="hint">Eingestellt ist: <strong id="rulesPreset"></strong>. Ändern kannst du das in den Einstellungen unter „Spiel“. Das vollständige Spiel folgt noch; bis dahin öffnet „Koi-Koi“ ein kurzes Testspiel.</p>
+        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong id="rulesPreset"></strong>. Ändern kannst du das in den Einstellungen unter „Spiel“. Das vollständige Spiel folgt noch; bis dahin öffnet „Koi-Koi“ ein kurzes Testspiel.</p>
         <section>
-          <h3>Ziel</h3>
-          <p>Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span id="rulesRounds"></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
+          <h3 data-t="goal">Ziel</h3>
+          <p data-t="goalText">Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span id="rulesRounds"></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
         </section>
         <section>
-          <h3>Die Karten</h3>
-          <p>Zu jedem der zwölf Monate gehören vier Karten mit derselben Pflanze. Außerdem hat jede Karte eine von vier Arten:</p>
+          <h3 data-t="theCards">Die Karten</h3>
+          <p data-t="theCardsText">Zu jedem der zwölf Monate gehören vier Karten mit derselben Pflanze. Außerdem hat jede Karte eine von vier Arten:</p>
           <ul class="kinds">
-            <li><div class="minis" data-cards="01-hikari"></div><p><strong>Licht</strong><br>die fünf wertvollsten Karten</p></li>
-            <li><div class="minis" data-cards="07-tane"></div><p><strong>Tane</strong><br>Tiere und Gegenstände</p></li>
-            <li><div class="minis" data-cards="04-tanzaku"></div><p><strong>Schleife</strong><br>rot, rot mit Schrift oder blau</p></li>
-            <li><div class="minis" data-cards="08-kasu-1"></div><p><strong>Kasu</strong><br>einfache Karten, nur die Pflanze</p></li>
+            <li><div class="minis" data-cards="01-hikari"></div><p data-t="kindBright"><strong>Licht</strong><br>die fünf wertvollsten Karten</p></li>
+            <li><div class="minis" data-cards="07-tane"></div><p data-t="kindTane"><strong>Tane</strong><br>Tiere und Gegenstände</p></li>
+            <li><div class="minis" data-cards="04-tanzaku"></div><p data-t="kindRibbon"><strong>Schleife</strong><br>rot, rot mit Schrift oder blau</p></li>
+            <li><div class="minis" data-cards="08-kasu-1"></div><p data-t="kindKasu"><strong>Kasu</strong><br>einfache Karten, nur die Pflanze</p></li>
           </ul>
         </section>
         <section>
-          <h3>Vorbereitung</h3>
-          <p>Jeder bekommt acht Karten, acht weitere liegen offen auf dem Tisch. Der Rest bildet den verdeckten Stapel. Der Geber beginnt.</p>
+          <h3 data-t="setup">Vorbereitung</h3>
+          <p data-t="setupText">Jeder bekommt acht Karten, acht weitere liegen offen auf dem Tisch. Der Rest bildet den verdeckten Stapel. Der Geber beginnt.</p>
         </section>
         <section>
-          <h3>Ein Zug</h3>
+          <h3 data-t="turn">Ein Zug</h3>
           <ol>
-            <li>Spiele eine Handkarte. Liegt auf dem Tisch eine Karte desselben Monats, nimmst du beide. Sonst bleibt deine Karte offen liegen.</li>
-            <li>Decke die oberste Karte des Stapels auf. Für sie gilt dasselbe.</li>
+            <li data-t="turn1">Spiele eine Handkarte. Liegt auf dem Tisch eine Karte desselben Monats, nimmst du beide. Sonst bleibt deine Karte offen liegen.</li>
+            <li data-t="turn2">Decke die oberste Karte des Stapels auf. Für sie gilt dasselbe.</li>
           </ol>
-          <p>Passen zwei Karten auf dem Tisch, wählst du eine davon. Passen drei, nimmst du alle.</p>
+          <p data-t="turnMatches">Passen zwei Karten auf dem Tisch, wählst du eine davon. Passen drei, nimmst du alle.</p>
         </section>
         <section>
-          <h3>Koi-Koi oder aufhören?</h3>
-          <p>Sobald du eine neue Kombination hast, entscheidest du:</p>
+          <h3 data-t="stopOrKoi">Koi-Koi oder aufhören?</h3>
+          <p data-t="stopOrKoiText">Sobald du eine neue Kombination hast, entscheidest du:</p>
           <ul>
-            <li><strong>Aufhören:</strong> Die Runde endet, und du bekommst deine Punkte. Der andere geht leer aus.</li>
-            <li><strong>„Koi-Koi“</strong> (etwa „komm, komm“): Es geht weiter, und du sammelst auf mehr Punkte. Beendet aber der andere die Runde zuerst, bekommst du nichts<span data-rule="doubleKoi"> und er das Doppelte</span>.</li>
+            <li data-t="stopText"><strong>Aufhören:</strong> Die Runde endet, und du bekommst deine Punkte. Der andere geht leer aus.</li>
+            <li data-t="koiText"><strong>„Koi-Koi“</strong> (etwa „komm, komm“): Es geht weiter, und du sammelst auf mehr Punkte. Beendet aber der andere die Runde zuerst, bekommst du nichts<span data-rule="doubleKoi"> und er das Doppelte</span>.</li>
           </ul>
-          <p data-rule="double7">Ab 7 Punkten verdoppelt sich das Ergebnis.<span data-rule="double7 doubleKoi"> Beide Verdopplungen zusammen ergeben das Vierfache.</span></p>
-          <p>Wer eine Runde gewinnt, gibt die nächste. Sind alle Handkarten gespielt, ohne dass jemand die Runde beendet hat, <span data-rule="!dealerPoint">bekommt niemand Punkte, und der andere wird Geber.</span><span data-rule="dealerPoint">bekommt der Geber 1 Punkt und gibt noch einmal.</span></p>
+          <p data-rule="double7" data-t="double7Text">Ab 7 Punkten verdoppelt sich das Ergebnis.<span data-rule="double7 doubleKoi"> Beide Verdopplungen zusammen ergeben das Vierfache.</span></p>
+          <p data-t="nextDealer">Wer eine Runde gewinnt, gibt die nächste. Sind alle Handkarten gespielt, ohne dass jemand die Runde beendet hat, <span data-rule="!dealerPoint">bekommt niemand Punkte, und der andere wird Geber.</span><span data-rule="dealerPoint">bekommt der Geber 1 Punkt und gibt noch einmal.</span></p>
         </section>
         <section>
-          <h3>Kombinationen</h3>
-          <p>Mehrere Kombinationen zählen zusammen; von den Lichter-Kombinationen gilt nur die höchste. Tippe eine Karte an, um sie groß zu sehen.</p>
+          <h3 data-t="combos">Kombinationen</h3>
+          <p data-t="combosText">Mehrere Kombinationen zählen zusammen; von den Lichter-Kombinationen gilt nur die höchste. Tippe eine Karte an, um sie groß zu sehen.</p>
           <ul class="yaku">
             <li>
-              <strong>Fünf Lichter</strong> <span class="points">10 Punkte</span>
-              <p>Alle fünf Lichtkarten.</p>
+              <strong data-t="fiveBrights">Fünf Lichter</strong> <span class="points" data-t="points10">10 Punkte</span>
+              <p data-t="fiveBrightsText">Alle fünf Lichtkarten.</p>
               <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 11-hikari 12-hikari"></div>
             </li>
             <li>
-              <strong>Vier Lichter</strong> <span class="points">8 Punkte</span>
-              <p>Vier Lichtkarten ohne den Dichter im Regen.</p>
+              <strong data-t="fourBrights">Vier Lichter</strong> <span class="points" data-t="points8">8 Punkte</span>
+              <p data-t="fourBrightsText">Vier Lichtkarten ohne den Dichter im Regen.</p>
               <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 12-hikari"></div>
             </li>
             <li>
-              <strong>Vier Lichter mit Regen</strong> <span class="points">7 Punkte</span>
-              <p>Der Dichter im Regen und drei weitere Lichtkarten.</p>
+              <strong data-t="rainyBrights">Vier Lichter mit Regen</strong> <span class="points" data-t="points7">7 Punkte</span>
+              <p data-t="rainyBrightsText">Der Dichter im Regen und drei weitere Lichtkarten.</p>
               <div class="minis" data-cards="11-hikari 01-hikari 03-hikari 08-hikari"></div>
             </li>
             <li>
-              <strong>Drei Lichter</strong> <span class="points">5 Punkte</span>
-              <p>Drei Lichtkarten ohne den Dichter im Regen.</p>
+              <strong data-t="threeBrights">Drei Lichter</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="threeBrightsText">Drei Lichtkarten ohne den Dichter im Regen.</p>
               <div class="minis" data-cards="01-hikari 03-hikari 08-hikari"></div>
             </li>
             <li data-rule="sake">
-              <strong>Kirschblütenschau</strong> <span class="points">5 Punkte</span>
-              <p>Vorhang und Sakeschale.</p>
+              <strong data-t="flowerViewing">Kirschblütenschau</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="flowerViewingText">Vorhang und Sakeschale.</p>
               <div class="minis" data-cards="03-hikari 09-tane"></div>
             </li>
             <li data-rule="sake">
-              <strong>Mondschau</strong> <span class="points">5 Punkte</span>
-              <p>Vollmond und Sakeschale.</p>
+              <strong data-t="moonViewing">Mondschau</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="moonViewingText">Vollmond und Sakeschale.</p>
               <div class="minis" data-cards="08-hikari 09-tane"></div>
             </li>
             <li>
-              <strong>Eber, Hirsch und Schmetterlinge</strong> <span class="points">5 Punkte</span>
-              <p>Diese drei Karten.<span data-rule="extra"> Jede weitere Tane-Karte zählt 1 Punkt mehr.</span></p>
+              <strong data-t="boarDeer">Eber, Hirsch und Schmetterlinge</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="boarDeerText">Diese drei Karten.<span data-rule="extra"> Jede weitere Tane-Karte zählt 1 Punkt mehr.</span></p>
               <div class="minis" data-cards="07-tane 10-tane 06-tane"></div>
             </li>
             <li>
-              <strong>Rote Gedichtschleifen</strong> <span class="points">5 Punkte</span>
-              <p>Die drei roten Schleifen mit Schrift.<span data-rule="extra"> Jede weitere Schleife zählt 1 Punkt mehr.</span></p>
+              <strong data-t="poetry">Rote Gedichtschleifen</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="poetryText">Die drei roten Schleifen mit Schrift.<span data-rule="extra"> Jede weitere Schleife zählt 1 Punkt mehr.</span></p>
               <div class="minis" data-cards="01-tanzaku 02-tanzaku 03-tanzaku"></div>
             </li>
             <li>
-              <strong>Blaue Schleifen</strong> <span class="points">5 Punkte</span>
-              <p>Alle drei blauen Schleifen.<span data-rule="extra"> Jede weitere Schleife zählt 1 Punkt mehr.</span></p>
+              <strong data-t="blues">Blaue Schleifen</strong> <span class="points" data-t="points5">5 Punkte</span>
+              <p data-t="bluesText">Alle drei blauen Schleifen.<span data-rule="extra"> Jede weitere Schleife zählt 1 Punkt mehr.</span></p>
               <div class="minis" data-cards="06-tanzaku 09-tanzaku 10-tanzaku"></div>
             </li>
             <li data-rule="extra">
-              <strong>Gedichtschleifen und blaue Schleifen</strong> <span class="points">10 Punkte</span>
-              <p>Alle sechs zusammen, anstelle der beiden einzelnen Kombinationen. Jede weitere Schleife zählt 1 Punkt mehr.</p>
+              <strong data-t="poetryBlue">Gedichtschleifen und blaue Schleifen</strong> <span class="points" data-t="points10">10 Punkte</span>
+              <p data-t="poetryBlueText">Alle sechs zusammen, anstelle der beiden einzelnen Kombinationen. Jede weitere Schleife zählt 1 Punkt mehr.</p>
             </li>
             <li>
-              <strong>Fünf Tane</strong> <span class="points">1 Punkt</span>
-              <p>Fünf beliebige Tane-Karten. Jede weitere zählt 1 Punkt mehr.<span data-rule="extra"> Zählt nicht zusammen mit Eber, Hirsch und Schmetterlingen.</span></p>
+              <strong data-t="fiveTane">Fünf Tane</strong> <span class="points" data-t="points1">1 Punkt</span>
+              <p data-t="fiveTaneText">Fünf beliebige Tane-Karten. Jede weitere zählt 1 Punkt mehr.<span data-rule="extra"> Zählt nicht zusammen mit Eber, Hirsch und Schmetterlingen.</span></p>
               <div class="minis" data-cards="02-tane 04-tane 05-tane 08-tane 11-tane"></div>
             </li>
             <li>
-              <strong>Fünf Schleifen</strong> <span class="points">1 Punkt</span>
-              <p>Fünf beliebige Schleifen. Jede weitere zählt 1 Punkt mehr.<span data-rule="extra"> Zählt nicht zusammen mit Gedichtschleifen oder blauen Schleifen.</span></p>
+              <strong data-t="fiveRibbons">Fünf Schleifen</strong> <span class="points" data-t="points1">1 Punkt</span>
+              <p data-t="fiveRibbonsText">Fünf beliebige Schleifen. Jede weitere zählt 1 Punkt mehr.<span data-rule="extra"> Zählt nicht zusammen mit Gedichtschleifen oder blauen Schleifen.</span></p>
               <div class="minis" data-cards="01-tanzaku 04-tanzaku 05-tanzaku 07-tanzaku 09-tanzaku"></div>
             </li>
             <li>
-              <strong>Zehn Kasu</strong> <span class="points">1 Punkt</span>
-              <p>Zehn beliebige Kasu-Karten. Jede weitere zählt 1 Punkt mehr.</p>
+              <strong data-t="tenKasu">Zehn Kasu</strong> <span class="points" data-t="points1">1 Punkt</span>
+              <p data-t="tenKasuText">Zehn beliebige Kasu-Karten. Jede weitere zählt 1 Punkt mehr.</p>
             </li>
           </ul>
         </section>
         <section>
-          <h3>Besonderes</h3>
+          <h3 data-t="special">Besonderes</h3>
           <ul>
-            <li>Die Sakeschale zählt als Tane und zugleich als Kasu.</li>
-            <li data-rule="instant">Vier Karten eines Monats oder vier Paare auf der Hand bringen sofort 6 Punkte und beenden die Runde.</li>
-            <li>Liegen zu Beginn vier Karten eines Monats auf dem Tisch, wird neu gegeben.</li>
+            <li data-t="specialSake">Die Sakeschale zählt als Tane und zugleich als Kasu.</li>
+            <li data-rule="instant" data-t="specialInstant">Vier Karten eines Monats oder vier Paare auf der Hand bringen sofort 6 Punkte und beenden die Runde.</li>
+            <li data-t="specialRedeal">Liegen zu Beginn vier Karten eines Monats auf dem Tisch, wird neu gegeben.</li>
           </ul>
-          <p class="hint">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
+          <p class="hint" data-t="variants">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
         </section>
       </article>
     </div>
   </dialog>
 
-  <dialog class="viewer" id="viewer" aria-label="Karte groß ansehen">
+  <dialog class="viewer" id="viewer" data-t-label="cardLarge" aria-label="Karte groß ansehen">
     <div class="viewer-bg" id="viewerBg"></div>
-    <button class="icon-btn viewer-close" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+    <div class="viewer-bar"></div>
+    <button class="icon-btn viewer-close" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     <div class="viewer-track" id="viewerTrack"></div>
     <div class="viewer-info" id="viewerInfo">
-      <button class="icon-btn" id="viewerPrev" type="button" aria-label="Vorige Karte"><span class="icon i-arrow-left"></span></button>
+      <button class="icon-btn" id="viewerPrev" type="button" data-t-label="previousCard" aria-label="Vorige Karte"><span class="icon i-arrow-left"></span></button>
       <div class="viewer-text" role="status">
         <span class="viewer-kanji" id="viewerKanji" lang="ja" aria-hidden="true"></span>
         <strong id="viewerName"></strong>
         <span id="viewerType"></span>
         <span class="viewer-count" id="viewerCount"></span>
       </div>
-      <button class="icon-btn" id="viewerNext" type="button" aria-label="Nächste Karte"><span class="icon i-arrow-right"></span></button>
+      <button class="icon-btn" id="viewerNext" type="button" data-t-label="nextCard" aria-label="Nächste Karte"><span class="icon i-arrow-right"></span></button>
     </div>
   </dialog>
 
   <dialog class="sheet result" id="winDialog" aria-labelledby="winTitle">
-    <h2 id="winTitle">Gewonnen!</h2>
+    <h2 id="winTitle" data-t="wonTitle">Gewonnen!</h2>
     <p id="winText"></p>
     <div id="winUnlocks"></div>
     <div class="actions">
-      <button class="btn primary" id="againBtn" type="button">Noch einmal</button>
-      <button class="btn" id="homeBtn" type="button">Zur Startseite</button>
+      <button class="btn primary" id="againBtn" type="button" data-t="again">Noch einmal</button>
+      <button class="btn" id="homeBtn" type="button" data-t="toHome">Zur Startseite</button>
     </div>
   </dialog>
 </body>

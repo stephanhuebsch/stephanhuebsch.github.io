@@ -1,7 +1,8 @@
-// Einstellungen: Übersicht mit vier Seiten (Spiel, Design, Fortschritt, Über die App).
+// Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
+import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
 import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { openViewer } from "./viewer.js";
@@ -9,8 +10,6 @@ import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW = ["01-hikari", "08-hikari", "07-tanzaku"].map(cardById);
-
-const wins = (n) => (n === 1 ? "1 Sieg" : `${n} Siege`);
 
 // Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
 function fill(group, buttons) {
@@ -31,8 +30,8 @@ function choice(item, active, preview, onPick) {
   name.append(open ? item.name : icon("lock"), open ? "" : item.name);
   const note = document.createElement("span");
   note.className = "choice-note";
-  if (open) { if (active) note.append(icon("check"), "Ausgewählt"); }
-  else note.textContent = `Noch ${wins(item.wins - store.totals().won)}`;
+  if (open) { if (active) note.append(icon("check"), t("selected")); }
+  else note.textContent = t("winsToGo", item.wins - store.totals().won);
   b.append(preview, name, note);
   b.addEventListener("click", () => { b.focus(); onPick(item); });
   return b;
@@ -54,12 +53,12 @@ function renderGame() {
   const apply = (next) => { setRules(next); renderGame(); };
   fill($("presets"), [
     ...PRESETS.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
-    segment("Eigene", preset.id === "eigene", () => apply(custom), !custom),
+    segment(t("preset.eigene.name"), preset.id === "eigene", () => apply(custom), !custom),
   ]);
   fill($("rounds"), ROUNDS.map((n) => segment(String(n), n === currentRounds(), () => { setRounds(n); renderGame(); })));
   fill($("dealerPoint"), [
-    segment("Keine Punkte", !rules.dealerPoint, () => apply({ ...rules, dealerPoint: false })),
-    segment("1 Punkt für den Geber", rules.dealerPoint, () => apply({ ...rules, dealerPoint: true })),
+    segment(t("dealerNone"), !rules.dealerPoint, () => apply({ ...rules, dealerPoint: false })),
+    segment(t("dealerOne"), rules.dealerPoint, () => apply({ ...rules, dealerPoint: true })),
   ]);
   for (const s of SWITCHES) $(`rule-${s.id}`).checked = rules[s.id];
 }
@@ -87,7 +86,7 @@ function buildSwitches() {
   }));
 }
 
-export function setupSettings({ version, onDesign, onReset }) {
+export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   function renderDesign() {
     fill($("designs"), DESIGNS.map((d) => {
       const cards = document.createElement("span");
@@ -104,26 +103,42 @@ export function setupSettings({ version, onDesign, onReset }) {
   }
 
   function renderProgress() {
-    const t = store.totals();
+    const { won, played } = store.totals();
     const reached = ACHIEVEMENTS.some((a) => a.count());
-    $("progress").textContent = t.played ? `${wins(t.won)} in ${t.played === 1 ? "einem Spiel" : `${t.played} Spielen`}.` : "Noch kein Spiel beendet. Mit Siegen schaltest du Karten und Hintergründe frei.";
-    $("progressEarned").textContent = `${earned().length} von ${ACHIEVEMENTS.length} Erfolgen geschafft.`;
-    $("resetWins").hidden = !t.played;
+    $("progress").textContent = played ? t("winsInGames", won, played) : t("noGames");
+    $("progressEarned").textContent = t("earned", earned().length, ACHIEVEMENTS.length);
+    $("resetWins").hidden = !played;
     $("resetEarned").hidden = !reached;
-    $("resetAll").hidden = !t.played || !reached; // sonst dasselbe wie der einzelne Knopf
+    $("resetAll").hidden = !played || !reached; // sonst dasselbe wie der einzelne Knopf
     for (const id of ["resetWins", "resetEarned", "resetAll"]) $(`${id}Confirm`).hidden = true;
   }
 
   function renderOverview() {
-    $("sumGame").textContent = `Koi-Koi: ${currentPreset().name}, ${currentRounds()} Runden`;
+    $("sumGame").textContent = `Koi-Koi: ${t("presetAndRounds", currentPreset().name, currentRounds())}`;
     $("sumDesign").textContent = `${currentDesign().name}, ${currentBackground().name}`;
-    $("sumProgress").textContent = `${wins(store.totals().won)}, ${earned().length} von ${ACHIEVEMENTS.length} Erfolgen`;
+    $("sumLanguage").textContent = currentLanguage().name;
+    $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
   }
 
-  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, fortschritt: renderProgress };
+  const renderAbout = () => { $("version").textContent = t("version", version); };
+
+  function renderLanguage() {
+    fill($("languages"), LANGUAGES.map((l) => {
+      const b = segment(l.name, l === currentLanguage(), () => {
+        store.set("language", l.id);
+        applyLanguage();
+        buildSwitches();
+        go("sprache"); // auch der Titel wechselt die Sprache
+        onLanguage();
+      });
+      b.lang = l.id;
+      return b;
+    }));
+  }
+
+  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, sprache: renderLanguage, fortschritt: renderProgress, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildSwitches();
-  $("version").textContent = `Version ${version}`;
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
   $("galleryBtn").addEventListener("click", () => openViewer(DECK));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {

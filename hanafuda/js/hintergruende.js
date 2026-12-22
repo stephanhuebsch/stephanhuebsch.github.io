@@ -45,9 +45,8 @@ function startGame() {
 
 function show(at) {
   const view = at?.view || "";
-  if (at) document.documentElement.dataset.bg = $("bar").dataset.bg = BACKGROUNDS[at.index].id;
+  if (at) document.documentElement.dataset.bg = BACKGROUNDS[at.index].id;
   else delete document.documentElement.dataset.bg;
-  document.querySelector('meta[name="theme-color"]').content = at ? getComputedStyle($("bar")).backgroundColor : "#241f1b";
   $("home").hidden = view !== "start";
   $("table").hidden = view !== "spiel";
   if (view === scene) return; // beim Blättern läuft die Szene weiter

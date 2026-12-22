@@ -1,6 +1,7 @@
 // Testspiel: fünf Karten auf der Hand, fünf Plätze auf dem Tisch. Liegt alles, ist gewonnen.
 // Es dient dazu, die Handhabung der Karten auszuprobieren; Koi-Koi baut später auf table.js auf.
-import { DECK, shuffled } from "./cards.js";
+import { DECK, cardLabel, shuffled } from "./cards.js";
+import { t } from "./i18n.js";
 import { measure, nearest } from "./layout.js";
 import { CardSprite, Table } from "./table.js";
 
@@ -23,7 +24,6 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
     const node = document.createElement("button");
     node.type = "button";
     node.className = "slot";
-    node.setAttribute("aria-label", `Platz ${i + 1}, leer`);
     root.append(node);
     const slot = { node, sprite: null, x: 0, y: 0 };
     node.addEventListener("click", () => { if (selected && !slot.sprite) place(selected, slot); });
@@ -126,7 +126,7 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
     slot.angle = (Math.random() - .5) * 3; // von Hand hingelegt, nicht ausgerichtet
     slot.node.classList.add("filled");
     slot.node.disabled = true;
-    slot.node.setAttribute("aria-label", `Platz, belegt: ${s.el.getAttribute("aria-label")}`);
+    nameSlots();
     s.el.classList.add("placed");
     s.el.tabIndex = -1;
     s.el.removeAttribute("aria-pressed");
@@ -143,10 +143,14 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
     if (slots.every((x) => x.sprite)) finish();
   }
 
+  function nameSlots() {
+    slots.forEach(({ node, sprite }, i) => node.setAttribute("aria-label", sprite ? t("slotTaken", cardLabel(sprite.card)) : t("slotEmpty", i + 1)));
+  }
+
   function status() {
-    if (selected) return onStatus("Nochmal antippen zum Vergrößern");
+    if (selected) return onStatus(t("tapAgain"));
     const n = slots.filter((x) => !x.sprite).length;
-    onStatus(n === COUNT ? "Lege alle fünf Karten ab." : n > 1 ? `Noch ${n} Karten` : n === 1 ? "Noch eine Karte" : "Alle Karten liegen.");
+    onStatus(n === COUNT ? t("placeAll") : n ? t("cardsLeft", n) : t("allPlaced"));
   }
 
   function finish() {
@@ -180,12 +184,14 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
   }
 
   const observer = new ResizeObserver(layout);
+  nameSlots();
   layout();
   deal();
   observer.observe(root);
 
   return {
     redraw() { table.sprites.forEach((s) => s.redraw()); },
+    rename() { table.sprites.forEach((s) => s.rename()); nameSlots(); status(); }, // nach einem Sprachwechsel
     destroy() {
       observer.disconnect();
       timers.forEach(clearTimeout);

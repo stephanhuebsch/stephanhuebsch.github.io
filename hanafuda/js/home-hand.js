@@ -117,6 +117,7 @@ export function startHomeHand(root, cards, onLook) {
   return {
     // Liegt das Blatt mit dieser Unterkante über der Hand?
     under(bottom) { return !!base && root.getBoundingClientRect().top + base.y - cardH / 2 < bottom; },
+    rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
     destroy() {
       run++;

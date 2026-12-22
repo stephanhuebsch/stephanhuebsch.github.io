@@ -2,8 +2,9 @@
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
+// language: null = nach dem Browser ·
 // rev: Fassung des Formats · winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, language: null, rev: 1 };
 
 function load() {
   try {
@@ -67,8 +68,8 @@ export function resetWins() {
   save();
 }
 
-// Alles außer den Spieleinstellungen
+// Alles außer den Spieleinstellungen und der Sprache
 export function resetProgress() {
-  Object.assign(state, DEFAULTS, { koikoi: state.koikoi });
+  Object.assign(state, DEFAULTS, { koikoi: state.koikoi, language: state.language });
   save();
 }

@@ -55,9 +55,8 @@ $("tiles").append(...DESIGNS.map((design, i) => {
 function show(at) {
   if (at) {
     $("title").replaceChildren(lettering(DESIGNS[at.index]));
-    document.documentElement.dataset.bg = $("bar").dataset.bg = background;
+    document.documentElement.dataset.bg = background;
   } else delete document.documentElement.dataset.bg;
-  document.querySelector('meta[name="theme-color"]').content = at ? getComputedStyle($("bar")).backgroundColor : "#241f1b";
   if (at && !hand) hand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), () => {});
   if (!at) { hand?.destroy(); hand = null; }
 }

@@ -1,7 +1,8 @@
 // Großansicht: eine einzelne Karte, die aus der Hand heranfliegt, oder eine Galerie zum Durchwischen.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, TYPES } from "./cards.js";
+import { MONTHS, monthName, motifName, plantName, typeName } from "./cards.js";
 import { currentBackground, renderFace } from "./designs.js";
+import { t } from "./i18n.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
@@ -94,11 +95,11 @@ function paint() {
   if (near !== view.shown) {
     view.shown = near;
     view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
-    const c = view.cards[near], m = MONTHS[c.month];
-    $("viewerKanji").textContent = m.kanji;
-    $("viewerName").textContent = `${m.plant}, ${m.name}`;
-    $("viewerType").textContent = c.type === "kasu" ? "Kasu, einfache Karte" : c.ribbon ? c.motif : `${c.motif} · ${TYPES[c.type].name}`;
-    $("viewerCount").textContent = `${near + 1} von ${view.cards.length}`;
+    const c = view.cards[near];
+    $("viewerKanji").textContent = MONTHS[c.month].kanji;
+    $("viewerName").textContent = `${plantName(c)}, ${monthName(c)}`;
+    $("viewerType").textContent = c.type === "kasu" ? t("plainCard") : c.ribbon ? motifName(c) : `${motifName(c)} · ${typeName(c)}`;
+    $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
   }
 }
 

@@ -1,5 +1,6 @@
 // Kartendesigns und Hintergründe, samt Freischaltung.
 import { MONTHS, TYPES } from "./cards.js";
+import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
 
 const el = (tag, className, text) => {
@@ -44,28 +45,28 @@ function symbolFace(card) {
 
 // wins: so viele Siege braucht es bis zur Freischaltung
 export const DESIGNS = [
-  { id: "mantia", name: "Klassisch", wins: 0, face: mantiaFace },
-  { id: "schrift", name: "Schrift", wins: 1, face: textFace },
-  { id: "symbole", name: "Symbole", wins: 3, face: symbolFace },
-];
+  { id: "mantia", wins: 0, face: mantiaFace },
+  { id: "schrift", wins: 1, face: textFace },
+  { id: "symbole", wins: 3, face: symbolFace },
+].map((d) => localize(d, "design"));
 
-// Aussehen in style.css unter [data-bg="…"]; color färbt auch die Statusleiste
+// Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
 export const BACKGROUNDS = [
-  { id: "spielmatte", name: "Spielmatte", wins: 0, color: "#4d3121" },
-  { id: "tatami", name: "Tatami", wins: 0, color: "#3a4f3c" },
-  { id: "wellen", name: "Wellen", wins: 1, color: "#1f3157" },
-  { id: "hanfblatt", name: "Hanfblatt", wins: 2, color: "#5b2338" },
-  { id: "koiteich", name: "Koiteich", wins: 4, color: "#0e3e46" },
-  { id: "mondnacht", name: "Mondnacht", wins: 5, color: "#12152b" },
-  { id: "kirschzweig", name: "Kirschzweig", wins: 7, color: "#62344a" },
-  { id: "bambus", name: "Bambushain", wins: 9, color: "#1a3025" },
-  { id: "fuji", name: "Roter Fuji", wins: 12, color: "#1f3a5c" },
-  { id: "herbstlaub", name: "Herbstlaub", wins: 15, color: "#3a1e14" },
-  { id: "pfeilfedern", name: "Pfeilfedern", wins: 18, color: "#4a2f5e" },
-  { id: "steingarten", name: "Steingarten", wins: 22, color: "#59564e" },
-  { id: "goldrisse", name: "Goldrisse", wins: 26, color: "#3a4854" },
-  { id: "laternen", name: "Laternen", wins: 30, color: "#28182e" },
-];
+  { id: "spielmatte", wins: 0, color: "#4d3121" },
+  { id: "tatami", wins: 0, color: "#3a4f3c" },
+  { id: "wellen", wins: 1, color: "#1f3157" },
+  { id: "hanfblatt", wins: 2, color: "#5b2338" },
+  { id: "koiteich", wins: 4, color: "#0e3e46" },
+  { id: "mondnacht", wins: 5, color: "#12152b" },
+  { id: "kirschzweig", wins: 7, color: "#62344a" },
+  { id: "bambus", wins: 9, color: "#1a3025" },
+  { id: "fuji", wins: 12, color: "#1f3a5c" },
+  { id: "herbstlaub", wins: 15, color: "#3a1e14" },
+  { id: "pfeilfedern", wins: 18, color: "#4a2f5e" },
+  { id: "steingarten", wins: 22, color: "#59564e" },
+  { id: "goldrisse", wins: 26, color: "#3a4854" },
+  { id: "laternen", wins: 30, color: "#28182e" },
+].map((b) => localize(b, "background"));
 
 // Nur zum Testen: true öffnet alle Designs. Vor der Veröffentlichung wieder auf false setzen.
 const ALL_UNLOCKED = true;
@@ -73,19 +74,19 @@ export const isUnlocked = (item, wins = store.totals().won) => ALL_UNLOCKED || w
 
 // Was mit genau diesem Sieg neu dazugekommen ist
 export const unlockedBetween = (before, after) =>
-  [...DESIGNS.map((d) => ({ ...d, kind: "Karten" })), ...BACKGROUNDS.map((b) => ({ ...b, kind: "Hintergrund" }))]
+  [...DESIGNS.map((d) => ({ wins: d.wins, label: t("newDesign", d.name) })), ...BACKGROUNDS.map((b) => ({ wins: b.wins, label: t("newBackground", b.name) }))]
     .filter((i) => !ALL_UNLOCKED && i.wins > before && i.wins <= after);
 
 const pick = (list, id) => list.find((i) => i.id === id && isUnlocked(i)) || list[0];
 export const currentDesign = () => pick(DESIGNS, store.get("design"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
 
+const PHONE = matchMedia("(hover: none) and (pointer: coarse)"); // hier ist die Kopfzeile rot, s. .bar
+
 export function applyBackground() {
   const b = currentBackground();
   document.documentElement.dataset.bg = b.id;
-  const bar = document.querySelector(".bar"); // deckt das Muster der Seite nahtlos ab
-  if (bar) bar.dataset.bg = b.id;
-  document.querySelector('meta[name="theme-color"]').content = b.color;
+  document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? "#c5301f" : b.color;
 }
 
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite)

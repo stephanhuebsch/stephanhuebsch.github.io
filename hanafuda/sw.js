@@ -9,7 +9,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 17;
+const VERSION = 18;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -18,13 +18,14 @@ const APP_FILES = [
   "./",
   ...[
     "style.css", "manifest.json",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
     "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
   ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
   ...["spielmatte", "tatami", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "pfeilfedern", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
-  "lettering/blattgold.svg",
+  "lettering/mond.svg",
+  "stamps/leiste.svg",
   ...["breit", "schmal"].flatMap((f) => [1, 2, 3, 4].flatMap((n) => [`stamps/${f}-${n}.svg`, `stamps/${f}-${n}-rahmen.svg`])),
 ];
 
@@ -37,7 +38,7 @@ const CARDS = [
   "11-kasu", "12-kasu-3",
 ];
 const ICONS = [
-  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "wind", "calendar-days", "layers",
+  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "wind", "calendar-days", "layers",
   "tree-pine", "flower", "cherry", "grape", "sprout", "flower-2", "clover", "wheat", "sun", "leaf", "leafy-green", "tree-deciduous",
   "origami", "bird", "tent", "feather", "bridge", "bug", "piggy-bank", "moon", "wine", "paw-print", "umbrella", "flame", "zap",
 ];

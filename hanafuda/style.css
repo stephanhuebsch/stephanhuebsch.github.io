@@ -34,14 +34,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :root:not([data-keys]) :focus-visible { outline: none; }
 
 /* ---------- Hintergründe ---------- */
-/* Sitzt auf html und deckungsgleich auf der Kopfzeile (.bar). Die kleinen Vorschauen in den
+/* Sitzt auf html und hinter der Großansicht (.viewer-bg). Die kleinen Vorschauen in den
    Einstellungen sind fertige Bilder in backgrounds/klein/, sonst müsste das Handy alle auf einmal zeichnen.
-   Die Statusleiste von iOS ist einfarbig, in der background-color der Kopfzeile. Darum läuft jedes
-   Muster nach oben in genau diese Farbe aus (--fade, liegt über dem Muster). --bg ist sie als RGB. */
-[data-bg] { --fade: linear-gradient(rgb(var(--bg)) calc(var(--safe-t) + 6px), rgb(var(--bg) / .75) calc(var(--safe-t) + 50px), rgb(var(--bg) / .3) calc(var(--safe-t) + 115px), rgb(var(--bg) / 0) calc(var(--safe-t) + 180px)); }
+   --y ist die Oberkante für alles, was oben im Bild sitzt (s. Handy bei .bar). */
 /* --wolken, --flecken, --korn, --druck und --washi liegen als halb durchsichtige Schicht über den Mustern und geben
-   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße: so liegt das Bild auf
-   Seite und Kopfzeile deckungsgleich, und kleine Vorschauen können eigene Maße setzen. */
+   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße: kleine
+   Vorschauen können eigene setzen. */
 :root { --W: 100vw; --H: 100dvh; }
 [data-bg] {
   --wolken: url("backgrounds/struktur-wolken.webp") 0 0 / 1260px 1260px;
@@ -51,45 +49,40 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --washi: url("backgrounds/washi.svg") 0 0 / 760px 700px;
 }
 [data-bg="tatami"] {
-  --bg: 58 79 60; --at: -310px -520px;
-  background: var(--fade), var(--flecken), repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 1px, transparent 1px 4px), #3a4f3c url("backgrounds/tatami.svg") 0 0 / 720px 605px;
+  --at: -310px -520px;
+  background: var(--flecken), repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 1px, transparent 1px 4px), #3a4f3c url("backgrounds/tatami.svg") 0 0 / 720px 605px;
 }
-[data-bg="wellen"] { --bg: 31 49 87; --at: -840px -130px; background: var(--fade), var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
-[data-bg="hanfblatt"] { --bg: 91 35 56; --at: -90px -900px; background: var(--fade), var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
+[data-bg="wellen"] { --at: -840px -130px; background: var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
+[data-bg="hanfblatt"] { --at: -90px -900px; background: var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
 [data-bg="mondnacht"] {
-  --bg: 18 21 43; --mx: calc(var(--W) * .78); --my: calc(var(--H) * .24); --mr: calc(min(var(--W), var(--H)) * .09);
+  --mx: calc(var(--W) * .78); --my: calc(var(--H) * .24); --mr: calc(min(var(--W), var(--H)) * .09);
   background:
     url("backgrounds/mond.svg") calc(var(--mx) - var(--mr)) calc(var(--my) - var(--mr)) / calc(var(--mr) * 2) auto no-repeat,
-    var(--fade),
     radial-gradient(circle at var(--mx) var(--my), rgb(244 230 189 / .17) var(--mr), transparent calc(var(--mr) * 6)) 0 0 / var(--W) var(--H) no-repeat, /* sein Schein */
     var(--wolken),
     url("backgrounds/sterne.svg") 0 0 / 900px 700px repeat-x,
     #12152b linear-gradient(#12152b, #2a2450 62%, #5a3358) 0 0 / var(--W) var(--H) no-repeat;
 }
 [data-bg="spielmatte"] {
-  --bg: 77 49 33; --at: -600px -340px; --m: clamp(0px, var(--W) * .04 - 15px, 44px); /* am Handy ragt die Matte fast bis zum Rand, damit alle Plätze darauf liegen */
+  --at: -600px -340px; --m: clamp(0px, var(--W) * .04 - 15px, 44px); /* am Handy ragt die Matte fast bis zum Rand, damit alle Plätze darauf liegen */
   background:
-    url("backgrounds/matte.svg") var(--m) calc(var(--safe-t) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--safe-t) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
-    var(--fade),
+    url("backgrounds/matte.svg") var(--m) calc(var(--y, var(--safe-t)) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--y, var(--safe-t)) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
     var(--flecken),
     #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
 }
 [data-bg="koiteich"] {
-  --bg: 14 62 70; --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
+  --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
   background:
-    var(--fade),
-    url("backgrounds/koi-oben.svg") calc(var(--W) - var(--s) * .92) calc(var(--safe-t) + 46px) / var(--s) auto no-repeat,
+    url("backgrounds/koi-oben.svg") calc(var(--W) - var(--s) * .92) calc(var(--y, var(--safe-t)) + 46px) / var(--s) auto no-repeat,
     url("backgrounds/koi-unten.svg") calc(var(--s) * -.16) calc(var(--H) - var(--s) * 1.34) / var(--s) auto no-repeat,
     url("backgrounds/seerosen.svg") calc(var(--W) - var(--s) * .5) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .66) auto no-repeat,
     url("backgrounds/wasser.svg") 0 0 / 900px 820px,
     var(--flecken),
     #0e3e46 linear-gradient(#0e3e46, #125058 45%, #0a323b) 0 0 / var(--W) var(--H) no-repeat;
 }
-[data-bg="fuji"] { --bg: 31 58 92; background: var(--fade), var(--druck), var(--korn), #1f3a5c url("backgrounds/fuji.svg") 0 0 / var(--W) var(--H) no-repeat; }
+[data-bg="fuji"] { background: var(--druck), var(--korn), #1f3a5c url("backgrounds/fuji.svg") 0 0 / var(--W) var(--H) no-repeat; }
 [data-bg="bambus"] {
-  --bg: 26 48 37;
   background:
-    var(--fade),
     url("backgrounds/bambus-vorn.svg") 0 0 / 610px 760px,
     var(--wolken),
     linear-gradient(rgb(26 48 37 / .2), rgb(120 150 110 / .2) 55%, rgb(26 48 37 / .45)) 0 0 / var(--W) var(--H) no-repeat,
@@ -97,35 +90,32 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     #1a3025;
 }
 [data-bg="kirschzweig"] {
-  --bg: 98 52 74; --at: -980px -420px; --s: clamp(300px, var(--W) * .36, 580px);
+  --at: -980px -420px; --s: clamp(300px, var(--W) * .36, 580px);
   background:
-    url("backgrounds/kirschzweig.svg") calc(var(--W) - var(--s) * .97) calc(var(--safe-t) + 52px) / var(--s) auto no-repeat,
+    url("backgrounds/kirschzweig.svg") calc(var(--W) - var(--s) * .97) calc(var(--y, var(--safe-t)) + 52px) / var(--s) auto no-repeat,
     url("backgrounds/kirschzweig-unten.svg") calc(var(--s) * -.12) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .8) auto no-repeat,
-    var(--fade),
     url("backgrounds/bluetenblaetter.svg") 0 0 / 520px 560px,
     var(--washi),
     var(--flecken),
     #62344a linear-gradient(#62344a, #7d4860 50%, #54304a) 0 0 / var(--W) var(--H) no-repeat;
 }
-[data-bg="herbstlaub"] { --bg: 58 30 20; --at: -450px -80px; background: var(--fade), linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), var(--flecken), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 1000px 1080px; }
+[data-bg="herbstlaub"] { --at: -450px -80px; background: linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), var(--flecken), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 1000px 1080px; }
 [data-bg="steingarten"] {
-  --bg: 89 86 78; --at: -700px -640px; --s: clamp(270px, var(--W) * .32, 470px);
+  --at: -700px -640px; --s: clamp(270px, var(--W) * .32, 470px);
   background:
-    var(--fade),
-    url("backgrounds/steine-oben.svg") calc(var(--W) - var(--s) * .74) calc(var(--safe-t) + 40px) / var(--s) auto no-repeat,
+    url("backgrounds/steine-oben.svg") calc(var(--W) - var(--s) * .74) calc(var(--y, var(--safe-t)) + 40px) / var(--s) auto no-repeat,
     url("backgrounds/steine-unten.svg") calc(var(--s) * -.34) calc(var(--H) - var(--s) * 1.12) / calc(var(--s) * 1.12) auto no-repeat,
     var(--korn),
     var(--flecken),
     #59564e url("backgrounds/kies.svg") 0 0 / 1170px 780px;
 }
-[data-bg="goldrisse"] { --bg: 58 72 84; --at: -160px -300px; background: var(--fade), var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
-[data-bg="pfeilfedern"] { --bg: 74 47 94; --at: -1100px -820px; background: var(--fade), var(--flecken), #4a2f5e url("backgrounds/pfeilfedern.svg") 0 0 / 480px 528px; }
+[data-bg="goldrisse"] { --at: -160px -300px; background: var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
+[data-bg="pfeilfedern"] { --at: -1100px -820px; background: var(--flecken), #4a2f5e url("backgrounds/pfeilfedern.svg") 0 0 / 480px 528px; }
 [data-bg="laternen"] {
-  --bg: 40 24 46; --at: -520px -1050px;
+  --at: -520px -1050px;
   background:
-    url("backgrounds/laternen-vorn.svg") 0 calc(var(--safe-t) + 66px) / 1404px 250px repeat-x,
-    var(--fade),
-    url("backgrounds/laternen-hinten.svg") -58px calc(var(--safe-t) + 36px) / 1170px 150px repeat-x,
+    url("backgrounds/laternen-vorn.svg") 0 calc(var(--y, var(--safe-t)) + 66px) / 1404px 250px repeat-x,
+    url("backgrounds/laternen-hinten.svg") -58px calc(var(--y, var(--safe-t)) + 36px) / 1170px 150px repeat-x,
     var(--korn),
     var(--flecken),
     #28182e linear-gradient(#28182e, #43233f 55%, #6b3140) 0 0 / var(--W) var(--H) no-repeat;
@@ -136,6 +126,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-arrow-right { -webkit-mask-image: url("vendor/lucide/arrow-right.svg"); mask-image: url("vendor/lucide/arrow-right.svg"); }
 .i-arrow-left { -webkit-mask-image: url("vendor/lucide/arrow-left.svg"); mask-image: url("vendor/lucide/arrow-left.svg"); }
 .i-settings { -webkit-mask-image: url("vendor/lucide/settings.svg"); mask-image: url("vendor/lucide/settings.svg"); }
+.i-languages { -webkit-mask-image: url("vendor/lucide/languages.svg"); mask-image: url("vendor/lucide/languages.svg"); }
 .i-award { -webkit-mask-image: url("vendor/lucide/award.svg"); mask-image: url("vendor/lucide/award.svg"); }
 .i-images { -webkit-mask-image: url("vendor/lucide/images.svg"); mask-image: url("vendor/lucide/images.svg"); }
 .i-book-open { -webkit-mask-image: url("vendor/lucide/book-open.svg"); mask-image: url("vendor/lucide/book-open.svg"); }
@@ -180,27 +171,36 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .icon-btn:hover { background: rgb(128 128 128 / .22); }
   .btn:hover, .segment:not(:disabled, [aria-pressed="true"]):hover { --stamp-color: var(--ink); }
   .btn.red:hover, .btn.primary:hover { --stamp-color: var(--red-deep); }
-  .btn.quiet:hover { --stamp-color: #fff; }
+  .btn.quiet:hover { --stamp-color: #e3cfa9; }
 }
 
-/* Kopfzeile: über die volle Breite, fix und deckend, mit demselben Muster an derselben Stelle wie die
-   Seite, darum unsichtbar. Warum so: iOS 26 legt in installierten Web-Apps einen Weichzeichner
-   über den oberen Rand, der rund 40px unter die Statusleiste reicht. WebKit lässt ihn nur weg,
-   wenn oben in der Mitte ein fixes Element sitzt, das fast so breit ist wie der Bildschirm, höher
-   als 10px und mit deckender background-color, ohne backdrop-filter (s. auch lernen/style.css).
-   Darum darf dort nichts anderes Fixes darüberliegen: Der Tisch beginnt erst unter der Leiste. */
+/* Kopfzeile: am Desktop durchsichtig, am Handy eine rote Leiste im Stil der Siegel, die mit der
+   Statusleiste verschmilzt. Diese ist einfarbig und übernimmt die background-color der Kopfzeile.
+   iOS 26 legt in installierten Web-Apps einen Weichzeichner über den oberen Rand, der rund 40px unter
+   die Statusleiste reicht. WebKit lässt ihn nur weg, wenn oben in der Mitte ein fixes Element sitzt,
+   das fast so breit ist wie der Bildschirm, höher als 10px und mit deckender background-color, ohne
+   backdrop-filter (s. auch lernen/style.css). Darum darf dort nichts anderes Fixes darüberliegen:
+   Der Tisch beginnt erst unter der Leiste, und die Großansicht hat ihre eigene (.viewer-bar). */
 .bar { position: fixed; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; height: var(--bar-h); padding: calc(var(--safe-t) + 4px) calc(var(--safe-r) + 8px) 4px calc(var(--safe-l) + 8px); }
 /* Startseite: keine Knöpfe oben, es bleibt nur ein schmaler Streifen */
-[data-view="home"] { --top: calc(var(--safe-t) + 14px); }
+[data-view="home"] { --top: calc(var(--safe-t) + 16px); }
 [data-view="home"] .bar { height: var(--top); padding: 0; }
 [data-view="home"] .bar > * { display: none; }
 .bar #settingsBtn { margin-left: auto; }
-.status { position: absolute; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); }
+.status { position: absolute; z-index: 1; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); text-shadow: 0 1px 5px rgb(0 0 0 / .65); }
+.viewer-bar { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .bar, .viewer-bar { background: var(--stamp-red); }
+  :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: url("stamps/leiste.svg") 50% 0 / 460px 20px repeat-x; pointer-events: none; }
+  .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--top); }
+  .status { text-shadow: none; }
+  [data-view="game"] { --y: calc(var(--safe-t) + 26px); } /* die Leiste ist im Spiel höher */
+}
 
 /* ---------- Startseite ---------- */
 .home { user-select: none; -webkit-user-select: none; position: fixed; z-index: 2; inset: var(--top) 0 0; /* beginnt unter der Kopfzeile, wie der Tisch */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(5vh, 2.5rem); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); --w: clamp(84px, 15vmin, 150px); }
 .home h1 { font: 400 min(40vw, 36vh, 20rem)/1.05 var(--brush); white-space: nowrap; }
-/* Das Bild reicht für die losen Goldflocken über die Zeichen hinaus; die Ränder rücken sie genau
+/* Das Bild ist etwas größer als die Zeichen; die Ränder rücken sie genau
    auf die Lage der Schrift Yuji Syuku. */
 .logo { display: block; width: 2.5em; max-width: none; height: 1.3em; margin: -.069em -.25em -.181em; filter: drop-shadow(0 .02em .04em rgb(0 0 0 / .35)); pointer-events: none; }
 /* Koi-Koi über die ganze Breite, darunter drei Knöpfe nur mit Symbol */
@@ -376,7 +376,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* --w: so groß, dass X, Karte und Beschriftung untereinander passen */
 .viewer { --w: min(84vw, 460px, (100dvh - var(--safe-t) - var(--safe-b) - 220px) / 1.63867); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--light); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .viewer[open] { display: grid; grid-template: calc(var(--safe-t) + 60px) minmax(0, 1fr) calc(var(--safe-b) + 140px) / 100%; }
-.viewer-bg { position: fixed; inset: 0; } /* deckend bis unter die Statusleiste, s. .bar */
+.viewer-bg { position: fixed; inset: 0; }
 .viewer-close { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 8px); }
 .viewer-track { position: relative; grid-row: 2; display: flex; }
 .slide { flex: none; display: grid; place-items: center; width: 100%; height: 100%; }
@@ -403,4 +403,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-info { grid-area: 2 / 1; align-items: center; gap: 0; }
   .viewer-info .icon-btn { margin: 0; }
   .viewer-text { width: auto; flex: 0 1 200px; }
+}
+
+/* Am Handy: das X unter der schmalen roten Leiste */
+@media (hover: none) and (pointer: coarse) {
+  [data-view="home"] .viewer-close { top: calc(var(--safe-t) + 20px); }
+}
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
+  .viewer-bar { height: calc(var(--safe-t) + 14px); }
+  .viewer .viewer-close { top: calc(var(--safe-t) + 20px); }
 }

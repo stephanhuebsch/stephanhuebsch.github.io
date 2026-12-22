@@ -19,4 +19,3 @@
 .bg-picker::-webkit-scrollbar { display: none; }
 .bg-picker button { flex: none; width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background-clip: padding-box; cursor: pointer; --W: 130px; --H: 130px; --safe-t: -26px; }
 .bg-picker button[aria-pressed="true"] { outline: 3px solid var(--light); }
-.bg-picker [data-bg], .stage[data-bg] { --fade: linear-gradient(transparent, transparent); }

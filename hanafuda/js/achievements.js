@@ -1,6 +1,7 @@
 // Erfolge: fünf Ziele, die sich allein aus dem gespeicherten Fortschritt ergeben.
 import { DECK } from "./cards.js";
 import { icon } from "./designs.js";
+import { localize, t } from "./i18n.js";
 import { setupConfirm, setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
@@ -10,12 +11,12 @@ const played = () => {
 };
 
 export const ACHIEVEMENTS = [
-  { id: "sieg", icon: "trophy", name: "Erster Sieg", text: "Gewinne ein Spiel.", goal: 1, count: () => store.totals().won - store.get("winsBefore") },
-  { id: "wurf", icon: "wind", name: "Aus dem Handgelenk", text: "Wirf eine Karte, sodass sie von selbst auf ihren Platz gleitet.", goal: 1, count: () => store.get("throws") },
-  { id: "lichter", icon: "sun", name: "Fünf Lichter", text: "Spiele alle fünf Lichtkarten.", goal: 5, count: () => played().filter((c) => c.type === "hikari").length },
-  { id: "jahr", icon: "calendar-days", name: "Das ganze Jahr", text: "Spiele eine Karte aus jedem der zwölf Monate.", goal: 12, count: () => new Set(played().map((c) => c.month)).size },
-  { id: "deck", icon: "layers", name: "Volles Deck", text: "Spiele jede der 48 Karten mindestens einmal.", goal: DECK.length, count: () => played().length },
-];
+  { id: "sieg", icon: "trophy", goal: 1, count: () => store.totals().won - store.get("winsBefore") },
+  { id: "wurf", icon: "wind", goal: 1, count: () => store.get("throws") },
+  { id: "lichter", icon: "sun", goal: 5, count: () => played().filter((c) => c.type === "hikari").length },
+  { id: "jahr", icon: "calendar-days", goal: 12, count: () => new Set(played().map((c) => c.month)).size },
+  { id: "deck", icon: "layers", goal: DECK.length, count: () => played().length },
+].map((a) => localize(a, "achievement", ["name", "text"]));
 
 export const earned = () => ACHIEVEMENTS.filter((a) => a.count() >= a.goal);
 
@@ -37,14 +38,14 @@ function render() {
     text.textContent = a.text;
     const state = document.createElement("span");
     state.className = "state";
-    if (done) state.append(icon("check"), "Geschafft");
+    if (done) state.append(icon("check"), t("done"));
     else if (a.goal > 1) {
       const bar = document.createElement("progress");
       bar.max = a.goal;
       bar.value = n;
       bar.setAttribute("aria-label", a.name);
-      state.append(bar, `${n} von ${a.goal}`);
-    } else state.append("Noch offen");
+      state.append(bar, t("countOf", n, a.goal));
+    } else state.append(t("open"));
     li.append(badge, name, text, state);
     return li;
   }));
