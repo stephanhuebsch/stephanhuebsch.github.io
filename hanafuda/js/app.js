@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, applyIcon, currentDesign, icon } from "./designs.js";
+import { applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
 import { savedMatch, startKoikoi } from "./game-koikoi.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
@@ -22,6 +22,7 @@ let homeHand = null;
 const look = (sprite) => openViewer([sprite.card], { from: sprite });
 let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
 let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
+let shownAccessory = currentAccessory().id;
 let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 
 // Spielzeit: zählt, solange ein Spiel läuft und zu sehen ist
@@ -45,6 +46,7 @@ function startGame() {
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
     onEnd: showEnd,
+    onRoom: () => game && showTrays(game.boxes),
   });
   showTrays(game.boxes);
 }
@@ -117,7 +119,12 @@ setupSettings({
     const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
     homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
   },
-  onAccessory: applyAccessory,
+  async onAccessory() {
+    const before = shownAccessory;
+    shownAccessory = currentAccessory().id;
+    if ((before === "keines") !== (shownAccessory === "keines")) game?.accessory();
+    await applyAccessory();
+  },
   onLanguage() { (game || homeHand)?.rename(); },
   onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
     const still = earned().map((a) => a.id);
@@ -131,7 +138,9 @@ setupGameDialogs();
 setupTrays();
 $("koikoiBtn").addEventListener("click", async () => {
   const match = savedMatch();
-  if (match && !(await askResume(match))) store.set("match", null);
+  const resume = match && await askResume(match);
+  if (resume === null && match) return;
+  if (!resume) store.set("match", null);
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
 });

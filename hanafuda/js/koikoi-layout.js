@@ -68,12 +68,14 @@ export function measure(root) {
   const list = (from, to) => Array.from({ length: (to - from) * rows }, (_, k) => k + from * rows).filter((i) => usable(Math.floor(i / rows), i % rows));
   const centre = { x: middle + (wide ? field * .6 : field * .2), y: deck.y };
   const cells = list(0, cols).sort((a, b) => dist(cell(a), centre) - dist(cell(b), centre)); // von der Mitte nach außen
+  // Am Handy reicht das Feld fast bis zum Rand. Seine letzte Spalte braucht es kaum je: Mit Zubehör bleibt sie frei dafür
+  const edge = !wide && root.clientWidth - fieldLeft - fieldW < 60 ? list(cols - 1, cols) : [];
   const box = (l, t, width, height) => ({ left: l, top: t, right: l + width, bottom: t + height });
 
   return {
     wide, field, hand, gap, deck,
     size: { field: field / hand, taken: field * TAKEN / hand, backs: field * BACKS / hand },
-    cells, spare: list(cols, cols + extra), cell,
+    cells, edge, spare: list(cols, cols + extra), cell,
     area: box(fieldLeft, fieldTop, fieldW, fieldH),
     handTop: bottom - handH - field * .15, // ab hier gilt eine gezogene Karte als „über der Hand“
     // Platz der i-ten von n Handkarten, als leichter Fächer
@@ -107,12 +109,12 @@ export function measure(root) {
       });
       return spots;
     },
-    // Alles, wo im Lauf des Spiels Karten oder Tafeln liegen können (für js/trays.js)
-    boxes() {
+    // Alles, wo im Lauf des Spiels Karten oder Tafeln liegen können (für js/trays.js). spared: ohne die Spalte edge
+    boxes(spared = false) {
       const at = root.getBoundingClientRect(), on = (b) => ({ left: at.left + b.left, right: at.left + b.right, top: at.top + b.top, bottom: at.top + b.bottom });
       const every = Array.from({ length: HAND_SIZE }, (_, i) => i);
       return [
-        on(box(fieldLeft - 4, fieldTop - 4, fieldW + 8, fieldH + 8)),
+        on(box(fieldLeft - 4, fieldTop - 4, fieldW + 8 - (spared && edge.length ? field * .9 + gap : 0), fieldH + 8)),
         ...[0, 1].map((who) => on(box(middle - strip / 2, rowY[who] - Math.max(plateH, high(TAKEN)) / 2, strip, Math.max(plateH, high(TAKEN))))),
         ...every.map((i) => cardBox(root, this.mine(i, HAND_SIZE), hand, hand * RATIO * .2)),
         ...every.map((i) => cardBox(root, this.theirs(i, HAND_SIZE), field * BACKS)),

@@ -6,6 +6,7 @@ import { t } from "./i18n.js";
 import { LEVELS, chooseKoi, choosePick, choosePlay, view } from "./koikoi-ai.js";
 import { askKoi, showCombos, showRound } from "./koikoi-dialogs.js";
 import { decide, draw, matches, newMatch, nextRound, pick, play, valid } from "./koikoi-engine.js";
+import { currentAccessory } from "./designs.js";
 import { measure } from "./koikoi-layout.js";
 import { currentLevel, currentRounds, currentRules } from "./koikoi-rules.js";
 import { nearest } from "./layout.js";
@@ -23,7 +24,7 @@ export function savedMatch() {
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
-export function startKoikoi(root, { onStatus, onCard, onEnd }) {
+export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
   let s = savedMatch();
   const resumed = !!s;
   s = s ? structuredClone(s) : Object.assign(newMatch(currentRules(), currentRounds()), { level: currentLevel() });
@@ -140,11 +141,16 @@ export function startKoikoi(root, { onStatus, onCard, onEnd }) {
   }
 
   // ---------- Plätze im Feld ----------
+  // Mit Zubehör kommt die Randspalte erst dran, wenn sonst nichts mehr frei ist; dann weichen die Tabletts
+  const kept = () => (currentAccessory().id === "keines" ? [] : L.edge);
+  const inner = () => L.cells.filter((i) => !kept().includes(i));
+  const spared = () => ![...L.edge, ...L.spare].some((i) => shown.cells.has(i));
+  let wasSpared = true;
   const crowded = () => L.spare.some((i) => shown.cells.has(i));
   const place = (i) => ({ i, ...L.cell(i, crowded()) });
   function freeCell(at = null) {
     const free = (list) => list.filter((i) => !shown.cells.has(i));
-    const list = free(L.cells).length ? free(L.cells) : free(L.spare);
+    const list = [inner(), kept(), L.spare].map(free).find((l) => l.length);
     return at ? nearest(list.map(place), at.x, at.y).i : list[0];
   }
   const inside = ({ x, y }) => {
@@ -160,7 +166,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd }) {
       if (same.length === 3 && c !== same.toSorted((a, b) => a - b)[0]) piles.at(-1).unshift(c); // die wertvollste zuoberst
       else piles.push([c]);
     }
-    const free = [...L.cells, ...L.spare].slice(0, piles.length).sort((a, b) => a - b);
+    const free = [...inner(), ...kept(), ...L.spare].slice(0, piles.length).sort((a, b) => a - b);
     return new Map(piles.map((cards, i) => [free[i], cards]));
   }
 
@@ -227,6 +233,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd }) {
       slot.classList.toggle("target", dragged !== null);
     }
     table.refresh();
+    if (spared() !== wasSpared) { wasSpared = !wasSpared; onRoom(); }
   }
 
   function drawPlates() {
@@ -541,7 +548,8 @@ export function startKoikoi(root, { onStatus, onCard, onEnd }) {
   (resumed ? Promise.resolve() : deal(false)).then(run);
 
   return {
-    boxes: () => L.boxes(),
+    boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
+    accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
     redraw() { sprites.forEach((sp) => sp.redraw()); },
     rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
     destroy() {

@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=44">
-  <link rel="icon" href="icons/gras/klein.svg?v=44" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=44" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=44">
+  <link rel="manifest" href="icons/gras/manifest.json?v=45">
+  <link rel="icon" href="icons/gras/klein.svg?v=45" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=45" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=45">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,42 +28,42 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=45">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=44",
-      "./js/cards.js": "./js/cards.js?v=44",
-      "./js/designs.js": "./js/designs.js?v=44",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=44",
-      "./js/home-hand.js": "./js/home-hand.js?v=44",
-      "./js/i18n.js": "./js/i18n.js?v=44",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=44",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=44",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=44",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=44",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=44",
-      "./js/lang/de.js": "./js/lang/de.js?v=44",
-      "./js/lang/en.js": "./js/lang/en.js?v=44",
-      "./js/layout.js": "./js/layout.js?v=44",
-      "./js/lights.js": "./js/lights.js?v=44",
-      "./js/rules.js": "./js/rules.js?v=44",
-      "./js/settings.js": "./js/settings.js?v=44",
-      "./js/sheet.js": "./js/sheet.js?v=44",
-      "./js/stats.js": "./js/stats.js?v=44",
-      "./js/store.js": "./js/store.js?v=44",
-      "./js/table.js": "./js/table.js?v=44",
-      "./js/trays.js": "./js/trays.js?v=44",
-      "./js/viewer.js": "./js/viewer.js?v=44"
+      "./js/achievements.js": "./js/achievements.js?v=45",
+      "./js/cards.js": "./js/cards.js?v=45",
+      "./js/designs.js": "./js/designs.js?v=45",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=45",
+      "./js/home-hand.js": "./js/home-hand.js?v=45",
+      "./js/i18n.js": "./js/i18n.js?v=45",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=45",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=45",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=45",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=45",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=45",
+      "./js/lang/de.js": "./js/lang/de.js?v=45",
+      "./js/lang/en.js": "./js/lang/en.js?v=45",
+      "./js/layout.js": "./js/layout.js?v=45",
+      "./js/lights.js": "./js/lights.js?v=45",
+      "./js/rules.js": "./js/rules.js?v=45",
+      "./js/settings.js": "./js/settings.js?v=45",
+      "./js/sheet.js": "./js/sheet.js?v=45",
+      "./js/stats.js": "./js/stats.js?v=45",
+      "./js/store.js": "./js/store.js?v=45",
+      "./js/table.js": "./js/table.js?v=45",
+      "./js/trays.js": "./js/trays.js?v=45",
+      "./js/viewer.js": "./js/viewer.js?v=45"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=44"></script>
+  <script type="module" src="js/app.js?v=45"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
-    <img class="tray away" data-side="links" alt="" fetchpriority="low" draggable="false">
+    <img class="tray away" data-side="links" data-edge="links" alt="" fetchpriority="low" draggable="false">
     <img class="tray away" data-side="rechts" alt="" fetchpriority="low" draggable="false">
   </div>
 
@@ -142,7 +142,6 @@
         <section>
           <h3 id="accessoriesLabel" data-t="accessories">Zubehör</h3>
           <div class="choices" id="accessories" role="group" aria-labelledby="accessoriesLabel"></div>
-          <p class="hint below" data-t="accessoriesNote">Zu sehen auf Spielmatte, Tatami und Steingarten.</p>
         </section>
         <section>
           <h3 id="iconsLabel" data-t="appIcon">App-Icon</h3>

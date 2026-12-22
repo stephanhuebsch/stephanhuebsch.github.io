@@ -255,7 +255,6 @@ export default {
     background: "Background",
     appIcon: "App icon",
     accessories: "Accessories",
-    accessoriesNote: "Visible on the playing mat, tatami and stone garden.",
     purseNote: "Every point you score in a finished game earns one coin.",
     testing: "For testing only",
     testOpen: "Everything unlocked",

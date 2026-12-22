@@ -25,7 +25,8 @@ const mini = (c, state = "") => {
 };
 
 // Frage mit Knöpfen, liefert den value des gedrückten. Ohne modal bleibt der Tisch dahinter benutzbar, und
-// „Tisch ansehen“ schiebt die Frage beiseite
+// „Tisch ansehen“ schiebt die Frage beiseite. Mit modal schließt sie auch ein Klick daneben oder Escape, das liefert null
+let dismiss = null;
 function ask({ title, body, buttons, modal = false }) {
   const dialog = $("gameDialog");
   dialog.classList.remove("peek");
@@ -34,6 +35,7 @@ function ask({ title, body, buttons, modal = false }) {
   $("peekBtn").hidden = modal;
   $("peekBtn").textContent = t("showTable");
   return new Promise((answer) => {
+    dismiss = modal ? () => { closeSheet(dialog); answer(null); } : null;
     $("gameButtons").replaceChildren(...buttons.map(({ label, note, value, className = "" }) => {
       const b = el("button", `btn ${className}`, el("span", "", label, ...(note ? [el("small", "", note)] : [])));
       b.type = "button";
@@ -89,7 +91,7 @@ export function showRound(s) {
   });
 }
 
-// true: weiterspielen, false: neue Partie
+// true: weiterspielen, false: neue Partie, null: doch nicht spielen
 export const askResume = (s) => ask({
   modal: true,
   title: t("resumeTitle"),
@@ -130,6 +132,8 @@ export function showCombos(s, taken) {
 export function setupGameDialogs() {
   const dialog = $("gameDialog");
   setupSheet($("combosDialog"), []);
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dismiss?.(); });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); dismiss?.(); });
   $("peekBtn").addEventListener("click", () => {
     const away = dialog.classList.toggle("peek");
     $("peekBtn").textContent = t(away ? "backToQuestion" : "showTable");
