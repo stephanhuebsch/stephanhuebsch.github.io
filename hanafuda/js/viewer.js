@@ -4,6 +4,7 @@
 import { MONTHS, cardLabel, monthName, motifName, plantName, typeName } from "./cards.js";
 import { currentBackground, currentDesign, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
+import { play } from "./sound.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
@@ -24,6 +25,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   const viewer = $("viewer");
   if (viewer.open) return;
   const gallery = cards.length > 1;
+  play("auf");
   view = { cards, mode: "flow", from, flips: new Map(), shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
     const slide = document.createElement("div");
     slide.className = "slide";
@@ -199,6 +201,7 @@ function putBack() {
 async function close() {
   if (!view || view.closing) return;
   view.closing = true;
+  play("zu");
   tiltX.to = tiltY.to = 0;
   wake();
   const opt = { duration: calm.matches ? 0 : 260, easing: "ease-in-out", fill: "forwards" };
@@ -307,6 +310,7 @@ function turn() {
   const flip = view.flips.get(view.shown) || new Spring(0, 120, 17);
   view.flips.set(view.shown, flip);
   flip.to = flip.to ? 0 : 180;
+  play("umdrehen");
   wake();
 }
 

@@ -153,6 +153,7 @@ export default {
   winsInGames: (won, played) => `${won === 1 ? "1 Sieg" : `${won} Siege`} in ${played === 1 ? "einem Spiel" : `${played} Spielen`}.`,
   noGames: "Noch kein Spiel beendet. Jeder Punkt bringt dir eine Münze, damit kaufst du Karten, Hintergründe, Zubehör und Icons.",
   earned: (n, all) => `${n} von ${all} Erfolgen geschafft.`,
+  soundShort: (on, volume) => (on ? `An, ${volume} %` : "Aus"),
   progressShort: (won, n, all) => `${won === 1 ? "1 Sieg" : `${won} Siege`}, ${n} von ${all} Erfolgen`,
   percent: (n) => `${n} %`,
   times: (n) => `${n}×`,

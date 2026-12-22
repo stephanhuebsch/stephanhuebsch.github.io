@@ -42,7 +42,7 @@ function ask({ title, body, buttons, modal = false }) {
       b.addEventListener("click", () => { closeSheet(dialog); answer(value); }, { once: true });
       return b;
     }));
-    openSheet(dialog, modal);
+    openSheet(dialog, { modal, sound: modal ? "auf" : null }); // im Spiel klingt schon der Anlass
     $("gameButtons").firstChild.focus({ preventScroll: true });
     $("gameBody").scrollTop = 0;
   });

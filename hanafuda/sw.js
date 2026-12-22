@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 46;
+const VERSION = 47;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,7 +20,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-koikoi.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-koikoi.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound-picker.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -52,7 +52,14 @@ const ICONS = [
   "chevron-right", "coins", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",
   "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "sliders-horizontal",
-  "sparkles", "sun", "trophy", "wind", "x",
+  "sparkles", "sun", "trophy", "volume-2", "wind", "x",
+];
+// Die voreingestellten Klänge aus js/sound.js; die übrigen zur Auswahl kommen dazu, sobald sie zu hören waren
+const SOUNDS = [
+  "knopf-1.wav", "auf-1.wav", "zu-1.wav", "wahl-1.wav", "gehtnicht-1.wav", "greifen-1.wav",
+  "ablegen-1.wav", "nehmen-1.wav", "austeilen-1.wav", "umdrehen-1.wav", "mischen-2.mp3", "zurueck-1.wav",
+  "stapel-1.wav", "kombination-1.mp3", "koikoi-1.wav", "rundegewonnen-1.mp3", "rundeverloren-1.mp3", "siegpartie-2.mp3",
+  "niederlagepartie-2.mp3", "muenzen-1.wav", "kaufen-1.wav", "erfolg-1.mp3",
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",
@@ -63,6 +70,8 @@ const VENDOR_FILES = [
   ...["mantia", ...Object.keys(DECKS)].flatMap((id) => [`vendor/cards-${id}/lichter.webp`, `vendor/cards-${id}/SOURCES.txt`]),
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
   "vendor/cards-nachtgarten/LICENSE.txt",
+  "vendor/sounds/SOURCES.txt",
+  ...SOUNDS.map((f) => `vendor/sounds/${f}`),
   ...ICONS.map((i) => `vendor/lucide/${i}.svg`),
 ];
 

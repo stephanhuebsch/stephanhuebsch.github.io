@@ -10,6 +10,7 @@ import { currentAccessory } from "./designs.js";
 import { measure } from "./koikoi-layout.js";
 import { currentLevel, currentRounds, currentRules } from "./koikoi-rules.js";
 import { nearest } from "./layout.js";
+import { isOn, play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -94,6 +95,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
       dragged = spot = null;
       if (at && c === shown.drawn) dropDrawn(at);
       else if (at && canPlay()) dropHand(c, at);
+      if (c === shown.drawn || shown.hands[ME].includes(c)) sound("zurueck");
       layout();
     },
     onTap(sp, byKeyboard) {
@@ -110,7 +112,10 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
       const c = number(sp);
       if (choosing() && marked().includes(c)) return choose(c);
       if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
-      if (selected !== null) return select(null);
+      if (selected !== null) {
+        if (canPlay() && cellOf(c) !== undefined) sound("gehtnicht"); // passt nicht zur gewählten
+        return select(null);
+      }
       const pile = shown.taken.find((cards) => cards.includes(c));
       if (pile) {
         const cards = groups(pile).flat();
@@ -269,6 +274,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
   function select(c) {
     if (selected === c) return;
     selected = c;
+    if (c !== null) sound("greifen");
     spot = c !== null && canPlay() && !matches(s.field, c).length ? freeCell() : null;
     layout();
     status();
@@ -334,6 +340,13 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
   const without = (cards, c) => cards.filter((x) => x !== c);
   function send(c) { sprites[c].flying = true; }
 
+  // Klang, wenn Karte c an ihrem Platz ankommt: aus der Hand gelegt sofort, sonst nach dem Flug
+  function arrive(id, c, options) {
+    const { x, y } = sprites[c];
+    const far = Math.hypot(x.to - x.value, y.to - y.value) > L.field * .8;
+    sound(id, { delay: far ? 190 : 50, ...options });
+  }
+
   // Karte c trifft auf got (genommene Karten) oder bleibt auf einem freien Platz liegen
   async function land(who, c, got, target, cell) {
     send(c);
@@ -342,10 +355,12 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
     if (!got.length) {
       shown.cells.set(cell ?? freeCell(), [c]);
       layout();
+      arrive("ablegen", c);
       return pause(380);
     }
     shown.over = [[c, target ?? got[0]]];
     layout();
+    arrive("nehmen", c);
     await pause(430);
     shown.over = [];
     for (const x of got) {
@@ -356,6 +371,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
     shown.taken[who] = [...shown.taken[who], c, ...got];
     [c, ...got].forEach(send);
     refresh();
+    sound("stapel", { gain: .7, delay: 100 });
     await pause(330);
   }
 
@@ -374,6 +390,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
     shown.deck = without(shown.deck, c);
     shown.drawn = c;
     layout();
+    sound("umdrehen", { delay: 60 });
     await pause(720);
     if (!got) return; // zwei passen
     shown.drawn = null;
@@ -414,6 +431,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
       } else if (s.phase === "decide") {
         busy = true;
         refreshTurn(mine ? "" : "theirTurn");
+        sound("kombination");
         await pause(250);
         const koi = mine ? await askKoi(s) : await settle(700, chooseKoi(view(s, AI), level));
         if (gone) return;
@@ -427,6 +445,8 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
         shown.scores = [...s.scores];
         refreshTurn("");
         await pause(s.result.instant ? 1100 : 700);
+        const { winner, draw: none } = s.result;
+        if (!none) sound(winner === ME ? "rundegewonnen" : "rundeverloren");
         await showRound(s);
         if (gone) return;
         nextRound(s);
@@ -457,6 +477,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
     box.append(Object.assign(document.createElement("strong"), { textContent: "Koi-Koi!" }), Object.assign(document.createElement("span"), { textContent: t(who === ME ? "youCall" : "theyCall") }));
     box.setAttribute("role", "status");
     root.append(box);
+    sound("koikoi");
     box.style.left = `${(L.area.left + L.area.right) / 2}px`;
     box.style.top = `${(L.area.top + L.area.bottom) / 2}px`;
     drawPlates();
@@ -472,10 +493,12 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
     const order = [0, 4].flatMap((k) => [...s.hands[1 - s.dealer].slice(k, k + 4), ...s.field.slice(k, k + 4), ...s.hands[s.dealer].slice(k, k + 4)]);
     shown.deck = [...s.deck, ...order.toReversed()];
     message = s.dealer === ME ? "youStart" : "theyStart";
+    const shuffle = isOn() ? 1250 : 0; // ausgeteilt wird erst nach dem Mischen
+    sound("mischen", { delay: 200 });
     if (again) {
       sprites.forEach((sp) => { sp.flying = true; });
       refresh();
-      await pause(620);
+      await pause(Math.max(620, shuffle));
     } else {
       refresh();
       sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch
@@ -485,7 +508,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
       });
       layout();
       // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
-      await Promise.race([pause(1500), Promise.all([pause(500), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
+      await Promise.race([pause(1500), Promise.all([pause(Math.max(500, shuffle)), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
     }
     const field = spread(s.field), { wide } = L;
     for (const c of order) {
@@ -500,6 +523,7 @@ export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
       }
       send(c);
       layout();
+      sound("austeilen", { gain: .55, delay: 60 });
       await pause(55);
     }
     if (L.wide !== wide) turned(); // beim Austeilen gedreht

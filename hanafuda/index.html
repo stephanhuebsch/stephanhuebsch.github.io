@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=46">
-  <link rel="icon" href="icons/gras/klein.svg?v=46" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=46" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=46">
+  <link rel="manifest" href="icons/gras/manifest.json?v=47">
+  <link rel="icon" href="icons/gras/klein.svg?v=47" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=47" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=47">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,38 +28,40 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=46",
-      "./js/cards.js": "./js/cards.js?v=46",
-      "./js/designs.js": "./js/designs.js?v=46",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=46",
-      "./js/home-hand.js": "./js/home-hand.js?v=46",
-      "./js/i18n.js": "./js/i18n.js?v=46",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=46",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=46",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=46",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=46",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=46",
-      "./js/lang/de.js": "./js/lang/de.js?v=46",
-      "./js/lang/en.js": "./js/lang/en.js?v=46",
-      "./js/layout.js": "./js/layout.js?v=46",
-      "./js/lights.js": "./js/lights.js?v=46",
-      "./js/rules.js": "./js/rules.js?v=46",
-      "./js/settings.js": "./js/settings.js?v=46",
-      "./js/sheet.js": "./js/sheet.js?v=46",
-      "./js/stats.js": "./js/stats.js?v=46",
-      "./js/store.js": "./js/store.js?v=46",
-      "./js/table.js": "./js/table.js?v=46",
-      "./js/trays.js": "./js/trays.js?v=46",
-      "./js/viewer.js": "./js/viewer.js?v=46"
+      "./js/achievements.js": "./js/achievements.js?v=47",
+      "./js/cards.js": "./js/cards.js?v=47",
+      "./js/designs.js": "./js/designs.js?v=47",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=47",
+      "./js/home-hand.js": "./js/home-hand.js?v=47",
+      "./js/i18n.js": "./js/i18n.js?v=47",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=47",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=47",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=47",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=47",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=47",
+      "./js/lang/de.js": "./js/lang/de.js?v=47",
+      "./js/lang/en.js": "./js/lang/en.js?v=47",
+      "./js/layout.js": "./js/layout.js?v=47",
+      "./js/lights.js": "./js/lights.js?v=47",
+      "./js/rules.js": "./js/rules.js?v=47",
+      "./js/settings.js": "./js/settings.js?v=47",
+      "./js/sheet.js": "./js/sheet.js?v=47",
+      "./js/sound-picker.js": "./js/sound-picker.js?v=47",
+      "./js/sound.js": "./js/sound.js?v=47",
+      "./js/stats.js": "./js/stats.js?v=47",
+      "./js/store.js": "./js/store.js?v=47",
+      "./js/table.js": "./js/table.js?v=47",
+      "./js/trays.js": "./js/trays.js?v=47",
+      "./js/viewer.js": "./js/viewer.js?v=47"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=46"></script>
+  <script type="module" src="js/app.js?v=47"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -97,6 +99,7 @@
         <nav class="nav" data-t-label="sections" aria-label="Bereiche">
           <button class="nav-item" type="button" data-goto="spiel"><span class="icon i-sliders-horizontal"></span><span><strong data-t="navGame">Spiel</strong><span id="sumGame"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="design"><span class="icon i-palette"></span><span><strong data-t="navDesign">Design</strong><span id="sumDesign"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="ton"><span class="icon i-volume-2"></span><span><strong data-t="navSound">Ton</strong><span id="sumSound"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="sprache"><span class="icon i-languages"></span><span><strong data-t="language">Sprache</strong><span id="sumLanguage"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong data-t="progress">Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Version, Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
@@ -152,6 +155,15 @@
           <h3 data-t="testing">Nur zum Testen</h3>
           <label class="switch"><span><strong data-t="testOpen">Alles freigeschaltet</strong><span data-t="testOpenNote">Ausschalten, um das Kaufen auszuprobieren.</span></span><input type="checkbox" role="switch" id="testOpen"></label>
           <div class="btn-row"><button class="btn" id="testCoins" type="button"><span class="icon i-coins"></span><span data-t="testCoins">500 Münzen</span></button></div>
+        </section>
+      </div>
+      <div class="page" data-page="ton" data-t-title="navSound" data-title="Ton" hidden>
+        <label class="switch"><span><strong data-t="sounds">Klänge</strong><span data-t="soundsNote">Karten, Knöpfe und Ergebnisse</span></span><input type="checkbox" role="switch" id="sound"></label>
+        <label class="volume"><span data-t="volume">Lautstärke</span><input type="range" id="volume" min="5" max="100" step="5"></label>
+        <p class="hint" data-t="silentNote">Am iPhone bleibt die App still, solange der Stummschalter an ist.</p>
+        <section id="soundTestBox">
+          <h3 data-t="testing">Nur zum Testen</h3>
+          <label class="switch"><span><strong data-t="soundPicker">Sound-Wahl anzeigen</strong><span data-t="soundPickerNote">Der Knopf mit dem Lautsprecher am rechten Rand</span></span><input type="checkbox" role="switch" id="soundPicker"></label>
         </section>
       </div>
       <div class="page" data-page="sprache" data-t-title="language" data-title="Sprache" hidden>
@@ -266,6 +278,26 @@
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
+        <h4 data-t="creditsSounds">Klänge</h4>
+        <ul class="credits">
+          <li>
+            <strong>Casino Audio, RPG Audio, Interface Sounds</strong>
+            <span data-t="creditKenneyText">Kenney. Quelle: <a href="https://kenney.nl/assets/category:Audio" target="_blank" rel="noopener">kenney.nl</a>, Lizenz <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener license">CC0 1.0</a>.</span>
+          </li>
+          <li>
+            <strong>VSCO 2 Community Edition</strong>
+            <span data-t="creditVscoText">Versilian Studios. Quelle: <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">GitHub</a>, Lizenz <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener license">CC0 1.0</a>.</span>
+          </li>
+          <li>
+            <strong>Oculus Audio Pack 01</strong>
+            <span data-t="creditOculusText">Oculus VR, LLC. Quelle: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">Meta</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener license">CC BY 4.0</a>.</span>
+          </li>
+          <li>
+            <strong>Organic Wooshes</strong>
+            <span data-t="creditWooshesText">Ben Burnes. Quelle: <a href="https://gumroad.com/ben_burnes" target="_blank" rel="noopener">Gumroad</a>, Lizenz <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener license">CC0 1.0</a>.</span>
+          </li>
+        </ul>
+        <p class="hint" data-t="creditSoundsNote">Alle Klänge sind gekürzt, in der Lautstärke angeglichen und teils aus mehreren Aufnahmen gemischt. <a href="vendor/sounds/SOURCES.txt" target="_blank">Alle Einzelquellen</a></p>
         <h4 data-t="creditsCode">Programm und Libraries</h4>
         <ul class="credits">
           <li>

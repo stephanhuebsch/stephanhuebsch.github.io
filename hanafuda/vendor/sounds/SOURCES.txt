@@ -1,4 +1,4 @@
-Klänge für Hanafuda, zurzeit zur Auswahl auf der Testseite sounds.html
+Klänge für Hanafuda. Aktionen mit mehreren Dateien stehen noch zur Auswahl (js/sound.js)
 
 Alle Dateien sind bearbeitet: gekürzt, in der Lautstärke angeglichen, teils in der Tonhöhe geändert und aus mehreren
 Aufnahmen zusammengesetzt.
@@ -78,20 +78,12 @@ austeilen-2.wav: casino / cardSlide3
 austeilen-3.wav: casino / cardSlide8
 austeilen-4.wav: casino / cardSlide6
 austeilen-5.wav: casino / cardSlide7
-luft-1.wav: meta / SWSH_Swoosh_OS_02
-luft-2.wav: meta / SWSH_Swoosh_OS_06
-luft-3.wav: meta / WHSH_WhooshSmall_OS_02
-luft-4.wav: lavender / Swish_5
-luft-5.wav: lavender / Swish_3
 umdrehen-1.wav: rpg / bookFlip3
 umdrehen-2.wav: rpg / bookFlip2
 umdrehen-3.wav: casino / cardSlide7
 umdrehen-4.wav: casino / cardTakeOutPackage1
 umdrehen-5.wav: casino / cardPlace1, casino / cardSlide4
-mischen-1.mp3: casino / cardShuffle
 mischen-2.mp3: casino / cardShuffle
-mischen-3.wav: casino / cardFan2
-mischen-4.mp3: casino / cardFan1, casino / cardFan2
 zurueck-1.wav: casino / cardShove3
 zurueck-2.wav: casino / cardSlide8
 zurueck-3.wav: lavender / Swish_6
@@ -101,31 +93,15 @@ stapel-2.wav: casino / cardShove4
 stapel-3.wav: casino / cardSlide3
 stapel-4.wav: casino / cardFan1
 kombination-1.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_G5_mf
-kombination-2.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_B5_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf
-kombination-3.wav: vsco / Marimba_hit_Outrigger_B4_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
-kombination-4.mp3: meta / MUSCStngr_LevelUpMallet_OS_01
-kombination-5.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_G5_mf, vsco / triangle3_hit_mp
 koikoi-1.wav: rpg / bookPlace1, vsco / BDrumNewhit_v4_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
 koikoi-2.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / claves_ff
 koikoi-3.wav: rpg / bookPlace1, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / claves_ff
 koikoi-4.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / gong_hit_mp
 koikoi-5.wav: vsco / slitdrum0_ff_1, vsco / slitdrum1_ff_1, vsco / slitdrum3_ff_1
 rundegewonnen-1.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf
-rundegewonnen-2.mp3: vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
-rundegewonnen-3.mp3: meta / MUSCStngr_VictoryMallet_OS_01
-rundegewonnen-4.mp3: meta / UIMisc_BelltreeUp_OS_01, vsco / KSHarp_C5_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_G5_mf
 rundeverloren-1.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf
-rundeverloren-2.mp3: vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01
-rundeverloren-3.mp3: meta / MUSCStngr_LossMallet_OS_01
-rundeverloren-4.wav: rpg / bookPlace1, vsco / BDrumNewhit_v2_rr1_Sum, vsco / BDrumNewhit_v3_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
-siegpartie-1.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf, vsco / gong_hit_mp
 siegpartie-2.mp3: meta / MUSCStngr_VictoryPiano_OS_01
-siegpartie-3.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
-siegpartie-4.mp3: vsco / claves_ff, vsco / gong_hit_mp
-niederlagepartie-1.mp3: vsco / gong_hit_p
 niederlagepartie-2.mp3: meta / MUSCStngr_LossPiano_OS_01
-niederlagepartie-3.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G3_mf
-niederlagepartie-4.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v2_rr1_Sum, vsco / BDrumNewhit_v3_rr1_Sum, vsco / BDrumNewhit_v4_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
 muenzen-1.wav: rpg / handleCoins
 muenzen-2.wav: rpg / handleCoins2
 muenzen-3.wav: meta / OBJCoin_CoinDrop_OS_01

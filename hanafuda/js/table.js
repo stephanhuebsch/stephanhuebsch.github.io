@@ -6,6 +6,7 @@
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
 import { renderBack, renderFace } from "./designs.js";
+import { play } from "./sound.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
 
@@ -180,6 +181,7 @@ export class Table {
       lastX: s.x.value, lastY: s.y.value, vx: 0, vy: 0,
     };
     this.held = s;
+    play("greifen");
     s.lift.to = 1;
     if (moved) s.angle.to = 0;
     s.el.classList.add("held");

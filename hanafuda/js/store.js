@@ -7,8 +7,9 @@ const KEY = "hanafuda";
 // koikoi: Regeln und Stärke des Gegners · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
+// sound, volume: Klänge an, Lautstärke 0 bis 100 · soundChoice, soundPicker: nur zum Testen (js/sound-picker.js) ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, volume: 80, soundChoice: {}, soundPicker: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
@@ -22,6 +23,8 @@ const CHECKS = {
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
   marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
+  volume: (v) => Number.isFinite(v) && v >= 0 && v <= 100,
+  soundChoice: numbers,
   koikoi: (v) => v === null || isObject(v),
   match: (v) => v === null || isObject(v),
 };

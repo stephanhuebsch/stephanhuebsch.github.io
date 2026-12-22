@@ -1,9 +1,12 @@
+import { play } from "./sound.js";
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const fades = new WeakMap(); // Dialogblatt → seine Animation
 
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
-// modal: false lässt die Seite dahinter benutzbar
-export function openSheet(dialog, modal = true) {
+// modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen
+export function openSheet(dialog, { modal = true, sound = "auf" } = {}) {
+  if (sound) play(sound);
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch
   if (modal) dialog.showModal();
@@ -19,6 +22,7 @@ export function openSheet(dialog, modal = true) {
 export async function closeSheet(dialog) {
   const fade = fades.get(dialog);
   if (!dialog.open || fade.playbackRate < 0) return;
+  play("zu");
   if (fade.playState === "paused") { // noch gar nicht zu sehen
     dialog.close();
     fade.cancel();

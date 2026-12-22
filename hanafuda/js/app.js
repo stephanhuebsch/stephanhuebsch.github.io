@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
+import { TESTING, applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
 import { savedMatch, startKoikoi } from "./game-koikoi.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
@@ -9,6 +9,8 @@ import { askResume, setupGameDialogs } from "./koikoi-dialogs.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
+import { setupSoundPicker } from "./sound-picker.js";
+import { play, setupSound } from "./sound.js";
 import { openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
@@ -70,7 +72,11 @@ function showEnd({ scores: [mine, theirs] }) {
     p.append(icon(item.icon), item.label);
     return p;
   }));
-  openSheet($("winDialog"));
+  openSheet($("winDialog"), { sound: null });
+  if (mine !== theirs) play(won ? "siegpartie" : "niederlagepartie");
+  const music = won ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
+  if (mine) play("muenzen", { delay: mine === theirs ? 200 : music });
+  if (fresh.length > (mine ? 1 : 0)) play("erfolg", { delay: music + 700 });
 }
 
 // Ansichten hängen an der Adresse (#koi-koi), damit die Zurück-Taste am Handy funktioniert
@@ -106,6 +112,7 @@ function goHome() {
 addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.documentElement.dataset.keys = ""; }, true);
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
+setupSound();
 applyLanguage();
 applyBackground();
 applyIcon();
@@ -136,6 +143,7 @@ setupRules();
 setupViewer();
 setupGameDialogs();
 setupTrays();
+if (TESTING) setupSoundPicker();
 $("koikoiBtn").addEventListener("click", async () => {
   const match = savedMatch();
   const resume = match && await askResume(match);

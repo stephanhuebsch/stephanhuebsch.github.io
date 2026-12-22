@@ -1,4 +1,4 @@
-// Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt mit Statistik, Über die App).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isOpen, loadDesign, renderFace } from "./designs.js";
@@ -8,6 +8,8 @@ import { LEVELS } from "./koikoi-ai.js";
 import { lights, wander } from "./lights.js";
 import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
+import { refreshSoundPicker } from "./sound-picker.js";
+import { applyVolume, loadSounds, play } from "./sound.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -159,13 +161,14 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);
     $("buyBtn").hidden = missing > 0;
     $("buyCancel").textContent = t(missing > 0 ? "close" : "cancel");
-    openSheet($("buyDialog"));
+    openSheet($("buyDialog"), { sound: missing > 0 ? "gehtnicht" : "auf" });
     if (item.kind === "design") wander(picture, () => picture.isConnected && $("buyDialog").open);
   }
   $("buyBtn").addEventListener("click", () => {
     const item = offered;
     if (!item || !buy(item)) return; // ein zweiter Druck, während sich das Fenster schließt, kauft nichts mehr
     offered = null;
+    play("kaufen");
     closeSheet($("buyDialog"));
     renderDesign();
     const group = { design: "designs", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
@@ -183,7 +186,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     onDesign();
   }
   $("testOpen").addEventListener("change", () => { store.set("testOpen", $("testOpen").checked); renderDesign(); applyAll(); });
-  $("testCoins").addEventListener("click", () => { store.earn(500); renderDesign(); });
+  $("testCoins").addEventListener("click", () => { store.earn(500); play("muenzen"); renderDesign(); });
 
   function renderProgress() {
     const { won, played } = store.totals();
@@ -199,6 +202,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   function renderOverview() {
     $("sumGame").textContent = `Koi-Koi: ${t("presetAndRounds", currentPreset().name, currentRounds())}`;
     $("sumDesign").textContent = `${currentDesign().name}, ${currentBackground().name}`;
+    $("sumSound").textContent = t("soundShort", store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
     $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
   }
@@ -214,6 +218,18 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     }
   }
 
+  function renderSound() {
+    $("sound").checked = store.get("sound");
+    $("volume").value = store.get("volume");
+    $("volume").disabled = !store.get("sound");
+    $("soundTestBox").hidden = !TESTING;
+    $("soundPicker").checked = store.get("soundPicker");
+  }
+  $("sound").addEventListener("change", () => { store.set("sound", $("sound").checked); applyVolume(); loadSounds(); renderSound(); });
+  $("volume").addEventListener("input", () => { store.set("volume", +$("volume").value); applyVolume(); });
+  $("volume").addEventListener("change", () => play("ablegen"));
+  $("soundPicker").addEventListener("change", () => { store.set("soundPicker", $("soundPicker").checked); refreshSoundPicker(); });
+
   function renderLanguage() {
     fill($("languages"), LANGUAGES.map((l) => {
       const b = segment(l.name, l === currentLanguage(), () => {
@@ -228,13 +244,14 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     }));
   }
 
-  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildSwitches();
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();
+    applyVolume();
     applyAll();
     buildSwitches();
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);

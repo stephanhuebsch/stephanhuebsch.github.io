@@ -2,6 +2,7 @@
 // man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
 // unten ausgeteilt, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns.
 import { cardBox } from "./layout.js";
+import { play } from "./sound.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const SPREAD = 11; // Grad zwischen zwei Karten
@@ -33,10 +34,11 @@ export function startHomeHand(root, cards, onLook) {
       hand = rest;
       layout();
     },
-    onDrop: layout,
+    onDrop() { play("zurueck"); layout(); },
     onTap(s) { // erster Tap hebt an, der zweite zeigt die Karte groß
       const again = raised === s;
       raised = again ? null : s;
+      if (!again) play("greifen");
       layout();
       if (again) onLook(s);
     },
@@ -86,6 +88,7 @@ export function startHomeHand(root, cards, onLook) {
       waiting.delete(s);
       if (!calm.matches) s.y.velocity = -cardH * 26; // Schwung: etwas zu hoch, dann in den Fächer
       layout();
+      play("austeilen", { gain: .5, delay: 90 });
       if (!calm.matches) await wait(DEAL_GAP);
     }
   }
