@@ -14,7 +14,7 @@ const TAP_TIME = 350;
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-class Spring {
+export class Spring {
   constructor(value, stiffness, damping) {
     Object.assign(this, { value, to: value, velocity: 0, stiffness, damping });
   }
@@ -93,13 +93,14 @@ export class CardSprite {
 }
 
 // Rückrufe: canGrab(sprite), onMove(sprite), onDrop(sprite, wurfziel), onTap(sprite, perTastatur),
-// onHover(sprite | null)
+// onHover(sprite | null), onLook(sprite): eine Karte angetippt, die man nicht greifen kann
 export class Table {
   constructor(root, callbacks) {
     this.root = root;
     this.on = callbacks;
     this.sprites = [];
     this.held = null;
+    this.look = null;
     this.frame = 0;
     this.abort = new AbortController();
     const opt = { signal: this.abort.signal };
@@ -138,7 +139,11 @@ export class Table {
   down(e) {
     if (this.held || e.button !== 0) return;
     const s = this.spriteOf(e.target);
-    if (!s || !this.on.canGrab(s)) return;
+    if (!s) return;
+    if (!this.on.canGrab(s)) {
+      this.look = { s, pointer: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
     const box = this.root.getBoundingClientRect();
     s.drag = {
       pointer: e.pointerId, left: box.left, top: box.top,
@@ -170,6 +175,12 @@ export class Table {
   }
 
   up(e, cancelled = false) {
+    const look = this.look;
+    if (look?.pointer === e.pointerId) {
+      this.look = null;
+      if (!cancelled && Math.hypot(e.clientX - look.x, e.clientY - look.y) < TAP_DISTANCE) this.on.onLook?.(look.s);
+      return;
+    }
     const s = this.held;
     if (!s || s.drag.pointer !== e.pointerId) return;
     const d = s.drag;

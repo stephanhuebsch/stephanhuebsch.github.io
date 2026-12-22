@@ -6,7 +6,7 @@ import { CardSprite, Table } from "./table.js";
 
 const COUNT = 5;
 
-export function startProbe(root, { onStatus, onCard, onWin }) {
+export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
   const slots = [];
   let hand = [];
   let selected = null, hovered = null, target = null;
@@ -45,9 +45,15 @@ export function startProbe(root, { onStatus, onCard, onWin }) {
       else layoutHand();
     },
     onTap(s, byKeyboard) {
-      select(selected === s ? null : s);
+      if (selected === s) { // zweiter Tap: groß ansehen
+        select(null);
+        onLook(s);
+        return;
+      }
+      select(s);
       if (byKeyboard && selected) slots.find((x) => !x.sprite)?.node.focus();
     },
+    onLook(s) { if (!selected && !over) onLook(s); },
     onHover(s) {
       const next = s && hand.includes(s) ? s : null;
       if (next === hovered) return;
@@ -101,6 +107,7 @@ export function startProbe(root, { onStatus, onCard, onWin }) {
     if (selected === s) return;
     selected = s;
     root.classList.toggle("choosing", !!s);
+    status();
     layoutHand();
   }
 
@@ -131,6 +138,7 @@ export function startProbe(root, { onStatus, onCard, onWin }) {
   }
 
   function status() {
+    if (selected) return onStatus("Nochmal antippen zum Vergrößern");
     const n = slots.filter((x) => !x.sprite).length;
     onStatus(n === COUNT ? "Lege alle fünf Karten ab." : n > 1 ? `Noch ${n} Karten` : n === 1 ? "Noch eine Karte" : "Alle Karten liegen.");
   }

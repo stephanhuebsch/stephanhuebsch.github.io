@@ -5,7 +5,7 @@ import { CardSprite, RATIO, Table } from "./table.js";
 const SPREAD = 11; // Grad zwischen zwei Karten
 const PIVOT = 2.1; // Drehpunkt des Fächers unter der Kartenmitte, in Kartenhöhen
 
-export function startHomeHand(root, cards) {
+export function startHomeHand(root, cards, onLook) {
   let hand = cards.map((card) => new CardSprite(card));
   let raised = null; // angetippt
   let hovered = null;
@@ -25,7 +25,12 @@ export function startHomeHand(root, cards) {
       layout();
     },
     onDrop: layout,
-    onTap(s) { raised = raised === s ? null : s; layout(); },
+    onTap(s) { // erster Tap hebt an, der zweite zeigt die Karte groß
+      const again = raised === s;
+      raised = again ? null : s;
+      layout();
+      if (again) onLook(s);
+    },
     onHover(s) {
       if (s === hovered) return;
       hovered = s;

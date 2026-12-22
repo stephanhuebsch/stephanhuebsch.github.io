@@ -33,7 +33,8 @@
       "./js/settings.js": "./js/settings.js?v=4",
       "./js/sheet.js": "./js/sheet.js?v=4",
       "./js/store.js": "./js/store.js?v=4",
-      "./js/table.js": "./js/table.js?v=4"
+      "./js/table.js": "./js/table.js?v=4",
+      "./js/viewer.js": "./js/viewer.js?v=4"
     }
   }
   </script>
@@ -70,6 +71,7 @@
       <section>
         <h3 id="designsLabel">Karten</h3>
         <div class="choices" id="designs" role="group" aria-labelledby="designsLabel"></div>
+        <button class="btn below" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span>Alle 48 Karten ansehen</button>
       </section>
       <section>
         <h3 id="backgroundsLabel">Hintergrund</h3>
@@ -157,6 +159,22 @@
         <button class="btn primary" data-yes type="button">Zurücksetzen</button>
         <button class="btn" data-no type="button">Abbrechen</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="viewer" id="viewer" aria-label="Karte groß ansehen">
+    <div class="viewer-bg" id="viewerBg"></div>
+    <button class="icon-btn viewer-close" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+    <div class="viewer-track" id="viewerTrack"></div>
+    <div class="viewer-info" id="viewerInfo">
+      <button class="icon-btn" id="viewerPrev" type="button" aria-label="Vorige Karte"><span class="icon i-arrow-left"></span></button>
+      <div class="viewer-text" role="status">
+        <span class="viewer-kanji" id="viewerKanji" lang="ja" aria-hidden="true"></span>
+        <strong id="viewerName"></strong>
+        <span id="viewerType"></span>
+        <span class="viewer-count" id="viewerCount"></span>
+      </div>
+      <button class="icon-btn" id="viewerNext" type="button" aria-label="Nächste Karte"><span class="icon i-arrow-right"></span></button>
     </div>
   </dialog>
 

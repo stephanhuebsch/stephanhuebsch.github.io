@@ -1,7 +1,8 @@
 // Einstellungen: Designs und Hintergründe wählen, Fortschritt, Version.
-import { cardById } from "./cards.js";
+import { DECK, cardById } from "./cards.js";
 import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
 import { setupConfirm, setupSheet } from "./sheet.js";
+import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -55,5 +56,6 @@ export function setupSettings({ version, onDesign }) {
 
   $("version").textContent = `Version ${version}`;
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], render);
+  $("galleryBtn").addEventListener("click", () => openViewer(DECK));
   setupConfirm($("resetBtn"), $("resetConfirm"), () => { store.resetProgress(); applyBackground(); onDesign(); render(); });
 }

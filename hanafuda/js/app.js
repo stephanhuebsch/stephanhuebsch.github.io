@@ -6,6 +6,7 @@ import { setupFonts } from "./fonts.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { setupSettings } from "./settings.js";
+import { openViewer, setupViewer } from "./viewer.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -14,6 +15,7 @@ const VERSION = new URL(import.meta.url).searchParams.get("v") || "?";
 const $ = (id) => document.getElementById(id);
 let game = null;
 let homeHand = null;
+const look = (sprite) => openViewer([sprite.card], { from: sprite });
 let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 
 function startGame() {
@@ -22,6 +24,7 @@ function startGame() {
   game = startProbe($("table"), {
     onStatus: (text) => { $("status").textContent = text; },
     onCard: (card, thrown) => store.recordCard(card.id, thrown),
+    onLook: look,
     onWin: showWin,
   });
 }
@@ -58,7 +61,7 @@ function route() {
   else {
     game?.destroy();
     game = null;
-    homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"));
+    homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), look);
   }
 }
 
@@ -84,6 +87,7 @@ setupSettings({
   },
 });
 setupAchievements();
+setupViewer();
 $("koikoiBtn").addEventListener("click", () => {
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
