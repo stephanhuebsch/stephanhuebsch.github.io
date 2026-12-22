@@ -415,6 +415,8 @@ export default {
     achievements: "実績",
     achievementsNote: "実績はこの端末のこのブラウザだけに保存されます。設定の「記録」でリセットできます。",
     howToPlay: "遊び方",
+    rulesKoikoi: "こいこいの遊び方",
+    rulesHachihachi: "八八の遊び方",
     rulesNote: '現在の設定：<strong data-preset></strong>。<strong class="red">赤いルール</strong>は、設定の「ゲーム」で変更できます。',
     goal: "目的",
     goalText: '二人で札を集めて役を作ります。対戦は<span data-rounds></span>局で、最後に得点の多い人が勝ちです。',

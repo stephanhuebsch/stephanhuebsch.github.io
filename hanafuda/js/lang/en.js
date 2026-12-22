@@ -414,6 +414,8 @@ export default {
     achievements: "Achievements",
     achievementsNote: "Your achievements are stored only in this browser on your device. You can reset them in the settings under “Progress”.",
     howToPlay: "How to play",
+    rulesKoikoi: "How to play Koi-Koi",
+    rulesHachihachi: "How to play Hachi-Hachi",
     rulesNote: 'Current settings: <strong data-preset></strong>. You can change the <strong class="red">rules in red</strong> in the settings under “Game”.',
     goal: "Goal",
     goalText: 'Two players collect cards and form combinations with them. The game lasts <span data-rounds></span> rounds. Whoever has the most points at the end wins.',

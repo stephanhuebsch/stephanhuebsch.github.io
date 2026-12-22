@@ -47,5 +47,6 @@ export function setupRules() {
     applyRules(article);
     drawCards(article);
   });
-  setupSheet(dialog, [document.getElementById("rulesBtn")], () => go(""));
+  // Neben jedem Spiel auf der Startseite ein Knopf, der gleich seine Regeln aufschlägt; zurück geht es zur Spielauswahl
+  setupSheet(dialog, document.querySelectorAll("[data-rules]"), (button) => go(button.dataset.rules));
 }

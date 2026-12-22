@@ -79,7 +79,7 @@ export function setupPages(dialog, onShow) {
 export function setupSheet(dialog, openers, render) {
   for (const button of openers) {
     button.addEventListener("click", () => {
-      render();
+      render(button);
       openSheet(dialog);
       dialog.querySelector(".sheet-body").scrollTop = 0;
     });
