@@ -40,7 +40,7 @@ export function startHomeHand(root, cards, onLook) {
       raised = again ? null : s;
       if (!again) play("greifen");
       layout();
-      if (again) onLook(s);
+      if (again) onLook(s, (speed) => table.push(s, speed));
     },
     onAway() {
       if (!raised) return;

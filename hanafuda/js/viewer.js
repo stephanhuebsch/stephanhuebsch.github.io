@@ -10,6 +10,9 @@ import { Spring } from "./table.js";
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
 const EDGE = 1.05; // so weit reicht das Neigen: bis 5 % über den Rand der Karte hinaus
 const HOLD = 180; // Millisekunden: So lange liegt der Finger still, bis er die Karte neigt statt zu blättern
+const BACK = 260; // Millisekunden für den Rückflug …
+const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbremst: Mit dem restlichen Schwung …
+const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte am Tisch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const $ = (id) => document.getElementById(id);
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
@@ -21,13 +24,14 @@ const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
 
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
+// push: gibt ihr bei der Rückkehr Schwung, s. Table.push()
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
-export function openViewer(cards, { index = 0, from = null, browse = false } = {}) {
+export function openViewer(cards, { index = 0, from = null, push = null, browse = false } = {}) {
   const viewer = $("viewer");
   if (viewer.open) return;
   const gallery = cards.length > 1;
   play("auf");
-  view = { cards, mode: "flow", from, flips: new Map(), shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
+  view = { cards, mode: "flow", from, push, flips: new Map(), shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
     const slide = document.createElement("div");
     slide.className = "slide";
     const big = document.createElement("div");
@@ -55,7 +59,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
-    view.slides[0].animate({ transform: [flight(), "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
+    view.slides[0].animate({ transform: [flight().css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     from.el.style.opacity = 0;
   } else {
@@ -172,7 +176,8 @@ function flight() {
   const a = view.from.el.getBoundingClientRect(), b = view.slides[0].getBoundingClientRect();
   const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2;
   const scale = view.from.el.offsetWidth * view.from.size.value / view.slides[0].firstChild.offsetWidth;
-  return `translate(${x}px, ${y}px) rotate(${view.from.angle.value}deg) scale(${scale})`;
+  const angle = view.from.angle.value;
+  return { x, y, angle, scale, css: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})` };
 }
 
 // Im Fächer liegen Nachbarkarten über der Karte. Damit sie beim Flug nicht erst obenauf liegt und dann
@@ -214,20 +219,25 @@ function putBack() {
 async function close() {
   if (!view || view.closing) return;
   view.closing = true;
+  const { from, push } = view;
   play("zu");
   tiltX.to = tiltY.to = 0;
   wake();
-  const opt = { duration: calm.matches ? 0 : 260, easing: "ease-in-out", fill: "forwards" };
+  const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
+  const way = view.from && flight();
   const runs = [$("viewerBg"), $("viewerInfo"), $("viewerModes"), $("viewerClose"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt));
   runs.push(view.from
-    ? view.slides[0].animate({ transform: flight() }, opt)
+    ? view.slides[0].animate({ transform: way.css }, { ...opt, easing: BACK_EASING })
     : $("viewerTrack").animate({ opacity: 0 }, opt));
   await Promise.allSettled(runs.map((r) => r.finished));
   putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
   runs.forEach((r) => r.cancel());
+  if (!way || !push || calm.matches) return;
+  const speed = BACK_SPEED / BACK * 1000, { size } = from; // der Tisch misst die Größe an der eigenen Kartenbreite
+  push({ x: way.x * speed, y: way.y * speed, angle: way.angle * speed, size: size.value * (1 - 1 / way.scale) * speed / 2 });
 }
 
 const position = () => $("viewerTrack").scrollLeft / view.slides[0].offsetWidth;
@@ -411,9 +421,15 @@ export function setupViewer() {
   // Langes Drücken öffnet unter Android sonst das Menü für Bilder
   viewer.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a")) e.preventDefault(); });
   viewer.addEventListener("pointerleave", level);
+  // Der Klick des Tipps, der die Ansicht geöffnet hat, trifft schon, was jetzt unter dem Finger liegt, etwa „Quelle“.
+  // Einen eigenen Klick erkennt man am press davor, einen von der Tastatur am fehlenden detail
+  viewer.addEventListener("click", (e) => {
+    if (!view || view.press || !e.detail) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   viewer.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return close();
-    // Ohne press stammt der Klick noch von dem Tap, der die Ansicht geöffnet hat
     if (!view?.press || view.press.moved || e.target.closest("a")) return;
     if (!gallery()) return close();
     const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);

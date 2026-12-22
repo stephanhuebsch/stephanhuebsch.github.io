@@ -26,7 +26,7 @@ const PLAY = { koikoi, hachihachi }; // so läuft das Spiel am Tisch ab, s. game
 let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let homeHand = null;
-const look = (sprite) => openViewer([sprite.card], { from: sprite });
+const look = (sprite, push) => openViewer([sprite.card], { from: sprite, push });
 let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
 let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
 let shownAccessory = currentAccessory().id;

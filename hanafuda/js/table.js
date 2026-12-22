@@ -255,6 +255,13 @@ export class Table {
     this.wake();
   }
 
+  // Gibt einer ruhenden Karte Schwung; sie schießt etwas über ihren Platz hinaus und federt zurück
+  push(s, speed) {
+    for (const [name, v] of Object.entries(speed)) s[name].velocity = v;
+    s.painted = false;
+    this.wake();
+  }
+
   wake() {
     if (this.frame || this.destroyed) return;
     this.last = performance.now();
