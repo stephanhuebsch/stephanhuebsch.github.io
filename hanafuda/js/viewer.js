@@ -112,6 +112,8 @@ function showMode() {
 }
 
 function setMode(mode, index) {
+  land();
+  unswipe();
   view.mode = mode;
   $("viewer").classList.toggle("as-grid", isGrid());
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -171,6 +173,78 @@ function enlarge(mini, index) {
   $("viewerModes").querySelector('[data-mode="grid"]').focus(); // führt zurück ins Raster
 }
 
+// Vom Cover-Flow zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
+// aufgedeckt da. vy: Schwung eines Wischens nach oben oder unten in Pixeln je Sekunde, mit dem sie losfliegt
+function flyToGrid(vy = 0) {
+  const index = Math.max(0, view.shown), big = view.slides[index].firstChild;
+  const from = big.getBoundingClientRect(), w = big.offsetWidth, h = big.offsetHeight;
+  const turned = view.flips.get(index)?.value || 0;
+  setMode("grid", index);
+  $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
+  const mini = $("viewerGrid").querySelectorAll(".mini")[index], leaf = mini.firstChild;
+  const el = document.createElement("div");
+  el.className = "big-card viewer-fly";
+  el.inert = true;
+  el.append(renderFace(view.cards[index]), renderBack());
+  $("viewer").append(el);
+  leaf.style.opacity = 0;
+  const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
+  const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20);
+  y.velocity = vy;
+  const fly = view.fly = { el, leaf };
+  let last = performance.now();
+  requestAnimationFrame(function step(now) {
+    if (view?.fly !== fly) return;
+    const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
+    last = now;
+    const to = mini.getBoundingClientRect(); // folgt dem Platz, auch wenn man inzwischen scrollt
+    x.to = to.left + to.width / 2;
+    y.to = to.top + to.height / 2;
+    size.to = to.width / w;
+    flip.to = 0;
+    const springs = [x, y, size, flip], steps = Math.ceil(dt / .004);
+    for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
+    el.style.transform = `translate(${(x.value - w / 2).toFixed(1)}px, ${(y.value - h / 2).toFixed(1)}px) perspective(1200px) rotateY(${flip.value.toFixed(2)}deg) scale(${size.value.toFixed(4)})`;
+    if (x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3)) land();
+    else requestAnimationFrame(step);
+  });
+}
+
+// Die fliegende Karte ist angekommen, oder es geht vorher schon weiter: die im Raster zeigen
+function land() {
+  if (!view?.fly) return;
+  view.fly.el.remove();
+  view.fly.leaf.style.opacity = "";
+  view.fly = null;
+}
+
+// Wischen nach oben oder unten: Die mittlere Karte folgt dem Finger, die Beschreibung blendet dabei aus
+function swipeTo(dy) {
+  const slide = view.slides[view.shown];
+  if (!slide) return;
+  slide.style.transform = `translateY(${dy}px) scale(${(1 - Math.min(.12, Math.abs(dy) / 1800)).toFixed(4)})`;
+  $("viewerInfo").style.opacity = Math.max(0, 1 - Math.abs(dy) / 220).toFixed(3);
+}
+
+// Beim Loslassen: weit oder schnell genug, dann ins Raster, sonst federt die Karte zurück
+function endSwipe(p, cancelled) {
+  const trail = p.trail.filter(([at]) => p.trail.at(-1)[0] - at < 90);
+  const [t0, y0] = trail[0], [t1, y1] = trail.at(-1);
+  const vy = t1 > t0 ? (y1 - y0) / (t1 - t0) * 1000 : 0, dy = y1 - p.y;
+  if (!cancelled && Math.abs(dy + vy * .12) > 110 && vy * dy >= 0) return flyToGrid(vy);
+  const slide = view.slides[view.shown], info = $("viewerInfo");
+  const now = [slide.style.transform, info.style.opacity];
+  unswipe();
+  const back = { duration: calm.matches ? 0 : 320, easing: "cubic-bezier(.2, 1.3, .4, 1)" };
+  slide?.animate({ transform: [now[0], "none"] }, back);
+  info.animate({ opacity: [now[1], 1] }, back);
+}
+
+function unswipe() {
+  for (const slide of view.slides) slide.style.transform = "";
+  $("viewerInfo").style.opacity = "";
+}
+
 // Lage der Karte auf dem Tisch, ausgedrückt als Transformation der großen
 function flight() {
   const a = view.from.el.getBoundingClientRect(), b = view.slides[0].getBoundingClientRect();
@@ -219,6 +293,7 @@ function putBack() {
 async function close() {
   if (!view || view.closing) return;
   view.closing = true;
+  land();
   const { from, push } = view;
   play("zu");
   tiltX.to = tiltY.to = 0;
@@ -389,6 +464,7 @@ export function setupViewer() {
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {
       if (!view || view.closing || view.mode === b.dataset.mode) return;
+      if (b.dataset.mode === "grid") return flyToGrid();
       setMode(b.dataset.mode, Math.max(0, view.shown));
       showMode();
     });
@@ -403,7 +479,9 @@ export function setupViewer() {
   viewer.addEventListener("pointerdown", (e) => {
     if (!view || !e.isPrimary) return;
     release();
-    const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e };
+    const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e, swipe: null, trail: [] };
+    // Nach oben oder unten wischen führt ins Raster zurück; ob es ein solches Wischen ist, entscheidet die erste Bewegung
+    if (e.pointerType === "mouse" || isGrid() || $("viewerModes").hidden || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
     if (!gallery()) tiltTo(e);
     else if (e.pointerType !== "mouse" && e.target.closest(".near .big-card")) p.timer = setTimeout(hold, HOLD, p);
   });
@@ -412,10 +490,26 @@ export function setupViewer() {
     const p = view.press;
     if (p) p.last = e;
     if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) p.moved = true;
+    if (p?.swipe === null && !p.tilting && p.moved) {
+      p.swipe = Math.abs(e.clientY - p.y) > Math.abs(e.clientX - p.x) * 1.2;
+      if (p.swipe) { clearTimeout(p.timer); level(); }
+    }
+    if (p?.swipe) {
+      p.trail.push([e.timeStamp, e.clientY]);
+      return swipeTo(e.clientY - p.y);
+    }
     if (e.pointerType === "mouse" || !gallery() || p?.tilting) tiltTo(e);
   });
-  viewer.addEventListener("pointerup", (e) => { release(); if (e.pointerType !== "mouse") level(); });
-  viewer.addEventListener("pointercancel", () => { release(); level(); });
+  viewer.addEventListener("pointerup", (e) => {
+    release();
+    if (e.pointerType !== "mouse") level();
+    if (view?.press?.swipe && view.press.trail.length && !view.closing && !isGrid()) endSwipe(view.press);
+  });
+  viewer.addEventListener("pointercancel", () => {
+    release();
+    level();
+    if (view?.press?.swipe && view.press.trail.length && !view.closing && !isGrid()) endSwipe(view.press, true);
+  });
   // Neigt der Finger die Karte, darf der Browser nicht scrollen; das geht nur hier, touch-action gilt schon ab der Berührung
   $("viewerTrack").addEventListener("touchmove", (e) => { if (view?.press?.tilting && e.cancelable) e.preventDefault(); }, { passive: false });
   // Langes Drücken öffnet unter Android sonst das Menü für Bilder
@@ -436,14 +530,12 @@ export function setupViewer() {
     if (index === view.shown) turn();
     else if (index >= 0) scrollToCard(index);
     // Ein Tipp daneben, nicht auf die Beschreibung und keinen Knopf, führt aus dem Cover-Flow zurück ins Raster
-    else if (!isGrid() && !$("viewerModes").hidden && !view.closing && !e.target.closest("#viewerInfo, button")) {
-      setMode("grid", Math.max(0, view.shown));
-      showMode();
-    }
+    else if (!isGrid() && !$("viewerModes").hidden && !view.closing && !e.target.closest("#viewerInfo, button")) flyToGrid();
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat
+    land();
     $("viewerTrack").replaceChildren();
     $("viewerGrid").replaceChildren();
     view = null;

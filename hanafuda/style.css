@@ -578,6 +578,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .big-card { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); box-shadow: 0 calc(var(--w) * .06) calc(var(--w) * .12) calc(var(--w) * -.03) rgb(0 0 0 / .6); transform-style: preserve-3d; will-change: transform; }
 .big-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgb(255 255 255 / .38), transparent 60%); box-shadow: var(--soft-edge); opacity: var(--shine, 0); will-change: opacity; }
 .viewer-cover { position: fixed; z-index: 1; pointer-events: none; }
+.viewer-fly { position: fixed; z-index: 1; top: 0; left: 0; pointer-events: none; } /* fliegt vom Cover-Flow zurück ins Raster, s. flyToGrid() */
 .viewer-info { position: relative; grid-row: 3; display: flex; justify-content: center; align-items: flex-start; padding: 4px calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
 /* Ein helles Schild wie die Knöpfe der Startseite, damit die Schrift auf jedem Hintergrund lesbar ist */
 .viewer-plate { position: relative; z-index: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: min(100%, 290px); padding: 10px 16px 11px; color: var(--ink); text-align: center; line-height: 1.35; }
