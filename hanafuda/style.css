@@ -38,33 +38,34 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    Muster nach oben in genau diese Farbe aus (--fade, liegt über dem Muster). --bg ist sie als RGB. */
 [data-bg] { --fade: linear-gradient(rgb(var(--bg)) calc(var(--safe-t) + 6px), rgb(var(--bg) / .75) calc(var(--safe-t) + 50px), rgb(var(--bg) / .3) calc(var(--safe-t) + 115px), rgb(var(--bg) / 0) calc(var(--safe-t) + 180px)); }
 .choice-swatch[data-bg] { --fade: linear-gradient(transparent, transparent); }
+/* --wolken, --flecken, --korn, --druck und --washi liegen als halb durchsichtige Schicht über den Mustern und geben
+   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße: so liegt das Bild auf
+   Seite und Kopfzeile deckungsgleich, und kleine Vorschauen können eigene Maße setzen. */
+:root { --W: 100vw; --H: 100dvh; }
+[data-bg] {
+  --wolken: url("backgrounds/struktur-wolken.webp") 0 0 / 1260px 1260px;
+  --flecken: url("backgrounds/struktur-flecken.webp") var(--at, 0 0) / 1260px 1260px; /* --at: jeder Hintergrund zeigt einen anderen Ausschnitt */
+  --korn: url("backgrounds/struktur-korn.webp") 0 0 / 400px 400px;
+  --druck: url("backgrounds/struktur-holzdruck.webp") 0 0 / 900px 600px;
+  --washi: url("backgrounds/washi.svg") 0 0 / 760px 700px;
+}
 [data-bg="tatami"] {
-  --bg: 58 79 60;
-  background: #3a4f3c;
-  background-image:
-    var(--fade),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(180deg, rgb(0 0 0 / .07) 0 2px, transparent 2px 5px);
+  --bg: 58 79 60; --at: -310px -520px;
+  background: var(--fade), var(--flecken), repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 1px, transparent 1px 4px), #3a4f3c url("backgrounds/tatami.svg") 0 0 / 720px 605px;
 }
-[data-bg="wellen"] {
-  --bg: 31 49 87;
-  background: var(--fade), #1f3157 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='%231f3157' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4'%3E%3Cg id='a'%3E%3Ccircle cx='28' cy='28' r='27'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3C/g%3E%3Cuse href='%23a' x='-28' y='14'/%3E%3Cuse href='%23a' x='28' y='14'/%3E%3Cuse href='%23a' y='28'/%3E%3C/g%3E%3C/svg%3E");
-}
-[data-bg="hanfblatt"] {
-  --bg: 91 35 56;
-  background: var(--fade), #5b2338 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='103.92' viewBox='0 0 40 69.28'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='.8' stroke-linejoin='round' d='M0 0H40M0 34.64H40M0 69.28H40M0 34.64L20 0L40 34.64L20 69.28ZM0 34.64L20 23.09L40 34.64M20 23.09V0M20 0L40 11.55V34.64M40 11.55V0M20 0L0 11.55V34.64M0 11.55V0M0 34.64L20 46.19L40 34.64M20 46.19V69.28M40 34.64V57.74L20 69.28M40 57.74V69.28M0 34.64V57.74L20 69.28M0 57.74V69.28'/%3E%3C/svg%3E");
-}
+[data-bg="wellen"] { --bg: 31 49 87; --at: -840px -130px; background: var(--fade), var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
+[data-bg="hanfblatt"] { --bg: 91 35 56; --at: -90px -900px; background: var(--fade), var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
 [data-bg="mondnacht"] {
-  --bg: 18 21 43;
-  background: #12152b;
-  background-image:
-    radial-gradient(circle at 78% 24%, #f4e6bd 0 min(9vmin, 34%), transparent calc(min(9vmin, 34%) + 1px)), /* Mond */
+  --bg: 18 21 43; --mx: calc(var(--W) * .78); --my: calc(var(--H) * .24); --mr: calc(min(var(--W), var(--H)) * .09);
+  background:
+    url("backgrounds/mond.svg") calc(var(--mx) - var(--mr)) calc(var(--my) - var(--mr)) / calc(var(--mr) * 2) auto no-repeat,
     var(--fade),
-    radial-gradient(circle at 78% 24%, rgb(244 230 189 / .16) min(9vmin, 34%), transparent 46%), /* sein Schein */
-    linear-gradient(#12152b, #2a2450 62%, #5a3358);
-  background-size: 100vw 100dvh; /* gleiche Bezugsgröße für html und Kopfzeile */
+    radial-gradient(circle at var(--mx) var(--my), rgb(244 230 189 / .17) var(--mr), transparent calc(var(--mr) * 6)) 0 0 / var(--W) var(--H) no-repeat, /* sein Schein */
+    var(--wolken),
+    url("backgrounds/sterne.svg") 0 0 / 900px 700px repeat-x,
+    #12152b linear-gradient(#12152b, #2a2450 62%, #5a3358) 0 0 / var(--W) var(--H) no-repeat;
 }
-.choice-swatch[data-bg="mondnacht"] { background-image: radial-gradient(circle at 74% 34%, #f4e6bd 0 13px, rgb(244 230 189 / .16) 14px, transparent 60%), linear-gradient(#12152b, #2a2450 62%, #5a3358); background-size: auto; }
+.choice-swatch[data-bg] { --W: 110px; --H: 90px; }
 
 /* ---------- Bausteine ---------- */
 .icon { display: inline-block; flex: none; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask-image: var(--icon); mask-image: var(--icon); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }

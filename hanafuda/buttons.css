@@ -128,7 +128,7 @@
 /* ---------- 8. Bilder ---------- */
 .set-bild .b { border-radius: 12px; }
 .set-bild .game { min-height: 100px; justify-content: flex-start; padding-left: 22px; overflow: hidden; text-shadow: 0 1px 6px rgb(0 0 0 / .6); box-shadow: 0 6px 18px rgb(0 0 0 / .4), inset 0 0 0 1.5px rgb(255 246 230 / .35); }
-.set-bild .koi { background: linear-gradient(90deg, rgb(10 50 59 / .75) 25%, transparent 65%), url("backgrounds/koi-oben.svg") calc(100% + 46px) -34px / 250px auto no-repeat, url("backgrounds/wasser.svg") 0 0 / 300px 300px, #11505a; }
+.set-bild .koi { background: linear-gradient(90deg, rgb(10 50 59 / .75) 25%, transparent 65%), url("backgrounds/koi-oben.svg") calc(100% + 46px) -34px / 250px auto no-repeat, url("backgrounds/wasser.svg") 0 0 / 640px auto, #11505a; }
 .set-bild .hana { background: linear-gradient(90deg, rgb(98 52 74 / .8) 25%, transparent 70%), url("backgrounds/kirschzweig.svg") calc(100% + 10px) -6px / 270px auto no-repeat, #7d4860; }
 .set-bild .hachi { background: linear-gradient(90deg, rgb(40 24 46 / .75) 20%, transparent 65%), url("backgrounds/laternen-hinten.svg") -40px -8px / 330px auto, #43233f; }
 .set-bild .tool { box-shadow: 0 4px 10px rgb(0 0 0 / .3); }
@@ -136,6 +136,6 @@
 .set-bild .tool:nth-last-child(2) { background: #a87320; }
 .set-bild .tool:nth-last-child(1) { background: #9c3a4e; }
 .set-bild .seg { background: #ece2d2; }
-.set-bild .seg[aria-pressed="true"] { background: url("backgrounds/wasser.svg") 0 0 / 180px 180px, #11505a; color: var(--light); }
+.set-bild .seg[aria-pressed="true"] { background: url("backgrounds/wasser.svg") 0 0 / 420px auto, #11505a; color: var(--light); }
 .set-bild .reset, .set-bild .no { background: #ece2d2; }
 .set-bild .yes { background: #a5382b; }
