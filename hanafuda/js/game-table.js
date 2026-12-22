@@ -88,6 +88,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   log.setAttribute("role", "log");
   root.append(log);
 
+  const enlarge = (sp) => openViewer([sp.card], { from: sp, push: (speed) => table.push(sp, speed) });
   const table = new Table(root, {
     canGrab: (sp) => shown.hands[ME].includes(number(sp)) || (number(sp) === shown.drawn && choosing()),
     onMove(sp) {
@@ -111,7 +112,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
       const c = number(sp);
       if (c === shown.drawn || selected === c) { // zweiter Tap: groß ansehen
         select(null);
-        openViewer([sp.card], { from: sp });
+        enlarge(sp);
         return;
       }
       select(c);
@@ -129,7 +130,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
       if (pile) {
         const cards = groups(pile).flat();
         openViewer(cards.map((x) => DECK[x]), { index: cards.indexOf(c) });
-      } else if (faceUp(c)) openViewer([sp.card], { from: sp });
+      } else if (faceUp(c)) enlarge(sp);
     },
     onAway(node) { if (node !== slot) select(null); },
     onHover(sp) {
