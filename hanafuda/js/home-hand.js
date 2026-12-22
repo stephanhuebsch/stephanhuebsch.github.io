@@ -47,6 +47,7 @@ export function startHomeHand(root, cards, onLook) {
   }
 
   function layout() {
+    if (!base) return; // ausgeblendet
     hand.forEach((s, i) => s.moveTo(spot(s, i)));
     table.refresh();
   }
@@ -63,6 +64,7 @@ export function startHomeHand(root, cards, onLook) {
     table.add(s);
     s.el.tabIndex = -1; // Spielerei: für Tastatur und Screenreader ohne Bedeutung
   }
+  measure();
   const observer = new ResizeObserver(() => {
     measure();
     if (!base) return;

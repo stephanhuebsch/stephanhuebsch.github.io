@@ -12,32 +12,33 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier und in vergleich.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=4">
-  <link rel="icon" href="icons/favicon.svg?v=4" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=4" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
+  <link rel="manifest" href="manifest.json?v=5">
+  <link rel="icon" href="icons/favicon.svg?v=5" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=5" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
   <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=4",
-      "./js/cards.js": "./js/cards.js?v=4",
-      "./js/designs.js": "./js/designs.js?v=4",
-      "./js/game-probe.js": "./js/game-probe.js?v=4",
-      "./js/home-hand.js": "./js/home-hand.js?v=4",
-      "./js/layout.js": "./js/layout.js?v=4",
-      "./js/settings.js": "./js/settings.js?v=4",
-      "./js/sheet.js": "./js/sheet.js?v=4",
-      "./js/store.js": "./js/store.js?v=4",
-      "./js/table.js": "./js/table.js?v=4",
-      "./js/viewer.js": "./js/viewer.js?v=4"
+      "./js/achievements.js": "./js/achievements.js?v=5",
+      "./js/cards.js": "./js/cards.js?v=5",
+      "./js/designs.js": "./js/designs.js?v=5",
+      "./js/game-probe.js": "./js/game-probe.js?v=5",
+      "./js/home-hand.js": "./js/home-hand.js?v=5",
+      "./js/layout.js": "./js/layout.js?v=5",
+      "./js/rules.js": "./js/rules.js?v=5",
+      "./js/settings.js": "./js/settings.js?v=5",
+      "./js/sheet.js": "./js/sheet.js?v=5",
+      "./js/store.js": "./js/store.js?v=5",
+      "./js/table.js": "./js/table.js?v=5",
+      "./js/viewer.js": "./js/viewer.js?v=5"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </head>
 <body>
   <header class="bar" data-bg="tatami">
@@ -50,8 +51,9 @@
     <h1 lang="ja" aria-label="Hanafuda">花札</h1>
     <div class="menu">
       <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
-      <button class="btn quiet" id="homeSettingsBtn" type="button" aria-haspopup="dialog"><span class="icon i-settings"></span>Einstellungen</button>
-      <button class="btn quiet" id="achievementsBtn" type="button" aria-haspopup="dialog"><span class="icon i-award"></span>Erfolge</button>
+      <button class="btn quiet" id="homeSettingsBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
+      <button class="btn quiet" id="achievementsBtn" type="button" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-award"></span></button>
+      <button class="btn quiet" id="rulesBtn" type="button" aria-label="Spielregeln" title="Spielregeln" aria-haspopup="dialog"><span class="icon i-book-open"></span></button>
     </div>
     <div class="home-hand" id="homeHand" aria-hidden="true"></div>
   </main>
@@ -127,6 +129,130 @@
         <button class="btn primary" data-yes type="button">Zurücksetzen</button>
         <button class="btn" data-no type="button">Abbrechen</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="sheet-head">
+      <button class="icon-btn" id="rulesBack" type="button" aria-label="Zur Spielauswahl" hidden><span class="icon i-arrow-left"></span></button>
+      <h2 id="rulesTitle">Spielregeln</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+    </div>
+    <div class="sheet-body">
+      <div class="games" id="rulesGames"></div>
+      <article class="rules" id="rules-koi-koi" hidden>
+        <p class="hint">Das vollständige Spiel folgt noch. Bis dahin öffnet „Koi-Koi“ ein kurzes Testspiel.</p>
+        <section>
+          <h3>Ziel</h3>
+          <p>Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Wer nach allen Runden die meisten Punkte hat, gewinnt. Üblich sind zwölf Runden, eine für jeden Monat.</p>
+        </section>
+        <section>
+          <h3>Die Karten</h3>
+          <p>Zu jedem der zwölf Monate gehören vier Karten mit derselben Pflanze. Außerdem hat jede Karte eine von vier Arten:</p>
+          <ul class="kinds">
+            <li><div class="minis" data-cards="01-hikari"></div><p><strong>Licht</strong><br>die fünf wertvollsten Karten</p></li>
+            <li><div class="minis" data-cards="07-tane"></div><p><strong>Tane</strong><br>Tiere und Gegenstände</p></li>
+            <li><div class="minis" data-cards="04-tanzaku"></div><p><strong>Schleife</strong><br>rot, rot mit Schrift oder blau</p></li>
+            <li><div class="minis" data-cards="08-kasu-1"></div><p><strong>Kasu</strong><br>einfache Karten, nur die Pflanze</p></li>
+          </ul>
+        </section>
+        <section>
+          <h3>Vorbereitung</h3>
+          <p>Jeder bekommt acht Karten, acht weitere liegen offen auf dem Tisch. Der Rest bildet den verdeckten Stapel. Der Geber beginnt.</p>
+        </section>
+        <section>
+          <h3>Ein Zug</h3>
+          <ol>
+            <li>Spiele eine Handkarte. Liegt auf dem Tisch eine Karte desselben Monats, nimmst du beide. Sonst bleibt deine Karte offen liegen.</li>
+            <li>Decke die oberste Karte des Stapels auf. Für sie gilt dasselbe.</li>
+          </ol>
+          <p>Passen zwei Karten auf dem Tisch, wählst du eine davon. Passen drei, nimmst du alle.</p>
+        </section>
+        <section>
+          <h3>Koi-Koi oder aufhören?</h3>
+          <p>Sobald du eine neue Kombination hast, entscheidest du:</p>
+          <ul>
+            <li><strong>Aufhören:</strong> Die Runde endet, und du bekommst deine Punkte. Der andere geht leer aus.</li>
+            <li><strong>„Koi-Koi“</strong> (etwa „komm, komm“): Es geht weiter, und du sammelst auf mehr Punkte. Beendet aber der andere die Runde zuerst, bekommst du nichts und er das Doppelte.</li>
+          </ul>
+          <p>Ab 7 Punkten verdoppelt sich das Ergebnis. Beide Verdopplungen zusammen ergeben das Vierfache.</p>
+          <p>Sind alle Handkarten gespielt, ohne dass jemand die Runde beendet hat, gibt es keine Punkte. Wer eine Runde gewinnt, gibt die nächste.</p>
+        </section>
+        <section>
+          <h3>Kombinationen</h3>
+          <p>Mehrere Kombinationen zählen zusammen; von den Lichter-Kombinationen gilt nur die höchste. Tippe eine Karte an, um sie groß zu sehen.</p>
+          <ul class="yaku">
+            <li>
+              <strong>Fünf Lichter</strong> <span class="points">10 Punkte</span>
+              <p>Alle fünf Lichtkarten.</p>
+              <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 11-hikari 12-hikari"></div>
+            </li>
+            <li>
+              <strong>Vier Lichter</strong> <span class="points">8 Punkte</span>
+              <p>Vier Lichtkarten ohne den Dichter im Regen.</p>
+              <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 12-hikari"></div>
+            </li>
+            <li>
+              <strong>Vier Lichter mit Regen</strong> <span class="points">7 Punkte</span>
+              <p>Der Dichter im Regen und drei weitere Lichtkarten.</p>
+              <div class="minis" data-cards="11-hikari 01-hikari 03-hikari 08-hikari"></div>
+            </li>
+            <li>
+              <strong>Drei Lichter</strong> <span class="points">5 Punkte</span>
+              <p>Drei Lichtkarten ohne den Dichter im Regen.</p>
+              <div class="minis" data-cards="01-hikari 03-hikari 08-hikari"></div>
+            </li>
+            <li>
+              <strong>Kirschblütenschau</strong> <span class="points">5 Punkte</span>
+              <p>Vorhang und Sakeschale.</p>
+              <div class="minis" data-cards="03-hikari 09-tane"></div>
+            </li>
+            <li>
+              <strong>Mondschau</strong> <span class="points">5 Punkte</span>
+              <p>Vollmond und Sakeschale.</p>
+              <div class="minis" data-cards="08-hikari 09-tane"></div>
+            </li>
+            <li>
+              <strong>Eber, Hirsch und Schmetterlinge</strong> <span class="points">5 Punkte</span>
+              <p>Genau diese drei Karten.</p>
+              <div class="minis" data-cards="07-tane 10-tane 06-tane"></div>
+            </li>
+            <li>
+              <strong>Rote Gedichtschleifen</strong> <span class="points">5 Punkte</span>
+              <p>Die drei roten Schleifen mit Schrift.</p>
+              <div class="minis" data-cards="01-tanzaku 02-tanzaku 03-tanzaku"></div>
+            </li>
+            <li>
+              <strong>Blaue Schleifen</strong> <span class="points">5 Punkte</span>
+              <p>Alle drei blauen Schleifen.</p>
+              <div class="minis" data-cards="06-tanzaku 09-tanzaku 10-tanzaku"></div>
+            </li>
+            <li>
+              <strong>Fünf Tane</strong> <span class="points">1 Punkt</span>
+              <p>Fünf beliebige Tane-Karten. Jede weitere zählt 1 Punkt mehr.</p>
+              <div class="minis" data-cards="02-tane 04-tane 05-tane 08-tane 11-tane"></div>
+            </li>
+            <li>
+              <strong>Fünf Schleifen</strong> <span class="points">1 Punkt</span>
+              <p>Fünf beliebige Schleifen. Jede weitere zählt 1 Punkt mehr.</p>
+              <div class="minis" data-cards="01-tanzaku 04-tanzaku 05-tanzaku 07-tanzaku 09-tanzaku"></div>
+            </li>
+            <li>
+              <strong>Zehn Kasu</strong> <span class="points">1 Punkt</span>
+              <p>Zehn beliebige Kasu-Karten. Jede weitere zählt 1 Punkt mehr.</p>
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h3>Besonderes</h3>
+          <ul>
+            <li>Die Sakeschale zählt als Tane und zugleich als Kasu.</li>
+            <li>Vier Karten eines Monats oder vier Paare auf der Hand bringen sofort 6 Punkte und beenden die Runde.</li>
+            <li>Liegen zu Beginn vier Karten eines Monats auf dem Tisch, wird neu gegeben.</li>
+          </ul>
+          <p class="hint">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
+        </section>
+      </article>
     </div>
   </dialog>
 

@@ -23,7 +23,7 @@ export function openViewer(cards, { index = 0, from = null } = {}) {
     const slide = document.createElement("div");
     slide.className = "slide";
     const big = document.createElement("div");
-    big.className = "big";
+    big.className = "big-card";
     slide.append(big);
     return slide;
   }) };

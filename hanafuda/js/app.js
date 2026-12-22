@@ -4,6 +4,7 @@ import { DECK } from "./cards.js";
 import { applyBackground, icon, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
+import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { openViewer, setupViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -85,6 +86,7 @@ setupSettings({
   },
 });
 setupAchievements();
+setupRules();
 setupViewer();
 $("koikoiBtn").addEventListener("click", () => {
   history.pushState({ fromHome: true }, "", "#koi-koi");
