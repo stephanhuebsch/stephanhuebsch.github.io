@@ -221,6 +221,7 @@ export default {
   resumeTitle: "Continue playing?",
   resumeText: (n, all, mine, theirs) => `Your match is in round ${n} of ${all}. You have ${mine === 1 ? "1 point" : `${mine} points`}, your opponent ${theirs}.`,
   resume: "Continue",
+  abortMatch: "Abandon match",
   newMatch: "New match",
   brights: "Brights",
   brightsNote: "Three without the poet in the rain: 5 points. Four: 8, or 7 with him. All five: 10.",

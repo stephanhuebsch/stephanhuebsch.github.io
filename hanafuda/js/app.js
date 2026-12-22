@@ -146,9 +146,10 @@ setupTrays();
 if (TESTING) setupSoundPicker();
 $("koikoiBtn").addEventListener("click", async () => {
   const match = savedMatch();
-  const resume = match && await askResume(match);
-  if (resume === null && match) return;
-  if (!resume) store.set("match", null);
+  const answer = match ? await askResume(match) : "new";
+  if (answer === null) return;
+  if (answer !== "resume") store.set("match", null);
+  if (answer === "abort") return;
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
 });

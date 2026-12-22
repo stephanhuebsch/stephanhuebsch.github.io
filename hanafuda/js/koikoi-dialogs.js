@@ -91,12 +91,16 @@ export function showRound(s) {
   });
 }
 
-// true: weiterspielen, false: neue Partie, null: doch nicht spielen
+// "resume": weiterspielen, "new": neue Partie, "abort": Partie verwerfen, null: nichts davon
 export const askResume = (s) => ask({
   modal: true,
   title: t("resumeTitle"),
   body: [el("p", "", t("resumeText", s.round, s.rounds, s.scores[0], s.scores[1]))],
-  buttons: [{ label: t("resume"), value: true, className: "primary" }, { label: t("newMatch"), value: false }],
+  buttons: [
+    { label: t("resume"), value: "resume", className: "primary" },
+    { label: t("newMatch"), value: "new" },
+    { label: t("abortMatch"), value: "abort", className: "red" },
+  ],
 });
 
 // ---------- Übersicht der Kombinationen ----------

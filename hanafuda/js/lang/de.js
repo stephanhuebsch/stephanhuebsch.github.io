@@ -221,6 +221,7 @@ export default {
   resumeTitle: "Weiterspielen?",
   resumeText: (n, all, mine, theirs) => `Deine Partie steht in Runde ${n} von ${all}. Du hast ${mine === 1 ? "1 Punkt" : `${mine} Punkte`}, dein Gegner ${theirs}.`,
   resume: "Weiterspielen",
+  abortMatch: "Spiel abbrechen",
   newMatch: "Neue Partie",
   brights: "Lichter",
   brightsNote: "Drei ohne den Dichter im Regen: 5 Punkte. Vier: 8, mit ihm 7. Alle fünf: 10.",

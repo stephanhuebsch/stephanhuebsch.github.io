@@ -508,6 +508,8 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 .game-body { overflow-y: auto; padding: 0 20px 4px; }
 .game-body > * + * { margin-top: 10px; }
 .game-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 12px 20px 6px; }
+.game-buttons:has(> :nth-child(3)) { grid: auto / 1fr 1fr; } /* drei: der erste über die ganze Breite */
+.game-buttons:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
 .game-buttons .btn { min-height: 58px; padding: .4em .6em; font-size: 1.15rem; text-align: center; }
 .game-buttons small { display: block; font-size: .82rem; font-weight: 500; }
 .peek-btn { align-self: center; min-height: 44px; margin-bottom: 6px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft); font: 500 .95rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
