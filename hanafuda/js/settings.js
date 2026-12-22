@@ -1,7 +1,9 @@
-// Einstellungen: Designs und Hintergründe wählen, Fortschritt, Version.
+// Einstellungen: Übersicht mit vier Seiten (Spiel, Design, Fortschritt, Über die App).
+import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
-import { setupConfirm, setupSheet } from "./sheet.js";
+import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
+import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -9,6 +11,13 @@ const $ = (id) => document.getElementById(id);
 const PREVIEW = ["01-hikari", "08-hikari", "07-tanzaku"].map(cardById);
 
 const wins = (n) => (n === 1 ? "1 Sieg" : `${n} Siege`);
+
+// Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
+function fill(group, buttons) {
+  const index = [...group.children].indexOf(document.activeElement);
+  group.replaceChildren(...buttons);
+  group.children[index]?.focus();
+}
 
 function choice(item, active, preview, onPick) {
   const open = isUnlocked(item);
@@ -25,37 +34,99 @@ function choice(item, active, preview, onPick) {
   if (open) { if (active) note.append(icon("check"), "Ausgewählt"); }
   else note.textContent = `Noch ${wins(item.wins - store.totals().won)}`;
   b.append(preview, name, note);
-  b.addEventListener("click", () => {
-    const { parentElement } = b;
-    const index = [...parentElement.children].indexOf(b);
-    onPick(item);
-    parentElement.children[index].focus();
-  });
+  b.addEventListener("click", () => { b.focus(); onPick(item); });
   return b;
 }
 
-export function setupSettings({ version, onDesign }) {
-  function render() {
-    $("designs").replaceChildren(...DESIGNS.map((d) => {
+function segment(label, active, onPick, disabled = false) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "segment";
+  b.textContent = label;
+  b.disabled = disabled;
+  b.setAttribute("aria-pressed", String(active));
+  b.addEventListener("click", () => { b.focus(); onPick(); });
+  return b;
+}
+
+function renderGame() {
+  const rules = currentRules(), preset = currentPreset(), custom = customRules();
+  const apply = (next) => { setRules(next); renderGame(); };
+  fill($("presets"), [
+    ...PRESETS.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
+    segment("Eigene", preset.id === "eigene", () => apply(custom), !custom),
+  ]);
+  fill($("rounds"), ROUNDS.map((n) => segment(String(n), n === currentRounds(), () => { setRounds(n); renderGame(); })));
+  fill($("dealerPoint"), [
+    segment("Keine Punkte", !rules.dealerPoint, () => apply({ ...rules, dealerPoint: false })),
+    segment("1 Punkt für den Geber", rules.dealerPoint, () => apply({ ...rules, dealerPoint: true })),
+  ]);
+  for (const s of SWITCHES) $(`rule-${s.id}`).checked = rules[s.id];
+}
+
+function buildSwitches() {
+  $("switches").replaceChildren(...SWITCHES.map((s) => {
+    const label = document.createElement("label");
+    label.className = "switch";
+    const text = document.createElement("span");
+    const name = document.createElement("strong");
+    name.textContent = s.name;
+    const note = document.createElement("span");
+    note.id = `note-${s.id}`;
+    note.textContent = s.note;
+    text.append(name, note);
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("role", "switch");
+    input.setAttribute("aria-label", s.name);
+    input.setAttribute("aria-describedby", note.id);
+    input.id = `rule-${s.id}`;
+    input.addEventListener("change", () => { setRules({ ...currentRules(), [s.id]: input.checked }); renderGame(); });
+    label.append(text, input);
+    return label;
+  }));
+}
+
+export function setupSettings({ version, onDesign, onReset }) {
+  function renderDesign() {
+    fill($("designs"), DESIGNS.map((d) => {
       const cards = document.createElement("span");
       cards.className = "choice-cards";
       cards.append(...PREVIEW.map((c) => renderFace(c, d)));
-      return choice(d, d.id === currentDesign().id, cards, (x) => { store.set("design", x.id); render(); onDesign(); });
+      return choice(d, d.id === currentDesign().id, cards, (x) => { store.set("design", x.id); renderDesign(); onDesign(); });
     }));
-    $("backgrounds").replaceChildren(...BACKGROUNDS.map((g) => {
+    fill($("backgrounds"), BACKGROUNDS.map((g) => {
       const swatch = document.createElement("span");
       swatch.className = "choice-swatch";
       swatch.dataset.bg = g.id;
-      return choice(g, g.id === currentBackground().id, swatch, (x) => { store.set("background", x.id); render(); applyBackground(); });
+      return choice(g, g.id === currentBackground().id, swatch, (x) => { store.set("background", x.id); renderDesign(); applyBackground(); });
     }));
-    const t = store.totals();
-    $("progress").textContent = t.played ? `${wins(t.won)} in ${t.played === 1 ? "einem Spiel" : `${t.played} Spielen`}` : "Noch kein Spiel beendet. Mit Siegen schaltest du Karten und Hintergründe frei.";
-    $("resetBtn").hidden = !t.played && !store.get("cards").length;
-    $("resetConfirm").hidden = true;
   }
 
+  function renderProgress() {
+    const t = store.totals();
+    const reached = ACHIEVEMENTS.some((a) => a.count());
+    $("progress").textContent = t.played ? `${wins(t.won)} in ${t.played === 1 ? "einem Spiel" : `${t.played} Spielen`}.` : "Noch kein Spiel beendet. Mit Siegen schaltest du Karten und Hintergründe frei.";
+    $("progressEarned").textContent = `${earned().length} von ${ACHIEVEMENTS.length} Erfolgen geschafft.`;
+    $("resetWins").hidden = !t.played;
+    $("resetEarned").hidden = !reached;
+    $("resetAll").hidden = !t.played || !reached; // sonst dasselbe wie der einzelne Knopf
+    for (const id of ["resetWins", "resetEarned", "resetAll"]) $(`${id}Confirm`).hidden = true;
+  }
+
+  function renderOverview() {
+    $("sumGame").textContent = `Koi-Koi: ${currentPreset().name}, ${currentRounds()} Runden`;
+    $("sumDesign").textContent = `${currentDesign().name}, ${currentBackground().name}`;
+    $("sumProgress").textContent = `${wins(store.totals().won)}, ${earned().length} von ${ACHIEVEMENTS.length} Erfolgen`;
+  }
+
+  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, fortschritt: renderProgress };
+  const go = setupPages($("settingsDialog"), (id) => render[id]?.());
+  buildSwitches();
   $("version").textContent = `Version ${version}`;
-  setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], render);
+  setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
   $("galleryBtn").addEventListener("click", () => openViewer(DECK));
-  setupConfirm($("resetBtn"), $("resetConfirm"), () => { store.resetProgress(); applyBackground(); onDesign(); render(); });
+  for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {
+    setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); onDesign(); onReset(); renderProgress(); });
+  }
 }

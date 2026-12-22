@@ -84,6 +84,10 @@ setupSettings({
     homeHand?.redraw();
     game?.redraw();
   },
+  onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
+    const still = earned().map((a) => a.id);
+    earnedBefore = earnedBefore.filter((id) => still.includes(id));
+  },
 });
 setupAchievements();
 setupRules();

@@ -1,25 +1,25 @@
-// Spielregeln: erst das Spiel wählen, dann lesen. Die Texte stehen in index.html (#rules-<id>).
+// Spielregeln zum Lesen. Die Texte stehen in index.html; gezeigt wird, was eingestellt ist.
 import { cardById, cardLabel } from "./cards.js";
 import { renderFace } from "./designs.js";
-import { setupSheet } from "./sheet.js";
+import { currentPreset, currentRounds, currentRules } from "./koikoi-rules.js";
+import { setupPages, setupSheet } from "./sheet.js";
 import { openViewer } from "./viewer.js";
 
-const GAMES = [{ id: "koi-koi", name: "Koi-Koi" }];
+const dialog = document.getElementById("rulesDialog");
 
-const $ = (id) => document.getElementById(id);
-
-function show(game) {
-  $("rulesTitle").textContent = game ? game.name : "Spielregeln";
-  $("rulesBack").hidden = !game;
-  $("rulesGames").hidden = !!game;
-  for (const g of GAMES) $(`rules-${g.id}`).hidden = g !== game;
-  $("rulesDialog").querySelector(".sheet-body").scrollTop = 0;
-  if (game) drawCards($(`rules-${game.id}`));
+// data-rule="a !b": nur sichtbar, wenn Regel a gilt und Regel b nicht
+function applyRules() {
+  const rules = currentRules();
+  for (const node of dialog.querySelectorAll("[data-rule]")) {
+    node.hidden = !node.dataset.rule.split(" ").every((r) => (r[0] === "!" ? !rules[r.slice(1)] : rules[r]));
+  }
+  dialog.querySelector("#rulesPreset").textContent = `${currentPreset().name}, ${currentRounds()} Runden`;
+  dialog.querySelector("#rulesRounds").textContent = { 3: "drei", 6: "sechs", 12: "zwölf" }[currentRounds()];
 }
 
 // data-cards="id id …": Beispielkarten im gewählten Design, antippen zeigt sie groß
-function drawCards(root) {
-  for (const box of root.querySelectorAll("[data-cards]")) {
+function drawCards() {
+  for (const box of dialog.querySelectorAll("[data-cards]")) {
     const cards = box.dataset.cards.split(" ").map(cardById);
     box.replaceChildren(...cards.map((card, index) => {
       const b = document.createElement("button");
@@ -34,14 +34,10 @@ function drawCards(root) {
 }
 
 export function setupRules() {
-  setupSheet($("rulesDialog"), [$("rulesBtn")], () => show(null));
-  $("rulesGames").replaceChildren(...GAMES.map((game) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn";
-    b.textContent = game.name;
-    b.addEventListener("click", () => { show(game); $("rulesBack").focus(); });
-    return b;
-  }));
-  $("rulesBack").addEventListener("click", () => { show(null); $("rulesGames").firstChild.focus(); });
+  const go = setupPages(dialog, (id) => {
+    if (!id) return;
+    applyRules();
+    drawCards();
+  });
+  setupSheet(dialog, [document.getElementById("rulesBtn")], () => go(""));
 }

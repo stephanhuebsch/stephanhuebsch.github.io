@@ -9,7 +9,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 8;
+const VERSION = 9;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -18,7 +18,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css", "manifest.json",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
     "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   ].map((f) => `${f}?v=${VERSION}`),
 ];
@@ -32,7 +32,7 @@ const CARDS = [
   "11-kasu", "12-kasu-3",
 ];
 const ICONS = [
-  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "arrow-right", "award", "wind", "calendar-days", "layers",
+  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "wind", "calendar-days", "layers",
   "tree-pine", "flower", "cherry", "grape", "sprout", "flower-2", "clover", "wheat", "sun", "leaf", "leafy-green", "tree-deciduous",
   "origami", "bird", "tent", "feather", "bridge", "bug", "piggy-bank", "moon", "wine", "paw-print", "umbrella", "flame", "zap",
 ];

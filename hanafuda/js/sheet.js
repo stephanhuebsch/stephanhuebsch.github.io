@@ -10,6 +10,32 @@ export function setupConfirm(ask, box, onYes) {
   });
 }
 
+// Seiten in einem Dialogblatt: Knöpfe mit data-goto öffnen .page[data-page], data-back führt zurück zur
+// Übersicht (data-page=""). Der Titel kommt aus data-title. onShow(id) füllt die Seite.
+export function setupPages(dialog, onShow) {
+  const pages = [...dialog.querySelectorAll(".page")];
+  const back = dialog.querySelector("[data-back]");
+  let current = "";
+  function go(id) {
+    current = id;
+    for (const p of pages) p.hidden = p.dataset.page !== id;
+    dialog.querySelector("h2").textContent = pages.find((p) => !p.hidden).dataset.title;
+    back.hidden = !id;
+    onShow(id);
+    dialog.querySelector(".sheet-body").scrollTop = 0;
+  }
+  dialog.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-goto]");
+    if (link) { go(link.dataset.goto); back.focus(); }
+    else if (e.target.closest("[data-back]")) {
+      const from = current;
+      go("");
+      dialog.querySelector(`[data-goto="${from}"]`).focus();
+    }
+  });
+  return go;
+}
+
 // Dialogblatt: öffnet per Knopf, schließt per X oder Klick daneben. render() füllt es beim Öffnen.
 export function setupSheet(dialog, openers, render) {
   for (const button of openers) {
