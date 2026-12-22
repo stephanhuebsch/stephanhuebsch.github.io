@@ -1,0 +1,17 @@
+Handgemalte Hanafuda aus der späten Edo-Zeit (1789 bis 1854): 48 Ausschnitte aus einem Scan
+
+Urheber:  unbekannt; Privatbesitz
+Lizenz:   gemeinfrei (PD-old-100-expired, Angabe auf Wikimedia Commons)
+Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, auf das Kartenformat der App gebracht,
+          äußerer Rand einheitlich nachgezogen, als WebP gespeichert.
+Prüfung:  SHA-1 des Scans stimmt mit der Angabe von Wikimedia überein (22.12.2026):
+          ecc5655711c8c4c0f9a4b33b93a178fae94c81cb
+
+Scan      https://commons.wikimedia.org/wiki/File:Hand-painted_hanafuda_-_late_Edo_period.jpg
+Ursprung  https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/ (hanafuda-hanaawase08.pdf)
+
+Zuordnung der Karten (Spalte = Monat, Reihe im Scan von oben):
+  Reihe 1   Licht- bzw. Tierkarte jedes Monats
+  Reihe 2   Schleifen; Monat 8 Wildgänse, Monat 12 erste Kasu
+  Reihe 3   Kasu 1; Monat 11 Schwalbe, Monat 12 zweite Kasu
+  Reihe 4   Kasu 2; Monat 11 Kasu, Monat 12 dritte Kasu

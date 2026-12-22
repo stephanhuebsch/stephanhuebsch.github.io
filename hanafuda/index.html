@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=61">
-  <link rel="icon" href="icons/gras/klein.svg?v=61" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=61" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=61">
+  <link rel="manifest" href="icons/gras/manifest.json?v=62">
+  <link rel="icon" href="icons/gras/klein.svg?v=62" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=62" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=62">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,53 +28,53 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=61">
+  <link rel="stylesheet" href="style.css?v=62">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=61",
-      "./js/ai.js": "./js/ai.js?v=61",
-      "./js/capture.js": "./js/capture.js?v=61",
-      "./js/cards.js": "./js/cards.js?v=61",
-      "./js/designs.js": "./js/designs.js?v=61",
-      "./js/dialogs.js": "./js/dialogs.js?v=61",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=61",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=61",
-      "./js/game-rules.js": "./js/game-rules.js?v=61",
-      "./js/game-table.js": "./js/game-table.js?v=61",
-      "./js/games.js": "./js/games.js?v=61",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=61",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=61",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=61",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=61",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=61",
-      "./js/home-hand.js": "./js/home-hand.js?v=61",
-      "./js/i18n.js": "./js/i18n.js?v=61",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=61",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=61",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=61",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=61",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=61",
-      "./js/lang/de.js": "./js/lang/de.js?v=61",
-      "./js/lang/en.js": "./js/lang/en.js?v=61",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=61",
-      "./js/layout.js": "./js/layout.js?v=61",
-      "./js/lights.js": "./js/lights.js?v=61",
-      "./js/rules.js": "./js/rules.js?v=61",
-      "./js/settings.js": "./js/settings.js?v=61",
-      "./js/sheet.js": "./js/sheet.js?v=61",
-      "./js/music.js": "./js/music.js?v=61",
-      "./js/sound.js": "./js/sound.js?v=61",
-      "./js/stats.js": "./js/stats.js?v=61",
-      "./js/store.js": "./js/store.js?v=61",
-      "./js/table.js": "./js/table.js?v=61",
-      "./js/trays.js": "./js/trays.js?v=61",
-      "./js/viewer.js": "./js/viewer.js?v=61"
+      "./js/achievements.js": "./js/achievements.js?v=62",
+      "./js/ai.js": "./js/ai.js?v=62",
+      "./js/capture.js": "./js/capture.js?v=62",
+      "./js/cards.js": "./js/cards.js?v=62",
+      "./js/designs.js": "./js/designs.js?v=62",
+      "./js/dialogs.js": "./js/dialogs.js?v=62",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=62",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=62",
+      "./js/game-rules.js": "./js/game-rules.js?v=62",
+      "./js/game-table.js": "./js/game-table.js?v=62",
+      "./js/games.js": "./js/games.js?v=62",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=62",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=62",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=62",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=62",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=62",
+      "./js/home-hand.js": "./js/home-hand.js?v=62",
+      "./js/i18n.js": "./js/i18n.js?v=62",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=62",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=62",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=62",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=62",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=62",
+      "./js/lang/de.js": "./js/lang/de.js?v=62",
+      "./js/lang/en.js": "./js/lang/en.js?v=62",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=62",
+      "./js/layout.js": "./js/layout.js?v=62",
+      "./js/lights.js": "./js/lights.js?v=62",
+      "./js/rules.js": "./js/rules.js?v=62",
+      "./js/settings.js": "./js/settings.js?v=62",
+      "./js/sheet.js": "./js/sheet.js?v=62",
+      "./js/music.js": "./js/music.js?v=62",
+      "./js/sound.js": "./js/sound.js?v=62",
+      "./js/stats.js": "./js/stats.js?v=62",
+      "./js/store.js": "./js/store.js?v=62",
+      "./js/table.js": "./js/table.js?v=62",
+      "./js/trays.js": "./js/trays.js?v=62",
+      "./js/viewer.js": "./js/viewer.js?v=62"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=61"></script>
+  <script type="module" src="js/app.js?v=62"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -243,6 +243,11 @@
             <span class="credit-card"></span>
             <strong></strong>
             <span data-t="creditDeckHwatuSchlichtText">Pk0001. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Aus Bögen mit je vier Karten einzeln ausgeschnitten. <a href="vendor/cards-hwatu-schlicht/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li data-deck="edo">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckEdoText">Handgemalte Karten aus der späten Edo-Zeit, Japan, 1789 bis 1854, Künstler unbekannt, Privatbesitz, gemeinfrei. Quelle: <a href="https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/" target="_blank" rel="noopener">Japan Playing Card Museum</a>, über <a href="https://commons.wikimedia.org/wiki/File:Hand-painted_hanafuda_-_late_Edo_period.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Aus einem Scan ausgeschnitten. <a href="vendor/cards-edo/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
         </ul>
         <h4 data-t="creditsFonts">Schriftarten</h4>
