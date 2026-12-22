@@ -6,7 +6,7 @@ import { CardSprite, Table } from "./table.js";
 
 const COUNT = 5;
 
-export function startProbe(root, { onStatus, onWin }) {
+export function startProbe(root, { onStatus, onCard, onWin }) {
   const slots = [];
   let hand = [];
   let selected = null, hovered = null, target = null;
@@ -39,8 +39,9 @@ export function startProbe(root, { onStatus, onWin }) {
     },
     onDrop(s, at) {
       aim(null);
-      const slot = at && (nearestSlot(at.x, at.y) || nearestSlot(at.throwX, at.throwY));
-      if (slot) place(s, slot);
+      const under = at && nearestSlot(at.x, at.y);
+      const slot = under || (at && nearestSlot(at.throwX, at.throwY));
+      if (slot) place(s, slot, !under);
       else layoutHand();
     },
     onTap(s, byKeyboard) {
@@ -103,7 +104,7 @@ export function startProbe(root, { onStatus, onWin }) {
     layoutHand();
   }
 
-  function place(s, slot) {
+  function place(s, slot, thrown = false) {
     if (over || slot.sprite) return;
     const keyboard = document.activeElement === slot.node;
     hand = hand.filter((c) => c !== s);
@@ -123,6 +124,7 @@ export function startProbe(root, { onStatus, onWin }) {
     root.classList.remove("choosing");
     layoutHand();
     navigator.vibrate?.(10);
+    onCard(s.card, thrown);
     if (keyboard) hand[0]?.el.focus();
     status();
     if (slots.every((x) => x.sprite)) finish();

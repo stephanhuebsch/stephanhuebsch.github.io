@@ -1,6 +1,7 @@
 // Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage).
 const KEY = "hanafuda";
-const DEFAULTS = { design: "mantia", background: "tatami", stats: {} };
+// cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind
+const DEFAULTS = { design: "mantia", background: "tatami", stats: {}, cards: [], throws: 0 };
 
 function load() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...DEFAULTS }; }
@@ -26,11 +27,17 @@ export function recordGame(game, won) {
   save();
 }
 
+export function recordCard(id, thrown) {
+  if (!state.cards.includes(id)) state.cards = [...state.cards, id];
+  if (thrown) state.throws++;
+  save();
+}
+
 export function totals() {
   return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won }), { played: 0, won: 0 });
 }
 
 export function resetProgress() {
-  Object.assign(state, DEFAULTS, { stats: {} });
+  Object.assign(state, DEFAULTS);
   save();
 }

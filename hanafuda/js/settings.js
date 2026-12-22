@@ -1,6 +1,7 @@
 // Einstellungen: Designs und Hintergründe wählen, Fortschritt, Version.
 import { cardById } from "./cards.js";
 import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
+import { setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,8 +34,6 @@ function choice(item, active, preview, onPick) {
 }
 
 export function setupSettings({ version, onDesign }) {
-  const dialog = $("settingsDialog");
-
   function render() {
     $("designs").replaceChildren(...DESIGNS.map((d) => {
       const cards = document.createElement("span");
@@ -50,16 +49,13 @@ export function setupSettings({ version, onDesign }) {
     }));
     const t = store.totals();
     $("progress").textContent = t.played ? `${wins(t.won)} in ${t.played === 1 ? "einem Spiel" : `${t.played} Spielen`}` : "Noch kein Spiel beendet. Mit Siegen schaltest du Karten und Hintergründe frei.";
-    $("resetBtn").hidden = !t.played;
+    $("resetBtn").hidden = !t.played && !store.get("cards").length;
     $("resetConfirm").hidden = true;
   }
 
   $("version").textContent = `Version ${version}`;
-  $("settingsBtn").addEventListener("click", () => { render(); dialog.showModal(); dialog.querySelector(".sheet-body").scrollTop = 0; });
+  setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], render);
   $("resetBtn").addEventListener("click", () => { $("resetBtn").hidden = true; $("resetConfirm").hidden = false; $("resetNo").focus(); });
   $("resetNo").addEventListener("click", () => { render(); $("resetBtn").focus(); });
   $("resetYes").addEventListener("click", () => { store.resetProgress(); applyBackground(); onDesign(); render(); });
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
-  });
 }

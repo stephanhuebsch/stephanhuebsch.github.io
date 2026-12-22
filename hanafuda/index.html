@@ -12,28 +12,30 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier und in vergleich.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=1">
-  <link rel="icon" href="icons/favicon.svg?v=1" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=1" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=2" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/cards.js": "./js/cards.js?v=1",
-      "./js/designs.js": "./js/designs.js?v=1",
-      "./js/game-probe.js": "./js/game-probe.js?v=1",
-      "./js/layout.js": "./js/layout.js?v=1",
-      "./js/settings.js": "./js/settings.js?v=1",
-      "./js/store.js": "./js/store.js?v=1",
-      "./js/table.js": "./js/table.js?v=1"
+      "./js/achievements.js": "./js/achievements.js?v=2",
+      "./js/cards.js": "./js/cards.js?v=2",
+      "./js/designs.js": "./js/designs.js?v=2",
+      "./js/game-probe.js": "./js/game-probe.js?v=2",
+      "./js/layout.js": "./js/layout.js?v=2",
+      "./js/settings.js": "./js/settings.js?v=2",
+      "./js/sheet.js": "./js/sheet.js?v=2",
+      "./js/store.js": "./js/store.js?v=2",
+      "./js/table.js": "./js/table.js?v=2"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=1"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
   <header class="bar" data-bg="tatami">
@@ -44,7 +46,11 @@
 
   <main class="home" id="home">
     <h1 lang="ja" aria-label="Hanafuda">花札</h1>
-    <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
+    <div class="menu">
+      <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
+      <button class="btn quiet" id="homeSettingsBtn" type="button" aria-haspopup="dialog"><span class="icon i-settings"></span>Einstellungen</button>
+      <button class="btn quiet" id="achievementsBtn" type="button" aria-haspopup="dialog"><span class="icon i-award"></span>Erfolge</button>
+    </div>
     <div class="home-fan" id="homeFan" aria-hidden="true"></div>
   </main>
 
@@ -69,7 +75,7 @@
         <p id="progress"></p>
         <button class="btn" id="resetBtn" type="button"><span class="icon i-rotate-ccw"></span>Fortschritt zurücksetzen</button>
         <div class="confirm" id="resetConfirm" hidden>
-          <p>Siege und freigeschaltete Designs werden gelöscht.</p>
+          <p>Siege, Erfolge und freigeschaltete Designs werden gelöscht.</p>
           <button class="btn primary" id="resetYes" type="button">Löschen</button>
           <button class="btn" id="resetNo" type="button">Abbrechen</button>
         </div>
@@ -100,6 +106,16 @@
         </ul>
       </section>
       <p class="version" id="version"></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="achievementsDialog" aria-labelledby="achievementsTitle">
+    <div class="sheet-head">
+      <h2 id="achievementsTitle">Erfolge</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+    </div>
+    <div class="sheet-body">
+      <ul class="achievements" id="achievements"></ul>
     </div>
   </dialog>
 

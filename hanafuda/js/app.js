@@ -1,8 +1,10 @@
 // Start, Ansichten und Service Worker.
+import { earned, renderAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { applyBackground, icon, renderFace, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { setupSettings } from "./settings.js";
+import { setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -10,6 +12,7 @@ const VERSION = new URL(import.meta.url).searchParams.get("v") || "?";
 
 const $ = (id) => document.getElementById(id);
 let game = null;
+let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 
 function drawHome() {
   $("homeFan").replaceChildren(...DECK.filter((c) => c.type === "hikari").map((c) => renderFace(c)));
@@ -17,8 +20,10 @@ function drawHome() {
 
 function startGame() {
   game?.destroy();
+  earnedBefore = earned().map((a) => a.id);
   game = startProbe($("table"), {
     onStatus: (text) => { $("status").textContent = text; },
+    onCard: (card, thrown) => store.recordCard(card.id, thrown),
     onWin: showWin,
   });
 }
@@ -26,12 +31,15 @@ function startGame() {
 function showWin() {
   const before = store.totals().won;
   store.recordGame("probe", true);
-  const fresh = unlockedBetween(before, before + 1);
-  $("winText").textContent = fresh.length ? "Alle fünf Karten liegen. Neu freigeschaltet:" : "Alle fünf Karten liegen.";
+  const fresh = [
+    ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: `Erfolg „${a.name}“` })),
+    ...unlockedBetween(before, before + 1).map((i) => ({ icon: "lock-open", label: `${i.kind} „${i.name}“` })),
+  ];
+  $("winText").textContent = fresh.length ? "Alle fünf Karten liegen. Neu dabei:" : "Alle fünf Karten liegen.";
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
-    p.append(icon("trophy"), `${item.kind} „${item.name}“`);
+    p.append(icon(item.icon), item.label);
     return p;
   }));
   $("winDialog").showModal();
@@ -70,6 +78,7 @@ setupSettings({
     game?.redraw();
   },
 });
+setupSheet($("achievementsDialog"), [$("achievementsBtn")], () => renderAchievements($("achievements")));
 $("koikoiBtn").addEventListener("click", () => {
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
