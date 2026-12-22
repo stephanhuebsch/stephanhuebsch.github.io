@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, icon, unlockedBetween } from "./designs.js";
+import { applyBackground, currentDesign, icon, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { setupRules } from "./rules.js";
@@ -16,6 +16,7 @@ const $ = (id) => document.getElementById(id);
 let game = null;
 let homeHand = null;
 const look = (sprite) => openViewer([sprite.card], { from: sprite });
+let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
 let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 
 function startGame() {
@@ -81,8 +82,12 @@ applyBackground();
 setupSettings({
   version: VERSION,
   onDesign() {
-    homeHand?.redraw();
+    if (design === currentDesign().id) return;
+    design = currentDesign().id;
     game?.redraw();
+    const sheet = $("settingsDialog"); // verdeckt sie die Hand, fliegen die Karten erst nach dem Schließen ein
+    const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
+    homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
   },
   onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
     const still = earned().map((a) => a.id);

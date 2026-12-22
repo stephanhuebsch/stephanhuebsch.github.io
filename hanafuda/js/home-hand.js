@@ -1,9 +1,14 @@
 // Die Kartenhand auf der Startseite: greifen, werfen und umsortieren wie im Spiel. Ablegen kann
-// man nirgends, darum federt jede Karte in den Fächer zurück.
+// man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
+// unten ausgeteilt, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns.
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const SPREAD = 11; // Grad zwischen zwei Karten
 const PIVOT = 2.1; // Drehpunkt des Fächers unter der Kartenmitte, in Kartenhöhen
+const DEAL_GAP = 130; // Millisekunden zwischen zwei Karten
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export function startHomeHand(root, cards, onLook) {
   let hand = cards.map((card) => new CardSprite(card));
@@ -11,6 +16,9 @@ export function startHomeHand(root, cards, onLook) {
   let hovered = null;
   let cardH = 0;
   let base = null; // Mitte der mittleren Karte
+  let width = 0, height = 0;
+  const waiting = new Set(); // noch nicht ausgeteilt, liegen unter dem Bildschirmrand
+  let run = 0; // zählt die Austeilungen, damit eine neue die alte abbricht
 
   const table = new Table(root, {
     canGrab: () => true,
@@ -45,6 +53,7 @@ export function startHomeHand(root, cards, onLook) {
 
   // Fächer um einen Drehpunkt unterhalb des Bildschirms; hervorgehobene Karten rücken nach außen
   function spot(s, i) {
+    if (waiting.has(s)) return { x: base.x, y: base.y + cardH * 1.6, angle: 0, z: 10 + i };
     const angle = (i - (hand.length - 1) / 2) * SPREAD;
     const out = PIVOT + (s === raised ? .25 : s === hovered ? .08 : 0);
     const rad = angle * Math.PI / 180;
@@ -57,7 +66,32 @@ export function startHomeHand(root, cards, onLook) {
     table.refresh();
   }
 
+  // free: Promise, auf das die neuen Karten warten, solange noch etwas vor der Hand liegt
+  async function deal(free) {
+    const me = ++run;
+    hand.forEach((s) => waiting.add(s));
+    if (!free) hand.forEach((s, i) => { if (base) s.placeAt(spot(s, i)); s.paint(); }); // erstes Austeilen
+    layout();
+    if (free) { // die alten Karten sinken erst weg
+      await wait(calm.matches ? 0 : 380);
+      if (me !== run) return;
+      hand.forEach((s) => s.redraw());
+      await free;
+    }
+    // Ohne fertige Bilder flögen leere Karten ein; nach einer Sekunde dann eben doch
+    await Promise.race([wait(1000), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))]);
+    for (const s of [...hand]) {
+      if (me !== run) return;
+      waiting.delete(s);
+      if (!calm.matches) s.y.velocity = -cardH * 26; // Schwung: etwas zu hoch, dann in den Fächer
+      layout();
+      if (!calm.matches) await wait(DEAL_GAP);
+    }
+  }
+
   function measure() {
+    width = root.clientWidth;
+    height = root.clientHeight;
     const cardW = hand[0].el.offsetWidth;
     if (!cardW) return; // ausgeblendet (sehr niedriger Bildschirm)
     cardH = cardW * RATIO;
@@ -71,16 +105,21 @@ export function startHomeHand(root, cards, onLook) {
   }
   measure();
   const observer = new ResizeObserver(() => {
+    if (root.clientWidth === width && root.clientHeight === height) return;
     measure();
     if (!base) return;
     hand.forEach((s, i) => { if (!s.drag) s.placeAt(spot(s, i)); });
     layout();
   });
   observer.observe(root);
+  deal();
 
   return {
-    redraw() { hand.forEach((s) => s.redraw()); },
+    // Liegt das Blatt mit dieser Unterkante über der Hand?
+    under(bottom) { return !!base && root.getBoundingClientRect().top + base.y - cardH / 2 < bottom; },
+    redraw(free = Promise.resolve()) { deal(free); },
     destroy() {
+      run++;
       observer.disconnect();
       table.destroy();
       root.replaceChildren();
