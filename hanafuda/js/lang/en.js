@@ -347,8 +347,6 @@ export default {
     soundsNote: 'Cards, buttons and results',
     volume: 'Volume',
     silentNote: 'On iPhone the app stays silent while the ring/silent switch is set to silent.',
-    soundPicker: 'Show sound picker',
-    soundPickerNote: 'The loudspeaker button at the right edge',
     creditsSounds: 'Sounds',
     creditKenneyText: 'Kenney. Source: <a href="https://kenney.nl/assets/category:Audio" target="_blank" rel="noopener">kenney.nl</a>, licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener license">CC0 1.0</a>.',
     creditVscoText: 'Versilian Studios. Source: <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">GitHub</a>, licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener license">CC0 1.0</a>.',

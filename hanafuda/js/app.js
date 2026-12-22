@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { TESTING, applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
+import { applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -12,7 +12,6 @@ import { applyLanguage, t } from "./i18n.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
-import { setupSoundPicker } from "./sound-picker.js";
 import { play, setupSound } from "./sound.js";
 import { openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, setupTrays, showTrays } from "./trays.js";
@@ -153,7 +152,6 @@ setupRules();
 setupViewer();
 setupGameDialogs();
 setupTrays();
-if (TESTING) setupSoundPicker();
 for (const { id, hash } of GAMES) {
   $(`${id}Btn`).addEventListener("click", async () => {
     const match = savedMatch(PLAY[id]);

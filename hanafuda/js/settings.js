@@ -8,7 +8,6 @@ import { GAMES } from "./games.js";
 import { lights, wander, wideLights } from "./lights.js";
 import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
-import { refreshSoundPicker } from "./sound-picker.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -250,13 +249,10 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     $("sound").checked = store.get("sound");
     $("volume").value = store.get("volume");
     $("volume").disabled = !store.get("sound");
-    $("soundTestBox").hidden = !TESTING;
-    $("soundPicker").checked = store.get("soundPicker");
   }
   $("sound").addEventListener("change", () => { store.set("sound", $("sound").checked); applyVolume(); loadSounds(); renderSound(); });
   $("volume").addEventListener("input", () => { store.set("volume", +$("volume").value); applyVolume(); });
   $("volume").addEventListener("change", () => play("ablegen"));
-  $("soundPicker").addEventListener("change", () => { store.set("soundPicker", $("soundPicker").checked); refreshSoundPicker(); });
 
   function renderLanguage() {
     fill($("languages"), LANGUAGES.map((l) => {

@@ -348,8 +348,6 @@ export default {
     soundsNote: "札、ボタン、結果の音",
     volume: "音量",
     silentNote: "iPhoneが消音モードのときは、アプリの音も鳴りません。",
-    soundPicker: "音の選択を表示",
-    soundPickerNote: "右端のスピーカーのボタン",
     creditsSounds: "効果音",
     creditKenneyText: 'Kenney。出典：<a href="https://kenney.nl/assets/category:Audio" target="_blank" rel="noopener">kenney.nl</a>、ライセンス：<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja" target="_blank" rel="noopener license">CC0 1.0</a>。',
     creditVscoText: 'Versilian Studios。出典：<a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">GitHub</a>、ライセンス：<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja" target="_blank" rel="noopener license">CC0 1.0</a>。',
