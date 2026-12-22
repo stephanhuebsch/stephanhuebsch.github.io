@@ -20,16 +20,18 @@
   </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <!-- black-translucent: Statusleiste durchsichtig, der Seitenhintergrund (theme-abhängig) scheint durch.
-       Eine installierte iOS-App ignoriert theme-color; nur so färbt sich die Leiste beim Umschalten mit. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Bewusst kein apple-mobile-web-app-status-bar-style „black-translucent“: Damit legt iOS 26 in der
+       installierten App immer einen Weichzeichner über den oberen Rand. Ohne färbt iOS die Statusleiste
+       in der Farbe der deckenden Kopfzeile (s. style.css, „Kopfzeile“). iOS liest den Wert nur beim
+       Hinzufügen zum Home-Bildschirm: Nach einer Änderung die App löschen und neu hinzufügen. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Lernen">
   <!-- ?v= bei jeder Änderung hochzählen, gleiche Zahl wie VERSION in sw.js -->
-  <link rel="manifest" href="manifest.json?v=71">
+  <link rel="manifest" href="manifest.json?v=72">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=71">
+  <link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
   <header class="bar">
@@ -114,7 +116,7 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="icons.js?v=71"></script>
-  <script src="app.js?v=71"></script>
+  <script src="icons.js?v=72"></script>
+  <script src="app.js?v=72"></script>
 </body>
 </html>

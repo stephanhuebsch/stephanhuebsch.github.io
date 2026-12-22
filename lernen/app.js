@@ -955,6 +955,7 @@ let pieces = [], confettiRAF = 0;
 
 function confetti(originEl) {
   if (reduceMotion.matches) return;
+  canvas.classList.add("on"); // vorher display: none (s. CSS)
   const dpr = window.devicePixelRatio || 1;
   // tatsächliche Größe der Leinwand (kann in der iOS-App höher sein als innerHeight, s. CSS)
   canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
@@ -988,7 +989,7 @@ function tick() {
   }
   ctx.globalAlpha = 1;
   confettiRAF = pieces.length ? requestAnimationFrame(tick) : 0;
-  if (!pieces.length) ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  if (!pieces.length) { ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight); canvas.classList.remove("on"); }
 }
 
 /* ---------- Bildschirme ---------- */

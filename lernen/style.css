@@ -28,20 +28,14 @@
   --shadow-press: 0 2px 8px rgba(120, 90, 110, .10);
   --glyph-weight: 500;
   --confetti: var(--tile-1), var(--tile-2), var(--tile-3), var(--tile-4);
-  /* deckend statt durchscheinend + backdrop-filter: In der iOS-App zeichnet WebKit den Weichzeichner
-     als eigene Ebene mit weichen Kanten, die obere Kante der Leiste wirkte verschwommen. Optisch gleich
-     wie vorher (85 % Weiß über dem Grund); unter der oberen Hälfte liegt ohnehin der deckende Verlauf. */
-  --bar-bg: #fdfdfc;
-  /* feine, scharfe Kante + enger Schatten; nur ein breiter weicher Schatten wirkt schwammig */
-  --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(120, 90, 110, .09);
 
   --pad: clamp(14px, 4vw, 28px);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  --bar-h: 64px;                                  /* Höhe der schwebenden Kopfzeile */
-  --bar-top: calc(var(--safe-t) + 10px);          /* Abstand zum oberen Rand */
+  --bar-h: 64px;                                  /* Höhe der Knopfreihe in der Kopfzeile */
+  --bar-top: calc(var(--safe-t) + 10px);          /* Abstand der Knopfreihe zum oberen Rand */
   --content-gap: clamp(14px, 3svh, 28px);          /* Abstand Kopfzeile → Inhalt */
   color-scheme: light;
 }
@@ -59,13 +53,7 @@
   --shadow: 0 6px 16px rgba(0, 0, 0, .28);
   --shadow-press: 0 2px 8px rgba(0, 0, 0, .28);
   --confetti: var(--obj-1), var(--obj-2), var(--obj-3), var(--obj-4);
-  --bar-bg: #2e2c34;
-  --bar-shadow: 0 0 0 1px var(--hair), 0 3px 10px rgba(0, 0, 0, .3);
   color-scheme: dark;
-}
-@supports (color: color-mix(in srgb, red 50%, blue)) {
-  :root { --bar-bg: color-mix(in srgb, #ffffff 85%, var(--bg)); }
-  :root[data-theme="dark"] { --bar-bg: color-mix(in srgb, var(--btn) 80%, var(--bg)); }
 }
 
 /* ---------- Designs ----------
@@ -279,46 +267,52 @@ button {
 svg { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Kopfzeile ---------- */
-/* Schwebende Kopfzeile: fix oben, der Inhalt scrollt darunter durch.
+/* Deckende Leiste über die volle Breite, fix oben, in der Seitenfarbe (nahtlos); Zurück und
+   Einstellungen schweben darauf als runde Knöpfe. Der Inhalt scrollt darunter durch.
+   Warum so: iOS 26 legt in installierten Web-Apps einen eigenen Weichzeichner über den oberen
+   Rand, der rund 40px unter die Statusleiste reicht (eine schwebende Pille dort wird unscharf).
+   WebKit lässt ihn nur weg, wenn oben in der Mitte ein fixes Element sitzt, das fast so breit ist
+   wie der Bildschirm (≥ 90 %), höher als 10px und mit deckender background-color, ohne
+   backdrop-filter – und nur ohne black-translucent (s. index.html). Die Statusleiste übernimmt
+   dann die Farbe der Leiste. Darum hier kein Durchscheinen, kein Blur, kein Verlauf als Fläche.
    Drei Spalten (1fr auto 1fr), damit die Mitte immer genau mittig ist. */
 .bar {
   position: fixed;
   z-index: 30;
-  top: var(--bar-top);
-  left: calc(var(--safe-l) + var(--pad));
-  right: calc(var(--safe-r) + var(--pad));
-  max-width: calc(760px - 2 * var(--pad));
-  margin: 0 auto;
-  height: var(--bar-h);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--bar-top) + var(--bar-h));
   display: grid;
   grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   gap: 8px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--bar-bg);
-  box-shadow: var(--bar-shadow);
+  /* Knopfreihe wie der Inhalt höchstens 760px breit und mittig */
+  padding: var(--bar-top) max(calc(var(--safe-r) + var(--pad) + 6px), calc(50% - 380px + var(--pad) + 6px)) 0
+                          max(calc(var(--safe-l) + var(--pad) + 6px), calc(50% - 380px + var(--pad) + 6px));
+  background-color: var(--bg);
 }
-/* Weicher Übergang oben: Inhalt, der unter Statusleiste und Kopfzeile scrollt, blendet aus
-   statt hart abgeschnitten zu werden. Endet genau dort, wo der Inhalt ungescrollt beginnt. */
+/* Weicher Übergang unter der Leiste: Inhalt, der darunter verschwindet, blendet aus statt hart
+   abgeschnitten zu werden. Endet genau dort, wo der Inhalt ungescrollt beginnt. */
 body::before {
   content: "";
   position: fixed;
   z-index: 25;
-  top: 0;
+  top: calc(var(--bar-top) + var(--bar-h));
   left: 0;
   right: 0;
-  height: calc(var(--bar-top) + var(--bar-h) + var(--content-gap));
-  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(var(--bar-top) + var(--bar-h) * .5), transparent 100%);
+  height: var(--content-gap);
+  background: linear-gradient(to bottom, var(--bg), transparent);
   pointer-events: none;
 }
 .bar-side { display: flex; }
 .bar-side.end { justify-content: flex-end; }
 .bar-center { display: flex; justify-content: center; min-width: 0; }
-.bar .icon-btn { box-shadow: none; background: var(--bg); }
-/* Startseite: keine Leiste, nur der Ton-Button schwebt für sich */
-html.home .bar { background: none; box-shadow: none; }
-html.home .bar .icon-btn { background: var(--btn); box-shadow: var(--shadow); }
+/* Startseite: keine Knöpfe, nur ein schmaler Streifen bleibt als Fläche oben (s. o., > 10px) */
+html.home .bar { height: calc(var(--safe-t) + 14px); padding-top: 0; }
+html.home .bar > * { display: none; }
+html.home main { padding-top: calc(var(--safe-t) + 14px + var(--content-gap)); }
+html.home body::before { top: calc(var(--safe-t) + 14px); }
 .bar-title {
   text-align: center;
   font-size: clamp(1.15rem, 4.6vw, 1.5rem);
@@ -440,7 +434,7 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
    Feste Seitenverhältnisse statt Bildschirmhöhe; Gruppe senkrecht mittig. Die Schrift richtet
    sich nach der Kartenbreite (höchstens ~220px), damit „AbC“ nicht an den Rand stößt. */
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
-  html.home .screen { justify-content: center; padding-bottom: calc(var(--bar-h) + var(--content-gap)); }
+  html.home .screen { justify-content: center; padding-bottom: var(--content-gap); }
   html.fixed.home .hello { margin: 0 0 clamp(20px, 4svh, 40px); }
   .choices { flex: none; grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; }
   .card { aspect-ratio: 5 / 6; padding: 12px; }
@@ -993,6 +987,9 @@ html.fixed .hello { margin: 1.5svh 0 2.5svh; }
 /* ---------- Konfetti ---------- */
 /* + --safe-t: s. html.fixed – sonst endet das Konfetti in der iOS-App über dem unteren Rand */
 #confetti { position: fixed; top: 0; left: 0; width: 100%; height: calc(100% + var(--safe-t)); pointer-events: none; z-index: 50; }
+/* Nur sichtbar, solange Konfetti fliegt: Sonst träfe WebKit oben in der Mitte die leere Leinwand
+   statt der Kopfzeile und legte seinen Weichzeichner über den oberen Rand (s. Kopfzeile). */
+#confetti:not(.on) { display: none; }
 
 /* Hell/Dunkel-Wechsel: einzelne Übergänge aus, stattdessen blendet die ganze Seite auf
    einmal über (View Transition) – sonst ändert jedes Element seine Farbe in eigenem Tempo. */
@@ -1017,8 +1014,6 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 :root[data-theme="dark"] :is(.card, .answer, .tier, .level-num, .mem-back) { border: 2px solid color-mix(in srgb, var(--c) 80%, #000); }
 :root[data-theme="dark"] .level-num { color: var(--c); }
 :root[data-theme="dark"] :is(.level, .icon-btn, .seq span:not(.q), .calc-num:not(.q), .prompt-card, .mem-front, .seg, .ask-actions button:not(.danger)) { border: 1.5px solid var(--hair); }
-:root[data-theme="dark"] .bar .icon-btn { border: 0; }
-:root[data-theme="dark"].home .bar .icon-btn { border: 1.5px solid var(--hair); }
 :root[data-theme="dark"] .answers .answer:is(.right, .wrong) { border-color: transparent; }
 /* Memory: Rückseite in Farbe 2 umrandet, mit farbigem Punkt */
 .mem-back { --c: var(--obj-2); }
