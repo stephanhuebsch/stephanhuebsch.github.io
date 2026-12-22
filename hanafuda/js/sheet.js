@@ -11,7 +11,7 @@ export function setupConfirm(ask, box, onYes) {
 }
 
 // Seiten in einem Dialogblatt: Knöpfe mit data-goto öffnen .page[data-page], data-back führt zurück zur
-// Übersicht (data-page=""). Der Titel kommt aus data-title. onShow(id) füllt die Seite.
+// Übersicht (data-page="") oder zu der Seite, die in data-parent steht. Der Titel kommt aus data-title. onShow(id) füllt die Seite.
 export function setupPages(dialog, onShow) {
   const pages = [...dialog.querySelectorAll(".page")];
   const back = dialog.querySelector("[data-back]");
@@ -29,7 +29,7 @@ export function setupPages(dialog, onShow) {
     if (link) { go(link.dataset.goto); back.focus(); }
     else if (e.target.closest("[data-back]")) {
       const from = current;
-      go("");
+      go(pages.find((p) => p.dataset.page === from).dataset.parent || "");
       dialog.querySelector(`[data-goto="${from}"]`).focus();
     }
   });

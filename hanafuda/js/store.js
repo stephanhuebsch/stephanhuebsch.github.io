@@ -3,13 +3,17 @@
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
+// plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, koikoi: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
 const CHECKS = {
-  stats: (v) => isObject(v) && Object.values(v).every((s) => isObject(s) && Number.isFinite(s.played) && Number.isFinite(s.won)),
+  stats: (v) => isObject(v) && Object.values(v).every((s) => numbers(s) && "played" in s && "won" in s),
+  plays: numbers,
+  thrown: Number.isFinite,
   cards: Array.isArray,
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
@@ -51,10 +55,20 @@ export function set(key, value) {
   save();
 }
 
-// Je Spiel getrennt gezählt: { probe: { played, won }, … }
+// Je Spiel getrennt gezählt: { probe: { played, won, streak, best, time, … }, … }; streak und best sind die
+// laufende und die längste Siegesserie, time die Spielzeit in Sekunden
+export const gameStats = (game) => ({ played: 0, won: 0, ...state.stats[game] });
+const setStats = (game, s) => { state.stats = { ...state.stats, [game]: { ...gameStats(game), ...s } }; };
+
+export function count(game, name, n = 1) {
+  setStats(game, { [name]: (gameStats(game)[name] || 0) + n });
+  save();
+}
+
 export function recordGame(game, won) {
-  const s = state.stats[game] || { played: 0, won: 0 };
-  state.stats = { ...state.stats, [game]: { played: s.played + 1, won: s.won + (won ? 1 : 0) } };
+  const s = gameStats(game);
+  const streak = won ? (s.streak || 0) + 1 : 0;
+  setStats(game, { played: s.played + 1, won: s.won + (won ? 1 : 0), streak, best: Math.max(streak, s.best || 0) });
   mark("days", new Date().toDateString());
   if (won) mark("designs", state.design);
   save();
@@ -70,12 +84,13 @@ export function mark(list, value) {
 
 export function recordCard(id, thrown) {
   if (!state.cards.includes(id)) state.cards = [...state.cards, id];
-  if (thrown) state.throws++;
+  state.plays = { ...state.plays, [id]: (state.plays[id] || 0) + 1 };
+  if (thrown) { state.throws++; state.thrown++; }
   save();
 }
 
 export function totals() {
-  return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won }), { played: 0, won: 0 });
+  return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won, time: t.time + (s.time || 0) }), { played: 0, won: 0, time: 0 });
 }
 
 // Nur die Erfolge: Siege und damit freigeschaltete Designs bleiben
@@ -84,11 +99,11 @@ export function resetAchievements() {
   save();
 }
 
-// Nur Siege und damit Freischaltungen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
+// Siege, Statistik und damit Freischaltungen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
 // negative Zahl erhält ihm die Siege, die er schon hatte
 export function resetWins() {
   const { design, background, icon } = DEFAULTS;
-  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, design, background, icon });
+  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, thrown: 0, design, background, icon });
   save();
 }
 

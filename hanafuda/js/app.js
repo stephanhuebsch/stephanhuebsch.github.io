@@ -18,10 +18,19 @@ let game = null;
 let homeHand = null;
 const look = (sprite) => openViewer([sprite.card], { from: sprite });
 let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
+let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
 let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
+
+// Spielzeit: zählt, solange ein Spiel läuft und zu sehen ist
+function clock(on) {
+  const now = performance.now();
+  if (since !== null) store.count("probe", "time", Math.round((now - since) / 1000));
+  since = on && !document.hidden ? now : null;
+}
 
 function startGame() {
   game?.destroy();
+  clock(true);
   earnedBefore = earned().map((a) => a.id);
   game = startProbe($("table"), {
     onStatus: (text) => { $("status").textContent = text; },
@@ -35,6 +44,7 @@ function startGame() {
 }
 
 function showWin() {
+  clock(false);
   const before = store.totals().won;
   store.recordGame("probe", true);
   const fresh = [
@@ -64,6 +74,7 @@ function route() {
   homeHand = null;
   if (playing) startGame();
   else {
+    clock(false);
     game?.destroy();
     game = null;
     homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), look);
@@ -112,6 +123,7 @@ $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => { $("winDialog").close(); startGame(); });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
+document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
 window.addEventListener("popstate", route);
 route();
 

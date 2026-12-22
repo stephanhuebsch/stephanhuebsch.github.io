@@ -133,6 +133,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
+.i-chart-column { -webkit-mask-image: url("vendor/lucide/chart-column.svg"); mask-image: url("vendor/lucide/chart-column.svg"); }
 .i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
 .i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
@@ -311,6 +312,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .resets > .btn { margin-top: 14px; }
 .resets .confirm { margin-top: 14px; }
 .resets #progress { margin: 0; }
+.resets .nav { margin: 8px 0 20px; }
 .sheet .btn { font-size: 1rem; }
 .btn.below { margin-top: 12px; }
 .hint.below { margin-top: 8px; }
@@ -347,6 +349,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievement progress::-webkit-progress-bar { background: #e9e1d2; }
 .achievement progress::-webkit-progress-value { background: var(--red); border-radius: 4px; }
 .achievement progress::-moz-progress-bar { background: var(--red); border-radius: 4px; }
+
+/* Statistik */
+#stats dl, #stats dd { margin: 0; }
+#stats dd { font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.tiles > div { display: flex; flex-direction: column; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+.tiles dt { font-size: .92rem; color: var(--ink-soft); }
+.tiles dd { font: 600 min(1.45rem, 6.2vw)/1.3 var(--sans); white-space: nowrap; }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.facts dd { font-weight: 600; white-space: nowrap; }
+.favorites { --w: 62px; display: flex; gap: 12px; }
+.favorites > div { display: grid; justify-items: center; gap: 4px; font-size: .92rem; font-variant-numeric: tabular-nums; }
 
 #progress { margin-bottom: .8rem; }
 .hint { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }

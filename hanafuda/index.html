@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in den übrigen HTML-Seiten sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=23">
-  <link rel="icon" href="icons/gras/klein.svg?v=23" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=23" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=23">
+  <link rel="manifest" href="icons/gras/manifest.json?v=24">
+  <link rel="icon" href="icons/gras/klein.svg?v=24" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=24" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=24">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,31 +28,32 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=23",
-      "./js/cards.js": "./js/cards.js?v=23",
-      "./js/designs.js": "./js/designs.js?v=23",
-      "./js/game-probe.js": "./js/game-probe.js?v=23",
-      "./js/home-hand.js": "./js/home-hand.js?v=23",
-      "./js/i18n.js": "./js/i18n.js?v=23",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=23",
-      "./js/lang/de.js": "./js/lang/de.js?v=23",
-      "./js/lang/en.js": "./js/lang/en.js?v=23",
-      "./js/layout.js": "./js/layout.js?v=23",
-      "./js/rules.js": "./js/rules.js?v=23",
-      "./js/settings.js": "./js/settings.js?v=23",
-      "./js/sheet.js": "./js/sheet.js?v=23",
-      "./js/store.js": "./js/store.js?v=23",
-      "./js/table.js": "./js/table.js?v=23",
-      "./js/viewer.js": "./js/viewer.js?v=23"
+      "./js/achievements.js": "./js/achievements.js?v=24",
+      "./js/cards.js": "./js/cards.js?v=24",
+      "./js/designs.js": "./js/designs.js?v=24",
+      "./js/game-probe.js": "./js/game-probe.js?v=24",
+      "./js/home-hand.js": "./js/home-hand.js?v=24",
+      "./js/i18n.js": "./js/i18n.js?v=24",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=24",
+      "./js/lang/de.js": "./js/lang/de.js?v=24",
+      "./js/lang/en.js": "./js/lang/en.js?v=24",
+      "./js/layout.js": "./js/layout.js?v=24",
+      "./js/rules.js": "./js/rules.js?v=24",
+      "./js/settings.js": "./js/settings.js?v=24",
+      "./js/sheet.js": "./js/sheet.js?v=24",
+      "./js/stats.js": "./js/stats.js?v=24",
+      "./js/store.js": "./js/store.js?v=24",
+      "./js/table.js": "./js/table.js?v=24",
+      "./js/viewer.js": "./js/viewer.js?v=24"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=23"></script>
+  <script type="module" src="js/app.js?v=24"></script>
 </head>
 <body>
   <header class="bar">
@@ -76,7 +77,7 @@
 
   <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
     <div class="sheet-head">
-      <button class="icon-btn" type="button" data-back data-t-label="backToOverview" aria-label="Zurück zur Übersicht" hidden><span class="icon i-arrow-left"></span></button>
+      <button class="icon-btn" type="button" data-back data-t-label="back" aria-label="Zurück" hidden><span class="icon i-arrow-left"></span></button>
       <h2 id="settingsTitle" data-t="settings">Einstellungen</h2>
       <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
@@ -128,25 +129,29 @@
       <div class="page resets" data-page="fortschritt" data-t-title="progress" data-title="Fortschritt" hidden>
         <p id="progress"></p>
         <p id="progressEarned"></p>
-        <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Siege zurücksetzen</span></button>
+        <nav class="nav">
+          <button class="nav-item" type="button" data-goto="statistik"><span class="icon i-chart-column"></span><span><strong data-t="statistics">Statistik</strong><span data-t="statisticsNote">Spiele, Karten und Kombinationen in Zahlen</span></span><span class="icon i-chevron-right"></span></button>
+        </nav>
+        <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Statistik zurücksetzen</span></button>
         <div class="confirm" id="resetWinsConfirm" hidden>
-          <p data-t="resetWinsAsk">Deine Siege und die damit freigeschalteten Karten, Hintergründe und Icons werden gelöscht. Erfolge bleiben.</p>
+          <p data-t="resetWinsAsk">Deine Siege, die Statistik und die freigeschalteten Karten, Hintergründe und Icons werden gelöscht. Erfolge bleiben.</p>
           <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
           <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
         <button class="btn red" id="resetEarned" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetEarned">Erfolge zurücksetzen</span></button>
         <div class="confirm" id="resetEarnedConfirm" hidden>
-          <p data-t="resetEarnedAsk">Alle Erfolge beginnen wieder bei null. Siege und Freischaltungen bleiben.</p>
+          <p data-t="resetEarnedAsk">Alle Erfolge beginnen wieder bei null. Siege, Statistik und Freischaltungen bleiben.</p>
           <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
           <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
         <button class="btn red" id="resetAll" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetAll">Alles zurücksetzen</span></button>
         <div class="confirm" id="resetAllConfirm" hidden>
-          <p data-t="resetAllAsk">Siege, Erfolge und Freischaltungen werden gelöscht. Deine Regeln für Koi-Koi und die Sprache bleiben.</p>
+          <p data-t="resetAllAsk">Siege, Statistik, Erfolge und Freischaltungen werden gelöscht. Deine Regeln für Koi-Koi und die Sprache bleiben.</p>
           <button class="btn primary" data-yes type="button" data-t="reset">Zurücksetzen</button>
           <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
         </div>
       </div>
+      <div class="page" id="stats" data-page="statistik" data-parent="fortschritt" data-t-title="statistics" data-title="Statistik" hidden></div>
       <div class="page" data-page="ueber" data-t-title="about" data-title="Über die App" hidden>
         <h3 data-t="sources">Quellen und Lizenzen</h3>
         <ul class="credits">

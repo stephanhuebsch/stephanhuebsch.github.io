@@ -1,10 +1,11 @@
-// Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt, Über die App).
+// Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { APP_ICONS, BACKGROUNDS, DESIGNS, applyBackground, applyIcon, currentBackground, currentDesign, currentIcon, designPreview, icon, isUnlocked, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
 import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
+import { renderStats } from "./stats.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -131,12 +132,13 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
 
   function renderProgress() {
     const { won, played } = store.totals();
+    const counted = Object.keys(store.get("stats")).length || Object.keys(store.get("plays")).length;
     const reached = ACHIEVEMENTS.some((a) => a.count());
     $("progress").textContent = played ? t("winsInGames", won, played) : t("noGames");
     $("progressEarned").textContent = t("earned", earned().length, ACHIEVEMENTS.length);
-    $("resetWins").hidden = !played;
+    $("resetWins").hidden = !counted;
     $("resetEarned").hidden = !reached;
-    $("resetAll").hidden = !played || !reached; // sonst dasselbe wie der einzelne Knopf
+    $("resetAll").hidden = !counted || !reached; // sonst dasselbe wie der einzelne Knopf
     for (const id of ["resetWins", "resetEarned", "resetAll"]) $(`${id}Confirm`).hidden = true;
   }
 
@@ -163,7 +165,7 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
     }));
   }
 
-  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, sprache: renderLanguage, fortschritt: renderProgress, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildSwitches();
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));

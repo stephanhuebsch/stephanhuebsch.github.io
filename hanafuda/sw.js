@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 23;
+const VERSION = 24;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,7 +20,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-rules.js", "js/layout.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/stats.js", "js/store.js", "js/table.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -46,7 +46,7 @@ const CARDS = [
 const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp" };
 const deckFiles = (id) => (DECKS[id] ? CARDS.map((c) => `vendor/cards-${id}/${c}.${DECKS[id]}`) : []);
 const ICONS = [
-  "arrow-left", "arrow-right", "award", "bird", "book-open", "calendar-check", "calendar-days", "check",
+  "arrow-left", "arrow-right", "award", "bird", "book-open", "calendar-check", "calendar-days", "chart-column", "check",
   "chevron-right", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",
   "languages", "layers", "layout-grid", "list-checks", "lock", "lock-open", "medal", "megaphone", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "sliders-horizontal",
