@@ -1,4 +1,5 @@
-// Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage).
+// Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage). Bleibt über
+// Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
@@ -9,6 +10,15 @@ function load() {
 }
 
 const state = load();
+
+// Zweiter Tab oder installierte App daneben: deren Stand übernehmen, statt ihn zu überschreiben
+addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) Object.assign(state, load()); });
+
+// Den Browser bitten, den Speicher auch bei Platzmangel nicht zu leeren. Chrome und Safari
+// entscheiden das still; Firefox würde den Nutzer fragen, darum dort nicht.
+if (!navigator.userAgent.includes("Firefox/")) {
+  navigator.storage?.persisted?.().then((yes) => yes || navigator.storage.persist()).catch(() => {});
+}
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* privater Modus: gilt nur bis zum Schließen */ }

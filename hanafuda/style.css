@@ -98,7 +98,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Über den Knöpfen, aber nur die Karten selbst fangen den Zeiger */
 .home-hand { position: absolute; z-index: 2; inset: 0; padding-bottom: var(--safe-b); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .home-hand .card { pointer-events: auto; }
-@media (max-height: 460px) { .home-hand { display: none; } }
+/* Kein Platz unter den Knöpfen (bei breiten Fenstern ist der Schriftzug höher) */
+@media (max-height: 500px), (min-width: 600px) and (max-height: 560px) { .home-hand { display: none; } }
 
 /* ---------- Tisch und Karten ---------- */
 .table { position: fixed; z-index: 2; inset: var(--bar-h) 0 0; /* Karten dürfen beim Ziehen über die Kopfzeile ragen */ touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -186,6 +187,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievement progress::-moz-progress-bar { background: var(--red); border-radius: 4px; }
 
 #progress { margin-bottom: .8rem; }
+.hint { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }
+.hint + section { margin-top: 1.2rem; }
+.achievements + .hint { margin: 16px 0 12px; }
 .confirm { display: flex; flex-wrap: wrap; gap: 10px; }
 .confirm p { flex-basis: 100%; }
 .credits { list-style: none; display: grid; gap: 1rem; font-size: .92rem; }
