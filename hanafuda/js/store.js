@@ -2,9 +2,10 @@
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
+// marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, koikoi: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const CHECKS = {
@@ -12,6 +13,7 @@ const CHECKS = {
   cards: Array.isArray,
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
+  marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
   koikoi: (v) => v === null || isObject(v),
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
@@ -53,6 +55,16 @@ export function set(key, value) {
 export function recordGame(game, won) {
   const s = state.stats[game] || { played: 0, won: 0 };
   state.stats = { ...state.stats, [game]: { played: s.played + 1, won: s.won + (won ? 1 : 0) } };
+  mark("days", new Date().toDateString());
+  if (won) mark("designs", state.design);
+  save();
+}
+
+// Merkt sich value in einer der Listen für die Erfolge, jedes nur einmal
+export function mark(list, value) {
+  const old = state.marks[list] || [];
+  if (old.includes(value)) return;
+  state.marks = { ...state.marks, [list]: [...old, value] };
   save();
 }
 
@@ -68,7 +80,7 @@ export function totals() {
 
 // Nur die Erfolge: Siege und damit freigeschaltete Designs bleiben
 export function resetAchievements() {
-  Object.assign(state, { cards: [], throws: 0, winsBefore: totals().won });
+  Object.assign(state, { cards: [], throws: 0, marks: {}, winsBefore: totals().won });
   save();
 }
 

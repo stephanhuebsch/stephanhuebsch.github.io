@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 22;
+const VERSION = 23;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -46,7 +46,11 @@ const CARDS = [
 const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp" };
 const deckFiles = (id) => (DECKS[id] ? CARDS.map((c) => `vendor/cards-${id}/${c}.${DECKS[id]}`) : []);
 const ICONS = [
-  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "gallery-horizontal", "layout-grid", "wind", "calendar-days", "layers", "sun",
+  "arrow-left", "arrow-right", "award", "bird", "book-open", "calendar-check", "calendar-days", "check",
+  "chevron-right", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",
+  "languages", "layers", "layout-grid", "list-checks", "lock", "lock-open", "medal", "megaphone", "moon",
+  "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "sliders-horizontal",
+  "sparkles", "sun", "trophy", "wind", "x",
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",

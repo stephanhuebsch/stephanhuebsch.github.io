@@ -25,7 +25,10 @@ function startGame() {
   earnedBefore = earned().map((a) => a.id);
   game = startProbe($("table"), {
     onStatus: (text) => { $("status").textContent = text; },
-    onCard: (card, thrown) => store.recordCard(card.id, thrown),
+    onCard(card, thrown) {
+      store.recordCard(card.id, thrown);
+      if (card.month === new Date().getMonth()) store.mark("season", card.id);
+    },
     onLook: look,
     onWin: showWin,
   });

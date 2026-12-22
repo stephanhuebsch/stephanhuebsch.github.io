@@ -330,13 +330,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-note { display: flex; align-items: center; gap: .3em; min-height: 1.4em; font-size: .85rem; color: var(--ink-soft); }
 .choice .icon { width: 1em; height: 1em; }
 
-.achievements { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.achievements h3 span { font: 400 .85rem/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.achievements ul { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.achievements .hint { margin-bottom: 10px; }
 .achievement { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 14px; border: 2px solid var(--line); border-radius: 10px; }
 .achievement > * { grid-column: 2; }
 .achievement .badge { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e9e1d2; color: var(--ink-soft); font-size: 1.3rem; }
 .achievement.done { background: #fff; }
 .achievement.done .badge { background: var(--red); color: var(--light); }
 .achievement p { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
+.achievement .state:empty { display: none; }
 .achievement .state { display: flex; white-space: nowrap; align-items: center; gap: .5em; margin-top: 6px; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .achievement.done .state { color: var(--red); font-weight: 600; }
 .achievement progress { flex: 1 1 0; min-width: 0; max-width: 180px; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: #e9e1d2; }
