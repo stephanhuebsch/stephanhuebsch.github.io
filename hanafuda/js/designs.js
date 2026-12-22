@@ -55,7 +55,8 @@ export const DESIGNS = [
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
 export const BACKGROUNDS = [
   { id: "spielmatte", wins: 0, color: "#4d3121" },
-  { id: "tatami", wins: 0, color: "#3a4f3c" },
+  { id: "tatami", wins: 0, color: "#4d3121" },
+  { id: "tatami-beige", wins: 0, color: "#4d3121" },
   { id: "wellen", wins: 1, color: "#1f3157" },
   { id: "hanfblatt", wins: 2, color: "#5b2338" },
   { id: "koiteich", wins: 4, color: "#0e3e46" },

@@ -48,10 +48,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --druck: url("backgrounds/struktur-holzdruck.webp") 0 0 / 900px 600px;
   --washi: url("backgrounds/washi.svg") 0 0 / 760px 700px;
 }
-[data-bg="tatami"] {
-  --at: -310px -520px;
-  background: var(--flecken), repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 1px, transparent 1px 4px), #3a4f3c url("backgrounds/tatami.svg") 0 0 / 720px 605px;
-}
 [data-bg="wellen"] { --at: -840px -130px; background: var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
 [data-bg="hanfblatt"] { --at: -90px -900px; background: var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
 [data-bg="mondnacht"] {
@@ -70,6 +66,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     var(--flecken),
     #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
 }
+/* Eine Tatami-Matte auf Dielen, an derselben Stelle wie die Spielmatte */
+[data-bg^="tatami"] {
+  --at: -310px -520px; --m: clamp(0px, var(--W) * .04 - 15px, 44px);
+  background:
+    var(--matte) var(--m) calc(var(--y, var(--safe-t)) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--y, var(--safe-t)) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
+    var(--flecken),
+    #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
+}
+[data-bg="tatami"] { --matte: url("backgrounds/tatami-gruen.svg"); }
+[data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
+/* Auf der hellen Matte dunkle Schrift und dunkle Plätze */
+[data-bg="tatami-beige"] :is(.viewer-grid h3, .viewer-info) { color: #2c2018; text-shadow: none; }
+[data-bg="tatami-beige"] .viewer-count { opacity: .9; }
+[data-bg="tatami-beige"] .slot:not(.filled) { border-color: rgb(44 32 24 / .5); background: rgb(60 40 20 / .1); }
+[data-bg="tatami-beige"] .choosing .slot:not(.filled) { border-color: #2c2018; }
+[data-bg="tatami-beige"] .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
 [data-bg="koiteich"] {
   --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
   background:
@@ -314,7 +326,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .resets #progress { margin: 0; }
 .resets .nav { margin: 8px 0 20px; }
 .sheet .btn { font-size: 1rem; }
-.btn.below { margin-top: 12px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .hint.below { margin-top: 8px; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }

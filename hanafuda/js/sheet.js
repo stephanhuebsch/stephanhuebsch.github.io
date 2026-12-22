@@ -10,14 +10,16 @@ export function setupConfirm(ask, box, onYes) {
   });
 }
 
-// Seiten in einem Dialogblatt: Knöpfe mit data-goto öffnen .page[data-page], data-back führt zurück zur
-// Übersicht (data-page="") oder zu der Seite, die in data-parent steht. Der Titel kommt aus data-title. onShow(id) füllt die Seite.
+// Seiten in einem Dialogblatt: Knöpfe mit data-goto öffnen .page[data-page], data-back führt zurück zu
+// der Seite davor, am Ende zur Übersicht (data-page=""). Der Titel kommt aus data-title. onShow(id) füllt die Seite.
 export function setupPages(dialog, onShow) {
   const pages = [...dialog.querySelectorAll(".page")];
   const back = dialog.querySelector("[data-back]");
   let current = "";
+  const trail = []; // Seiten auf dem Weg hierher
   function go(id) {
     current = id;
+    if (!id) trail.length = 0;
     for (const p of pages) p.hidden = p.dataset.page !== id;
     dialog.querySelector("h2").textContent = pages.find((p) => !p.hidden).dataset.title;
     back.hidden = !id;
@@ -26,11 +28,11 @@ export function setupPages(dialog, onShow) {
   }
   dialog.addEventListener("click", (e) => {
     const link = e.target.closest("[data-goto]");
-    if (link) { go(link.dataset.goto); back.focus(); }
+    if (link) { trail.push(current); go(link.dataset.goto); back.focus(); }
     else if (e.target.closest("[data-back]")) {
       const from = current;
-      go(pages.find((p) => p.dataset.page === from).dataset.parent || "");
-      dialog.querySelector(`[data-goto="${from}"]`).focus();
+      go(trail.pop() || "");
+      dialog.querySelector(`.page:not([hidden]) [data-goto="${from}"]`).focus();
     }
   });
   return go;
