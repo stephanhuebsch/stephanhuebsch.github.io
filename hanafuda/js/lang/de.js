@@ -42,6 +42,7 @@ export default {
   "design.hwatu-schlicht.name": "Hwatu pur",
   "design.edo.name": "Edo",
   "design.minimal.name": "Minimal",
+  "design.lack.name": "Lack",
   "background.spielmatte.name": "Spielmatte",
   "background.tatami.name": "Tatami grün",
   "background.tatami-beige.name": "Tatami beige",

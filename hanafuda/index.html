@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=69">
-  <link rel="icon" href="icons/gras/klein.svg?v=69" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=69" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=69">
+  <link rel="manifest" href="icons/gras/manifest.json?v=70">
+  <link rel="icon" href="icons/gras/klein.svg?v=70" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=70" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=70">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,53 +28,53 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=69">
+  <link rel="stylesheet" href="style.css?v=70">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=69",
-      "./js/ai.js": "./js/ai.js?v=69",
-      "./js/capture.js": "./js/capture.js?v=69",
-      "./js/cards.js": "./js/cards.js?v=69",
-      "./js/designs.js": "./js/designs.js?v=69",
-      "./js/dialogs.js": "./js/dialogs.js?v=69",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=69",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=69",
-      "./js/game-rules.js": "./js/game-rules.js?v=69",
-      "./js/game-table.js": "./js/game-table.js?v=69",
-      "./js/games.js": "./js/games.js?v=69",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=69",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=69",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=69",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=69",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=69",
-      "./js/home-hand.js": "./js/home-hand.js?v=69",
-      "./js/i18n.js": "./js/i18n.js?v=69",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=69",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=69",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=69",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=69",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=69",
-      "./js/lang/de.js": "./js/lang/de.js?v=69",
-      "./js/lang/en.js": "./js/lang/en.js?v=69",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=69",
-      "./js/layout.js": "./js/layout.js?v=69",
-      "./js/lights.js": "./js/lights.js?v=69",
-      "./js/rules.js": "./js/rules.js?v=69",
-      "./js/settings.js": "./js/settings.js?v=69",
-      "./js/sheet.js": "./js/sheet.js?v=69",
-      "./js/music.js": "./js/music.js?v=69",
-      "./js/sound.js": "./js/sound.js?v=69",
-      "./js/stats.js": "./js/stats.js?v=69",
-      "./js/store.js": "./js/store.js?v=69",
-      "./js/table.js": "./js/table.js?v=69",
-      "./js/trays.js": "./js/trays.js?v=69",
-      "./js/viewer.js": "./js/viewer.js?v=69"
+      "./js/achievements.js": "./js/achievements.js?v=70",
+      "./js/ai.js": "./js/ai.js?v=70",
+      "./js/capture.js": "./js/capture.js?v=70",
+      "./js/cards.js": "./js/cards.js?v=70",
+      "./js/designs.js": "./js/designs.js?v=70",
+      "./js/dialogs.js": "./js/dialogs.js?v=70",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=70",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=70",
+      "./js/game-rules.js": "./js/game-rules.js?v=70",
+      "./js/game-table.js": "./js/game-table.js?v=70",
+      "./js/games.js": "./js/games.js?v=70",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=70",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=70",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=70",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=70",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=70",
+      "./js/home-hand.js": "./js/home-hand.js?v=70",
+      "./js/i18n.js": "./js/i18n.js?v=70",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=70",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=70",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=70",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=70",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=70",
+      "./js/lang/de.js": "./js/lang/de.js?v=70",
+      "./js/lang/en.js": "./js/lang/en.js?v=70",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=70",
+      "./js/layout.js": "./js/layout.js?v=70",
+      "./js/lights.js": "./js/lights.js?v=70",
+      "./js/rules.js": "./js/rules.js?v=70",
+      "./js/settings.js": "./js/settings.js?v=70",
+      "./js/sheet.js": "./js/sheet.js?v=70",
+      "./js/music.js": "./js/music.js?v=70",
+      "./js/sound.js": "./js/sound.js?v=70",
+      "./js/stats.js": "./js/stats.js?v=70",
+      "./js/store.js": "./js/store.js?v=70",
+      "./js/table.js": "./js/table.js?v=70",
+      "./js/trays.js": "./js/trays.js?v=70",
+      "./js/viewer.js": "./js/viewer.js?v=70"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=69"></script>
+  <script type="module" src="js/app.js?v=70"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -253,6 +253,11 @@
             <span class="credit-card"></span>
             <strong></strong>
             <span data-t="creditDeckMinimalText">Jay Lee und Sungmin Kim, „Hwatu (Hanafuda) redesign“. Quelle: <a href="https://www.behance.net/gallery/41017155/Hwatu(Hanafuda)-redesign" target="_blank" rel="noopener">Behance</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (nicht kommerziell). Einzeln ausgeschnitten, hochskaliert, Monate 11 und 12 samt Zahlen getauscht; die bearbeiteten Bilder stehen unter derselben Lizenz. <a href="vendor/cards-minimal/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li data-deck="lack">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckLackText">devrei, Projekt „hwatu-ai“ auf <a href="https://github.com/devrei/hwatu-ai" target="_blank" rel="noopener">GitHub</a>, Lizenz MIT. Die Bilder sind laut dem Projekt mit einer KI erzeugt. Roter Rahmen neu gezeichnet und aufs Kartenformat gebracht. <a href="vendor/cards-lack/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
         </ul>
         <h4 data-t="creditsFonts">Schriftarten</h4>

@@ -1,0 +1,86 @@
+Hwatu-Karten „hwatu-ai“: 48 Bilder aus dem Projekt devrei/hwatu-ai auf GitHub
+
+Urheber:  devrei, https://github.com/devrei/hwatu-ai
+          Die Bilder sind laut dem Projekt mit einem KI-Bildgenerator erzeugt; assets/cards/GENERATION.md
+          dort nennt Werkzeug, Datum und jede Eingabe.
+Lizenz:   MIT-Lizenz, laut README des Projekts für Code und Bilder ("Code and images are under the MIT licence").
+          Wortlaut unten.
+Quelle:   https://github.com/devrei/hwatu-ai/tree/c08f57a43ba98ca295224ab60751ca4b98437c0a/assets/cards
+          (Stand 13.12.2026, abgerufen am 22.12.2026)
+Änderung: Weißen Rand, roten Rahmen und Kontur entfernt; das Bild links und rechts schmaler geschnitten
+          (bei den Lichtkarten nur links, damit das Zeichen 光 ganz bleibt); roten Rahmen und schwarze Kontur
+          ringsum gleich breit neu gezeichnet, damit die Karte das Format der App hat; als WebP gespeichert.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan.
+          Die doppelte Kasu-Karte („double-junk“) ist 11-kasu bzw. 12-kasu-3.
+
+Zuordnung (Datei der App <- Datei des Projekts, Prüfsumme der Originaldatei):
+  01-hikari   <- 01-bright.webp       SHA-1 a8c419c209d904a920e8945fbf63816d92001a9c
+  01-kasu-1   <- 01-junk-1.webp       SHA-1 6d6e5070956b88294a34f0e37db052914b1ce61c
+  01-kasu-2   <- 01-junk-2.webp       SHA-1 ebb9508886e17109d297ae058cd307a3fae8ab26
+  01-tanzaku  <- 01-ribbon.webp       SHA-1 bfa6eefdd83e46383da988847befd795ac74a510
+  02-kasu-1   <- 02-junk-1.webp       SHA-1 4f60a7bc0e71f8b9287a122bc099a8ae5705f041
+  02-kasu-2   <- 02-junk-2.webp       SHA-1 6168f5d76729c012de29bead1b0e98f5eac39d89
+  02-tane     <- 02-animal.webp       SHA-1 bf5b8eda3640cf78c12690f2d5fe8cc286d4cc36
+  02-tanzaku  <- 02-ribbon.webp       SHA-1 082027d36bc2292b3df3c7015aea1015a9ac4717
+  03-hikari   <- 03-bright.webp       SHA-1 6c011e87da9c2c43b55b7f6a967b53f3c6ccdafb
+  03-kasu-1   <- 03-junk-1.webp       SHA-1 c6e52af3e311aefabcdece8136fc69f9aaaecd89
+  03-kasu-2   <- 03-junk-2.webp       SHA-1 b069bec01d199bae9e27b5d040b5baac7e9dc575
+  03-tanzaku  <- 03-ribbon.webp       SHA-1 e6c406cc6a5fbbb3db870efd83619bdfa0fc17ac
+  04-kasu-1   <- 04-junk-1.webp       SHA-1 e2c371f6d355957100f82df554750564a8798479
+  04-kasu-2   <- 04-junk-2.webp       SHA-1 f227834492ef65a25b267b0aba021a0ecc50f086
+  04-tane     <- 04-animal.webp       SHA-1 5bd079d4e9837b420ad16f6667345558c0bf4d05
+  04-tanzaku  <- 04-ribbon.webp       SHA-1 ccf85d15f12147cddc8f25d34125f43925f80661
+  05-kasu-1   <- 05-junk-1.webp       SHA-1 33742a9fe3da8d3fd61b32cf563df60deeea2f1a
+  05-kasu-2   <- 05-junk-2.webp       SHA-1 b2a063c9e83e1ace8749d208552533c2c8b6e98d
+  05-tane     <- 05-animal.webp       SHA-1 7a24ab591929adf0ba34ce9077157c2671935a9d
+  05-tanzaku  <- 05-ribbon.webp       SHA-1 d4073cfaa2383f047091ed4847b379f6521857b5
+  06-kasu-1   <- 06-junk-1.webp       SHA-1 036012e335ab4bfc3ffa5a10cb216650ae5a1880
+  06-kasu-2   <- 06-junk-2.webp       SHA-1 e4a970737d0e199ece2b5b04a6b1e136e46bb5f1
+  06-tane     <- 06-animal.webp       SHA-1 4560ba057f91ab5da6c4b57bba00323a161b5046
+  06-tanzaku  <- 06-ribbon.webp       SHA-1 a224a0827ab55dbeb0f5255986896017cc4a960d
+  07-kasu-1   <- 07-junk-1.webp       SHA-1 2807368b3f0caee6adaa0f7cd2ed0473162bb9eb
+  07-kasu-2   <- 07-junk-2.webp       SHA-1 0e30f9c80f3e972bb142ddf50aa1e5c26ead24d0
+  07-tane     <- 07-animal.webp       SHA-1 661987a7e797a0b51fe7d7b9bf4ee94988d9b7f3
+  07-tanzaku  <- 07-ribbon.webp       SHA-1 80a185b9e0ef74ed0b90e45d7118fac7624d7ea5
+  08-hikari   <- 08-bright.webp       SHA-1 b9de197b87d05dcae9b4a2b249febfebd9e75cab
+  08-kasu-1   <- 08-junk-1.webp       SHA-1 87b6ff9f8bcc41bdb098069c219b8de1f23cf0d2
+  08-kasu-2   <- 08-junk-2.webp       SHA-1 02efcfcb1485c8699eef09e9e6d9a6cdb4650656
+  08-tane     <- 08-animal.webp       SHA-1 343f9f55bad692f045fe15fdb4aa1692abeb3906
+  09-kasu-1   <- 09-junk-1.webp       SHA-1 9f55670800df093cff2102d07bbabbd7039d8307
+  09-kasu-2   <- 09-junk-2.webp       SHA-1 9b415eb658bf95295d4d89c53a8db34737a8ebab
+  09-tane     <- 09-animal.webp       SHA-1 4b2c18fc64dcb71e91f096953d499df689c1ccb2
+  09-tanzaku  <- 09-ribbon.webp       SHA-1 51e0ad8f9864bf216758a5bbd8be852c15620975
+  10-kasu-1   <- 10-junk-1.webp       SHA-1 2a952de96a031cb05c02d27c9c951bfbc59e141c
+  10-kasu-2   <- 10-junk-2.webp       SHA-1 6190f329a93334e9d2f11692423235b69b6635d7
+  10-tane     <- 10-animal.webp       SHA-1 02269e15165352e8e4efde1803830d87a443ecd4
+  10-tanzaku  <- 10-ribbon.webp       SHA-1 2f20de3f1724a6ae6a674d7a69e3308699aeba62
+  11-hikari   <- 12-bright.webp       SHA-1 2c474e43754bae5fdd50920f628c14a41d75b1f1
+  11-kasu     <- 12-double-junk.webp  SHA-1 c02f83b4308349e7d243320e6c3f902761d3b7b1
+  11-tane     <- 12-animal.webp       SHA-1 3cd2333203242f5440a7863a640a2664202f1432
+  11-tanzaku  <- 12-ribbon.webp       SHA-1 ae3d09a1a47df7b93e974571ccbb1bb790625b53
+  12-hikari   <- 11-bright.webp       SHA-1 8ab74a7af3e9e8cdb0f554542e75601f93d6fa29
+  12-kasu-1   <- 11-junk-1.webp       SHA-1 ec55f301026182dbb31ec5389dcbae8bb211cc72
+  12-kasu-2   <- 11-junk-2.webp       SHA-1 9e705f76bbb6160952293d7bd28f8179266c5ed4
+  12-kasu-3   <- 11-double-junk.webp  SHA-1 7c134ae1b8231974fcd3795f4657edc874eb8e0a
+
+MIT License
+
+Copyright (c) 2026 devrei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
