@@ -7,6 +7,7 @@ import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
+import { closeSheet, openSheet } from "./sheet.js";
 import { openViewer, setupViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -58,13 +59,13 @@ function showWin() {
     p.append(icon(item.icon), item.label);
     return p;
   }));
-  $("winDialog").showModal();
+  openSheet($("winDialog"));
 }
 
 // Ansichten hängen an der Adresse (#koi-koi), damit die Zurück-Taste am Handy funktioniert
 function route() {
   const playing = location.hash === "#koi-koi";
-  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
   document.documentElement.dataset.view = playing ? "game" : "home";
   $("home").hidden = playing;
   $("table").hidden = !playing;
@@ -121,7 +122,7 @@ $("koikoiBtn").addEventListener("click", () => {
 });
 $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
-$("againBtn").addEventListener("click", () => { $("winDialog").close(); startGame(); });
+$("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
 window.addEventListener("popstate", route);

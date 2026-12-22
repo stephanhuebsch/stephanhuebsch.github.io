@@ -7,6 +7,7 @@ import { t } from "./i18n.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
+const EDGE = 1.05; // so weit reicht das Neigen: bis 5 % über den Rand der Karte hinaus
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const $ = (id) => document.getElementById(id);
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
@@ -280,8 +281,12 @@ function tiltTo(e) {
   if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo") || e.clientY < $("viewer").querySelector(".viewer-close").getBoundingClientRect().bottom)) return level();
   const box = view.slides[view.shown].getBoundingClientRect();
   const big = view.slides[view.shown].firstChild;
-  tiltY.to = clamp((e.clientX - box.left - box.width / 2) / (big.offsetWidth / 2), 1) * TILT;
-  tiltX.to = clamp(-(e.clientY - box.top - box.height / 2) / (big.offsetHeight / 2), 1) * TILT;
+  // Abstand von der Mitte der ungeneigten Karte, 1 = Rand
+  const x = (e.clientX - box.left - box.width / 2) / (big.offsetWidth / 2);
+  const y = (e.clientY - box.top - box.height / 2) / (big.offsetHeight / 2);
+  if (Math.max(Math.abs(x), Math.abs(y)) > EDGE) return level();
+  tiltY.to = clamp(x, 1) * TILT;
+  tiltX.to = clamp(-y, 1) * TILT;
   wake();
 }
 

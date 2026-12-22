@@ -1,3 +1,34 @@
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const fades = new WeakMap(); // Dialogblatt → seine Animation
+
+// Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
+export function openSheet(dialog) {
+  fades.get(dialog)?.cancel();
+  if (dialog.open) dialog.close(); // schloss sich gerade noch
+  dialog.showModal();
+  const fade = dialog.animate({ opacity: [0, 1], transform: ["scale(.95)", "none"] },
+    { duration: calm.matches ? 0 : 200, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "backwards" });
+  fades.set(dialog, fade);
+  // Das erste Zeichnen dauert auf schwachen Geräten länger als die ganze Bewegung: erst danach beginnen
+  fade.pause();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (fade.playState === "paused") fade.play(); }));
+}
+
+export async function closeSheet(dialog) {
+  const fade = fades.get(dialog);
+  if (!dialog.open || fade.playbackRate < 0) return;
+  if (fade.playState === "paused") { // noch gar nicht zu sehen
+    dialog.close();
+    fade.cancel();
+    return;
+  }
+  fade.playbackRate = -1.4;
+  fade.play(); // von da aus, wo sie gerade ist
+  try { await fade.finished; } catch { return; } // abgebrochen: inzwischen wieder geöffnet
+  dialog.close();
+  fade.cancel();
+}
+
 // Zurücksetzen mit Rückfrage: ask ist der Knopf, box die Rückfrage mit [data-yes] und [data-no]
 export function setupConfirm(ask, box, onYes) {
   const show = (asking) => { ask.hidden = asking; box.hidden = !asking; };
@@ -43,11 +74,12 @@ export function setupSheet(dialog, openers, render) {
   for (const button of openers) {
     button.addEventListener("click", () => {
       render();
-      dialog.showModal();
+      openSheet(dialog);
       dialog.querySelector(".sheet-body").scrollTop = 0;
     });
   }
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    if (e.target === dialog || e.target.closest("[data-close]")) closeSheet(dialog);
   });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dialog); });
 }
