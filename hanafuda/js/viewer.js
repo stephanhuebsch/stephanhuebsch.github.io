@@ -15,6 +15,7 @@ const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbre
 const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte am Tisch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const $ = (id) => document.getElementById(id);
+const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -438,11 +439,18 @@ function step(by) {
   scrollToCard(goal, Math.abs(goal - start) === 1);
 }
 
-// Dreht die Karte in der Mitte um und wieder zurück
-function turn() {
+// Dreht die Karte in der Mitte um und wieder zurück. Die angetippte Hälfte der Karte weicht nach hinten aus: rechts (dir 1) dreht sie um +180°, links um −180°.
+// Das Ziel bleibt zwischen −180 und 180 (0 = Vorderseite), sonst drehte sie sich beim Aufdecken mehrmals
+function turn(dir = 1) {
   const flip = view.flips.get(view.shown) || new Spring(0, 120, 17);
   view.flips.set(view.shown, flip);
-  flip.to = flip.to ? 0 : 180;
+  let to = flip.to + dir * 180;
+  if (Math.abs(to) > 180) {
+    const lap = Math.sign(to) * 360; // dieselbe Lage, eine Runde weniger
+    to -= lap;
+    flip.value -= lap;
+  }
+  flip.to = to;
   play("umdrehen");
   wake();
 }
@@ -547,8 +555,8 @@ export function setupViewer() {
     if (!view?.press || view.press.moved || view.closing || isGrid() || e.target.closest("a")) return;
     // Überall gleich: Ein Tipp auf die Karte dreht sie um, einer auf eine Nachbarkarte holt sie in die Mitte, einer daneben
     // (nicht auf die Beschreibung und keinen Knopf) führt eine Ebene zurück
-    const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);
-    if (index === view.shown) turn();
+    const big = e.target.closest(".big-card"), index = view.slides.indexOf(big?.parentElement);
+    if (index === view.shown) turn(Math.sign(e.clientX - middle(big)) || 1);
     else if (index >= 0) scrollToCard(index);
     else if (!e.target.closest("#viewerInfo, button")) back();
   });
