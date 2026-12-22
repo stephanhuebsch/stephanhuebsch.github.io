@@ -18,7 +18,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css", "manifest.json",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/layout.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js",
+    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/home-hand.js", "js/layout.js", "js/settings.js", "js/sheet.js", "js/store.js", "js/table.js",
     "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
   ].map((f) => `${f}?v=${VERSION}`),
 ];
