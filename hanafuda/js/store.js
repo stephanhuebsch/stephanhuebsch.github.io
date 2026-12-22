@@ -3,7 +3,7 @@
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "tatami", stats: {}, cards: [], throws: 0, winsBefore: 0 };
+const DEFAULTS = { design: "mantia", background: "tatami", font: "geist", stats: {}, cards: [], throws: 0, winsBefore: 0 };
 
 function load() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...DEFAULTS }; }
@@ -55,6 +55,6 @@ export function resetAchievements() {
 }
 
 export function resetProgress() {
-  Object.assign(state, DEFAULTS);
+  Object.assign(state, DEFAULTS, { font: state.font });
   save();
 }

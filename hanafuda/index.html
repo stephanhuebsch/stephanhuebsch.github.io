@@ -12,31 +12,32 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier und in vergleich.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=3">
-  <link rel="icon" href="icons/favicon.svg?v=3" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=3" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+  <link rel="manifest" href="manifest.json?v=4">
+  <link rel="icon" href="icons/favicon.svg?v=4" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=4" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
   <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=3",
-      "./js/cards.js": "./js/cards.js?v=3",
-      "./js/designs.js": "./js/designs.js?v=3",
-      "./js/game-probe.js": "./js/game-probe.js?v=3",
-      "./js/home-hand.js": "./js/home-hand.js?v=3",
-      "./js/layout.js": "./js/layout.js?v=3",
-      "./js/settings.js": "./js/settings.js?v=3",
-      "./js/sheet.js": "./js/sheet.js?v=3",
-      "./js/store.js": "./js/store.js?v=3",
-      "./js/table.js": "./js/table.js?v=3"
+      "./js/achievements.js": "./js/achievements.js?v=4",
+      "./js/cards.js": "./js/cards.js?v=4",
+      "./js/designs.js": "./js/designs.js?v=4",
+      "./js/fonts.js": "./js/fonts.js?v=4",
+      "./js/game-probe.js": "./js/game-probe.js?v=4",
+      "./js/home-hand.js": "./js/home-hand.js?v=4",
+      "./js/layout.js": "./js/layout.js?v=4",
+      "./js/settings.js": "./js/settings.js?v=4",
+      "./js/sheet.js": "./js/sheet.js?v=4",
+      "./js/store.js": "./js/store.js?v=4",
+      "./js/table.js": "./js/table.js?v=4"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
   <header class="bar" data-bg="tatami">
@@ -57,6 +58,8 @@
 
   <main class="table" id="table" aria-label="Spieltisch" hidden></main>
 
+  <div class="font-toast" id="fontToast" popover="manual" role="status"></div>
+
   <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
     <div class="sheet-head">
       <h2 id="settingsTitle">Einstellungen</h2>
@@ -71,6 +74,15 @@
       <section>
         <h3 id="backgroundsLabel">Hintergrund</h3>
         <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
+      </section>
+      <section>
+        <h3>Schrift (zum Ausprobieren)</h3>
+        <div class="stepper">
+          <button class="icon-btn" id="fontPrev" type="button" aria-label="Vorige Schrift"><span class="icon i-arrow-left"></span></button>
+          <p id="fontName" role="status"></p>
+          <button class="icon-btn" id="fontNext" type="button" aria-label="Nächste Schrift"><span class="icon i-arrow-right"></span></button>
+        </div>
+        <p class="hint">Am Computer überall in der App auch mit den Pfeiltasten ← und →.</p>
       </section>
       <section>
         <h3>Fortschritt</h3>
@@ -96,6 +108,26 @@
           <li>
             <strong>Schrift: Geist</strong>
             <span><a href="https://github.com/vercel/geist-font" target="_blank" rel="noopener">Vercel mit basement.studio</a>, <a href="vendor/fonts/LICENSE-Geist.txt" target="_blank">SIL Open Font License 1.1</a></span>
+          </li>
+          <li>
+            <strong>Schrift: Figtree</strong>
+            <span><a href="https://github.com/erikdkennedy/figtree" target="_blank" rel="noopener">The Figtree Project Authors</a>, <a href="vendor/fonts/LICENSE-Figtree.txt" target="_blank">SIL Open Font License 1.1</a></span>
+          </li>
+          <li>
+            <strong>Schrift: Bricolage Grotesque</strong>
+            <span><a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">The Bricolage Grotesque Project Authors</a>, <a href="vendor/fonts/LICENSE-BricolageGrotesque.txt" target="_blank">SIL Open Font License 1.1</a></span>
+          </li>
+          <li>
+            <strong>Schrift: Alegreya Sans</strong>
+            <span><a href="https://github.com/huertatipografica/Alegreya-Sans" target="_blank" rel="noopener">The Alegreya Sans Project Authors</a>, <a href="vendor/fonts/LICENSE-AlegreyaSans.txt" target="_blank">SIL Open Font License 1.1</a></span>
+          </li>
+          <li>
+            <strong>Schrift: Zen Maru Gothic</strong>
+            <span><a href="https://github.com/googlefonts/zen-marugothic" target="_blank" rel="noopener">The Zen Maru Gothic Authors</a>, <a href="vendor/fonts/LICENSE-ZenMaruGothic.txt" target="_blank">SIL Open Font License 1.1</a></span>
+          </li>
+          <li>
+            <strong>Schrift: Fraunces</strong>
+            <span><a href="https://github.com/undercasetype/Fraunces" target="_blank" rel="noopener">The Fraunces Project Authors</a>, <a href="vendor/fonts/LICENSE-Fraunces.txt" target="_blank">SIL Open Font License 1.1</a></span>
           </li>
           <li>
             <strong>Icons und App-Symbol: Lucide</strong>

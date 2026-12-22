@@ -2,6 +2,7 @@
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { applyBackground, icon, unlockedBetween } from "./designs.js";
+import { setupFonts } from "./fonts.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { setupSettings } from "./settings.js";
@@ -70,10 +71,11 @@ function goHome() {
 }
 
 // Fokusring nur bei Tastaturbedienung (s. style.css)
-addEventListener("keydown", () => { document.documentElement.dataset.keys = ""; }, true);
+addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.documentElement.dataset.keys = ""; }, true);
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
 applyBackground();
+setupFonts();
 setupSettings({
   version: VERSION,
   onDesign() {
