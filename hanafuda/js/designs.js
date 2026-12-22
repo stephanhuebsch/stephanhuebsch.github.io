@@ -35,9 +35,9 @@ function textFace(card) {
   return [el("span", "t-number", m.number), el("span", "t-plant", m.kanji), el("span", "t-motif", card.kanji || ""), type];
 }
 
-// Münzen gibt es für jeden Punkt am Ende einer Partie, auch einer verlorenen. Je Sieg kommen so im Schnitt etwa 80
-// zusammen (12 Runden gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt)
-const PER_WIN = 80;
+// Münzen gibt es für jeden Punkt am Ende einer Partie, auch einer verlorenen. Je Sieg kommen so im Schnitt etwa 20
+// zusammen (3 Runden, die Voreinstellung, gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt)
+const PER_WIN = 20;
 const PRICES = { design: 10 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
 const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : PRICES[kind] }, kind);
 
