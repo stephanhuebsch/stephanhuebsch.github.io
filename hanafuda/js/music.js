@@ -1,7 +1,6 @@
 // Hintergrundmusik „Teehaus“, für diese App im Browser erzeugt, ohne Audiodateien: Koto-Muster in der Yo-Tonleiter, die
 // sich wiederholen und langsam verändern, dazu eine Bassstimme. Die Koto-Saiten werden als gezupfte Saite gerechnet
 // (Karplus-Strong), einmal je Ton und vorab in kleinen Portionen, damit das Spiel nicht ruckelt.
-// Ausprobiert und ausgewählt auf musik-test.html, Stück 5.
 
 const YO = [0, 2, 5, 7, 9]; // Halbtonschritte über dem Grundton D
 const MELODY = notes(62, 86);
