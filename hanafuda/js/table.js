@@ -10,7 +10,8 @@ import { renderFace } from "./designs.js";
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
 
 const TAP_DISTANCE = 8;
-const TAP_TIME = 350;
+const HOLD_TIME = 200; // ab hier gilt ein ruhender Finger als Halten: Die Karte wird aufgenommen
+const TAP_TIME = 350; // so lange zählt Loslassen ohne Bewegung noch als Tap
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -99,6 +100,7 @@ export class Table {
     this.root = root;
     this.on = callbacks;
     this.sprites = [];
+    this.press = null; // gedrückt, aber noch nicht aufgenommen
     this.held = null;
     this.look = null;
     this.frame = 0;
@@ -122,6 +124,7 @@ export class Table {
 
   destroy() {
     this.abort.abort();
+    clearTimeout(this.press?.timer);
     cancelAnimationFrame(this.frame);
     this.destroyed = true;
   }
@@ -137,31 +140,51 @@ export class Table {
   }
 
   down(e) {
-    if (this.held || e.button !== 0) return;
+    if (this.held || this.press || e.button !== 0) return;
     const s = this.spriteOf(e.target);
     if (!s) return;
     if (!this.on.canGrab(s)) {
       this.look = { s, pointer: e.pointerId, x: e.clientX, y: e.clientY };
       return;
     }
+    // Erst einmal nur merken: Bei einem Tap bleibt die Karte auf ihrer Ebene im Fächer. Nach vorn
+    // kommt sie, wenn man sie hält oder zieht.
+    this.press = {
+      s, pointer: e.pointerId, mouse: e.pointerType === "mouse", startTime: e.timeStamp,
+      startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
+      timer: setTimeout(() => this.pickUp(false), HOLD_TIME),
+    };
+    try { s.el.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
+  }
+
+  pickUp(moved) {
+    const { s, pointer, mouse, startTime, startX, startY, x, y, timer } = this.press;
+    clearTimeout(timer);
+    this.press = null;
     const box = this.root.getBoundingClientRect();
     s.drag = {
-      pointer: e.pointerId, left: box.left, top: box.top,
-      startX: e.clientX, startY: e.clientY, startTime: e.timeStamp, moved: false,
-      px: e.clientX - box.left, py: e.clientY - box.top,
-      grabX: s.x.value - (e.clientX - box.left), grabY: s.y.value - (e.clientY - box.top),
+      pointer, left: box.left, top: box.top, startX, startY, startTime, moved,
+      px: x - box.left, py: y - box.top,
+      grabX: s.x.value - (x - box.left), grabY: s.y.value - (y - box.top),
       // Am Touchscreen rutscht die Karte etwas nach oben, damit der Finger sie nicht verdeckt
-      raise: 0, raiseTo: e.pointerType === "mouse" ? 0 : -s.el.offsetHeight * .22,
+      raise: 0, raiseTo: mouse ? 0 : -s.el.offsetHeight * .22,
       lastX: s.x.value, lastY: s.y.value, vx: 0, vy: 0,
     };
     this.held = s;
     s.lift.to = 1;
+    if (moved) s.angle.to = 0;
     s.el.classList.add("held");
-    try { s.el.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
     this.wake();
   }
 
   move(e) {
+    const p = this.press;
+    if (p?.pointer === e.pointerId) {
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (Math.hypot(p.x - p.startX, p.y - p.startY) > (p.mouse ? 4 : TAP_DISTANCE)) this.pickUp(true);
+      return;
+    }
     const s = this.held;
     if (!s || s.drag.pointer !== e.pointerId) return;
     const d = s.drag;
@@ -179,6 +202,13 @@ export class Table {
     if (look?.pointer === e.pointerId) {
       this.look = null;
       if (!cancelled && Math.hypot(e.clientX - look.x, e.clientY - look.y) < TAP_DISTANCE) this.on.onLook?.(look.s);
+      return;
+    }
+    const p = this.press;
+    if (p?.pointer === e.pointerId) {
+      clearTimeout(p.timer);
+      this.press = null;
+      if (!cancelled) this.on.onTap(p.s, false);
       return;
     }
     const s = this.held;
