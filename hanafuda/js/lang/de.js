@@ -49,6 +49,7 @@ export default {
   "design.scherenschnitt.name": "Scherenschnitt",
   "design.neon.name": "Neon",
   "design.bauhaus.name": "Bauhaus",
+  "design.gold.name": "Gold",
   "background.spielmatte.name": "Spielmatte",
   "background.tatami.name": "Tatami grün",
   "background.tatami-beige.name": "Tatami beige",

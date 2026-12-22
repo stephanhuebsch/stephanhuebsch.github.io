@@ -67,6 +67,7 @@ export const DESIGNS = [
   { id: "scherenschnitt", type: "svg", edge: "#efe6d2" },
   { id: "neon", type: "svg", edge: "#0c0f22" },
   { id: "bauhaus", type: "svg", edge: "#161616" },
+  { id: "gold", type: "svg", edge: "#c69a3e" },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
@@ -185,7 +186,7 @@ export function renderFace(card, design = currentDesign(), big = false) {
 // Rückseite, für alle Karten eines Designs gleich. Wie bei echten Karten: Das Papier der Rückseite ist
 // nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe.
 export function renderBack(design = currentDesign()) {
-  const back = el("div", "face back");
+  const back = el("div", `face back back-${design.id}`); // eigene Rückseite: nur „Gold“, s. style.css
   back.style.setProperty("--edge", design.edge);
   return back;
 }
