@@ -52,7 +52,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   if (from) {
     view.slides[0].animate({ transform: [flight(), "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
-    from.el.style.visibility = "hidden";
+    from.el.style.opacity = 0;
   } else {
     showMode();
   }
@@ -161,7 +161,9 @@ function flight() {
 
 // Im Fächer liegen Nachbarkarten über der Karte. Damit sie beim Flug nicht erst obenauf liegt und dann
 // darunter springt, liegt über der großen Karte eine Kopie dieser Nachbarn. Sie blendet gegenläufig zum
-// Hintergrund; die echten sind so lange unsichtbar, sonst sähe man ihre Schatten doppelt.
+// Hintergrund; die echten sind so lange unsichtbar, sonst sähe man ihre Schatten doppelt. Dafür opacity
+// statt visibility: Versteckte Karten können ihre fertig gezeichnete Ebene verlieren, und bis sie neu gezeichnet
+// ist, fehlen sie beim Zurückkehren kurz.
 function cover() {
   uncover();
   const { el } = view.from, root = el.parentElement, box = root.getBoundingClientRect();
@@ -175,7 +177,7 @@ function cover() {
     const copy = card.cloneNode(true);
     for (const img of copy.querySelectorAll("img")) img.decoding = "sync"; // sonst fehlt das Bild kurz
     layer.append(copy);
-    card.style.visibility = "hidden";
+    card.style.opacity = 0;
   }
   $("viewer").append(layer);
   return layer;
@@ -183,7 +185,14 @@ function cover() {
 
 function uncover() {
   $("viewer").querySelector(".viewer-cover")?.remove();
-  for (const card of view.covering || []) card.style.visibility = "";
+  for (const card of view.covering || []) card.style.opacity = "";
+}
+
+// Die Karte liegt wieder auf dem Tisch
+function putBack() {
+  if (!view.from) return;
+  uncover();
+  view.from.el.style.opacity = "";
 }
 
 async function close() {
@@ -198,6 +207,7 @@ async function close() {
     ? view.slides[0].animate({ transform: flight() }, opt)
     : $("viewerTrack").animate({ opacity: 0 }, opt));
   await Promise.allSettled(runs.map((r) => r.finished));
+  putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
   runs.forEach((r) => r.cancel());
 }
@@ -366,10 +376,7 @@ export function setupViewer() {
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {
-    if (view?.from) {
-      uncover();
-      view.from.el.style.visibility = "";
-    }
+    putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat
     $("viewerTrack").replaceChildren();
     $("viewerGrid").replaceChildren();
     view = null;
