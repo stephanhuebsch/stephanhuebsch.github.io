@@ -133,6 +133,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
+.i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
+.i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
 .i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
 .i-chevron-right { -webkit-mask-image: url("vendor/lucide/chevron-right.svg"); mask-image: url("vendor/lucide/chevron-right.svg"); }
 .i-x { -webkit-mask-image: url("vendor/lucide/x.svg"); mask-image: url("vendor/lucide/x.svg"); }
@@ -221,6 +223,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choosing .slot:not(.filled) { border-color: var(--light); cursor: pointer; }
 .slot.target { border: 2px solid var(--light); background: rgb(255 246 230 / .22); }
 .slot.filled { border-color: transparent; background: none; }
+
+/* Testspiel: Höhe der Handkarten einstellen */
+.tuner { position: absolute; left: 0; top: 0; display: grid; justify-items: center; width: 210px; font-size: .9rem; line-height: 1.3; text-shadow: 0 1px 4px rgb(0 0 0 / .7); font-variant-numeric: tabular-nums; }
+.tuner output { font-weight: 600; }
+.tuner input { width: 100%; height: 30px; margin: 0; accent-color: var(--stamp-red); touch-action: none; cursor: pointer; }
 
 .card { cursor: grab; outline: none; will-change: transform; touch-action: none; }
 /* fängt den Zeiger auf, wenn die Karte beim Überfahren hochrutscht */
@@ -389,6 +396,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-kanji { font: 1.7rem/1.2 var(--brush); }
 .viewer-count { margin-top: 2px; font-size: .85rem; opacity: .75; font-variant-numeric: tabular-nums; }
 
+/* Alle Karten: Umschalter und Raster */
+.viewer-modes { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 8px); display: flex; gap: 2px; }
+.viewer-modes [aria-pressed="true"] { background: rgb(255 246 230 / .22); }
+.viewer-grid { --head: calc(var(--safe-t) + 60px); display: none; position: absolute; inset: var(--head) 0 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 22px 36px; align-content: start; padding: 14px max(var(--safe-r) + 22px, 4vw + 6px, 50% - 560px) calc(var(--safe-b) + 24px) max(var(--safe-l) + 22px, 4vw + 6px, 50% - 560px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
+.viewer-grid::-webkit-scrollbar { display: none; }
+.viewer-grid section { container-type: inline-size; }
+.viewer-grid h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 600 1rem/1.3 var(--sans); text-shadow: 0 1px 4px rgb(0 0 0 / .6); }
+.viewer-grid h3 span { font: 1.35rem/1.2 var(--brush); }
+.viewer-row { --w: calc((100cqw - 24px) / 4); display: flex; gap: 8px; }
+.viewer-row .mini { box-shadow: 0 3px 8px rgb(0 0 0 / .45); transition: transform .15s; }
+@media (hover: hover) { .viewer-row .mini:hover { transform: scale(1.05); } }
+.as-grid .viewer-grid { display: grid; }
+.as-grid :is(.viewer-track, .viewer-info) { display: none; }
+
 /* --spill: Platz über und unter den Karten, sonst schneidet der Scrollbereich Schatten und geneigte Ecken ab */
 .gallery .viewer-track { --spill: calc(var(--w) * .22); overflow-x: auto; overflow-y: hidden; margin-block: calc(var(--spill) * -1); padding: var(--spill) calc(50% - var(--w) / 2 - 12px); scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .gallery .viewer-track::-webkit-scrollbar { display: none; }
@@ -405,12 +426,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-text { width: auto; flex: 0 1 200px; }
 }
 
-/* Am Handy: das X unter der schmalen roten Leiste */
+/* Am Handy: Knöpfe unter der schmalen roten Leiste */
 @media (hover: none) and (pointer: coarse) {
-  [data-view="home"] .viewer-close { top: calc(var(--safe-t) + 20px); }
+  [data-view="home"] :is(.viewer-close, .viewer-modes) { top: calc(var(--safe-t) + 20px); }
+  .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
-  .viewer .viewer-close { top: calc(var(--safe-t) + 20px); }
+  .viewer :is(.viewer-close, .viewer-modes) { top: calc(var(--safe-t) + 20px); }
 }

@@ -30,7 +30,8 @@ export function measure(root, rowsFor) {
 
   return {
     cardW, cardH, slots,
-    centerX: left + w / 2,
+    centerX: left + w / 2, right: left + w,
+    fieldBottom: fieldTop + fieldH, handY: top + h - cardH * .56,
     handTop: top + h - cardH * 1.4, // ab hier gilt eine gezogene Karte als „über der Hand“
     // Platz der i-ten von n Handkarten, als leichter Fächer
     hand(i, n) {

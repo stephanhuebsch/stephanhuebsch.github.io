@@ -88,6 +88,8 @@ export default {
 
   slotEmpty: (n) => `Space ${n}, empty`,
   slotTaken: (card) => `Space, taken: ${card}`,
+  handHeight: "Hand cards:",
+  handShift: (n) => (n === 0 ? "0% (as before)" : `${Math.abs(n)}% ${n > 0 ? "lower" : "higher"}`),
   tapAgain: "Tap again to enlarge",
   placeAll: "Place all five cards.",
   cardsLeft: (n) => (n === 1 ? "One card left" : `${n} cards left`),
@@ -203,6 +205,9 @@ export default {
     close: "Close",
     backToGames: "Back to the games",
     cardLarge: "View card large",
+    viewMode: "View",
+    asFlow: "Cover flow",
+    asGrid: "Grid",
     previousCard: "Previous card",
     nextCard: "Next card",
     sections: "Sections",

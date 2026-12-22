@@ -9,7 +9,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 18;
+const VERSION = 19;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -38,7 +38,7 @@ const CARDS = [
   "11-kasu", "12-kasu-3",
 ];
 const ICONS = [
-  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "wind", "calendar-days", "layers",
+  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy", "lock-open", "images", "book-open", "sliders-horizontal", "palette", "info", "chevron-right", "arrow-right", "award", "languages", "gallery-horizontal", "layout-grid", "wind", "calendar-days", "layers",
   "tree-pine", "flower", "cherry", "grape", "sprout", "flower-2", "clover", "wheat", "sun", "leaf", "leafy-green", "tree-deciduous",
   "origami", "bird", "tent", "feather", "bridge", "bug", "piggy-bank", "moon", "wine", "paw-print", "umbrella", "flame", "zap",
 ];

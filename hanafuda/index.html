@@ -12,37 +12,37 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in hintergruende.html, schriftzug.html und buttons.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=18">
-  <link rel="icon" href="icons/favicon.svg?v=18" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=18" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=18">
+  <link rel="manifest" href="manifest.json?v=19">
+  <link rel="icon" href="icons/favicon.svg?v=19" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=19" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=19">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=18",
-      "./js/cards.js": "./js/cards.js?v=18",
-      "./js/designs.js": "./js/designs.js?v=18",
-      "./js/game-probe.js": "./js/game-probe.js?v=18",
-      "./js/home-hand.js": "./js/home-hand.js?v=18",
-      "./js/i18n.js": "./js/i18n.js?v=18",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=18",
-      "./js/lang/de.js": "./js/lang/de.js?v=18",
-      "./js/lang/en.js": "./js/lang/en.js?v=18",
-      "./js/layout.js": "./js/layout.js?v=18",
-      "./js/rules.js": "./js/rules.js?v=18",
-      "./js/settings.js": "./js/settings.js?v=18",
-      "./js/sheet.js": "./js/sheet.js?v=18",
-      "./js/store.js": "./js/store.js?v=18",
-      "./js/table.js": "./js/table.js?v=18",
-      "./js/viewer.js": "./js/viewer.js?v=18"
+      "./js/achievements.js": "./js/achievements.js?v=19",
+      "./js/cards.js": "./js/cards.js?v=19",
+      "./js/designs.js": "./js/designs.js?v=19",
+      "./js/game-probe.js": "./js/game-probe.js?v=19",
+      "./js/home-hand.js": "./js/home-hand.js?v=19",
+      "./js/i18n.js": "./js/i18n.js?v=19",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=19",
+      "./js/lang/de.js": "./js/lang/de.js?v=19",
+      "./js/lang/en.js": "./js/lang/en.js?v=19",
+      "./js/layout.js": "./js/layout.js?v=19",
+      "./js/rules.js": "./js/rules.js?v=19",
+      "./js/settings.js": "./js/settings.js?v=19",
+      "./js/sheet.js": "./js/sheet.js?v=19",
+      "./js/store.js": "./js/store.js?v=19",
+      "./js/table.js": "./js/table.js?v=19",
+      "./js/viewer.js": "./js/viewer.js?v=19"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=18"></script>
+  <script type="module" src="js/app.js?v=19"></script>
 </head>
 <body>
   <header class="bar">
@@ -312,7 +312,12 @@
     <div class="viewer-bg" id="viewerBg"></div>
     <div class="viewer-bar"></div>
     <button class="icon-btn viewer-close" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
+    <div class="viewer-modes" id="viewerModes" role="group" data-t-label="viewMode" aria-label="Ansicht">
+      <button class="icon-btn" type="button" data-mode="flow" data-t-label="asFlow" aria-label="Cover-Flow" title="Cover-Flow"><span class="icon i-gallery-horizontal"></span></button>
+      <button class="icon-btn" type="button" data-mode="grid" data-t-label="asGrid" aria-label="Raster" title="Raster"><span class="icon i-layout-grid"></span></button>
+    </div>
     <div class="viewer-track" id="viewerTrack"></div>
+    <div class="viewer-grid" id="viewerGrid"></div>
     <div class="viewer-info" id="viewerInfo">
       <button class="icon-btn" id="viewerPrev" type="button" data-t-label="previousCard" aria-label="Vorige Karte"><span class="icon i-arrow-left"></span></button>
       <div class="viewer-text" role="status">

@@ -88,6 +88,8 @@ export default {
 
   slotEmpty: (n) => `Platz ${n}, leer`,
   slotTaken: (card) => `Platz, belegt: ${card}`,
+  handHeight: "Handkarten:",
+  handShift: (n) => (n === 0 ? "0 % (wie bisher)" : `${Math.abs(n)} % ${n > 0 ? "tiefer" : "höher"}`),
   tapAgain: "Nochmal antippen zum Vergrößern",
   placeAll: "Lege alle fünf Karten ab.",
   cardsLeft: (n) => (n === 1 ? "Noch eine Karte" : `Noch ${n} Karten`),

@@ -140,7 +140,7 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildSwitches();
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
-  $("galleryBtn").addEventListener("click", () => openViewer(DECK));
+  $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); onDesign(); onReset(); renderProgress(); });
   }

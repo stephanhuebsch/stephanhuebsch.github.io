@@ -3,6 +3,7 @@
 import { DECK, cardLabel, shuffled } from "./cards.js";
 import { t } from "./i18n.js";
 import { measure, nearest } from "./layout.js";
+import * as store from "./store.js";
 import { CardSprite, Table } from "./table.js";
 
 const COUNT = 5;
@@ -28,6 +29,37 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
     const slot = { node, sprite: null, x: 0, y: 0 };
     node.addEventListener("click", () => { if (selected && !slot.sprite) place(selected, slot); });
     slots.push(slot);
+  }
+
+  // Nur zum Ausprobieren: verschiebt die Hand nach unten (+) oder oben (-), in Prozent der Kartenhöhe.
+  // So bedeutet derselbe Wert auf jedem Bildschirm dasselbe.
+  let shift = store.get("handShift");
+  const tuner = document.createElement("label");
+  tuner.className = "tuner";
+  tuner.innerHTML = '<span class="tuner-text"><span></span> <output></output></span><input type="range" min="-20" max="60" step="1">';
+  const slider = tuner.querySelector("input");
+  slider.value = shift;
+  slider.addEventListener("input", () => {
+    shift = +slider.value;
+    store.set("handShift", shift);
+    nameTuner();
+    layoutHand();
+  });
+  root.append(tuner);
+
+  function nameTuner() {
+    tuner.querySelector("span span").textContent = t("handHeight");
+    tuner.querySelector("output").textContent = t("handShift", shift);
+    slider.setAttribute("aria-valuetext", t("handShift", shift));
+  }
+
+  // Zwischen Plätzen und Hand; ist es dort zu eng (Handy quer), rechts neben der Hand
+  function layoutTuner() {
+    const handTop = size.handY - size.cardH / 2;
+    const between = handTop - size.fieldBottom >= 50;
+    const x = between ? size.centerX : size.right - tuner.offsetWidth / 2 - 14;
+    const y = between ? (size.fieldBottom + handTop) / 2 : size.handY;
+    tuner.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
   }
 
   const table = new Table(root, {
@@ -75,12 +107,14 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
       slot.node.style.transform = `translate(${slot.x}px, ${slot.y}px)`;
       slot.sprite?.moveTo({ x: slot.x, y: slot.y, angle: slot.angle, z: 1 });
     });
+    layoutTuner();
     layoutHand();
   }
 
   function layoutHand() {
     hand.forEach((s, i) => {
       const spot = size.hand(i, hand.length);
+      spot.y += size.cardH * shift / 100;
       if (s === selected) { spot.y -= size.cardH * .2; spot.angle = 0; }
       else if (s === hovered) spot.y -= size.cardH * .08;
       s.moveTo(spot);
@@ -91,7 +125,7 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
 
   // Zieht man eine Karte über die Hand, machen die anderen Platz
   function reorder(s) {
-    if (s.y.value < size.handTop) return;
+    if (s.y.value < size.handTop + size.cardH * shift / 100) return;
     const rest = hand.filter((c) => c !== s);
     const index = rest.filter((c) => c.home.x < s.x.value).length;
     if (hand.indexOf(s) === index) return;
@@ -185,13 +219,14 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
 
   const observer = new ResizeObserver(layout);
   nameSlots();
+  nameTuner();
   layout();
   deal();
   observer.observe(root);
 
   return {
     redraw() { table.sprites.forEach((s) => s.redraw()); },
-    rename() { table.sprites.forEach((s) => s.rename()); nameSlots(); status(); }, // nach einem Sprachwechsel
+    rename() { table.sprites.forEach((s) => s.rename()); nameSlots(); nameTuner(); status(); }, // nach einem Sprachwechsel
     destroy() {
       observer.disconnect();
       timers.forEach(clearTimeout);
