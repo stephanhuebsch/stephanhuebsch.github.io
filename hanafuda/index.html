@@ -12,34 +12,34 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier und in vergleich.html sowie VERSION in sw.js auf dieselbe Zahl setzen -->
-  <link rel="manifest" href="manifest.json?v=9">
-  <link rel="icon" href="icons/favicon.svg?v=9" type="image/svg+xml">
-  <link rel="icon" href="icons/icon-192.png?v=9" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=9">
+  <link rel="manifest" href="manifest.json?v=10">
+  <link rel="icon" href="icons/favicon.svg?v=10" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=10" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=10">
   <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=9",
-      "./js/cards.js": "./js/cards.js?v=9",
-      "./js/designs.js": "./js/designs.js?v=9",
-      "./js/game-probe.js": "./js/game-probe.js?v=9",
-      "./js/home-hand.js": "./js/home-hand.js?v=9",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=9",
-      "./js/layout.js": "./js/layout.js?v=9",
-      "./js/rules.js": "./js/rules.js?v=9",
-      "./js/settings.js": "./js/settings.js?v=9",
-      "./js/sheet.js": "./js/sheet.js?v=9",
-      "./js/store.js": "./js/store.js?v=9",
-      "./js/table.js": "./js/table.js?v=9",
-      "./js/viewer.js": "./js/viewer.js?v=9"
+      "./js/achievements.js": "./js/achievements.js?v=10",
+      "./js/cards.js": "./js/cards.js?v=10",
+      "./js/designs.js": "./js/designs.js?v=10",
+      "./js/game-probe.js": "./js/game-probe.js?v=10",
+      "./js/home-hand.js": "./js/home-hand.js?v=10",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=10",
+      "./js/layout.js": "./js/layout.js?v=10",
+      "./js/rules.js": "./js/rules.js?v=10",
+      "./js/settings.js": "./js/settings.js?v=10",
+      "./js/sheet.js": "./js/sheet.js?v=10",
+      "./js/store.js": "./js/store.js?v=10",
+      "./js/table.js": "./js/table.js?v=10",
+      "./js/viewer.js": "./js/viewer.js?v=10"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </head>
 <body>
   <header class="bar" data-bg="tatami">
@@ -73,10 +73,9 @@
           <button class="nav-item" type="button" data-goto="spiel"><span class="icon i-sliders-horizontal"></span><span><strong>Spiel</strong><span id="sumGame"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="design"><span class="icon i-palette"></span><span><strong>Design</strong><span id="sumDesign"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong>Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong>Über die App</strong><span>Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong>Über die App</strong><span>Version, Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
         <p class="hint">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
-        <p class="version" id="version"></p>
       </div>
       <div class="page" data-page="spiel" data-title="Koi-Koi" hidden>
         <p class="hint">Das vollständige Spiel folgt noch, das Testspiel nutzt diese Regeln nicht. Später gelten Änderungen immer ab dem nächsten Spiel.</p>
@@ -150,6 +149,7 @@
             <span>Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
+        <p class="version" id="version"></p>
       </div>
     </div>
   </dialog>

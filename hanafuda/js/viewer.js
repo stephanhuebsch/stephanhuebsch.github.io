@@ -93,6 +93,7 @@ function paint() {
   });
   if (near !== view.shown) {
     view.shown = near;
+    view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
     const c = view.cards[near], m = MONTHS[c.month];
     $("viewerKanji").textContent = m.kanji;
     $("viewerName").textContent = `${m.plant}, ${m.name}`;
@@ -119,6 +120,7 @@ function tick(now) {
 }
 
 function tiltTo(e) {
+  if (e.pointerType === "mouse" && e.target.closest("#viewerInfo")) return level(); // Maus liest oder blättert
   const box = view.slides[view.shown].getBoundingClientRect();
   const big = view.slides[view.shown].firstChild;
   tiltY.to = clamp((e.clientX - box.left - box.width / 2) / (big.offsetWidth / 2), 1) * TILT;
@@ -133,12 +135,36 @@ function level() {
 
 // Am Ende geht es vorn weiter. Schnelles Weiterschalten zählt vom Ziel aus, nicht vom Zwischenstand
 function step(by) {
-  const now = performance.now(), n = view.cards.length;
-  const start = now - view.stepped < 500 ? view.goal : view.shown;
-  view.goal = (start + by + n) % n;
-  view.stepped = now;
-  const smooth = !calm.matches && Math.abs(view.goal - start) === 1;
-  $("viewerTrack").scrollTo({ left: view.goal * view.slides[0].offsetWidth, behavior: smooth ? "smooth" : "instant" });
+  const n = view.cards.length, start = heading();
+  const goal = (start + by + n) % n;
+  scrollToCard(goal, Math.abs(goal - start) === 1);
+}
+
+const heading = () => (performance.now() - view.stepped < 500 ? view.goal : view.shown);
+
+function scrollToCard(index, smooth = true) {
+  view.goal = index;
+  view.stepped = performance.now();
+  $("viewerTrack").scrollTo({ left: index * view.slides[0].offsetWidth, behavior: smooth && !calm.matches ? "smooth" : "instant" });
+}
+
+// Mausrad: eine Raste, eine Karte. Touchpads melden viele kleine Schritte, darum wird gesammelt und das
+// Tempo begrenzt. Seitliches Wischen auf dem Touchpad scrollt der Browser selbst.
+const wheel = { sum: 0, at: 0 };
+function onWheel(e) {
+  if (!view || view.cards.length < 2 || e.ctrlKey) return;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.shiftKey) return;
+  e.preventDefault();
+  if (view.closing) return;
+  const now = performance.now();
+  const delta = (e.deltaY || e.deltaX) * [1, 40, 800][e.deltaMode];
+  if (now - wheel.at > 300 || delta * wheel.sum < 0) wheel.sum = 0;
+  wheel.sum += delta;
+  wheel.at = now;
+  if (Math.abs(wheel.sum) < 50 || now - view.stepped < 80) return;
+  const goal = heading() + Math.sign(wheel.sum);
+  wheel.sum = 0;
+  if (view.cards[goal]) scrollToCard(goal); // an den Enden ist Schluss, anders als bei den Pfeilen
 }
 
 export function setupViewer() {
@@ -153,6 +179,7 @@ export function setupViewer() {
     wake();
   }).observe($("viewerTrack"));
 
+  viewer.addEventListener("wheel", onWheel, { passive: false });
   viewer.addEventListener("pointerdown", (e) => {
     view.press = { x: e.clientX, y: e.clientY, moved: false };
     if (!gallery()) tiltTo(e);
@@ -169,7 +196,10 @@ export function setupViewer() {
   viewer.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return close();
     // Ohne press stammt der Klick noch von dem Tap, der die Ansicht geöffnet hat
-    if (!gallery() && view?.press && !view.press.moved) close();
+    if (!view?.press || view.press.moved) return;
+    if (!gallery()) return close();
+    const index = view.slides.indexOf(e.target.closest(".big-card")?.parentElement);
+    if (index >= 0 && index !== view.shown) scrollToCard(index);
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {
