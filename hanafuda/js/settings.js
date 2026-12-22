@@ -24,7 +24,9 @@ function fill(group, buttons) {
   group.children[index]?.focus();
 }
 
-// Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster
+// Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster.
+// onPick bekommt active mit: Das schon Gewählte noch einmal anzutippen baut nichts neu auf. Sonst verlöre Firefox
+// kurz das :hover des neuen Knopfs, und das Band der Lichter (s. wander() in lights.js) spränge zurück und liefe neu an
 function choice(item, active, preview, onPick, onBuy) {
   const open = isOpen(item);
   const b = document.createElement("button");
@@ -43,7 +45,7 @@ function choice(item, active, preview, onPick, onBuy) {
     note.append(icon("coins"), t("coins", item.price));
   }
   b.append(preview, name, note);
-  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note); else onBuy(item, preview); });
+  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note, active); else onBuy(item, preview); });
   return b;
 }
 
@@ -144,8 +146,9 @@ const buildGames = () => GAMES.forEach((g) => { buildGame(g); renderGame(g); });
 export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
-  async function pickDesign(design, note) {
+  async function pickDesign(design, note, active) {
     wanted = design;
+    if (active) return; // hebt nur ein noch ladendes anderes auf
     const patience = setTimeout(() => { note.textContent = t("loading"); }, 250);
     try { await loadDesign(design); } catch {
       note.textContent = t("needsNetwork");
@@ -169,7 +172,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     fill($("designs"), DESIGNS.map((d) => designChoice(d, d.id === currentDesign().id, pickDesign, askBuy)));
     for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
       const now = current().id;
-      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x) => { store.set(key, x.id); renderDesign(); apply(); }, askBuy)));
+      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); renderDesign(); apply(); }, askBuy)));
     }
     $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
     $("testBox").hidden = !TESTING;
