@@ -173,6 +173,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .btn.quiet { --shape: var(--stamp); --stamp-color: var(--light); }
 .btn.primary::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: var(--frame) 0 0 / 100% 100%; mask: var(--frame) 0 0 / 100% 100%; }
 .btn.big::after { inset: 6px; }
+/* Farben blenden kurz über, sonst springt der Hover-Effekt */
+.btn, .segment, .icon-btn, .nav-item, .choice { transition: color .18s, background-color .18s, border-color .18s, transform .12s; }
+:is(.btn, .segment)::before { transition: background-color .18s; }
 @media (hover: hover) {
   .icon-btn:hover { background: rgb(128 128 128 / .22); }
   .btn:hover, .segment:not(:disabled, [aria-pressed="true"]):hover { --stamp-color: var(--ink); }
