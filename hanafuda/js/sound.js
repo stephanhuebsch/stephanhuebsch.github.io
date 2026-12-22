@@ -92,13 +92,6 @@ function release() {
   play(BUTTONS.find((id) => ids.includes(id)));
 }
 
-// Erfüllt, sobald der Klang gespielt werden kann oder ohnehin nicht zu hören wäre: Der Browser spielt vor der ersten
-// Berührung meist gar nichts, nur etwa in einer installierten App
-export function ready(id) {
-  if (!isOn()) return Promise.resolve();
-  return load(fileOf(id)).catch(() => {});
-}
-
 // Nur wenn der Ton an ist, wird überhaupt etwas geladen
 export function loadSounds() {
   if (!isOn()) return;
