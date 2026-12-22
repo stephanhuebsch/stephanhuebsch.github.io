@@ -1,0 +1,56 @@
+Hanafuda aus der Werkstatt Akada, Kyoto: 48 Fotos von Wikimedia Commons
+
+Urheber:  Akada (赤田), Kyoto; Fotos: Bibliothèque nationale de France (Gallica, btv1b105093472)
+Lizenz:   gemeinfrei (Angabe auf Wikimedia Commons)
+Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, äußerer Rand einheitlich nachgezogen, als WebP gespeichert.
+          Der rote Stempel auf jeder Karte ist der Bibliotheksstempel.
+Prüfung:  SHA-1 jeder Datei stimmt mit der Angabe von Wikimedia überein (22.12.2026).
+
+01-hikari.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(031_of_102).jpg
+01-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(029_of_102).jpg
+01-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(025_of_102).jpg
+01-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(027_of_102).jpg
+02-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(033_of_102).jpg
+02-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(037_of_102).jpg
+02-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(045_of_102).jpg
+02-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(047_of_102).jpg
+03-hikari.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(035_of_102).jpg
+03-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(039_of_102).jpg
+03-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(041_of_102).jpg
+03-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(043_of_102).jpg
+04-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(007_of_102).jpg
+04-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(005_of_102).jpg
+04-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(001_of_102).jpg
+04-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(003_of_102).jpg
+05-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(013_of_102).jpg
+05-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(015_of_102).jpg
+05-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(009_of_102).jpg
+05-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(011_of_102).jpg
+06-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(017_of_102).jpg
+06-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(019_of_102).jpg
+06-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(021_of_102).jpg
+06-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(023_of_102).jpg
+07-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(079_of_102).jpg
+07-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(077_of_102).jpg
+07-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(073_of_102).jpg
+07-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(075_of_102).jpg
+08-hikari.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(081_of_102).jpg
+08-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(083_of_102).jpg
+08-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(089_of_102).jpg
+08-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(095_of_102).jpg
+09-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(085_of_102).jpg
+09-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(087_of_102).jpg
+09-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(091_of_102).jpg
+09-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(093_of_102).jpg
+10-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(055_of_102).jpg
+10-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(053_of_102).jpg
+10-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(049_of_102).jpg
+10-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(051_of_102).jpg
+11-hikari.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(057_of_102).jpg
+11-tane.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(061_of_102).jpg
+11-tanzaku.webp    https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(059_of_102).jpg
+11-kasu.webp       https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(063_of_102).jpg
+12-hikari.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(071_of_102).jpg
+12-kasu-1.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(065_of_102).jpg
+12-kasu-2.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(067_of_102).jpg
+12-kasu-3.webp     https://commons.wikimedia.org/wiki/File:Hanafuda,_ou_jeu_des_fleurs_-_jeu_de_cartes,_estampe_-_btv1b105093472_(069_of_102).jpg

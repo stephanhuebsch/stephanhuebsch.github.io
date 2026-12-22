@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 24;
+const VERSION = 25;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -43,7 +43,7 @@ const CARDS = [
 ];
 // Weitere Kartendesigns: vorab nur die Vorschau und die Quellen. Die Karten lädt die App erst, wenn man das Design
 // wählt; dann bleiben sie im Speicher
-const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp" };
+const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", rot: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp" };
 const deckFiles = (id) => (DECKS[id] ? CARDS.map((c) => `vendor/cards-${id}/${c}.${DECKS[id]}`) : []);
 const ICONS = [
   "arrow-left", "arrow-right", "award", "bird", "book-open", "calendar-check", "calendar-days", "chart-column", "check",
@@ -58,7 +58,7 @@ const VENDOR_FILES = [
   "vendor/fonts/LICENSE-YujiSyuku.txt",
   "vendor/fonts/LICENSE-BricolageGrotesque.txt",
   "vendor/lucide/LICENSE.txt",
-  ...["mantia", ...Object.keys(DECKS)].flatMap((id) => [`vendor/cards-${id}/vorschau.webp`, `vendor/cards-${id}/SOURCES.txt`]),
+  ...["mantia", ...Object.keys(DECKS)].flatMap((id) => [`vendor/cards-${id}/lichter.webp`, `vendor/cards-${id}/SOURCES.txt`]),
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
   "vendor/cards-nachtgarten/LICENSE.txt",
   ...ICONS.map((i) => `vendor/lucide/${i}.svg`),

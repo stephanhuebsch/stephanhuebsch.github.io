@@ -44,6 +44,8 @@ export const DESIGNS = [
   { id: "gruen", wins: 3, type: "svg", edge: "#992d17" },
   { id: "hwatu", wins: 6, type: "svg", edge: "#ef1d1e" },
   { id: "jahreszeiten", wins: 8, type: "svg", edge: "#000" },
+  { id: "holzschnitt", wins: 10, type: "webp", edge: "#1d1b22" },
+  { id: "rot", wins: 14, type: "svg", edge: "#992d17" },
   { id: "nachtgarten", wins: 17, type: "webp", edge: "#f40000" },
   { id: "hwatu-japan", wins: 20, type: "svg", edge: "#fc1c25" },
   { id: "showa", wins: 24, type: "webp", edge: "#11181b" },
@@ -124,8 +126,8 @@ export async function loadDesign(design) {
   }));
 }
 
-// Kleines Bild mit drei Karten für die Auswahl, auch offline da
-export const designPreview = (design) => design.type && deckFile(design, "vorschau.webp");
+// Kleines Bild mit den fünf Lichtern nebeneinander, auch offline da
+export const designPreview = (design) => design.type && deckFile(design, "lichter.webp");
 
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite)
 export function renderFace(card, design = currentDesign()) {

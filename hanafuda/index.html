@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier, in den übrigen HTML-Seiten sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=24">
-  <link rel="icon" href="icons/gras/klein.svg?v=24" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=24" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=24">
+  <link rel="manifest" href="icons/gras/manifest.json?v=25">
+  <link rel="icon" href="icons/gras/klein.svg?v=25" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=25" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=25">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,32 +28,32 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=24",
-      "./js/cards.js": "./js/cards.js?v=24",
-      "./js/designs.js": "./js/designs.js?v=24",
-      "./js/game-probe.js": "./js/game-probe.js?v=24",
-      "./js/home-hand.js": "./js/home-hand.js?v=24",
-      "./js/i18n.js": "./js/i18n.js?v=24",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=24",
-      "./js/lang/de.js": "./js/lang/de.js?v=24",
-      "./js/lang/en.js": "./js/lang/en.js?v=24",
-      "./js/layout.js": "./js/layout.js?v=24",
-      "./js/rules.js": "./js/rules.js?v=24",
-      "./js/settings.js": "./js/settings.js?v=24",
-      "./js/sheet.js": "./js/sheet.js?v=24",
-      "./js/stats.js": "./js/stats.js?v=24",
-      "./js/store.js": "./js/store.js?v=24",
-      "./js/table.js": "./js/table.js?v=24",
-      "./js/viewer.js": "./js/viewer.js?v=24"
+      "./js/achievements.js": "./js/achievements.js?v=25",
+      "./js/cards.js": "./js/cards.js?v=25",
+      "./js/designs.js": "./js/designs.js?v=25",
+      "./js/game-probe.js": "./js/game-probe.js?v=25",
+      "./js/home-hand.js": "./js/home-hand.js?v=25",
+      "./js/i18n.js": "./js/i18n.js?v=25",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=25",
+      "./js/lang/de.js": "./js/lang/de.js?v=25",
+      "./js/lang/en.js": "./js/lang/en.js?v=25",
+      "./js/layout.js": "./js/layout.js?v=25",
+      "./js/rules.js": "./js/rules.js?v=25",
+      "./js/settings.js": "./js/settings.js?v=25",
+      "./js/sheet.js": "./js/sheet.js?v=25",
+      "./js/stats.js": "./js/stats.js?v=25",
+      "./js/store.js": "./js/store.js?v=25",
+      "./js/table.js": "./js/table.js?v=25",
+      "./js/viewer.js": "./js/viewer.js?v=25"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=24"></script>
+  <script type="module" src="js/app.js?v=25"></script>
 </head>
 <body>
   <header class="bar">
@@ -154,54 +154,102 @@
       <div class="page" id="stats" data-page="statistik" data-parent="fortschritt" data-t-title="statistics" data-title="Statistik" hidden></div>
       <div class="page" data-page="ueber" data-t-title="about" data-title="Über die App" hidden>
         <h3 data-t="sources">Quellen und Lizenzen</h3>
+        <h4 data-t="creditsCards">Spielkarten</h4>
         <ul class="credits">
-          <li>
-            <strong data-t="creditCards">Kartendesign „Klassisch“</strong>
+          <li data-deck="mantia">
+            <span class="credit-card"></span>
+            <strong></strong>
             <span data-t="creditCardsText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckGruen">Kartendesign „Grüne Pflanzen“</strong>
+          <li data-deck="schrift">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+          <li data-deck="gruen">
+            <span class="credit-card"></span>
+            <strong></strong>
             <span data-t="creditDeckGruenText">Louie Mantia. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-gruen/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckJahreszeiten">Kartendesign „Jahreszeiten“</strong>
-            <span data-t="creditDeckJahreszeitenText">Louie Mantia, neu eingefärbt von dotty-dev. Quelle: <a href="https://github.com/dotty-dev/Hanafuda-Louie-Recolor" target="_blank" rel="noopener">GitHub</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-jahreszeiten/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
-          </li>
-          <li>
-            <strong data-t="creditDeckHwatu">Kartendesign „Hwatu“</strong>
+          <li data-deck="hwatu">
+            <span class="credit-card"></span>
+            <strong></strong>
             <span data-t="creditDeckHwatuText">Spenĉjo. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-hwatu/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckHwatuJapan">Kartendesign „Hwatu Japan“</strong>
-            <span data-t="creditDeckHwatuJapanText">Mliu92. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-hwatu-japan/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          <li data-deck="jahreszeiten">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckJahreszeitenText">Louie Mantia, neu eingefärbt von dotty-dev. Quelle: <a href="https://github.com/dotty-dev/Hanafuda-Louie-Recolor" target="_blank" rel="noopener">GitHub</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-jahreszeiten/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckHwatuSchlicht">Kartendesign „Hwatu schlicht“</strong>
-            <span data-t="creditDeckHwatuSchlichtText">Pk0001. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Aus Bögen mit je vier Karten einzeln ausgeschnitten. <a href="vendor/cards-hwatu-schlicht/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          <li data-deck="holzschnitt">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckHolzschnittText">Karten der Werkstatt Akada (<span lang="ja">赤田</span>) in Kyoto, 1902, gemeinfrei. Quelle: Bibliothèque nationale de France, <a href="https://gallica.bnf.fr/ark:/12148/btv1b105093472" target="_blank" rel="noopener">Gallica</a>, über <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>. Aus Fotos ausgeschnitten, der rote Stempel stammt von der Bibliothek. <a href="vendor/cards-holzschnitt/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckShowa">Kartendesign „Shōwa“</strong>
-            <span data-t="creditDeckShowaText">Hachi-Hachi-Karten der Marke <span lang="ja">白美人印</span> (Hakubijin), Japan, 1926 bis 1945, gemeinfrei. Quelle: <a href="https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/" target="_blank" rel="noopener">Japan Playing Card Museum</a>, über <a href="https://commons.wikimedia.org/wiki/File:白美人印の八八花札（昭和前期）.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Aus einem Foto ausgeschnitten. <a href="vendor/cards-showa/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          <li data-deck="rot">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckRotText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-rot/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditDeckNachtgarten">Kartendesign „Nachtgarten“</strong>
+          <li data-deck="nachtgarten">
+            <span class="credit-card"></span>
+            <strong></strong>
             <span data-t="creditDeckNachtgartenText">devrei, mit einem KI-Bildgenerator erzeugt. Quelle: <a href="https://github.com/devrei/hwatu-ai" target="_blank" rel="noopener">GitHub</a>, <a href="vendor/cards-nachtgarten/LICENSE.txt" target="_blank">MIT-Lizenz</a>. Zugeschnitten und verkleinert. <a href="vendor/cards-nachtgarten/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
-          <li>
-            <strong data-t="creditYuji">Japanische Schrift: Yuji Syuku</strong>
-            <span data-t="creditYujiText"><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
+          <li data-deck="hwatu-japan">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckHwatuJapanText">Mliu92. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert. <a href="vendor/cards-hwatu-japan/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
+          <li data-deck="showa">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckShowaText">Hachi-Hachi-Karten der Marke <span lang="ja">白美人印</span> (Hakubijin), Japan, 1926 bis 1945, gemeinfrei. Quelle: <a href="https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/" target="_blank" rel="noopener">Japan Playing Card Museum</a>, über <a href="https://commons.wikimedia.org/wiki/File:白美人印の八八花札（昭和前期）.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Aus einem Foto ausgeschnitten. <a href="vendor/cards-showa/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li data-deck="hwatu-schlicht">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckHwatuSchlichtText">Pk0001. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Aus Bögen mit je vier Karten einzeln ausgeschnitten. <a href="vendor/cards-hwatu-schlicht/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+        </ul>
+        <h4 data-t="creditsFonts">Schriftarten</h4>
+        <ul class="credits">
           <li>
-            <strong data-t="creditFont">Schrift: Bricolage Grotesque</strong>
+            <strong>Bricolage Grotesque</strong>
             <span><a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">The Bricolage Grotesque Project Authors</a>, <a href="vendor/fonts/LICENSE-BricolageGrotesque.txt" target="_blank">SIL Open Font License 1.1</a></span>
           </li>
           <li>
-            <strong data-t="creditIcons">Symbole: Lucide</strong>
+            <strong>Yuji Syuku</strong>
+            <span data-t="creditYujiText"><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
+          </li>
+        </ul>
+        <h4 data-t="creditsIcons">Icons</h4>
+        <ul class="credits">
+          <li>
+            <strong>Lucide</strong>
             <span data-t="creditIconsText"><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>.</span>
           </li>
           <li>
-            <strong data-t="creditApp">Kartendesign „Schrift“, App-Icons, Hintergründe, Schaltflächen, Programm</strong>
+            <strong data-t="creditAppIcons">App-Icons</strong>
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+        </ul>
+        <h4 data-t="creditsGraphics">Grafik</h4>
+        <ul class="credits">
+          <li>
+            <strong data-t="creditGraphics">Hintergründe, Kartenrückseite und Schaltflächen</strong>
+            <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+        </ul>
+        <h4 data-t="creditsCode">Programm und Libraries</h4>
+        <ul class="credits">
+          <li>
+            <strong data-t="creditCode">Programm</strong>
+            <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+          <li>
+            <strong>Libraries</strong>
+            <span data-t="creditLibraries">Keine. Auch die Bewegung der Karten ist für diese App programmiert.</span>
           </li>
         </ul>
         <p class="version" id="version"></p>

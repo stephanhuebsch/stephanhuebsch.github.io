@@ -324,12 +324,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice:disabled .choice-cards, .choice:disabled .choice-swatch { filter: grayscale(.7); opacity: .5; }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-swatch { background: center / cover; }
-.choice-swatch.preview { background: #e9e1d2 center / auto 64px no-repeat; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
-.choice-cards { --w: 39px; display: flex; justify-content: center; align-items: center; gap: 4px; background: #e9e1d2; }
-.choice-cards .face { position: relative; inset: auto; flex: 0 1 var(--w); height: calc(var(--w) * 1.63867); }
+.choice-cards { --w: 39px; position: relative; overflow: hidden; background: #e9e1d2; }
+/* Fünf Lichter im Abstand von 43 px, fünfmal hintereinander; in Ruhe steht die zweite Karte (Vorhang) in der Mitte */
+.lights { position: absolute; top: 10px; left: calc(50% - 279.5px); display: flex; width: 1075px; height: 64px; background: 0 0 / 215px 64px repeat-x; will-change: transform; }
+.lights .face { position: relative; inset: auto; flex: none; width: var(--w); height: 100%; margin: 0 2px; }
 .choice-name { display: flex; align-items: center; gap: .35em; font: 600 1rem/1.3 var(--sans); }
-.choice-note { display: flex; align-items: center; gap: .3em; min-height: 1.4em; font-size: .85rem; color: var(--ink-soft); }
+.choice-note { display: flex; align-items: center; gap: .3em; font-size: .85rem; color: var(--ink-soft); }
+.choice-note:empty { display: none; }
 .choice .icon { width: 1em; height: 1em; }
 
 .achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
@@ -385,6 +387,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .confirm p { flex-basis: 100%; }
 .credits { list-style: none; display: grid; gap: 1rem; font-size: .92rem; }
 .credits strong { display: block; }
+.credits [data-deck] { --w: 48px; display: grid; grid-template: auto 1fr / var(--w) minmax(0, 1fr); column-gap: 14px; }
+.credits [data-deck] > * { grid-column: 2; }
+.credits .credit-card { position: relative; grid-column: 1; grid-row: 1 / span 2; height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); background: calc(var(--w) * -2 / 39) 0 / calc(var(--w) * 215 / 39) 100% no-repeat; }
 .credits a { color: var(--red); text-underline-offset: 2px; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
 
