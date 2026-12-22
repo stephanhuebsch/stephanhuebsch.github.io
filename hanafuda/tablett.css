@@ -1,0 +1,21 @@
+/* Auswahlseite für die Tabletts auf der Spielmatte (tablett.html); Bilder in backgrounds/tablett/ */
+/* Wie [data-bg="spielmatte"] in style.css, darüber rechts oben und links unten ein Tablett */
+[data-bg="spielmatte"][data-tray] {
+  --s: clamp(165px, min(var(--W) * .26, var(--H) * .42), 340px);
+  background:
+    var(--rechts) calc(var(--W) - var(--s) * .56) calc(var(--y, var(--safe-t)) + 42px + var(--H) * .045) / var(--s) auto no-repeat,
+    var(--links) calc(var(--s) * -.44) calc(var(--H) * .8 - var(--s) / 2) / var(--s) auto no-repeat,
+    url("backgrounds/matte.svg") var(--m) calc(var(--y, var(--safe-t)) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--y, var(--safe-t)) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
+    var(--flecken),
+    #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
+}
+[data-tray="schwarz"] { --rechts: url("backgrounds/tablett/schwarz-rechts.svg"); --links: url("backgrounds/tablett/schwarz-links.svg"); }
+[data-tray="hell"] { --rechts: url("backgrounds/tablett/hell-rechts.svg"); --links: url("backgrounds/tablett/hell-links.svg"); }
+[data-tray="rot"] { --rechts: url("backgrounds/tablett/rot-rechts.svg"); --links: url("backgrounds/tablett/rot-links.svg"); }
+[data-tray="bambus"] { --rechts: url("backgrounds/tablett/bambus-rechts.svg"); --links: url("backgrounds/tablett/bambus-links.svg"); }
+[data-tray="pflaume"] { --rechts: url("backgrounds/tablett/pflaume-rechts.svg"); --links: url("backgrounds/tablett/pflaume-links.svg"); }
+[data-tray="nuss"] { --rechts: url("backgrounds/tablett/nuss-rechts.svg"); --links: url("backgrounds/tablett/nuss-links.svg"); }
+
+.tiles { grid-template-columns: repeat(auto-fill, minmax(min(210px, 42vw), 1fr)); }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile-text { display: block; margin-top: 2px; font-size: .9rem; line-height: 1.35; color: #d8cbb9; }
