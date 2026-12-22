@@ -125,7 +125,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .shadow { background: rgb(0 0 0 / .55); box-shadow: 0 0 calc(var(--w) * .1) calc(var(--w) * .01) rgb(0 0 0 / .6); }
 [data-keys] .card:focus-visible .body { outline: 3px solid #ffc94d; outline-offset: 3px; }
 
-.face { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--w) * .05); background: #fff; color: #17130f; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* Geneigte Karten sind eigene Grafikebenen, und deren Außenkante glättet Safari nicht: Es entstehen
+   Stufen. Ein praktisch unsichtbarer Schatten macht die Ebene etwas größer als die Karte. So liegt
+   die Kartenkante im Inneren des Bildes und wird beim Neigen weich gerechnet. */
+:root { --soft-edge: 0 0 0 4px rgb(0 0 0 / .01); }
+.front, .back { --soft-edge: 0 0 0 4px rgb(0 0 0 / .01), 0 0 1.5px rgb(0 0 0 / .8); } /* dazu ein weicher Auslauf */
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--w) * .05); background: #fff; color: #17130f; box-shadow: var(--soft-edge); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.design-mantia { background: #000; } /* sonst schimmert an Rand und Ecken Weiß durch die Nähte */
 .face img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
 .back { transform: rotateY(180deg); background: var(--red); border: calc(var(--w) * .055) solid #000; }
 
@@ -237,7 +243,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-track { position: relative; grid-row: 2; display: flex; }
 .slide { flex: none; display: grid; place-items: center; width: 100%; height: 100%; }
 .big-card { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); box-shadow: 0 calc(var(--w) * .06) calc(var(--w) * .12) calc(var(--w) * -.03) rgb(0 0 0 / .6); will-change: transform; }
-.big-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgb(255 255 255 / .38), transparent 60%); opacity: var(--shine, 0); }
+.big-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgb(255 255 255 / .38), transparent 60%); box-shadow: var(--soft-edge); opacity: var(--shine, 0); will-change: opacity; }
 .viewer-info { position: relative; grid-row: 3; display: flex; justify-content: center; align-items: flex-start; gap: 8px; padding: 8px calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
 .viewer-info .icon-btn { margin-top: 24px; }
 .viewer-text { display: grid; justify-items: center; width: 250px; text-align: center; line-height: 1.35; }
