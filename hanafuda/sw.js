@@ -1,0 +1,120 @@
+// Hanafuda – Service Worker
+//
+// Update veröffentlichen: VERSION hier und alle ?v= in index.html auf dieselbe Zahl setzen.
+//  - index.html kommt immer zuerst frisch vom Server, nur offline aus dem Speicher.
+//  - Sie verweist auf neue ?v=-Adressen, die noch nirgends gespeichert sind. Darum ist jede
+//    Änderung beim nächsten Start da, ohne die App neu zu installieren.
+//  - Die neue VERSION lässt den Browser diesen Worker neu installieren; er lädt alles vorab
+//    und löscht den alten Speicher.
+// Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher.
+// Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
+const VERSION = 1;
+const VENDOR = 1;
+const APP_CACHE = `hanafuda-app-v${VERSION}`;
+const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
+
+const APP_FILES = [
+  "./",
+  ...[
+    "style.css", "manifest.json",
+    "js/app.js", "js/cards.js", "js/designs.js", "js/game-probe.js", "js/layout.js", "js/settings.js", "js/store.js", "js/table.js",
+    "icons/favicon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png",
+  ].map((f) => `${f}?v=${VERSION}`),
+];
+
+const month = (n) => String(n).padStart(2, "0");
+const CARDS = [
+  ...[1, 3, 8, 11, 12].map((n) => `${month(n)}-hikari`),
+  ...[2, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `${month(n)}-tane`),
+  ...[1, 2, 3, 4, 5, 6, 7, 9, 10, 11].map((n) => `${month(n)}-tanzaku`),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].flatMap((n) => [`${month(n)}-kasu-1`, `${month(n)}-kasu-2`]),
+  "11-kasu", "12-kasu-3",
+];
+const ICONS = [
+  "arrow-left", "settings", "x", "rotate-ccw", "lock", "check", "trophy",
+  "tree-pine", "flower", "cherry", "grape", "sprout", "flower-2", "clover", "wheat", "sun", "leaf", "leafy-green", "tree-deciduous",
+  "origami", "bird", "tent", "feather", "bridge", "bug", "piggy-bank", "moon", "wine", "paw-print", "umbrella", "flame", "zap",
+];
+const VENDOR_FILES = [
+  "vendor/fonts/yuji-syuku-subset.woff2",
+  "vendor/fonts/shippori-mincho-medium-subset.woff2",
+  "vendor/fonts/shippori-mincho-bold-subset.woff2",
+  "vendor/fonts/LICENSE-YujiSyuku.txt",
+  "vendor/fonts/LICENSE-ShipporiMincho.txt",
+  "vendor/lucide/LICENSE.txt",
+  "vendor/cards-mantia/SOURCES.txt",
+  ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
+  ...ICONS.map((i) => `vendor/lucide/${i}.svg`),
+];
+
+// ignoreVary: GitHub Pages schickt „Vary: Accept-Encoding“
+const MATCH = { ignoreVary: true };
+
+// „no-cache“: beim Server nachfragen, nie blind den HTTP-Cache nehmen (GitHub Pages: max-age=600)
+const fresh = (url) => fetch(new Request(url, { cache: "no-cache", credentials: "same-origin" }));
+
+async function fill(name, files) {
+  const cache = await caches.open(name);
+  await Promise.all(files.map(async (file) => {
+    if (await cache.match(file, MATCH)) return;
+    const res = await fresh(file);
+    if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    await cache.put(file, res);
+  }));
+}
+const fillAll = () => Promise.all([fill(APP_CACHE, APP_FILES), fill(VENDOR_CACHE, VENDOR_FILES)]);
+
+self.addEventListener("install", (e) => e.waitUntil(fillAll().then(() => self.skipWaiting())));
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hanafuda-") && k !== APP_CACHE && k !== VENDOR_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data === "fill") e.waitUntil(fillAll().catch(() => {}));
+});
+
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+const START = /\/(index\.html)?$/;
+
+async function page(req) {
+  const isStart = START.test(new URL(req.url).pathname);
+  const cache = await caches.open(APP_CACHE);
+  try {
+    let res = await withTimeout(fresh(req.url), 4000);
+    // Eine umgeleitete Antwort darf keine Navigation beantworten
+    if (res.redirected) res = await fetch(req);
+    if (isStart && res.ok && !res.redirected) await cache.put("./", res.clone());
+    return res;
+  } catch {
+    // Offline: Lizenztexte und Ähnliches direkt, sonst die Startseite
+    return (!isStart && (await caches.match(req, MATCH))) || (await cache.match("./", MATCH)) || Response.error();
+  }
+}
+
+async function asset(req) {
+  const hit = await caches.match(req, MATCH);
+  if (hit) return hit;
+  try {
+    const res = await fresh(req.url);
+    if (res.ok) {
+      const isVendor = new URL(req.url).pathname.includes("/vendor/");
+      const cache = await caches.open(isVendor ? VENDOR_CACHE : APP_CACHE);
+      await cache.put(req, res.clone());
+    }
+    return res;
+  } catch {
+    // Offline und nicht gespeichert: notfalls dieselbe Datei mit anderem ?v=
+    return (await caches.match(req, { ...MATCH, ignoreSearch: true })) || Response.error();
+  }
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(req.mode === "navigate" ? page(req) : asset(req));
+});

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de" data-bg="tatami">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>花札 – Hanafuda</title>
+  <meta name="description" content="Japanische Hanafuda-Karten spielen, auch offline.">
+  <meta name="theme-color" content="#3a4f3c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hanafuda">
+  <!-- Bei jeder Änderung alle ?v= in dieser Datei und VERSION in sw.js auf dieselbe Zahl setzen -->
+  <link rel="manifest" href="manifest.json?v=1">
+  <link rel="icon" href="icons/favicon.svg?v=1" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png?v=1" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+  <link rel="preload" href="vendor/fonts/yuji-syuku-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=1">
+  <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/cards.js": "./js/cards.js?v=1",
+      "./js/designs.js": "./js/designs.js?v=1",
+      "./js/game-probe.js": "./js/game-probe.js?v=1",
+      "./js/layout.js": "./js/layout.js?v=1",
+      "./js/settings.js": "./js/settings.js?v=1",
+      "./js/store.js": "./js/store.js?v=1",
+      "./js/table.js": "./js/table.js?v=1"
+    }
+  }
+  </script>
+  <script type="module" src="js/app.js?v=1"></script>
+</head>
+<body>
+  <header class="bar">
+    <button class="icon-btn" id="backBtn" type="button" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
+    <p class="status" id="status" role="status"></p>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
+  </header>
+
+  <main class="home" id="home">
+    <h1 lang="ja" aria-label="Hanafuda">花札</h1>
+    <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
+    <div class="home-fan" id="homeFan" aria-hidden="true"></div>
+  </main>
+
+  <main class="table" id="table" aria-label="Spieltisch" hidden></main>
+
+  <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Einstellungen</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Schließen"><span class="icon i-x"></span></button>
+    </div>
+    <div class="sheet-body">
+      <section>
+        <h3 id="designsLabel">Karten</h3>
+        <div class="choices" id="designs" role="group" aria-labelledby="designsLabel"></div>
+      </section>
+      <section>
+        <h3 id="backgroundsLabel">Hintergrund</h3>
+        <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
+      </section>
+      <section>
+        <h3>Fortschritt</h3>
+        <p id="progress"></p>
+        <button class="btn" id="resetBtn" type="button"><span class="icon i-rotate-ccw"></span>Fortschritt zurücksetzen</button>
+        <div class="confirm" id="resetConfirm" hidden>
+          <p>Siege und freigeschaltete Designs werden gelöscht.</p>
+          <button class="btn primary" id="resetYes" type="button">Löschen</button>
+          <button class="btn" id="resetNo" type="button">Abbrechen</button>
+        </div>
+      </section>
+      <section>
+        <h3>Quellen und Lizenzen</h3>
+        <ul class="credits">
+          <li>
+            <strong>Kartendesign „Klassisch“</strong>
+            <span>Louie Mantia, bearbeitet von すけじょ. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li>
+            <strong>Schriftzug 花札: Yuji Syuku</strong>
+            <span><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert.</span>
+          </li>
+          <li>
+            <strong>Schrift: Shippori Mincho</strong>
+            <span><a href="https://github.com/fontdasu/ShipporiMincho" target="_blank" rel="noopener">The Shippori Mincho Project Authors</a>, <a href="vendor/fonts/LICENSE-ShipporiMincho.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert.</span>
+          </li>
+          <li>
+            <strong>Icons und App-Symbol: Lucide</strong>
+            <span><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide Icons and Contributors</a>, <a href="vendor/lucide/LICENSE.txt" target="_blank">ISC-Lizenz</a>. App-Symbol: „playing-cards-fan“.</span>
+          </li>
+          <li>
+            <strong>Kartendesigns „Schrift“ und „Symbole“, Hintergründe, Programm</strong>
+            <span>Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+        </ul>
+      </section>
+      <p class="version" id="version"></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet result" id="winDialog" aria-labelledby="winTitle">
+    <h2 id="winTitle">Gewonnen!</h2>
+    <p id="winText"></p>
+    <div id="winUnlocks"></div>
+    <div class="actions">
+      <button class="btn primary" id="againBtn" type="button">Noch einmal</button>
+      <button class="btn" id="homeBtn" type="button">Zur Startseite</button>
+    </div>
+  </dialog>
+</body>
+</html>

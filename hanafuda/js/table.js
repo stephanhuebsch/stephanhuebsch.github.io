@@ -1,0 +1,242 @@
+// Der Tisch: Karten, die man greifen, ziehen und werfen kann.
+//
+// Jede Karte ist ein normales DOM-Element. Beim Ziehen klebt sie 1:1 am Zeiger; alles andere
+// (Zurückgleiten, Neigung, Anheben, Umdrehen) läuft über gedämpfte Federn. Beim Loslassen
+// übernimmt die Feder die Geschwindigkeit der Hand, deshalb reißt die Bewegung nie ab.
+// Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
+import { cardLabel } from "./cards.js";
+import { renderFace } from "./designs.js";
+
+export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
+
+const TAP_DISTANCE = 8;
+const TAP_TIME = 350;
+const clamp = (v, max) => Math.max(-max, Math.min(max, v));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+class Spring {
+  constructor(value, stiffness, damping) {
+    Object.assign(this, { value, to: value, velocity: 0, stiffness, damping });
+  }
+  jump(value) { this.value = this.to = value; this.velocity = 0; }
+  step(dt) {
+    if (calm.matches) return this.jump(this.to);
+    this.velocity += ((this.to - this.value) * this.stiffness - this.velocity * this.damping) * dt;
+    this.value += this.velocity * dt;
+  }
+  resting(eps) { return Math.abs(this.to - this.value) < eps && Math.abs(this.velocity) < eps * 20; }
+}
+
+export class CardSprite {
+  constructor(card) {
+    this.card = card;
+    this.x = new Spring(0, 260, 27);
+    this.y = new Spring(0, 260, 27);
+    this.angle = new Spring(0, 220, 20);
+    this.lift = new Spring(0, 420, 32); // 0 = liegt, 1 = in der Hand
+    this.flip = new Spring(0, 120, 17); // 0 = Vorderseite, 180 = Rückseite
+    this.tiltX = new Spring(0, 240, 18);
+    this.tiltY = new Spring(0, 240, 18);
+    this.springs = [this.x, this.y, this.angle, this.lift, this.flip, this.tiltX, this.tiltY];
+    this.z = 0;
+    this.drag = null;
+
+    this.el = document.createElement("div");
+    this.el.className = "card";
+    this.el.tabIndex = 0;
+    this.el.setAttribute("role", "button");
+    this.el.setAttribute("aria-label", cardLabel(card));
+    this.shadow = document.createElement("div");
+    this.shadow.className = "shadow";
+    this.body = document.createElement("div");
+    this.body.className = "body";
+    const back = document.createElement("div");
+    back.className = "face back";
+    this.body.append(renderFace(card), back);
+    this.el.append(this.shadow, this.body);
+  }
+
+  redraw() { this.body.querySelector(".front").replaceWith(renderFace(this.card)); }
+
+  moveTo({ x, y, angle = 0, z = this.z }) {
+    this.home = { x, y, angle };
+    this.z = z;
+    if (this.drag) return;
+    this.x.to = x;
+    this.y.to = y;
+    this.angle.to = angle;
+  }
+
+  placeAt({ x, y, angle = 0 }) {
+    this.x.jump(x);
+    this.y.jump(y);
+    this.angle.jump(angle);
+  }
+
+  get resting() {
+    return !this.drag && this.x.resting(.1) && this.y.resting(.1) && [this.angle, this.flip, this.tiltX, this.tiltY].every((s) => s.resting(.05)) && this.lift.resting(.002);
+  }
+
+  paint() {
+    const lift = this.lift.value;
+    const angle = this.angle.value;
+    const far = Math.abs(this.x.to - this.x.value) + Math.abs(this.y.to - this.y.value) > 12;
+    this.el.style.zIndex = this.drag ? 1000 : (far || lift > .3 ? 500 : 0) + this.z;
+    this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0)`;
+    this.body.style.transform = `perspective(900px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
+    this.shadow.style.transform = `translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
+    this.shadow.style.opacity = (.75 - lift * .3).toFixed(2);
+  }
+}
+
+// Rückrufe: canGrab(sprite), onMove(sprite), onDrop(sprite, wurfziel), onTap(sprite, perTastatur),
+// onHover(sprite | null)
+export class Table {
+  constructor(root, callbacks) {
+    this.root = root;
+    this.on = callbacks;
+    this.sprites = [];
+    this.held = null;
+    this.frame = 0;
+    this.abort = new AbortController();
+    const opt = { signal: this.abort.signal };
+    root.addEventListener("pointerdown", (e) => this.down(e), opt);
+    root.addEventListener("pointermove", (e) => this.move(e), opt);
+    root.addEventListener("pointerup", (e) => this.up(e), opt);
+    root.addEventListener("pointercancel", (e) => this.up(e, true), opt);
+    root.addEventListener("lostpointercapture", (e) => this.up(e, true), opt);
+    root.addEventListener("contextmenu", (e) => e.preventDefault(), opt);
+    root.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && !this.held) this.on.onHover(this.spriteOf(e.target)); }, opt);
+    root.addEventListener("pointerleave", () => { if (!this.held) this.on.onHover(null); }, opt);
+    root.addEventListener("keydown", (e) => {
+      const s = this.spriteOf(e.target);
+      if (!s || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      if (this.on.canGrab(s)) this.on.onTap(s, true);
+    }, opt);
+  }
+
+  destroy() {
+    this.abort.abort();
+    cancelAnimationFrame(this.frame);
+    this.destroyed = true;
+  }
+
+  add(sprite) {
+    this.sprites.push(sprite);
+    this.root.append(sprite.el);
+  }
+
+  spriteOf(target) {
+    const node = target instanceof Element ? target.closest(".card") : null;
+    return node ? this.sprites.find((s) => s.el === node) || null : null;
+  }
+
+  down(e) {
+    if (this.held || e.button !== 0) return;
+    const s = this.spriteOf(e.target);
+    if (!s || !this.on.canGrab(s)) return;
+    const box = this.root.getBoundingClientRect();
+    s.drag = {
+      pointer: e.pointerId, left: box.left, top: box.top,
+      startX: e.clientX, startY: e.clientY, startTime: e.timeStamp, moved: false,
+      px: e.clientX - box.left, py: e.clientY - box.top,
+      grabX: s.x.value - (e.clientX - box.left), grabY: s.y.value - (e.clientY - box.top),
+      // Am Touchscreen rutscht die Karte etwas nach oben, damit der Finger sie nicht verdeckt
+      raise: 0, raiseTo: e.pointerType === "mouse" ? 0 : -s.el.offsetHeight * .22,
+      lastX: s.x.value, lastY: s.y.value, vx: 0, vy: 0,
+    };
+    this.held = s;
+    s.lift.to = 1;
+    s.el.classList.add("held");
+    try { s.el.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
+    this.wake();
+  }
+
+  move(e) {
+    const s = this.held;
+    if (!s || s.drag.pointer !== e.pointerId) return;
+    const d = s.drag;
+    d.px = e.clientX - d.left;
+    d.py = e.clientY - d.top;
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > TAP_DISTANCE) {
+      d.moved = true;
+      s.angle.to = 0;
+    }
+    this.wake();
+  }
+
+  up(e, cancelled = false) {
+    const s = this.held;
+    if (!s || s.drag.pointer !== e.pointerId) return;
+    const d = s.drag;
+    this.held = null;
+    s.drag = null;
+    s.lift.to = 0;
+    s.tiltX.to = s.tiltY.to = 0;
+    s.x.velocity = clamp(d.vx, 3000);
+    s.y.velocity = clamp(d.vy, 3000);
+    s.el.classList.remove("held");
+    s.moveTo(s.home);
+    if (!cancelled && d.moved) {
+      const x = d.px + d.grabX, y = d.py + d.grabY + d.raise;
+      // Wurf: ein Stück in Bewegungsrichtung weiterdenken
+      this.on.onDrop(s, { x, y, throwX: x + clamp(d.vx, 2500) * .09, throwY: y + clamp(d.vy, 2500) * .09 });
+    } else if (!cancelled && e.timeStamp - d.startTime < TAP_TIME) {
+      this.on.onTap(s, false);
+    } else {
+      this.on.onDrop(s, null);
+    }
+    this.wake();
+  }
+
+  wake() {
+    if (this.frame || this.destroyed) return;
+    this.last = performance.now();
+    this.frame = requestAnimationFrame((t) => this.tick(t));
+  }
+
+  tick(now) {
+    this.frame = 0;
+    const dt = Math.min(.05, Math.max(.001, (now - this.last) / 1000));
+    this.last = now;
+    if (this.held) this.follow(this.held, dt);
+    const steps = Math.ceil(dt / .004);
+    let busy = !!this.held;
+    for (const s of this.sprites) {
+      if (s.resting && s.painted) continue;
+      for (const spring of s.springs) {
+        if (s.drag && (spring === s.x || spring === s.y)) continue;
+        for (let i = 0; i < steps; i++) spring.step(dt / steps);
+      }
+      s.painted = s.resting;
+      if (s.painted) for (const spring of s.springs) spring.jump(spring.to);
+      else busy = true;
+      s.paint();
+    }
+    if (busy) this.frame = requestAnimationFrame((t) => this.tick(t));
+  }
+
+  follow(s, dt) {
+    const d = s.drag;
+    if (d.moved) d.raise += (d.raiseTo - d.raise) * (1 - Math.exp(-dt * 14));
+    s.x.value = d.px + d.grabX;
+    s.y.value = d.py + d.grabY + d.raise;
+    const ease = 1 - Math.exp(-dt * 18);
+    d.vx += ((s.x.value - d.lastX) / dt - d.vx) * ease;
+    d.vy += ((s.y.value - d.lastY) / dt - d.vy) * ease;
+    d.lastX = s.x.value;
+    d.lastY = s.y.value;
+    if (!d.moved) return;
+    s.angle.to = clamp(d.vx * .008, 9);
+    s.tiltY.to = clamp(d.vx * .016, 22);
+    s.tiltX.to = clamp(-d.vy * .016, 22);
+    this.on.onMove(s);
+  }
+
+  // Nach Änderungen an Zielen: alle Karten neu anstoßen
+  refresh() {
+    for (const s of this.sprites) s.painted = false;
+    this.wake();
+  }
+}
