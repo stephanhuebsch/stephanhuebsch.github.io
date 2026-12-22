@@ -47,6 +47,7 @@ export default {
   "design.pop.name": "ポップ",
   "design.klar.name": "はじめて",
   "design.mon.name": "家紋",
+  "design.scherenschnitt.name": "切り絵",
   "background.spielmatte.name": "花札マット",
   "background.tatami.name": "青畳",
   "background.tatami-beige.name": "日焼け畳",

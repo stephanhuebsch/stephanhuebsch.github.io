@@ -46,6 +46,7 @@ export default {
   "design.pop.name": "Pop",
   "design.klar.name": "Klar",
   "design.mon.name": "Mon",
+  "design.scherenschnitt.name": "Scherenschnitt",
   "background.spielmatte.name": "Spielmatte",
   "background.tatami.name": "Tatami grün",
   "background.tatami-beige.name": "Tatami beige",
