@@ -138,7 +138,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-arrow-left { -webkit-mask-image: url("vendor/lucide/arrow-left.svg"); mask-image: url("vendor/lucide/arrow-left.svg"); }
 .i-settings { -webkit-mask-image: url("vendor/lucide/settings.svg"); mask-image: url("vendor/lucide/settings.svg"); }
 .i-languages { -webkit-mask-image: url("vendor/lucide/languages.svg"); mask-image: url("vendor/lucide/languages.svg"); }
-.i-award { -webkit-mask-image: url("vendor/lucide/award.svg"); mask-image: url("vendor/lucide/award.svg"); }
 .i-images { -webkit-mask-image: url("vendor/lucide/images.svg"); mask-image: url("vendor/lucide/images.svg"); }
 .i-book-open { -webkit-mask-image: url("vendor/lucide/book-open.svg"); mask-image: url("vendor/lucide/book-open.svg"); }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
