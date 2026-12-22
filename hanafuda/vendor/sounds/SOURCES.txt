@@ -1,0 +1,143 @@
+Klänge für Hanafuda, zurzeit zur Auswahl auf der Testseite sounds.html
+
+Alle Dateien sind bearbeitet: gekürzt, in der Lautstärke angeglichen, teils in der Tonhöhe geändert und aus mehreren
+Aufnahmen zusammengesetzt.
+
+QUELLEN
+
+casino: Kenney, Casino Audio
+  https://kenney.nl/assets/casino-audio
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+rpg: Kenney, RPG Audio
+  https://kenney.nl/assets/rpg-audio
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+interface: Kenney, Interface Sounds
+  https://kenney.nl/assets/interface-sounds
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+meta: Oculus VR, LLC: Oculus Audio Pack 01
+  https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/
+  Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+vsco: Versilian Studios, VSCO 2 Community Edition
+  https://github.com/sgossner/VSCO-2-CE
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+lavender: Ben Burnes (Abstraction), Organic Wooshes
+  https://gumroad.com/ben_burnes
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+  Bezogen über GitHub: ismetcabbar9-oss/kenney-audio-assets (casino, rpg), Calinou/kenney-interface-sounds,
+  facebookincubator/Meta-open-sound, Robj1925/free-sfx-library (lavender)
+
+"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
+licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs.
+Here: shortened, levelled and partly mixed with other recordings.
+
+DATEIEN
+
+knopf-1.wav: meta / UIClick_WoodConfirm_OS_01
+knopf-2.wav: meta / UIClick_WoodBack_OS_01
+knopf-3.wav: vsco / claves_mp
+knopf-4.wav: vsco / slitdrum1_mp_1
+knopf-5.wav: interface / drop_003
+knopf-6.wav: casino / cardPlace1
+auf-1.wav: meta / UIClick_WoodOpen_OS_01
+auf-2.wav: rpg / bookOpen, rpg / cloth4
+auf-3.wav: lavender / Gentle_Swish
+auf-4.wav: interface / maximize_006
+auf-5.wav: meta / OBJBook_BookOpen_OS_01
+zu-1.wav: meta / UIClick_WoodClose_OS_01
+zu-2.wav: rpg / bookClose
+zu-3.wav: lavender / Swish_4
+zu-4.wav: interface / minimize_006
+zu-5.wav: meta / OBJBook_BookClose_OS_01, rpg / bookFlip3
+wahl-1.wav: vsco / slitdrum0_mp_1
+wahl-2.wav: vsco / claves_mf_2
+wahl-3.wav: interface / select_006
+wahl-4.wav: interface / switch_006
+wahl-5.wav: interface / back_004
+gehtnicht-1.wav: meta / UIAlert_WoodError_OS_01
+gehtnicht-2.wav: vsco / slitdrum3_mp_1
+gehtnicht-3.wav: interface / error_006
+gehtnicht-4.wav: vsco / guiro_short3
+gehtnicht-5.wav: interface / error_004
+greifen-1.wav: casino / cardSlide4
+greifen-2.wav: casino / cardSlide5
+greifen-3.wav: casino / cardSlide6
+greifen-4.wav: rpg / bookFlip3
+greifen-5.wav: rpg / handleSmallLeather2
+ablegen-1.wav: casino / cardPlace1
+ablegen-2.wav: casino / cardPlace2
+ablegen-3.wav: casino / cardPlace3
+ablegen-4.wav: casino / cardPlace4
+ablegen-5.wav: casino / cardPlace1, rpg / bookPlace1
+nehmen-1.wav: casino / cardPlace1, casino / cardPlace2
+nehmen-2.wav: casino / cardPlace3, vsco / Conga-HitN_v2_rr1_Sum
+nehmen-3.wav: casino / cardPlace2, vsco / claves_mf_2
+nehmen-4.wav: casino / cardPlace1, rpg / bookPlace3
+nehmen-5.wav: casino / cardPlace2, vsco / KSHarp_C5_mf
+austeilen-1.wav: casino / cardSlide2
+austeilen-2.wav: casino / cardSlide3
+austeilen-3.wav: casino / cardSlide8
+austeilen-4.wav: casino / cardSlide6
+austeilen-5.wav: casino / cardSlide7
+luft-1.wav: meta / SWSH_Swoosh_OS_02
+luft-2.wav: meta / SWSH_Swoosh_OS_06
+luft-3.wav: meta / WHSH_WhooshSmall_OS_02
+luft-4.wav: lavender / Swish_5
+luft-5.wav: lavender / Swish_3
+umdrehen-1.wav: rpg / bookFlip3
+umdrehen-2.wav: rpg / bookFlip2
+umdrehen-3.wav: casino / cardSlide7
+umdrehen-4.wav: casino / cardTakeOutPackage1
+umdrehen-5.wav: casino / cardPlace1, casino / cardSlide4
+mischen-1.mp3: casino / cardShuffle
+mischen-2.mp3: casino / cardShuffle
+mischen-3.wav: casino / cardFan2
+mischen-4.mp3: casino / cardFan1, casino / cardFan2
+zurueck-1.wav: casino / cardShove3
+zurueck-2.wav: casino / cardSlide8
+zurueck-3.wav: lavender / Swish_6
+zurueck-4.wav: rpg / cloth2
+stapel-1.wav: casino / cardShove1
+stapel-2.wav: casino / cardShove4
+stapel-3.wav: casino / cardSlide3
+stapel-4.wav: casino / cardFan1
+kombination-1.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_G5_mf
+kombination-2.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_B5_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf
+kombination-3.wav: vsco / Marimba_hit_Outrigger_B4_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
+kombination-4.mp3: meta / MUSCStngr_LevelUpMallet_OS_01
+kombination-5.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_G5_mf, vsco / triangle3_hit_mp
+koikoi-1.wav: rpg / bookPlace1, vsco / BDrumNewhit_v4_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
+koikoi-2.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / claves_ff
+koikoi-3.wav: rpg / bookPlace1, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / claves_ff
+koikoi-4.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / gong_hit_mp
+koikoi-5.wav: vsco / slitdrum0_ff_1, vsco / slitdrum1_ff_1, vsco / slitdrum3_ff_1
+rundegewonnen-1.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf
+rundegewonnen-2.mp3: vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
+rundegewonnen-3.mp3: meta / MUSCStngr_VictoryMallet_OS_01
+rundegewonnen-4.mp3: meta / UIMisc_BelltreeUp_OS_01, vsco / KSHarp_C5_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_G5_mf
+rundeverloren-1.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf
+rundeverloren-2.mp3: vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01
+rundeverloren-3.mp3: meta / MUSCStngr_LossMallet_OS_01
+rundeverloren-4.wav: rpg / bookPlace1, vsco / BDrumNewhit_v2_rr1_Sum, vsco / BDrumNewhit_v3_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
+siegpartie-1.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / KSHarp_A4_mf, vsco / KSHarp_C5_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G5_mf, vsco / gong_hit_mp
+siegpartie-2.mp3: meta / MUSCStngr_VictoryPiano_OS_01
+siegpartie-3.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v5_rr1_Sum, vsco / BDrumNewhit_v6_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum, vsco / Marimba_hit_Outrigger_B2_loud_01, vsco / Marimba_hit_Outrigger_C4_loud_01, vsco / Marimba_hit_Outrigger_F3_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
+siegpartie-4.mp3: vsco / claves_ff, vsco / gong_hit_mp
+niederlagepartie-1.mp3: vsco / gong_hit_p
+niederlagepartie-2.mp3: meta / MUSCStngr_LossPiano_OS_01
+niederlagepartie-3.mp3: vsco / KSHarp_A4_mf, vsco / KSHarp_D4_mf, vsco / KSHarp_F4_mf, vsco / KSHarp_G3_mf
+niederlagepartie-4.mp3: rpg / bookPlace1, vsco / BDrumNewhit_v2_rr1_Sum, vsco / BDrumNewhit_v3_rr1_Sum, vsco / BDrumNewhit_v4_rr1_Sum, vsco / Conga-HitN_v2_rr1_Sum
+muenzen-1.wav: rpg / handleCoins
+muenzen-2.wav: rpg / handleCoins2
+muenzen-3.wav: meta / OBJCoin_CoinDrop_OS_01
+muenzen-4.wav: casino / chipsStack3
+muenzen-5.wav: rpg / handleCoins2
+kaufen-1.wav: meta / UIClick_WoodConfirm_OS_01, rpg / handleCoins2
+kaufen-2.wav: casino / chipsStack3, vsco / slitdrum1_ff_1
+kaufen-3.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_G5_mf
+kaufen-4.wav: interface / confirmation_001
+kaufen-5.mp3: rpg / handleCoins, vsco / KSHarp_C5_mf, vsco / KSHarp_D6_mf
+erfolg-1.mp3: meta / UIMisc_BelltreeUp_OS_01
+erfolg-2.mp3: vsco / KSHarp_B5_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_G5_mf, vsco / triangle3_hit_mp
+erfolg-3.mp3: vsco / BellTree_Stroke1_v1_Sum
+erfolg-4.wav: vsco / Marimba_hit_Outrigger_B4_loud_01, vsco / Marimba_hit_Outrigger_F5_loud_01, vsco / Marimba_hit_Outrigger_G4_loud_01
+erfolg-5.mp3: meta / MUSCStngr_LevelUpMallet_OS_01
