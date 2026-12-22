@@ -623,7 +623,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* --spill: Platz über und unter den Karten, sonst schneidet der Scrollbereich Schatten und geneigte Ecken ab */
 .gallery .viewer-track { --spill: calc(var(--w) * .22); overflow-x: auto; overflow-y: hidden; margin-block: calc(var(--spill) * -1); padding: var(--spill) calc(50% - var(--w) / 2 - 12px); scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .gallery .viewer-track::-webkit-scrollbar { display: none; }
-.gallery .big-card { cursor: pointer; }
+.big-card { cursor: pointer; }
 .gallery .slide { width: calc(var(--w) + 24px); scroll-snap-align: center; scroll-snap-stop: always; }
 
 /* Quer am Handy: Beschriftung neben der Karte */
