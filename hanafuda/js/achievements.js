@@ -15,7 +15,9 @@ const cards = (type) => played().filter((c) => c.type === type).length;
 const wins = () => store.totals().won - store.get("winsBefore");
 const marks = (list) => store.get("marks")[list] || [];
 // Das Spiel meldet mit store.mark("koikoi", "sieg"), was geschafft ist, und mit store.mark("yaku", id) jede Kombination
+// (Hachi-Hachi in der Liste hachihachiYaku)
 const koikoi = (id) => () => Number(marks("koikoi").includes(id));
+const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
 
 export const SECTIONS = [
   { id: "alle", list: [
@@ -45,6 +47,18 @@ export const SECTIONS = [
     { id: "kk-punkte", icon: "flame", goal: 1, count: koikoi("punkte") },
     { id: "kk-weste", icon: "shield", goal: 1, count: koikoi("weste") },
     { id: "kk-alle", icon: "list-checks", goal: 12, count: () => marks("yaku").length },
+  ] },
+  { id: "hachihachi", list: [
+    { id: "hh-sieg", icon: "own/acht", goal: 1, count: hachihachi("sieg") },
+    { id: "hh-acht", icon: "chart-column", goal: 1, count: hachihachi("acht") },
+    { id: "hh-hand", icon: "gallery-horizontal", goal: 1, count: hachihachi("hand") },
+    { id: "hh-weiter", icon: "arrow-right", goal: 1, count: hachihachi("weiter") },
+    { id: "hh-vierfach", icon: "layout-grid", goal: 1, count: hachihachi("vierfach") },
+    { id: "hh-schleifen", icon: "ribbon", goal: 1, count: hachihachi("schleifen") },
+    { id: "hh-lichter", icon: "sun", goal: 1, count: hachihachi("lichter") },
+    { id: "hh-punkte", icon: "coins", goal: 1, count: hachihachi("punkte") },
+    { id: "hh-besonders", icon: "sparkles", goal: 1, count: hachihachi("besonders") },
+    { id: "hh-alle", icon: "list-checks", goal: 10, count: () => marks("hachihachiYaku").length },
   ] },
 ];
 for (const s of SECTIONS) {

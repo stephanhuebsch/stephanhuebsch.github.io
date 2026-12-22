@@ -1,0 +1,602 @@
+// Der Spieltisch für alle Sammelspiele: zeigt eine Partie, nimmt die Züge des Menschen an und lässt die KI ziehen.
+// Was ein Spiel ausmacht, bringt es selbst mit (s. game-koikoi.js und game-hachihachi.js):
+//   id, players · create(): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
+//   measure(root): Aufteilung, s. koikoi-layout.js · dealing(partie): Reihenfolge der ausgeteilten Karten, Tisch inbegriffen
+//   ai: { play, pick } → Promise · name(wer), turn(wer), starts(wer): Text als [schlüssel, …werte]
+//   round(partie): Text der Rundenanzeige · badge(partie, wer, amZug): Fähnchen an der Tafel oder "" · plate(partie, wer, taken): Tafel angetippt
+//   before?(partie, werkzeug): vor jedem Zug; true, wenn sie die Partie verändert hat · phases: { name: async (partie, werkzeug) }
+//   outcome(partie): "won", "lost" oder null · showRound(partie) · countRound(partie): Statistik und Erfolge
+//
+// Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
+// Schritt wird gespeichert, darum geht eine unterbrochene Partie später genau dort weiter.
+import { LEVELS } from "./ai.js";
+import { matches } from "./capture.js";
+import { DECK, cardLabel } from "./cards.js";
+import { currentAccessory } from "./designs.js";
+import { t } from "./i18n.js";
+import { nearest } from "./layout.js";
+import { isOn, play as sound } from "./sound.js";
+import { CardSprite, Table } from "./table.js";
+import { openViewer } from "./viewer.js";
+import * as store from "./store.js";
+
+const TYPE_ORDER = ["hikari", "tane", "tanzaku", "kasu"];
+const ME = 0;
+
+// Gespeicherte Partie, falls sie sich fortsetzen lässt
+export function savedMatch(game) {
+  const s = store.match(game.id);
+  return s && game.valid(s) && LEVELS[s.level] ? s : null;
+}
+
+// onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
+export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
+  let s = savedMatch(game);
+  const resumed = !!s;
+  s = s ? structuredClone(s) : game.create();
+  const level = LEVELS[s.level];
+  const everyone = Array.from({ length: game.players }, (_, who) => who), others = everyone.slice(1);
+  const lists = () => everyone.map(() => []);
+
+  const sprites = DECK.map((card) => new CardSprite(card));
+  const number = (sprite) => sprites.indexOf(sprite);
+  // cells: Platz im Feld → Karten darauf (drei gleiche vom Austeilen liegen übereinander) · over: gespielte Karten, die
+  // kurz auf der getroffenen liegen, [karte, getroffene] · tilt: wie schief eine Karte im Feld liegt
+  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, open: false };
+  const tilt = new Map();
+  let L = null; // Aufteilung, s. koikoi-layout.js
+  let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
+  let busy = true; // etwas läuft gerade, der Mensch kann nicht ziehen
+  let message = null; // was in der Kopfzeile steht: [schlüssel, …werte]
+  const say = (text) => t(...text);
+
+  // ---------- Zeit ----------
+  const timers = new Set();
+  let gone = false;
+  // Nach destroy() läuft keine Pause mehr ab, und der Ablauf dahinter endet einfach
+  const pause = (ms) => new Promise((done) => {
+    const id = setTimeout(() => { timers.delete(id); done(); }, ms);
+    timers.add(id);
+  });
+
+  // ---------- Tisch ----------
+  root.replaceChildren();
+  const slot = document.createElement("button"); // zeigt, wo eine Karte ohne Partner hinkommt
+  slot.type = "button";
+  slot.className = "slot";
+  slot.hidden = true;
+  slot.addEventListener("click", () => { if (selected !== null && spot !== null) human(selected, null, spot); });
+  root.append(slot);
+  const plates = everyone.map((who) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "plate btn";
+    for (const part of ["name", "score", "badge"]) b.append(Object.assign(document.createElement("span"), { className: `plate-${part}` }));
+    b.addEventListener("click", () => tapPlate(who));
+    root.append(b);
+    return b;
+  });
+  const tallies = everyone.map(() => TYPE_ORDER.map(() => {
+    const n = document.createElement("span");
+    n.className = "tally";
+    n.setAttribute("aria-hidden", "true");
+    root.append(n);
+    return n;
+  }));
+  const log = document.createElement("p"); // Züge zum Vorlesen
+  log.className = "unseen";
+  log.setAttribute("role", "log");
+  root.append(log);
+
+  const table = new Table(root, {
+    canGrab: (sp) => shown.hands[ME].includes(number(sp)) || (number(sp) === shown.drawn && choosing()),
+    onMove(sp) {
+      const c = number(sp), before = [dragged, selected, spot, shown.hands[ME]];
+      dragged = c;
+      selected = null;
+      const at = { x: sp.x.value, y: sp.y.value };
+      spot = canPlay() && c !== shown.drawn && !matches(s.field, c).length && inside(at) ? freeCell(at) : null;
+      if (c !== shown.drawn && sp.y.value > L.handTop) reorder(c, sp.x.value);
+      if ([dragged, selected, spot, shown.hands[ME]].some((x, i) => x !== before[i])) layout(); // kommt in jedem Bild
+    },
+    onDrop(sp, at) {
+      const c = number(sp);
+      dragged = spot = null;
+      if (at && c === shown.drawn) dropDrawn(at);
+      else if (at && canPlay()) dropHand(c, at);
+      if (c === shown.drawn || shown.hands[ME].includes(c)) sound("zurueck");
+      layout();
+    },
+    onTap(sp, byKeyboard) {
+      const c = number(sp);
+      if (c === shown.drawn || selected === c) { // zweiter Tap: groß ansehen
+        select(null);
+        openViewer([sp.card], { from: sp });
+        return;
+      }
+      select(c);
+      if (byKeyboard && canPlay()) (spot === null ? sprites[marked()[0]].el : slot).focus();
+    },
+    onLook(sp) {
+      const c = number(sp);
+      if (choosing() && marked().includes(c)) return choose(c);
+      if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
+      if (selected !== null) {
+        if (canPlay() && cellOf(c) !== undefined) sound("gehtnicht"); // passt nicht zur gewählten
+        return select(null);
+      }
+      const pile = shown.taken.find((cards) => cards.includes(c));
+      if (pile) {
+        const cards = groups(pile).flat();
+        openViewer(cards.map((x) => DECK[x]), { index: cards.indexOf(c) });
+      } else if (faceUp(c)) openViewer([sp.card], { from: sp });
+    },
+    onAway(node) { if (node !== slot) select(null); },
+    onHover(sp) {
+      const c = sp && shown.hands[ME].includes(number(sp)) ? number(sp) : null;
+      if (c === hovered) return;
+      hovered = c;
+      layout();
+    },
+  });
+  sprites.forEach((sp) => table.add(sp));
+
+  const canPlay = () => !busy && s.phase === "play" && s.turn === ME;
+  const choosing = () => !busy && s.phase === "pick" && s.turn === ME;
+  const faceUp = (c) => !shown.deck.includes(c) && (shown.open || !others.some((who) => shown.hands[who].includes(c)));
+  const groups = (cards) => TYPE_ORDER.map((type) => cards.filter((c) => DECK[c].type === type));
+  const cellOf = (c) => [...shown.cells].find(([, cards]) => cards.includes(c))?.[0];
+
+  // Karten im Feld, die zur gewählten passen
+  function marked() {
+    if (choosing()) return matches(s.field, shown.drawn);
+    const c = dragged ?? selected ?? hovered;
+    return canPlay() && c !== null && shown.hands[ME].includes(c) ? matches(s.field, c) : [];
+  }
+
+  // ---------- Plätze im Feld ----------
+  // Mit Zubehör kommt die Randspalte erst dran, wenn sonst nichts mehr frei ist; dann weichen die Tabletts
+  const kept = () => (currentAccessory().id === "keines" ? [] : L.edge);
+  const inner = () => L.cells.filter((i) => !kept().includes(i));
+  const spared = () => ![...L.edge, ...L.spare].some((i) => shown.cells.has(i));
+  let wasSpared = true;
+  const crowded = () => L.spare.some((i) => shown.cells.has(i));
+  const place = (i) => ({ i, ...L.cell(i, crowded()) });
+  function freeCell(at = null) {
+    const free = (list) => list.filter((i) => !shown.cells.has(i));
+    const list = [inner(), kept(), L.spare].map(free).find((l) => l.length);
+    return at ? nearest(list.map(place), at.x, at.y).i : list[0];
+  }
+  const inside = ({ x, y }) => {
+    const m = L.field * .35, a = L.area;
+    return x > a.left - m && x < a.right + m && y > a.top - m && y < a.bottom + m;
+  };
+
+  // Legt die Karten eines ganzen Felds aus: gleiche Monate nebeneinander, drei gleiche übereinander
+  function spread(field) {
+    const piles = [];
+    for (const c of [...field].sort((a, b) => a - b)) {
+      const same = matches(field, c);
+      if (same.length === 3 && c !== same.toSorted((a, b) => a - b)[0]) piles.at(-1).unshift(c); // die wertvollste zuoberst
+      else piles.push([c]);
+    }
+    const free = [...inner(), ...kept(), ...L.spare].slice(0, piles.length).sort((a, b) => a - b);
+    return new Map(piles.map((cards, i) => [free[i], cards]));
+  }
+
+  // ---------- Anzeigen ----------
+  function layout() {
+    if (!L) return;
+    const marks = marked(), put = (c, at) => sprites[c].moveTo(at);
+    shown.deck.forEach((c, i) => put(c, { x: L.deck.x, y: L.deck.y - i * L.field * .003, z: 100 + i, size: L.size.field }));
+    others.forEach((who) => shown.hands[who].forEach((c, i) => put(c, L.theirs(who, i, shown.hands[who].length))));
+    shown.hands[ME].forEach((c, i) => {
+      const at = L.mine(i, shown.hands[ME].length);
+      if (c === selected) { at.y -= L.field * .38; at.angle = 0; }
+      else if (c === hovered) at.y -= L.field * .15;
+      put(c, at);
+    });
+    for (const [i, cards] of shown.cells) {
+      const at = L.cell(i, crowded());
+      cards.forEach((c, k) => {
+        const off = k - (cards.length - 1) / 2;
+        put(c, { x: at.x + off * L.field * .13, y: at.y + off * L.field * .13, angle: (tilt.get(c) || 0) + off * 3, z: 20 + k, size: L.size.field });
+      });
+    }
+    for (const [c, target] of shown.over) {
+      const { x, y } = sprites[target].home;
+      put(c, { x: x + L.field * .14, y: y + L.field * .3, angle: (tilt.get(c) || 0) + 3, z: 60, size: L.size.field });
+    }
+    if (shown.drawn !== null) put(shown.drawn, { x: L.deck.x, y: L.deck.y - L.field * .12, z: 190, size: L.size.field });
+    for (const who of everyone) {
+      const sums = tallies[who];
+      sums.forEach((n) => { n.hidden = true; });
+      for (const { card, last, group, ...at } of L.taken(who, groups(shown.taken[who]))) {
+        put(card, at);
+        if (!last) continue;
+        const n = sums[group];
+        n.hidden = false;
+        n.textContent = shown.taken[who].filter((c) => DECK[c].type === TYPE_ORDER[group]).length;
+        n.style.transform = `translate(${at.x + L.hand * at.size / 2}px, ${at.y + L.hand * at.size * .8}px) translate(-70%, -70%)`;
+      }
+    }
+
+    sprites.forEach((sp, c) => {
+      const inHand = shown.hands[ME].includes(c), up = faceUp(c), deep = shown.deck.indexOf(c);
+      sp.flip.to = up ? 0 : 180;
+      if (sp !== table.held) sp.lift.to = c === shown.drawn ? .8 : marks.includes(c) ? .25 : 0;
+      const { classList } = sp.el;
+      classList.toggle("match", marks.includes(c));
+      classList.toggle("placed", !inHand && up);
+      classList.toggle("down", !up);
+      // Vom Stapel sind nur ein paar Kanten zu sehen; der Rest spart sich das Zeichnen
+      classList.toggle("flat", deep > 0);
+      classList.toggle("buried", shown.still && deep > 0 && deep < shown.deck.length - 2 && deep % 5 > 0);
+      const known = inHand || (up && !shown.taken.some((cards) => cards.includes(c)));
+      sp.el.tabIndex = known ? 0 : -1;
+      sp.el.setAttribute("aria-hidden", String(!known));
+      if (inHand) sp.el.setAttribute("aria-pressed", String(c === selected));
+      else sp.el.removeAttribute("aria-pressed");
+    });
+
+    slot.hidden = spot === null;
+    if (spot !== null) {
+      const { x, y } = L.cell(spot, crowded());
+      slot.style.setProperty("--w", `${L.field}px`);
+      slot.style.transform = `translate(${x}px, ${y}px)`;
+      slot.classList.toggle("target", dragged !== null);
+    }
+    table.refresh();
+    if (spared() !== wasSpared) { wasSpared = !wasSpared; onRoom(); }
+  }
+
+  function drawPlates() {
+    plates.forEach((b, who) => {
+      const { x, y, w, h } = L.plate(who);
+      b.style.cssText = `transform: translate(${x}px, ${y}px); width: ${w}px; height: ${h}px`;
+      const [name, score, badge] = b.children;
+      name.textContent = say(game.name(who));
+      score.textContent = String(shown.scores[who]).replace("-", "−");
+      badge.textContent = shown.turn === null ? "" : game.badge(s, who, who === ME && canPlay());
+      badge.hidden = !badge.textContent;
+      b.classList.toggle("active", shown.turn === who);
+      b.setAttribute("aria-label", t("plateLabel", name.textContent, shown.scores[who], shown.taken[who].length, badge.textContent));
+    });
+    slot.setAttribute("aria-label", t("freePlace"));
+    root.classList.toggle("small-plates", Math.min(...everyone.map((who) => L.plate(who).h)) < 52);
+  }
+
+  function status(text = message) {
+    message = text;
+    const now = canPlay() && selected !== null ? [marked().length ? "takeMarked" : "putDown"] : message;
+    onStatus(now ? say(now) : "", game.round(s));
+  }
+
+  function refresh() {
+    drawPlates();
+    layout();
+    status();
+  }
+
+  // ---------- Züge des Menschen ----------
+  function select(c) {
+    if (selected === c) return;
+    selected = c;
+    if (c !== null) sound("greifen");
+    spot = c !== null && canPlay() && !matches(s.field, c).length ? freeCell() : null;
+    layout();
+    status();
+  }
+
+  // Zieht man eine Karte über die Hand, machen die anderen Platz
+  function reorder(c, x) {
+    const hand = shown.hands[ME], rest = hand.filter((o) => o !== c);
+    rest.splice(rest.filter((o) => sprites[o].home.x < x).length, 0, c);
+    if (rest.every((o, i) => o === hand[i])) return;
+    shown.hands[ME] = rest;
+    s.hands[ME] = rest.filter((o) => s.hands[ME].includes(o));
+  }
+
+  const flown = (at) => Math.hypot(at.throwX - at.x, at.throwY - at.y) > L.field * .5;
+  // Welche der passenden Karten ist gemeint: die unter der losgelassenen Karte oder die, auf die der Wurf zielt
+  function aimed(options, at) {
+    const places = options.map((c) => ({ c, ...sprites[c].home }));
+    return (nearest(places, at.x, at.y, L.field * .9) || nearest(places, at.throwX, at.throwY, L.field * 1.1))?.c ?? null;
+  }
+
+  function dropHand(c, at) {
+    const thrown = { x: at.throwX, y: at.throwY };
+    const goal = inside(thrown) ? thrown : inside(at) ? at : null;
+    if (!goal) return;
+    const hits = matches(s.field, c);
+    if (!hits.length) return human(c, null, freeCell(goal), flown(at));
+    const target = hits.length === 2 ? aimed(hits, at) : hits[0];
+    if (target === null) return select(c); // zwei passen: antippen, welche
+    human(c, target, null, flown(at));
+  }
+
+  function dropDrawn(at) {
+    const target = aimed(marked(), at);
+    if (target !== null) choose(target);
+  }
+
+  async function human(c, target, cell = null, thrown = false) {
+    if (!canPlay()) return;
+    selected = hovered = spot = dragged = null;
+    navigator.vibrate?.(10);
+    onCard(DECK[c], thrown);
+    await playCard(c, target, cell);
+    run();
+  }
+
+  async function choose(target) {
+    busy = true;
+    await takeDrawn(game.rules.pick(s, target), target);
+    run();
+  }
+
+  // ---------- Ablauf ----------
+  // Nach jedem Schritt der Regeln: Rundenende zählen und speichern
+  function keep() {
+    if (s.phase === "roundEnd" && s.counted !== s.round) {
+      s.counted = s.round;
+      game.countRound(s);
+    }
+    store.setMatch(game.id, s);
+  }
+
+  const without = (cards, c) => cards.filter((x) => x !== c);
+  function send(c) { sprites[c].flying = true; }
+
+  // Klang, wenn Karte c an ihrem Platz ankommt: aus der Hand gelegt sofort, sonst nach dem Flug
+  function arrive(id, c, options) {
+    const { x, y } = sprites[c];
+    const far = Math.hypot(x.to - x.value, y.to - y.value) > L.field * .8;
+    sound(id, { delay: far ? 190 : 50, ...options });
+  }
+
+  // Karte c trifft auf got (genommene Karten) oder bleibt auf einem freien Platz liegen
+  async function land(who, c, got, target, cell) {
+    send(c);
+    tilt.set(c, (Math.random() - .5) * 4); // von Hand hingelegt, nicht ausgerichtet
+    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who)), cardLabel(DECK[c]), got.map((x) => cardLabel(DECK[x])).join(", "));
+    if (!got.length) {
+      shown.cells.set(cell ?? freeCell(), [c]);
+      layout();
+      arrive("ablegen", c);
+      return pause(380);
+    }
+    shown.over = [[c, target ?? got[0]]];
+    layout();
+    arrive("nehmen", c);
+    await pause(430);
+    shown.over = [];
+    for (const x of got) {
+      const i = cellOf(x), rest = without(shown.cells.get(i), x);
+      if (rest.length) shown.cells.set(i, rest);
+      else shown.cells.delete(i);
+    }
+    shown.taken[who] = [...shown.taken[who], c, ...got];
+    [c, ...got].forEach(send);
+    refresh();
+    sound("stapel", { gain: .7, delay: 100 });
+    await pause(330);
+  }
+
+  async function playCard(c, target, cell) {
+    busy = true;
+    const who = s.turn, got = game.rules.play(s, c, target);
+    keep();
+    shown.hands[who] = without(shown.hands[who], c);
+    status();
+    await land(who, c, got, target, cell);
+  }
+
+  async function drawCard() {
+    const who = s.turn, c = s.deck.at(-1), got = game.rules.draw(s);
+    keep();
+    shown.deck = without(shown.deck, c);
+    shown.drawn = c;
+    layout();
+    sound("umdrehen", { delay: 60 });
+    await pause(720);
+    if (!got) return; // zwei passen
+    shown.drawn = null;
+    await land(who, c, got);
+  }
+
+  async function takeDrawn(got, target) {
+    const who = shown.turn, c = shown.drawn;
+    keep();
+    shown.drawn = null;
+    await land(who, c, got, target);
+  }
+
+  const settle = (min, answer) => Promise.all([answer, pause(min)]).then(([a]) => a);
+
+  // Was ein Spiel für seine eigenen Phasen braucht
+  const tools = { pause, settle, keep, shout, refreshTurn, level, sound, redraw: refresh, gone: () => gone };
+
+  // Führt die Partie bis zu dem Punkt, an dem der Mensch gefragt ist
+  async function run() {
+    for (;;) {
+      if (gone) return;
+      const who = s.turn, mine = who === ME;
+      if (s.phase !== "roundEnd") shown.turn = who;
+      if (s.phase === "play") {
+        busy = !mine;
+        refreshTurn(game.turn(who));
+        if (!mine && await game.before?.(s, tools)) continue;
+        if (mine) return focusHand();
+        const { card, target } = await settle(750, game.ai.play(s, who, level));
+        if (gone) return;
+        await playCard(card, target);
+      } else if (s.phase === "draw") await drawCard();
+      else if (s.phase === "pick") {
+        busy = !mine;
+        refreshTurn(mine ? ["whichCard"] : game.turn(who));
+        if (mine) return focusHand();
+        const target = await settle(450, game.ai.pick(s, who, level));
+        if (gone) return;
+        await takeDrawn(game.rules.pick(s, target), target);
+      } else if (s.phase === "roundEnd") {
+        busy = true;
+        shown.turn = null;
+        shown.open = true; // zum Schluss decken alle auf
+        shown.scores = [...s.scores];
+        refreshTurn(null);
+        await pause(s.result.instant ? 1100 : 700);
+        const outcome = game.outcome(s);
+        if (outcome) sound(outcome === "won" ? "rundegewonnen" : "rundeverloren");
+        await game.showRound(s);
+        if (gone) return;
+        game.rules.nextRound(s);
+        if (s.phase === "matchEnd") {
+          store.setMatch(game.id, null);
+          return onEnd(s);
+        }
+        keep();
+        await deal(true);
+      } else {
+        busy = true;
+        await game.phases[s.phase](s, tools);
+      }
+    }
+  }
+
+  // Tafeln zeigen die Kombinationen; ein Spiel kann der eigenen zeitweise eine andere Aufgabe geben
+  async function tapPlate(who) {
+    if (await game.plate(s, who, shown.taken, who === ME && canPlay())) { // die Partie hat sich verändert
+      if (gone) return;
+      select(null);
+      keep();
+      run();
+    }
+  }
+
+  function refreshTurn(text) {
+    message = text;
+    refresh();
+  }
+
+  // Mit der Tastatur geht es dort weiter, wo man etwas tun kann
+  function focusHand() {
+    if (document.documentElement.dataset.keys === undefined || document.querySelector("dialog[open]")) return;
+    sprites[choosing() ? marked()[0] : shown.hands[ME][0]]?.el.focus();
+  }
+
+  // Kurzer Ausruf quer über dem Feld
+  async function shout(title, text, id = "koikoi") {
+    const box = document.createElement("div");
+    box.className = "shout";
+    box.append(Object.assign(document.createElement("strong"), { textContent: title }), Object.assign(document.createElement("span"), { textContent: text }));
+    box.setAttribute("role", "status");
+    root.append(box);
+    sound(id);
+    box.style.left = `${(L.area.left + L.area.right) / 2}px`;
+    box.style.top = `${(L.area.top + L.area.bottom) / 2}px`;
+    drawPlates();
+    await pause(1500);
+    box.remove();
+  }
+
+  // ---------- Austeilen ----------
+  // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
+  async function deal(again) {
+    busy = true;
+    Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, open: false, still: false });
+    const order = game.dealing(s);
+    shown.deck = [...s.deck, ...order.toReversed()];
+    message = game.starts(s.dealer);
+    const shuffle = isOn() ? 1250 : 0; // ausgeteilt wird erst nach dem Mischen
+    sound("mischen", { delay: 200 });
+    if (again) {
+      sprites.forEach((sp) => { sp.flying = true; });
+      refresh();
+      await pause(Math.max(620, shuffle));
+    } else {
+      refresh();
+      sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch
+        sp.placeAt({ x: L.deck.x, y: -L.field * 2.5, size: L.size.field });
+        sp.flip.jump(180);
+        sp.paint();
+      });
+      layout();
+      // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
+      await Promise.race([pause(1500), Promise.all([pause(Math.max(500, shuffle)), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
+    }
+    const field = spread(s.field), { wide } = L;
+    for (const c of order) {
+      if (gone) return;
+      shown.deck = without(shown.deck, c);
+      const who = s.hands.findIndex((hand) => hand.includes(c));
+      if (who >= 0) shown.hands[who] = s.hands[who].filter((x) => x === c || shown.hands[who].includes(x));
+      else {
+        const [i, pile] = [...field].find(([, cards]) => cards.includes(c));
+        shown.cells.set(i, pile.filter((x) => x === c || shown.cells.get(i)?.includes(x)));
+        tilt.set(c, (Math.random() - .5) * 4);
+      }
+      send(c);
+      layout();
+      sound("austeilen", { gain: .55, delay: 60 });
+      await pause(55);
+    }
+    if (L.wide !== wide) turned(); // beim Austeilen gedreht
+    shown.still = true;
+    layout();
+    await pause(420);
+  }
+
+  // Alles sofort so hinlegen, wie es im gespeicherten Stand steht
+  function restore() {
+    shown = {
+      hands: s.hands.map((h) => [...h]), cells: spread(s.field), taken: s.taken.map((x) => [...x]), deck: [...s.deck], drawn: s.drawn, over: [],
+      scores: [...s.scores], turn: s.turn, open: s.phase === "roundEnd", still: true,
+    };
+    refresh();
+    sprites.forEach((sp) => {
+      sp.placeAt({ ...sp.home, size: sp.size.to });
+      sp.flip.jump(sp.flip.to);
+      sp.paint();
+    });
+  }
+
+  // Hoch und quer haben andere Plätze: Karten im Feld neu verteilen
+  function turned() {
+    shown.cells = spread([...shown.cells.values()].flat());
+  }
+
+  function resize() {
+    if (!root.clientWidth) return;
+    const { wide } = L;
+    L = game.measure(root);
+    if (L.wide !== wide) turned();
+    spot = null;
+    selected = null;
+    refresh();
+  }
+
+  L = game.measure(root);
+  const observer = new ResizeObserver(resize);
+  if (resumed) restore();
+  else {
+    keep();
+    drawPlates();
+  }
+  observer.observe(root);
+  (resumed ? Promise.resolve() : deal(false)).then(run);
+
+  return {
+    boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
+    accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
+    redraw() { sprites.forEach((sp) => sp.redraw()); },
+    rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
+    destroy() {
+      gone = true;
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+      table.destroy();
+      root.replaceChildren();
+    },
+  };
+}

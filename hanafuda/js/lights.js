@@ -32,13 +32,13 @@ const rewinds = new Map(); // laufende Rückspul-Animationen
 function rewind(box, x) {
   const band = box.firstChild;
   band.style.transform = "";
-  if (!band.offsetParent) return; // nicht mehr zu sehen
+  if (!band.offsetParent) { band.style.willChange = ""; return; } // nicht mehr zu sehen
   const back = band.animate({ transform: [`translateX(${-x}px)`, "translateX(0)"] }, {
     duration: REWIND * (1 + Math.abs(x) / LOOP) / 2,
     easing: EASING,
   });
   rewinds.set(box, back);
-  back.onfinish = () => rewinds.delete(box);
+  back.onfinish = () => { rewinds.delete(box); band.style.willChange = ""; };
 }
 
 // Zieht das Band nach links, solange on() gilt (sonst: solange die Maus auf dem Knopf ist), und spult es dann zurück
@@ -46,6 +46,7 @@ export function wander(box, on = () => box.closest(".choice:hover")) {
   if (wandering.has(box) || calm.matches) return;
   wandering.add(box);
   const band = box.firstChild;
+  band.style.willChange = "transform"; // eine eigene Ebene nur, solange es sich bewegt
   let x = 0, speed = 0, last = null;
   if (rewinds.has(box)) { // mitten im Zurückspulen wieder darüber: von dort weiter
     x = -new DOMMatrix(getComputedStyle(band).transform).m41;

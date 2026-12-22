@@ -83,9 +83,8 @@ const element = (tag, props, ...content) => {
 // Seite „Spiel“: je Spiel ein Eintrag, der seine Seite öffnet
 function renderGames() {
   $("games").replaceChildren(element("nav", { className: "nav", ariaLabel: t("games") }, ...GAMES.map((g) => {
-    const summary = t("presetAndRounds", g.rules.preset().name, g.rules.rounds());
     const b = element("button", { type: "button", className: "nav-item plain" },
-      element("span", {}, element("strong", {}, g.name), element("span", {}, g.ready ? summary : `${summary} · ${t("soon")}`)), icon("chevron-right"));
+      element("span", {}, element("strong", {}, g.name), element("span", {}, t("presetAndRounds", g.rules.preset().name, g.rules.rounds()))), icon("chevron-right"));
     b.dataset.goto = gamePage(g);
     return b;
   })));
@@ -106,7 +105,7 @@ function buildGame(g) {
   };
   const { rules } = g;
   $("settingsDialog").querySelector(`[data-page="${gamePage(g)}"]`).replaceChildren(
-    element("p", { className: "hint" }, t(g.ready ? "gameNote" : "soonNote", g.name)),
+    element("p", { className: "hint" }, t("gameNote")),
     element("section", {}, ...group("levels", "segments", "h3", t("level", g.opponents))),
     element("section", {}, ...group("rounds", "segments", "h3", t("rounds"))),
     element("section", {},

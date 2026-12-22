@@ -1,0 +1,108 @@
+// Fragen und Ergebnisse von Hachi-Hachi: Kombinationen auf der Hand, aufhören oder weiterspielen, aufgeben, Rundenende
+// mit Abrechnung; dazu die Übersicht der Kombinationen.
+import { DECK } from "./cards.js";
+import { ask, askToResume, el, mini, row, showOverview, yakuList, yakuName } from "./dialogs.js";
+import { SETS, cardPoints, decide, giveUp, kasuOf } from "./hachihachi-engine.js";
+import { VALUES } from "./hachihachi-rules.js";
+import { t } from "./i18n.js";
+
+const PLAYERS = [0, 1, 2];
+export const nameOf = (who) => t(["you", "player1", "player2"][who]);
+const name = (id) => (["caughtFourth", "escaped", "goOnPenalty"].includes(id) ? t(`item.${id}`) : yakuName("hachihachi", id));
+const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
+export const minus = (n) => String(n).replace("-", "−");
+
+// Was der Mensch bekäme, wenn end(kopie) die Runde jetzt beendet
+function outcome(s, end) {
+  const copy = structuredClone(s);
+  end(copy);
+  return copy.result.delta[0];
+}
+
+// Kombinationen auf der Hand nach dem Austeilen, von allen Spielern
+export const showHands = (s) => ask({
+  title: t("handsTitle"),
+  body: [
+    ...PLAYERS.filter((who) => s.handYaku[who].length).flatMap((who) => [el("h3", "", nameOf(who)), yakuList("hachihachi", s.handYaku[who])]),
+    el("p", "hint", t("handsNote", s.factor)),
+  ],
+  buttons: [{ label: t("startRound"), className: "primary" }],
+});
+
+export function askOn(s, yaku) {
+  const others = PLAYERS.slice(1).filter((who) => s.goneOn[who]);
+  return ask({
+    title: t("koiTitle"),
+    body: [
+      el("dl", "facts", ...(s.factor > 1 ? [row(t("factorRow"), `× ${s.factor}`)] : []), row(t("ifStop"), t("points", signed(outcome(s, (copy) => decide(copy, false)))), "total")),
+      yakuList("hachihachi", yaku),
+      el("p", "hint", t(others.length ? "onRiskBoth" : "onRisk", s.hands[0].length)),
+    ],
+    buttons: [
+      { label: t("stop"), note: t("endRound"), value: false, className: "primary" },
+      { label: t("playOn"), note: t("goOn"), value: true, className: "red" },
+    ],
+  });
+}
+
+export const askGiveUp = (s) => ask({
+  modal: true,
+  title: t("giveUpTitle"),
+  body: [el("p", "", t("giveUpText")), el("dl", "facts", row(t("ifStop"), t("points", signed(outcome(s, giveUp))), "total"))],
+  buttons: [
+    { label: t("giveUp"), value: true, className: "primary" },
+    { label: t("playOn"), value: false },
+  ],
+});
+
+// Die Posten der Abrechnung, je Kombination und Empfänger eine Zeile
+function bill(items) {
+  const rows = new Map();
+  for (const { id, from, to, amount } of items) {
+    const key = `${id} ${to}`, old = rows.get(key) || { id, to, amount: 0, from: [] };
+    rows.set(key, { ...old, amount: old.amount + amount, from: [...old.from, from] });
+  }
+  return [...rows.values()].map(({ id, to, amount, from }) =>
+    row(el("span", "", `${nameOf(to)}: ${name(id)}`, ...(from.length === 1 ? [el("small", "", t("paidBy", from[0]))] : [])), `+${amount}`));
+}
+
+export function showRound(s) {
+  const { kind, winner, points, delta, items, yaku } = s.result;
+  const cell = (tag, text, className = "") => el(tag, className, text);
+  const table = el("table", "round-table",
+    el("thead", "", el("tr", "", cell("th", ""), cell("th", t("cardPoints")), cell("th", t("thisRound")), cell("th", t("total")))),
+    el("tbody", "", ...PLAYERS.map((who) => el("tr", who === winner ? "winner" : "",
+      cell("th", nameOf(who)), cell("td", points[who]), cell("td", signed(delta[who])), cell("td", minus(s.scores[who]))))));
+  const lines = bill(items), early = kind === "half" && s.hands.some((hand) => hand.length); // vorzeitig mit der Hälfte aufgehört
+  return ask({
+    title: t(winner ? "roundTheirs" : "roundYou", nameOf(winner)),
+    body: [
+      el("p", "", t(early ? "end.early" : `end.${kind}`, winner, nameOf(winner))),
+      table, // vor den Kombinationen, damit sie quer am Handy ohne Scrollen zu sehen ist
+      ...(yaku.length && kind !== "cards" ? [yakuList("hachihachi", yaku)] : []),
+      ...(lines.length ? [el("h3", "", t("billTitle", s.factor)), el("dl", "facts", ...lines)] : []),
+    ],
+    buttons: [{ label: s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
+  });
+}
+
+export const askResume = (s) => askToResume(t("resumeTextThree", s.round, s.rounds, ...s.scores.map(minus)));
+
+// ---------- Übersicht der Kombinationen ----------
+const RIBBONS = DECK.map((c, i) => i).filter((i) => DECK[i].type === "tanzaku" && DECK[i].month !== 10);
+export function showCombos(s, taken) {
+  const value = VALUES[s.rules.values];
+  const holder = (c) => taken.findIndex((cards) => cards.includes(c));
+  const state = (c) => ["free", "mine", "theirs", "theirs"][holder(c) + 1];
+  const sets = [
+    ["fourBrights", SETS.fourBrights], ["sevenRibbons", RIBBONS], ["poetry", SETS.poetry], ["blues", SETS.blues],
+    ...(s.rules.boarDeer ? [["boarDeer", SETS.boarDeer]] : []),
+  ].map(([id, cards]) => el("li", "",
+    el("strong", "", name(id)), el("span", "points", t("points", value[id])), el("div", "minis", ...cards.map((c) => mini(c, state(c))))));
+  const count = (title, points, of) => el("li", "", el("strong", "", title), el("span", "points", points), el("dl", "facts", ...PLAYERS.map((who) => row(nameOf(who), of(taken[who])))));
+  showOverview([
+    count(t("cardPoints"), "", (cards) => cardPoints(cards)),
+    ...sets,
+    count(name("sixteenKasu"), t("points", value.sixteenKasu), (cards) => t("countOf", kasuOf(cards).length, 16)),
+  ]);
+}

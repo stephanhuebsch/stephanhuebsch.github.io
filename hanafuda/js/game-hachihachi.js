@@ -1,0 +1,101 @@
+// Hachi-Hachi für den Spieltisch (game-table.js): zu dritt, mit Kombinationen auf der Hand, Feldfaktor und der Wahl,
+// nach einer neuen Kombination aufzuhören oder weiterzuspielen.
+import { t } from "./i18n.js";
+import { chooseGiveUp, chooseOn, choosePick, choosePlay } from "./hachihachi-ai.js";
+import { askGiveUp, askOn, askResume, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
+import { PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
+import { measure } from "./hachihachi-layout.js";
+import { hachihachi } from "./hachihachi-rules.js";
+import * as store from "./store.js";
+
+const ME = 0;
+// Hier geht es um viel mehr Punkte als bei Koi-Koi; so bringt ein Sieg etwa gleich viele Münzen
+const PER_COIN = { nintendo: 3, kan: 6 };
+
+export default {
+  id: "hachihachi",
+  players: 3,
+  rules: { play, draw, pick, nextRound },
+  measure, valid, showRound, askResume, countRound,
+  create: () => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { level: hachihachi.level() }),
+  // Reihum vier Karten für jeden und drei für den Tisch, dann noch einmal drei
+  dealing: (s) => [[0, 4], [4, 7]].flatMap(([from, to], k) => [...[1, 2, 3].flatMap((i) => s.hands[(s.dealer + i) % 3].slice(from, to)), ...s.field.slice(k * 3, k * 3 + 3)]),
+  ai: { play: choosePlay, pick: choosePick },
+  name: (who) => [["you", "player1", "player2"][who]],
+  turn: (who) => (who === ME ? ["yourTurn"] : ["turnOf", nameOf(who)]),
+  starts: (who) => (who === ME ? ["youStart"] : ["startsNow", nameOf(who)]),
+  round: (s) => t("roundOf", s.round, s.rounds) + (s.factor > 1 ? ` · ${t("factorShort", s.factor)}` : ""),
+  badge: (s, who, acting) => (!s.goneOn[who] ? "" : t(acting && canGiveUp(s) ? "badgeHalf" : "badgeOn")),
+  // Hat man weitergespielt, führt die eigene Tafel vor dem Zug zum vorzeitigen Ende
+  async plate(s, who, taken, acting) {
+    if (who !== ME || !acting || !canGiveUp(s)) { showCombos(s, taken); return false; }
+    if (!await askGiveUp(s)) return false;
+    giveUp(s);
+    return true;
+  },
+  async before(s, { keep, level }) {
+    if (!await chooseGiveUp(s, s.turn, level)) return false;
+    giveUp(s);
+    keep();
+    return true;
+  },
+  phases: {
+    async hands(s, { pause, keep, shout, refreshTurn, gone, sound }) {
+      refreshTurn(["handsStatus"]);
+      await pause(200);
+      if (s.factor > 1) await shout(`× ${s.factor}`, t("factorShout", s.factor));
+      if (s.handYaku.some((list) => list.length)) {
+        sound("kombination");
+        await showHands(s);
+      }
+      if (gone()) return;
+      begin(s);
+      keep();
+    },
+    async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone }) {
+      const who = s.turn, mine = who === ME;
+      refreshTurn(mine ? null : ["turnOf", nameOf(who)]);
+      sound("kombination");
+      await pause(250);
+      const on = mine ? await askOn(s, yakuOf(s.taken[ME], s.rules)) : await settle(700, chooseOn(s, who, level));
+      if (gone()) return;
+      decide(s, on);
+      keep();
+      if (on) await shout(t("playOn"), t(mine ? "youCall" : "callsOn", nameOf(who)));
+    },
+  },
+  outcome: ({ result }) => (result.winner === ME ? "won" : "lost"),
+  coins: (s) => Math.max(0, Math.ceil(s.scores[ME] / PER_COIN[s.rules.values])),
+  finalText: ({ scores }) => t("finalScoreThree", ...scores.map(minus)),
+  markWin() {},
+};
+
+// Statistik und Erfolge einer beendeten Runde
+function countRound(s) {
+  const { result } = s, won = result.winner === ME, { kind, voided } = result;
+  const count = (name) => store.count("hachihachi", name), mark = (name) => store.mark("hachihachi", name);
+  const scored = (id) => { count(`yaku.${id}`); store.mark("hachihachiYaku", id); };
+  count("rounds");
+  if (won) count("roundsWon");
+  if (result.points[ME] > PAR) { count("over88"); if (kind === "cards") mark("acht"); }
+  store.best("hachihachi", "top", result.delta[ME]);
+  if (result.delta[ME] >= 200) mark("punkte");
+  if (won && s.factor === 4) mark("vierfach");
+  if (!voided && s.handYaku[ME].length) {
+    s.handYaku[ME].forEach((y) => scored(y.id));
+    mark("hand");
+  }
+  if (s.goneOn[ME]) count("goneOn");
+  // Eigene Kombinationen, die bezahlt wurden: zum Schluss alle, nach dem Weiterspielen ohne neue die Hälfte
+  if ((kind === "yaku" && won) || (kind === "half" && s.goneOn[ME] && (won || !s.hands.some((hand) => hand.length)))) {
+    const ids = yakuOf(s.taken[ME], s.rules).map((y) => y.id);
+    ids.forEach(scored);
+    if (ids.includes("sevenRibbons")) mark("schleifen");
+    if (ids.includes("fourBrights") || ids.includes("fiveBrights")) mark("lichter");
+    if (kind === "yaku" && s.goneOn[ME]) { count("goneOnWon"); mark("weiter"); }
+  }
+  if (kind === "special" && won) {
+    scored(result.yaku[0].id);
+    mark("besonders");
+  }
+}

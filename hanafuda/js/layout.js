@@ -14,6 +14,76 @@ export function cardBox(root, { x, y, angle = 0 }, cardW, raise = 0) {
   return { left: at.left + x - w, right: at.left + x + w, top: at.top + y - h - raise, bottom: at.top + y + h };
 }
 
+export const box = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+// Aus Tischkoordinaten in Fensterkoordinaten
+export function onScreen(root, b) {
+  const at = root.getBoundingClientRect();
+  return { left: at.left + b.left, right: at.left + b.right, top: at.top + b.top, bottom: at.top + b.bottom };
+}
+
+// Der freie Platz am Tisch und die Abstände, die alle Aufteilungen verwenden
+export function frame(root) {
+  const css = getComputedStyle(root);
+  const pad = (side) => parseFloat(css[`padding${side}`]) || 0;
+  const left = pad("Left"), top = pad("Top");
+  const w = root.clientWidth - left - pad("Right"), h = root.clientHeight - top - pad("Bottom");
+  return {
+    left, top, w, h, middle: left + w / 2, bottom: top + h,
+    seen: 1.06 - handDrop(), // so viel ihrer Höhe ragt die mittlere Handkarte ins Bild
+    gap: Math.max(4, Math.min(14, Math.min(w, h) * .014)), // zwischen den Karten im Feld
+    air: Math.max(6, Math.min(22, h * .016)), // zwischen den Bereichen
+  };
+}
+
+// Die Plätze im Feld: rows Reihen, cols Spalten, bei Bedarf extra weitere, dann rücken alle zusammen. area ist der Kasten
+// des Felds, field die Kartenbreite. Der Stapel hat links quer (wide) die erste Spalte samt aside für sich, hoch nur ihre Mitte
+export function fieldGrid(root, { rows, cols, extra }, { wide, area, field, gap, aside, middle }) {
+  const deck = { x: area.left + field / 2, y: (area.top + area.bottom) / 2 };
+  const cell = (i, crowded) => {
+    const n = cols + (crowded ? extra : 0), c = Math.floor(i / rows), r = i % rows;
+    const first = wide ? 1 : 0, from = deck.x + (wide ? field + gap + aside : 0), to = area.right - field / 2;
+    return { x: from + (c - first) * (to - from) / (n - 1 - first), y: area.top + field * RATIO / 2 + r * (field * RATIO + gap) };
+  };
+  const usable = (c, r) => (wide ? c > 0 : c > 0 || r !== 1);
+  const list = (from, to) => Array.from({ length: (to - from) * rows }, (_, k) => k + from * rows).filter((i) => usable(Math.floor(i / rows), i % rows));
+  const centre = { x: middle + (wide ? field * .6 : field * .2), y: deck.y };
+  const cells = list(0, cols).sort((a, b) => dist(cell(a), centre) - dist(cell(b), centre)); // von der Mitte nach außen
+  // Am Handy reicht das Feld fast bis zum Rand. Seine letzte Spalte braucht es kaum je: Mit Zubehör bleibt sie frei dafür
+  const edge = !wide && root.clientWidth - area.right < 60 ? list(cols - 1, cols) : [];
+  return { deck, area, cells, edge, spare: list(cols, cols + extra), cell };
+}
+
+// Platz der i-ten von n Handkarten, als leichter Fächer. most: so viele sind es am Anfang, step: ihr Abstand dann,
+// card: Kartenbreite, y: Mitte der mittleren Karte, wider: Abstand, wenn es weniger werden
+export const handSpot = (i, n, { most, step, card, wider, middle, y }) => {
+  const off = i - (n - 1) / 2, apart = n > 1 ? Math.min(wider, step * (most - 1) / (n - 1)) : 0;
+  return { x: middle + off * apart, y: y + card * RATIO * off * off * .0085, angle: off * 2.7, z: 200 + i };
+};
+
+// Lage der gewonnenen Karten eines Spielers. groups: vier Stöße (Lichter, Tane, Schleifen, Kasu) · rows: Abschnitte
+// { left, width, y, groups: [von, bis] } · card: Kartenbreite · size: dieselbe im Verhältnis zu --w · space: zwischen den Stößen
+export function pileSpots(groups, rows, { card, size, space }) {
+  const spots = [];
+  for (const row of rows) {
+    const full = groups.slice(...row.groups).filter((g) => g.length);
+    const wish = (g) => card * (g === groups[3] ? .2 : .45); // Kasu dürfen enger liegen, da zählt nur die Anzahl
+    const need = full.reduce((n, g) => n + (g.length - 1) * wish(g), 0);
+    const free = row.width - full.length * card - (full.length - 1) * space;
+    const tight = need > free ? Math.max(0, free) / need : 1;
+    let x = row.left + card / 2;
+    for (const g of full) {
+      g.forEach((c, i) => {
+        if (i) x += wish(g) * tight;
+        spots.push({ card: c, x, y: row.y, z: 10 + i, size, last: i === g.length - 1, group: groups.indexOf(g) });
+      });
+      x += card + space;
+    }
+  }
+  return spots;
+}
+
+const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / RATIO);
+
 // Der nächste Platz in Reichweite, sonst null
 export function nearest(places, x, y, reach = Infinity) {
   let best = null, bestD = reach;

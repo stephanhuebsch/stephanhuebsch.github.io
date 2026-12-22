@@ -17,7 +17,7 @@ const WILLOW = 10, PAULOWNIA = 11; // die Weide zählt auf der Hand und bei 16 K
 const STANDING = [3, 4, 6]; // Glyzinie, Iris, Buschklee
 
 const BRIGHTS = ["01-hikari", "03-hikari", "08-hikari", "12-hikari"].map(at), RAIN = at("11-hikari"), PHOENIX = at("12-hikari");
-const SETS = {
+export const SETS = {
   fourBrights: BRIGHTS,
   poetry: ["01-tanzaku", "02-tanzaku", "03-tanzaku"].map(at),
   blues: ["06-tanzaku", "09-tanzaku", "10-tanzaku"].map(at),
@@ -26,7 +26,7 @@ const SETS = {
 
 const others = (who) => PLAYERS.filter((p) => p !== who);
 const ofType = (cards, type) => cards.filter((c) => DECK[c].type === type && monthOf(c) !== WILLOW);
-const kasuOf = (cards) => cards.filter((c) => DECK[c].type === "kasu" || monthOf(c) === WILLOW);
+export const kasuOf = (cards) => cards.filter((c) => DECK[c].type === "kasu" || monthOf(c) === WILLOW);
 export const cardPoints = (cards) => cards.reduce((n, c) => n + TYPES[DECK[c].type].points, 0);
 
 // ---------- Kombinationen ----------

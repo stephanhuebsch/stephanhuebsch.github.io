@@ -12,7 +12,7 @@ const el = (tag, className, text) => {
 
 export const icon = (name, className = "") => {
   const i = el("span", `icon ${className}`);
-  i.style.setProperty("--icon", `url("${new URL(`../vendor/lucide/${name}.svg`, import.meta.url)}")`);
+  i.style.setProperty("--icon", `url("${new URL(name.startsWith("own/") ? `../icons/${name}.svg` : `../vendor/lucide/${name}.svg`, import.meta.url)}")`);
   i.setAttribute("aria-hidden", "true");
   return i;
 };

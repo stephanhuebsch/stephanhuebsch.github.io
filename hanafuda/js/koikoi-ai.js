@@ -1,19 +1,9 @@
-// Die KI für Koi-Koi. Sie sieht nur, was auch ein Mensch an ihrer Stelle sähe: Handkarten des Gegners und Stapel
-// kennt sie nicht. Für jeden möglichen Zug mischt sie die unbekannten Karten viele Male neu, spielt die Runde
-// jeweils schnell zu Ende und nimmt den Zug, der im Schnitt am weitesten führt.
-import { DECK } from "./cards.js";
+// Die KI für Koi-Koi; wie sie sich entscheidet, steht in ai.js.
+import { best, byGut, gut, judge, month, moves, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
+import { DECK } from "./cards.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
 
-// games: durchgespielte Verläufe je Entscheidung · slip: so oft spielt sie stattdessen nach Gefühl ·
-// fog: wie unsicher dieses Gefühl ist, gemessen am Wert der Karten
-export const LEVELS = {
-  leicht: { games: 0, slip: 1, fog: 12 },
-  mittel: { games: 40, slip: .1, fog: 2 },
-  stark: { games: 400, slip: 0, fog: 0 },
-};
-const TIME = 1200; // Millisekunden, länger denkt sie auch auf langsamen Geräten nicht nach
-const SLICE = 6; // Millisekunden am Stück, damit die Anzeige nicht stockt
 const SPREAD = 10; // typischer Punkteunterschied einer Runde
 
 // ---------- Schnelles Zählen ----------
@@ -41,7 +31,6 @@ const VALUE = DECK.map((c, i) => {
   if (KINDS[i].includes(HUNT) || KINDS[i].includes(POEM) || KINDS[i].includes(BLUE)) return 5;
   return c.type === "kasu" ? 1 : 3;
 });
-const month = (c) => c >> 2; // vier Karten je Monat hintereinander
 
 function tally(cards) {
   const n = new Uint8Array(11);
@@ -71,14 +60,6 @@ export function points(n, rules) {
 export const quickPoints = (cards, rules) => points(tally(cards), rules);
 
 // ---------- Eine Runde zu Ende spielen ----------
-// table: je Monat eine Liste der Karten auf dem Tisch
-function gain(table, c) {
-  const there = table[month(c)];
-  let best = 0, all = 0;
-  for (const x of there) { all += VALUE[x]; if (VALUE[x] > best) best = VALUE[x]; }
-  return there.length === 3 ? all : best;
-}
-
 function put(g, who, c, target = -1) {
   const there = g.table[month(c)];
   if (!there.length) { there.push(c); return; }
@@ -91,17 +72,6 @@ function put(g, who, c, target = -1) {
   const i = target >= 0 ? there.indexOf(target) : VALUE[there[0]] >= VALUE[there[1]] ? 0 : 1;
   take(g.count[who], there[i]);
   there.splice(i, 1);
-}
-
-// Zug nach Gefühl: das Wertvollste nehmen, sonst das Entbehrlichste ablegen
-function gut(hand, table, fog = 2) {
-  let best = 0, score = -Infinity;
-  for (let i = 0; i < hand.length; i++) {
-    const c = hand[i], there = table[month(c)].length;
-    const s = (there ? 6 + VALUE[c] + gain(table, c) : -VALUE[c]) + Math.random() * fog;
-    if (s > score) { score = s; best = i; }
-  }
-  return best;
 }
 
 // Ab dem Moment, in dem who gleich den Stapel aufdeckt. Liefert den Punkteunterschied aus Sicht von me
@@ -122,7 +92,7 @@ function rollout(g, who, me, rules) {
     }
     who = 1 - who;
     if (!g.hands[who].length) return rules.dealerPoint ? (g.dealer === me ? 1 : -1) : 0;
-    const hand = g.hands[who], i = gut(hand, g.table), c = hand[i];
+    const hand = g.hands[who], i = gut(hand, g.table, VALUE), c = hand[i];
     hand[i] = hand[hand.length - 1];
     hand.pop();
     put(g, who, c);
@@ -131,14 +101,11 @@ function rollout(g, who, me, rules) {
 
 // ---------- Entscheidungen ----------
 // Was die KI von der Partie weiß; unknown sind Handkarten des Gegners und Stapel, durcheinander
-export function view(s, me) {
-  const seen = new Set([...s.hands[me], ...s.field, ...s.taken[0], ...s.taken[1], ...(s.drawn === null ? [] : [s.drawn])]);
-  return {
-    me, rules: s.rules, dealer: s.dealer, hand: s.hands[me], field: s.field, drawn: s.drawn, taken: s.taken, theirs: s.hands[1 - me].length,
-    unknown: DECK.map((_, i) => i).filter((c) => !seen.has(c)), koi: s.koi, best: s.best,
-    lead: s.scores[me] - s.scores[1 - me], left: s.rounds - s.round,
-  };
-}
+export const view = (s, me) => ({
+  me, rules: s.rules, dealer: s.dealer, hand: s.hands[me], field: s.field, drawn: s.drawn, taken: s.taken, theirs: s.hands[1 - me].length,
+  unknown: unknownTo(s, me), koi: s.koi, best: s.best,
+  lead: s.scores[me] - s.scores[1 - me], left: s.rounds - s.round,
+});
 
 // Wert eines Vorsprungs: die Aussicht, damit die Partie zu gewinnen. Kurz vor Schluss zählt nur noch, vorn zu liegen
 function chance(lead, left) {
@@ -146,56 +113,23 @@ function chance(lead, left) {
   return 1 / (1 + Math.exp(-1.7 * lead / (SPREAD * Math.sqrt(left))));
 }
 
-function sample(v) {
-  const cards = [...v.unknown];
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-  return cards;
-}
-
 // Neue Runde für einen Verlauf: cards ist eine Mischung der unbekannten Karten
 function start(v, cards) {
-  const table = Array.from({ length: 12 }, () => []);
-  for (const c of v.field) table[month(c)].push(c);
   const hands = [];
   hands[v.me] = [...v.hand];
   hands[1 - v.me] = cards.slice(0, v.theirs);
-  return { table, hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], dealer: v.dealer };
+  return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], dealer: v.dealer };
 }
 
-// Spielt für jede Möglichkeit dieselben Mischungen durch und liefert die mittlere Aussicht. run(option, runde) → Punkteunterschied
-async function judge(v, options, run, games) {
-  const value = options.map(() => 0);
-  const stop = performance.now() + TIME;
-  let pause = performance.now() + SLICE;
-  let n = 0;
-  while (n < games) {
-    const cards = sample(v);
-    options.forEach((o, i) => { value[i] += chance(v.lead + run(o, start(v, cards)), v.left); });
-    n++;
-    const now = performance.now();
-    if (now > stop) break;
-    if (now > pause) {
-      await new Promise((go) => setTimeout(go));
-      pause = performance.now() + SLICE;
-    }
-  }
-  return value.map((x) => x / n);
-}
-const best = (options, value) => options[value.indexOf(Math.max(...value))];
-const byGut = (level) => !level.games || Math.random() < level.slip;
+// run(option, runde) → Punkteunterschied; daraus wird die mittlere Aussicht auf den Sieg
+const weigh = (v, options, run, games) => judge(v.unknown, options, (o, cards) => chance(v.lead + run(o, start(v, cards)), v.left), games);
 
 // Handkarte und, wenn zwei passen, die Tischkarte dazu
 export async function choosePlay(v, level) {
-  const options = v.hand.flatMap((card) => {
-    const hits = matches(v.field, card);
-    return hits.length === 2 ? hits.map((target) => ({ card, target })) : [{ card, target: null }];
-  });
+  const options = moves(v.hand, v.field);
   if (options.length === 1) return options[0];
   if (byGut(level)) {
-    const { table } = start(v, v.unknown), card = v.hand[gut(v.hand, table, level.fog)];
+    const card = v.hand[gut(v.hand, tableOf(v.field), VALUE, level.fog)];
     const mine = options.filter((o) => o.card === card);
     return best(mine, mine.map((o) => (o.target === null ? 0 : VALUE[o.target])));
   }
@@ -204,7 +138,7 @@ export async function choosePlay(v, level) {
     put(g, v.me, o.card, o.target ?? -1);
     return rollout(g, v.me, v.me, v.rules);
   };
-  return best(options, await judge(v, options, run, level.games));
+  return best(options, await weigh(v, options, run, level.games));
 }
 
 // Aufgedeckte Karte passt zu zweien
@@ -217,7 +151,7 @@ export async function choosePick(v, level) {
     g.want = target;
     return rollout(g, v.me, v.me, v.rules);
   };
-  return best(options, await judge(v, options, run, level.games));
+  return best(options, await weigh(v, options, run, level.games));
 }
 
 // true: Koi-Koi
@@ -230,9 +164,9 @@ export async function chooseKoi(v, level) {
     g.best[v.me] = p;
     const other = 1 - v.me, hand = g.hands[other];
     if (!hand.length) return 0;
-    put(g, other, hand.splice(gut(hand, g.table), 1)[0]);
+    put(g, other, hand.splice(gut(hand, g.table, VALUE), 1)[0]);
     return rollout(g, other, v.me, v.rules);
   };
-  const [go] = await judge(v, [null], run, level.games * 3);
+  const [go] = await weigh(v, [null], run, level.games * 3);
   return go > stop;
 }

@@ -2,10 +2,13 @@
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { TESTING, applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
-import { savedMatch, startKoikoi } from "./game-koikoi.js";
+import hachihachi from "./game-hachihachi.js";
+import koikoi from "./game-koikoi.js";
+import { savedMatch, startTable } from "./game-table.js";
+import { GAMES } from "./games.js";
+import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
-import { askResume, setupGameDialogs } from "./koikoi-dialogs.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
@@ -19,7 +22,9 @@ import * as store from "./store.js";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "?";
 
 const $ = (id) => document.getElementById(id);
-let game = null;
+const PLAY = { koikoi, hachihachi }; // so läuft das Spiel am Tisch ab, s. game-table.js
+let game = null; // der Tisch
+let playing = null; // das Spiel daran
 let homeHand = null;
 const look = (sprite) => openViewer([sprite.card], { from: sprite });
 let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
@@ -30,15 +35,18 @@ let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 // Spielzeit: zählt, solange ein Spiel läuft und zu sehen ist
 function clock(on) {
   const now = performance.now();
-  if (since !== null) store.count("koikoi", "time", Math.round((now - since) / 1000));
+  if (since !== null) store.count(playing.id, "time", Math.round((now - since) / 1000));
   since = on && !document.hidden ? now : null;
 }
 
-function startGame() {
+function startGame(next = playing) {
   game?.destroy();
+  if (next !== playing) clock(false);
+  playing = next;
+  $("table").dataset.game = playing.id;
   clock(true);
   earnedBefore = earned().map((a) => a.id);
-  game = startKoikoi($("table"), {
+  game = startTable($("table"), playing, {
     onStatus(text, round) {
       $("statusText").textContent = text;
       $("statusRound").textContent = round;
@@ -53,19 +61,21 @@ function startGame() {
   showTrays(game.boxes);
 }
 
-function showEnd({ scores: [mine, theirs] }) {
+function showEnd(s) {
   clock(false);
-  const won = mine > theirs;
-  store.recordGame("koikoi", won);
-  store.earn(mine); // jeder Punkt eine Münze
-  if (won) store.mark("koikoi", "sieg");
-  if (won && !theirs) store.mark("koikoi", "weste");
+  const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best, coins = playing.coins(s);
+  store.recordGame(playing.id, won, s.level);
+  store.earn(coins);
+  if (won) {
+    store.mark(playing.id, "sieg");
+    playing.markWin(s);
+  }
   const fresh = [
-    ...(mine ? [{ icon: "coins", label: t("earnedCoins", mine, store.get("coins")) }] : []),
+    ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
   ];
-  $("winTitle").textContent = t(won ? "won" : mine < theirs ? "lost" : "tied");
-  $("winText").textContent = t("finalScore", mine, theirs);
+  $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
+  $("winText").textContent = playing.finalText(s);
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -73,24 +83,24 @@ function showEnd({ scores: [mine, theirs] }) {
     return p;
   }));
   openSheet($("winDialog"), { sound: null });
-  if (mine !== theirs) play(won ? "siegpartie" : "niederlagepartie");
+  if (mine !== best) play(won ? "siegpartie" : "niederlagepartie");
   const music = won ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
-  if (mine) play("muenzen", { delay: mine === theirs ? 200 : music });
-  if (fresh.length > (mine ? 1 : 0)) play("erfolg", { delay: music + 700 });
+  if (coins) play("muenzen", { delay: mine === best ? 200 : music });
+  if (fresh.length > (coins ? 1 : 0)) play("erfolg", { delay: music + 700 });
 }
 
-// Ansichten hängen an der Adresse (#koi-koi), damit die Zurück-Taste am Handy funktioniert
+// Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
 function route() {
-  const playing = location.hash === "#koi-koi";
+  const next = GAMES.find((g) => g.hash === location.hash);
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
-  document.documentElement.dataset.view = playing ? "game" : "home";
-  $("home").hidden = playing;
-  $("table").hidden = !playing;
-  $("backBtn").hidden = !playing;
+  document.documentElement.dataset.view = next ? "game" : "home";
+  $("home").hidden = !!next;
+  $("table").hidden = !next;
+  $("backBtn").hidden = !next;
   $("statusText").textContent = $("statusRound").textContent = "";
   homeHand?.destroy();
   homeHand = null;
-  if (playing) startGame();
+  if (next) startGame(PLAY[next.id]);
   else {
     clock(false);
     game?.destroy();
@@ -144,15 +154,17 @@ setupViewer();
 setupGameDialogs();
 setupTrays();
 if (TESTING) setupSoundPicker();
-$("koikoiBtn").addEventListener("click", async () => {
-  const match = savedMatch();
-  const answer = match ? await askResume(match) : "new";
-  if (answer === null) return;
-  if (answer !== "resume") store.set("match", null);
-  if (answer === "abort") return;
-  history.pushState({ fromHome: true }, "", "#koi-koi");
-  route();
-});
+for (const { id, hash } of GAMES) {
+  $(`${id}Btn`).addEventListener("click", async () => {
+    const match = savedMatch(PLAY[id]);
+    const answer = match ? await PLAY[id].askResume(match) : "new";
+    if (answer === null) return;
+    if (answer !== "resume") store.setMatch(id, null);
+    if (answer === "abort") return;
+    history.pushState({ fromHome: true }, "", hash);
+    route();
+  });
+}
 $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });

@@ -1,6 +1,7 @@
 // Statistik unter Einstellungen, Fortschritt. Gezählt wird in store.js: store.count("koikoi", "koi") erhöht einen Zähler.
 import { cardById, cardLabel } from "./cards.js";
 import { renderFace } from "./designs.js";
+import { LEVELS } from "./game-rules.js";
 import { t } from "./i18n.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -25,6 +26,16 @@ const basics = (s) => [
   [t("stat.time"), t("duration", s.time || 0)],
 ];
 
+// Siege gegen jede Stärke, von wie vielen Spielen. Bis Version 51 wurde das nicht mitgezählt
+function levels(s) {
+  const rows = LEVELS.map((id) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)]);
+  const before = s.won - LEVELS.reduce((n, id) => n + (s[`won.${id}`] || 0), 0);
+  if (before > 0) rows.push([t("stat.before"), t("winsOnly", before)]);
+  return [element("h4", "", t("stat.levels")), list(rows)];
+}
+
+const yakuRows = (names, s) => list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0]));
+
 // Gezählt in game-koikoi.js: rounds, roundsWon, koi, koiWon (danach die Runde gewonnen),
 // top (meiste Punkte in einer Runde) und yaku.<Kombination>; deren Namen stehen in den Spielregeln
 function koikoi(s) {
@@ -38,13 +49,37 @@ function koikoi(s) {
       [t("stat.koiWon"), s.koiWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
+    ...levels(s),
     element("h4", "", t("stat.yaku")),
-    list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0])),
+    yakuRows(names, s),
+  ];
+}
+
+// Gezählt in game-hachihachi.js: rounds, roundsWon, over88, goneOn, goneOnWon (danach mit einer neuen Kombination
+// beendet), top und yaku.<Kombination>
+function hachihachi(s) {
+  const names = (part) => [...document.querySelectorAll(`[data-game=hachihachi] [data-part=${part}] .yaku strong[data-t]`)];
+  return [
+    list([
+      ...basics(s),
+      [t("stat.rounds"), s.rounds || 0],
+      [t("stat.roundsWon"), s.roundsWon || 0],
+      [t("stat.over88"), s.over88 || 0],
+      [t("stat.goneOn"), s.goneOn || 0],
+      [t("stat.goneOnWon"), s.goneOnWon || 0],
+      [t("stat.top"), s.top || 0],
+    ]),
+    ...levels(s),
+    element("h4", "", t("stat.yakuHand")),
+    yakuRows(names("hand"), s),
+    element("h4", "", t("stat.yakuTaken")),
+    yakuRows([...names("taken"), ...names("special")], s),
   ];
 }
 
 const SECTIONS = [
   { id: "koikoi", content: koikoi },
+  { id: "hachihachi", content: hachihachi },
 ];
 
 function favorites(plays) {

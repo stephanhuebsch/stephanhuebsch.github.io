@@ -4,12 +4,12 @@ const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
-// koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
+// koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · matches: laufende Partie je Spiel ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // sound, volume: Klänge an, Lautstärke 0 bis 100 · soundChoice, soundPicker: nur zum Testen (js/sound-picker.js) ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, volume: 80, soundChoice: {}, soundPicker: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, match: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, volume: 80, soundChoice: {}, soundPicker: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
@@ -27,7 +27,7 @@ const CHECKS = {
   soundChoice: numbers,
   koikoi: (v) => v === null || isObject(v),
   hachihachi: (v) => v === null || isObject(v),
-  match: (v) => v === null || isObject(v),
+  matches: isObject,
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
@@ -44,6 +44,9 @@ function load() {
       if (saved.winsBefore > 0) saved.winsBefore = Math.max(0, saved.winsBefore - practice.won);
       delete saved.stats.probe;
     }
+    // Bis Version 51 gab es nur Koi-Koi und nur eine gespeicherte Partie
+    if (isObject(saved.match)) saved.matches = { koikoi: saved.match, ...saved.matches };
+    delete saved.match;
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
   } catch { return { ...DEFAULTS }; }
 }
@@ -70,6 +73,13 @@ export function set(key, value) {
   save();
 }
 
+// Laufende Partie eines Spiels; null löscht sie
+export const match = (game) => state.matches[game] || null;
+export function setMatch(game, s) {
+  state.matches = { ...state.matches, [game]: s };
+  save();
+}
+
 // Je Spiel getrennt gezählt: { koikoi: { played, won, streak, best, time, … }, … }; streak und best sind die
 // laufende und die längste Siegesserie, time die Spielzeit in Sekunden
 export const gameStats = (game) => ({ played: 0, won: 0, ...state.stats[game] });
@@ -86,10 +96,13 @@ export function best(game, name, value) {
   save();
 }
 
-export function recordGame(game, won) {
+// level: Stärke der Gegner; je Stärke werden Spiele und Siege extra gezählt, als played.<stärke> und won.<stärke>
+export function recordGame(game, won, level) {
   const s = gameStats(game);
   const streak = won ? (s.streak || 0) + 1 : 0;
   setStats(game, { played: s.played + 1, won: s.won + (won ? 1 : 0), streak, best: Math.max(streak, s.best || 0) });
+  count(game, `played.${level}`);
+  if (won) count(game, `won.${level}`);
   mark("days", new Date().toDateString());
   if (won) mark("designs", state.design);
   save();
