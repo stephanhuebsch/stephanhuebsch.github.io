@@ -3,9 +3,9 @@
 import { startMusic } from "./music.js";
 import * as store from "./store.js";
 
-const MP3 = new Set(["mischen", "kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie", "erfolg"]); // die übrigen sind .wav
+const MP3 = new Set(["kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie", "erfolg"]); // die übrigen sind .wav
 const SOUNDS = [
-  "knopf", "auf", "zu", "wahl", "gehtnicht", "greifen", "ablegen", "nehmen", "austeilen", "umdrehen", "mischen",
+  "knopf", "auf", "zu", "wahl", "gehtnicht", "greifen", "ablegen", "nehmen", "austeilen", "umdrehen",
   "zurueck", "stapel", "kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie",
   "muenzen", "kaufen", "erfolg",
 ];

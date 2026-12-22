@@ -15,7 +15,7 @@ import { DECK, cardLabel } from "./cards.js";
 import { currentAccessory } from "./designs.js";
 import { t } from "./i18n.js";
 import { nearest } from "./layout.js";
-import { isOn, play as sound } from "./sound.js";
+import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -509,12 +509,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
     const order = game.dealing(s);
     shown.deck = [...s.deck, ...order.toReversed()];
     message = game.starts(s.dealer);
-    const shuffle = isOn() ? 1250 : 0; // ausgeteilt wird erst nach dem Mischen
-    sound("mischen", { delay: 200 });
     if (again) {
       sprites.forEach((sp) => { sp.flying = true; });
       refresh();
-      await pause(Math.max(620, shuffle));
+      await pause(620);
     } else {
       refresh();
       sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch
@@ -524,7 +522,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
       });
       layout();
       // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
-      await Promise.race([pause(1500), Promise.all([pause(Math.max(500, shuffle)), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
+      await Promise.race([pause(1500), Promise.all([pause(500), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
     }
     const field = spread(s.field), { wide } = L;
     for (const c of order) {
