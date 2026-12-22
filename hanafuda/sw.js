@@ -6,7 +6,8 @@
 //    Änderung beim nächsten Start da, ohne die App neu zu installieren.
 //  - Die neue VERSION lässt den Browser diesen Worker neu installieren; er lädt alles vorab
 //    und löscht den alten Speicher.
-// Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher.
+// Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
+// was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 const VERSION = 1;
 const VENDOR = 1;
@@ -37,10 +38,9 @@ const ICONS = [
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",
-  "vendor/fonts/shippori-mincho-medium-subset.woff2",
-  "vendor/fonts/shippori-mincho-bold-subset.woff2",
+  "vendor/fonts/geist-variable.woff2",
   "vendor/fonts/LICENSE-YujiSyuku.txt",
-  "vendor/fonts/LICENSE-ShipporiMincho.txt",
+  "vendor/fonts/LICENSE-Geist.txt",
   "vendor/lucide/LICENSE.txt",
   "vendor/cards-mantia/SOURCES.txt",
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
@@ -66,10 +66,17 @@ const fillAll = () => Promise.all([fill(APP_CACHE, APP_FILES), fill(VENDOR_CACHE
 
 self.addEventListener("install", (e) => e.waitUntil(fillAll().then(() => self.skipWaiting())));
 
+async function prune() {
+  const cache = await caches.open(VENDOR_CACHE);
+  const keep = new Set(VENDOR_FILES.map((f) => new URL(f, location.href).href));
+  await Promise.all((await cache.keys()).filter((r) => !keep.has(r.url)).map((r) => cache.delete(r)));
+}
+
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hanafuda-") && k !== APP_CACHE && k !== VENDOR_CACHE).map((k) => caches.delete(k))))
+      .then(prune)
       .then(() => self.clients.claim())
   );
 });

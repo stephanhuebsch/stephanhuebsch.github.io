@@ -1,7 +1,7 @@
 /* Hanafuda */
 @font-face { font-family: "Yuji Syuku"; src: url("vendor/fonts/yuji-syuku-subset.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "Shippori Mincho"; src: url("vendor/fonts/shippori-mincho-medium-subset.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
-@font-face { font-family: "Shippori Mincho"; src: url("vendor/fonts/shippori-mincho-bold-subset.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+/* Variable Schrift: eine Datei für alle Schnitte von 100 bis 900 */
+@font-face { font-family: "Geist"; src: url("vendor/fonts/geist-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   --red: #b3261e;
@@ -12,8 +12,7 @@
   --ink-soft: #655c53;
   --line: #ddd2c1;
   --brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -58,7 +57,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-rotate-ccw { -webkit-mask-image: url("vendor/lucide/rotate-ccw.svg"); mask-image: url("vendor/lucide/rotate-ccw.svg"); }
 
 .icon-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.4em; border: 1.5px solid currentColor; border-radius: 8px; background: none; font: 700 1.05rem/1.2 var(--serif); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.4em; border: 1.5px solid currentColor; border-radius: 8px; background: none; font: 600 1.05rem/1.2 var(--sans); cursor: pointer; }
 .btn.primary { border-color: transparent; background: var(--red); color: var(--light); }
 .btn:active, .icon-btn:active { transform: scale(.97); }
 .btn.big { min-height: 64px; padding: .5em 2em; font-size: 1.6rem; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
@@ -71,7 +70,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .bar { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; min-height: 56px; padding: calc(var(--safe-t) + 4px) calc(var(--safe-r) + 8px) 4px calc(var(--safe-l) + 8px); pointer-events: none; }
 .bar > button { pointer-events: auto; }
 .bar #settingsBtn { margin-left: auto; }
-.status { position: absolute; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--serif); }
+.status { position: absolute; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); }
 
 /* ---------- Startseite ---------- */
 .home { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(5vh, 2.5rem); padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); overflow: hidden; --w: clamp(84px, 15vmin, 150px); }
@@ -124,7 +123,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Design „Symbole“ */
 .design-symbole { background: var(--month); border: calc(var(--w) * .055) solid #000; color: #fff; font-size: var(--w); }
 .design-symbole .icon { position: absolute; }
-.s-number { position: absolute; left: 8%; top: 4%; font: 700 calc(var(--w) * .2)/1.1 var(--serif); }
+.s-number { position: absolute; left: 8%; top: 4%; font: 600 calc(var(--w) * .2)/1.1 var(--sans); }
 .design-symbole .s-plant { left: 50%; top: 53%; width: 62%; height: 38%; transform: translate(-50%, -50%); }
 .design-symbole .s-motif { right: 6%; top: 5%; width: 30%; height: 18%; }
 .design-symbole .s-motif:not([data-ribbon]) { color: #ffe08a; }
@@ -134,8 +133,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .sheet { width: min(640px, 100vw - 24px); max-width: none; max-height: min(860px, 100dvh - 24px - var(--safe-t) - var(--safe-b)); padding: 0; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 70px rgb(0 0 0 / .5); overscroll-behavior: contain; }
 .sheet[open] { display: flex; flex-direction: column; }
 .sheet::backdrop { background: rgb(0 0 0 / .5); }
-.sheet h2 { font: 700 1.5rem/1.2 var(--serif); }
-.sheet h3 { margin-bottom: .6rem; font: 700 1.15rem/1.3 var(--serif); }
+.sheet h2 { font: 600 1.5rem/1.2 var(--sans); }
+.sheet h3 { margin-bottom: .6rem; font: 600 1.15rem/1.3 var(--sans); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 20px; border-bottom: 1px solid var(--line); }
 .sheet-body { overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; }
 .sheet-body section + section { margin-top: 2rem; }
@@ -149,7 +148,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-cards { --w: 42px; display: flex; justify-content: center; align-items: center; gap: 4px; background: #e9e1d2; }
 .choice-cards .face { position: relative; inset: auto; flex: 0 1 var(--w); height: calc(var(--w) * 1.63867); }
-.choice-name { display: flex; align-items: center; gap: .35em; font: 700 1rem/1.3 var(--serif); }
+.choice-name { display: flex; align-items: center; gap: .35em; font: 600 1rem/1.3 var(--sans); }
 .choice-note { display: flex; align-items: center; gap: .3em; min-height: 1.4em; font-size: .85rem; color: var(--ink-soft); }
 .choice .icon { width: 1em; height: 1em; }
 .choice .design-symbole .icon { width: 62%; height: 38%; }
@@ -166,6 +165,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .result { width: min(400px, 100vw - 32px); padding: 26px 24px 22px; text-align: center; }
 .result h2 { margin-bottom: .4rem; font-size: 2rem; }
-.unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 700 1.1rem/1.4 var(--serif); }
+.unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }
 .actions { display: grid; gap: 10px; margin-top: 1.4rem; }
