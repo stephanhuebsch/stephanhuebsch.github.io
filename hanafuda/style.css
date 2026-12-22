@@ -164,7 +164,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    Es gibt je vier Abdrücke. Welcher es ist, hängt von der Stelle in der Gruppe ab, darum sehen
    benachbarte Knöpfe verschieden aus, auch wenn später weitere Spiele dazukommen. */
 .btn, .segment { position: relative; z-index: 0; border: 0; background: none; cursor: pointer; }
-:is(.btn, .segment)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-color, #8d7f70); -webkit-mask: var(--shape, var(--frame)) 0 0 / 100% 100%; mask: var(--shape, var(--frame)) 0 0 / 100% 100%; }
+:is(.btn, .segment, .tiles > div)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-color, #8d7f70); -webkit-mask: var(--shape, var(--frame)) 0 0 / 100% 100%; mask: var(--shape, var(--frame)) 0 0 / 100% 100%; }
 :is(.btn, .segment):nth-child(4n + 1) { --stamp: url("stamps/breit-1.svg"); --frame: url("stamps/breit-1-rahmen.svg"); }
 :is(.btn, .segment):nth-child(4n + 2) { --stamp: url("stamps/breit-2.svg"); --frame: url("stamps/breit-2-rahmen.svg"); }
 :is(.btn, .segment):nth-child(4n + 3) { --stamp: url("stamps/breit-3.svg"); --frame: url("stamps/breit-3-rahmen.svg"); }
@@ -379,7 +379,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #stats dl, #stats dd { margin: 0; }
 #stats dd { font-variant-numeric: tabular-nums; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
-.tiles > div { display: flex; flex-direction: column; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+/* Kennzahlen im Rahmen eines nicht gewählten Knopfs, jede mit eigenem Abdruck */
+.tiles > :nth-child(1) { --frame: url("stamps/schmal-5-rahmen.svg"); }
+.tiles > :nth-child(2) { --frame: url("stamps/schmal-6-rahmen.svg"); }
+.tiles > :nth-child(3) { --frame: url("stamps/schmal-7-rahmen.svg"); }
+.tiles > :nth-child(4) { --frame: url("stamps/schmal-1-rahmen.svg"); }
+.tiles > div { position: relative; z-index: 0; display: flex; flex-direction: column; padding: 13px 10px; text-align: center; }
 .tiles dt { font-size: .92rem; color: var(--ink-soft); }
 .tiles dd { font: 600 min(1.45rem, 6.2vw)/1.3 var(--sans); white-space: nowrap; }
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
