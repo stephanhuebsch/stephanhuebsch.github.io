@@ -1,18 +1,17 @@
 // Einstellungen: Übersicht mit fünf Seiten (Spiel, Design, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
-import { DECK } from "./cards.js";
+import { DECK, cardById } from "./cards.js";
 import { APP_ICONS, BACKGROUNDS, DESIGNS, applyBackground, applyIcon, currentBackground, currentDesign, currentIcon, designPreview, icon, isUnlocked, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
+import { lights, wander } from "./lights.js";
 import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
-const LIGHTS = DECK.filter((c) => c.type === "hikari");
-const CRANE = LIGHTS[0];
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const CRANE = cardById("01-hikari");
 const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 
 // Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
@@ -31,10 +30,10 @@ function choice(item, active, preview, onPick) {
   b.setAttribute("aria-pressed", String(active));
   const name = document.createElement("span");
   name.className = "choice-name";
-  name.append(open ? item.name : icon("lock"), open ? "" : item.name);
+  name.textContent = item.name;
   const note = document.createElement("span");
   note.className = "choice-note";
-  if (!open) note.textContent = t("winsToGo", item.wins - store.totals().won);
+  if (!open) note.append(icon("lock"), t("winsToGo", item.wins - store.totals().won));
   b.append(preview, name, note);
   b.addEventListener("click", () => { b.focus(); onPick(item, note); });
   return b;
@@ -46,53 +45,6 @@ function swatch(url, className = "") {
   s.className = `choice-swatch ${className}`;
   s.style.backgroundImage = `url("${url}")`;
   return s;
-}
-
-// Die fünf Lichter eines Designs als Band. Es bleibt über einen Neuaufbau der Auswahl hinweg dasselbe Element,
-// damit es dabei nicht springt
-const LOOP = 215; // Breite von fünf Karten samt Abstand, wie in style.css unter .lights
-const SPEED = 50, ACCELERATION = 130; // Pixel je Sekunde (und Sekunde)
-const bands = new Map();
-
-function lights(design) {
-  if (bands.has(design)) return bands.get(design);
-  const box = document.createElement("span");
-  box.className = "choice-cards";
-  const band = document.createElement("span");
-  band.className = "lights";
-  const url = designPreview(design);
-  if (url) band.style.backgroundImage = `url("${url}")`;
-  else for (let i = 0; i < 5; i++) band.append(...LIGHTS.map((c) => renderFace(c, design)));
-  box.append(band);
-  bands.set(design, box);
-  return box;
-}
-
-// Solange die Maus auf dem Knopf ist, zieht das Band nach links; danach läuft es bis zum Anfang weiter und bremst dort
-const moving = new Set();
-function wander(box) {
-  if (moving.has(box) || calm.matches) return;
-  moving.add(box);
-  const band = box.firstChild;
-  let x = 0, speed = 0, last = null;
-  requestAnimationFrame(function step(now) {
-    const dt = Math.min(.05, (now - (last ?? now)) / 1000);
-    last = now;
-    const hovered = box.closest(".choice:hover");
-    const limit = hovered ? SPEED : Math.min(SPEED, Math.max(4, Math.sqrt(2 * ACCELERATION * (LOOP - x))));
-    speed = Math.min(limit, speed + ACCELERATION * dt);
-    x += speed * dt;
-    if (x >= LOOP) {
-      if (!hovered) {
-        band.style.transform = "";
-        moving.delete(box);
-        return;
-      }
-      x -= LOOP;
-    }
-    band.style.transform = `translateX(${-x}px)`;
-    requestAnimationFrame(step);
-  });
 }
 
 function designChoice(design, active, onPick) {

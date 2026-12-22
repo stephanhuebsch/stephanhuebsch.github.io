@@ -1,4 +1,5 @@
 // Sprachen. Neue Sprache: js/lang/en.js übersetzen, hier und in index.html (Import Map) und sw.js eintragen.
+// Namen von Kartendesigns, Hintergründen und Icons dürfen höchstens 120 px breit sein, sonst passen sie nicht in ihre Zeile.
 // Die deutschen Texte der Seite stehen in index.html; Elemente mit data-t="schlüssel" bekommen in anderen
 // Sprachen den Text aus page. Alles, was die Skripte schreiben, holen sie mit t("schlüssel").
 import de from "./lang/de.js";

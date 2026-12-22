@@ -127,6 +127,8 @@ document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialo
 window.addEventListener("popstate", route);
 route();
 
+if (new URLSearchParams(location.search).has("tuning")) import(`./tuning.js?v=${VERSION}`); // vorübergehend
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs
