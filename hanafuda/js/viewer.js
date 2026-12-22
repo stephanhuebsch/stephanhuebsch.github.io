@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let view = null; // { cards, mode, from, slides, shown, goal, stepped, press, closing }
+let view = null; // { cards, mode, from, covering, slides, shown, goal, stepped, press, closing }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -42,10 +42,12 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   setMode(browse ? store.get("gallery") : "flow", index);
 
   const ms = calm.matches ? 0 : 380;
-  $("viewerBg").animate({ opacity: [0, 1] }, { duration: ms * .6, easing: "ease-out" });
+  const fade = { duration: ms * .6, easing: "ease-out" };
+  $("viewerBg").animate({ opacity: [0, 1] }, fade);
   $("viewerInfo").animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   if (from) {
     view.slides[0].animate({ transform: [flight(), "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
+    cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     from.el.style.visibility = "hidden";
   } else {
     (isGrid() ? $("viewerGrid") : $("viewerTrack")).animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: ms * .7, easing: "ease-out" });
@@ -118,6 +120,33 @@ function flight() {
   return `translate(${x}px, ${y}px) rotate(${view.from.angle.value}deg) scale(${scale})`;
 }
 
+// Im Fächer liegen Nachbarkarten über der Karte. Damit sie beim Flug nicht erst obenauf liegt und dann
+// darunter springt, liegt über der großen Karte eine Kopie dieser Nachbarn. Sie blendet gegenläufig zum
+// Hintergrund; die echten sind so lange unsichtbar, sonst sähe man ihre Schatten doppelt.
+function cover() {
+  uncover();
+  const { el } = view.from, root = el.parentElement, box = root.getBoundingClientRect();
+  const layer = document.createElement("div");
+  layer.className = "viewer-cover";
+  layer.inert = true;
+  layer.style.cssText = `left: ${box.left}px; top: ${box.top}px; width: ${box.width}px; height: ${box.height}px`;
+  layer.style.setProperty("--w", `${el.offsetWidth}px`);
+  view.covering = [...root.querySelectorAll(".card")].filter((c) => +c.style.zIndex > +el.style.zIndex);
+  for (const card of view.covering) {
+    const copy = card.cloneNode(true);
+    for (const img of copy.querySelectorAll("img")) img.decoding = "sync"; // sonst fehlt das Bild kurz
+    layer.append(copy);
+    card.style.visibility = "hidden";
+  }
+  $("viewer").append(layer);
+  return layer;
+}
+
+function uncover() {
+  $("viewer").querySelector(".viewer-cover")?.remove();
+  for (const card of view.covering || []) card.style.visibility = "";
+}
+
 async function close() {
   if (!view || view.closing) return;
   view.closing = true;
@@ -125,6 +154,7 @@ async function close() {
   wake();
   const opt = { duration: calm.matches ? 0 : 260, easing: "ease-in-out", fill: "forwards" };
   const runs = [$("viewerBg"), $("viewerInfo"), $("viewerModes"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt));
   runs.push(view.from
     ? view.slides[0].animate({ transform: flight() }, opt)
     : $("viewerTrack").animate({ opacity: 0 }, opt));
@@ -285,7 +315,10 @@ export function setupViewer() {
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   viewer.addEventListener("close", () => {
-    if (view?.from) view.from.el.style.visibility = "";
+    if (view?.from) {
+      uncover();
+      view.from.el.style.visibility = "";
+    }
     $("viewerTrack").replaceChildren();
     $("viewerGrid").replaceChildren();
     view = null;
