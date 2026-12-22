@@ -19,8 +19,11 @@ const GAP = 8; // Pixel Abstand zu Karten und Knöpfen
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 let pair = currentAccessory(), loaded = false; // das Zubehör, das gerade zu sehen ist
+let wanted = null; // … und das zuletzt gewählte
+let leaving = false; // das alte gleitet gerade hinaus
 let space = null; // liefert die Kästen der aktuellen Ansicht: [{ left, top, right, bottom }]
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const OUT = 350; // Millisekunden zum Hinausgleiten, wie in style.css unter .tray.away
 const moves = new WeakMap(); // Tablett → Wecker, der es auf der anderen Seite wieder hereinholt
 let last = null; // wo die Tabletts gerade stehen, s. plan()
 
@@ -118,7 +121,7 @@ function stones(ring) {
 }
 
 function place() {
-  if (!space) return;
+  if (!space || leaving) return;
   const layer = $("trays");
   let at = null;
   if (loaded && pair.id !== "keines") {
@@ -137,7 +140,7 @@ function place() {
     if (!spot) classList.add("away");
     else if (!classList.contains("away") && tray.dataset.edge !== spot.edge) { // nicht quer über den Tisch gleiten
       classList.add("away");
-      moves.set(tray, setTimeout(put, calm.matches ? 0 : 350, tray, spot, at));
+      moves.set(tray, setTimeout(put, calm.matches ? 0 : OUT, tray, spot, at));
     } else put(tray, spot, at);
   }
 }
@@ -160,19 +163,29 @@ export function showTrays(boxes) {
   place();
 }
 
-// Lädt das gewählte Zubehör; bis die Bilder da sind, bleibt alles, wie es ist
+// Bei jedem Wechsel gleitet das alte Zubehör hinaus, während das neue lädt, und dann das neue herein
 export async function applyAccessory() {
   const next = currentAccessory();
-  if (loaded && next.id === pair.id) return;
-  if (next.id !== "keines") {
-    const urls = [...$("trays").children].map((tray) => `backgrounds/tablett/${next.id}-${tray.dataset.side}.svg`);
-    await Promise.allSettled(urls.map((url) => Object.assign(new Image(), { src: url }).decode()));
-    if (currentAccessory().id !== next.id) return; // inzwischen anders gewählt
-    [...$("trays").children].forEach((tray, i) => { tray.src = urls[i]; });
-  }
+  if (next.id === wanted) return;
+  wanted = next.id;
+  const urls = next.id === "keines" ? [] : [...$("trays").children].map((tray) => `backgrounds/tablett/${next.id}-${tray.dataset.side}.svg`);
+  await Promise.allSettled([leave(), ...urls.map((url) => Object.assign(new Image(), { src: url }).decode())]);
+  if (wanted !== next.id) return; // inzwischen anders gewählt
+  urls.forEach((url, i) => { $("trays").children[i].src = url; });
   pair = next;
   loaded = true;
+  leaving = false;
   place();
+}
+
+function leave() {
+  if (!loaded) return null;
+  leaving = true;
+  for (const tray of $("trays").children) {
+    clearTimeout(moves.get(tray));
+    tray.classList.add("away");
+  }
+  return new Promise((resolve) => setTimeout(resolve, last && !calm.matches ? OUT : 0));
 }
 
 export function setupTrays() {

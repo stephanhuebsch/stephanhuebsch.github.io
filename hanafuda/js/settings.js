@@ -5,7 +5,7 @@ import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground,
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
-import { lights, wander } from "./lights.js";
+import { lights, wander, wideLights } from "./lights.js";
 import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { refreshSoundPicker } from "./sound-picker.js";
@@ -183,8 +183,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     offered = item;
     const coins = store.get("coins"), missing = item.price - coins;
     $("buyTitle").textContent = item.name;
-    const picture = preview.cloneNode(true);
-    for (const band of picture.querySelectorAll(".lights")) band.style.transform = "";
+    const picture = item.kind === "design" ? wideLights(item) : preview.cloneNode(true);
     $("buyPicture").replaceChildren(picture);
     $("buyPrice").replaceChildren(icon("coins"), t("coins", item.price));
     $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);

@@ -1,9 +1,11 @@
-// Die fünf Lichter eines Kartendesigns als Band für die Auswahl; unter der Maus und im Kauffenster wandern sie durch
+// Die fünf Lichter eines Kartendesigns als Band für die Auswahl; unter der Maus wandern sie durch. Das breite Band im
+// Kauffenster zeigt dazu die neun Tane-Karten, damit sich nicht so schnell etwas wiederholt
 import { DECK } from "./cards.js";
-import { designPreview, renderFace } from "./designs.js";
+import { designPreview, designTane, renderFace } from "./designs.js";
 
 const LIGHTS = DECK.filter((c) => c.type === "hikari");
-const LOOP = 215; // Breite von fünf Karten samt Abstand, wie in style.css unter .lights
+const TANE = DECK.filter((c) => c.type === "tane");
+const STEP = 43; // Breite einer Karte samt Abstand, wie in style.css unter .lights
 const ACCELERATION = 130; // Pixel je Sekunde und Sekunde
 const SPEED = 50; // Pixel je Sekunde beim Wandern
 const REWIND = 450; // Millisekunden für das Zurückspulen über eine ganze Runde, kurze Wege dauern bis zur Hälfte
@@ -26,6 +28,27 @@ export function lights(design) {
   return box;
 }
 
+// Nach Monaten gereiht; der Vorhang steht wie im schmalen Band in der Mitte, also an sechster Stelle
+const WIDE = DECK.filter((c) => c.type === "hikari" || c.type === "tane");
+const BEFORE = WIDE.findIndex((c) => c.motif === "vorhang") - 5;
+export function wideLights(design) {
+  const box = document.createElement("span");
+  box.className = "choice-cards";
+  const band = document.createElement("span");
+  band.className = "lights wide";
+  for (let i = 0; i < WIDE.length * 2; i++) {
+    const card = WIDE.at((BEFORE + i) % WIDE.length);
+    if (!design.type) { band.append(renderFace(card, design)); continue; }
+    const [list, url] = card.type === "tane" ? [TANE, designTane(design)] : [LIGHTS, designPreview(design)];
+    const piece = document.createElement("span");
+    piece.style.background = `url("${url}") ${-list.indexOf(card) * STEP}px 0 / ${list.length * STEP}px 64px no-repeat`;
+    band.append(piece);
+  }
+  box.append(band);
+  return box;
+}
+
+const loopOf = (box) => (box.firstChild.classList.contains("wide") ? WIDE : LIGHTS).length * STEP;
 const wandering = new Set();
 const rewinds = new Map(); // laufende Rückspul-Animationen
 
@@ -34,7 +57,7 @@ function rewind(box, x) {
   band.style.transform = "";
   if (!band.offsetParent) { band.style.willChange = ""; return; } // nicht mehr zu sehen
   const back = band.animate({ transform: [`translateX(${-x}px)`, "translateX(0)"] }, {
-    duration: REWIND * (1 + Math.abs(x) / LOOP) / 2,
+    duration: REWIND * (1 + Math.abs(x) / loopOf(box)) / 2,
     easing: EASING,
   });
   rewinds.set(box, back);
@@ -45,7 +68,7 @@ function rewind(box, x) {
 export function wander(box, on = () => box.closest(".choice:hover")) {
   if (wandering.has(box) || calm.matches) return;
   wandering.add(box);
-  const band = box.firstChild;
+  const band = box.firstChild, loop = loopOf(box);
   band.style.willChange = "transform"; // eine eigene Ebene nur, solange es sich bewegt
   let x = 0, speed = 0, last = null;
   if (rewinds.has(box)) { // mitten im Zurückspulen wieder darüber: von dort weiter
@@ -62,7 +85,7 @@ export function wander(box, on = () => box.closest(".choice:hover")) {
     const dt = Math.min(.05, (now - (last ?? now)) / 1000);
     last = now;
     speed = Math.min(SPEED, speed + ACCELERATION * dt);
-    x = (x + speed * dt) % LOOP;
+    x = (x + speed * dt) % loop;
     band.style.transform = `translateX(${-x}px)`;
     requestAnimationFrame(step);
   });

@@ -43,7 +43,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 
 // free: von Anfang an dabei, alles andere kostet Münzen (s. PRICES)
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
-// Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen
+// Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", free: true, type: "svg", edge: "#000" },
   { id: "schrift", edge: "#000" },
@@ -155,6 +155,8 @@ export async function loadDesign(design) {
 
 // Kleines Bild mit den fünf Lichtern nebeneinander, auch offline da
 export const designPreview = (design) => design.type && deckFile(design, "lichter.webp");
+// Dasselbe mit den neun Tane-Karten, für das Kauffenster; Mantia ist frei und hat darum keines
+export const designTane = (design) => deckFile(design, "tane.webp");
 
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite)
 export function renderFace(card, design = currentDesign()) {

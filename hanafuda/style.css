@@ -88,7 +88,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
 :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .bar { color: #2c2018; }
+  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-modes .icon-btn) { color: #2c2018; }
+  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
   :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
 }
@@ -232,7 +233,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (hover: none) and (pointer: coarse) {
   .bar, .viewer-bar { background: var(--stamp-red); }
   :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: url("stamps/leiste.svg") 50% 0 / 460px 20px repeat-x; pointer-events: none; }
-  .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--top); }
+  .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--bar-h); }
   [data-view="game"] .bar { z-index: 3; } /* über dem Tisch: Die Hand des Gegners steckt ein Stück darunter (js/koikoi-layout.js) */
   .status { text-shadow: none; }
   .table { padding-top: 16px !important; } /* unter der ausgefransten Kante der Leiste */
@@ -442,6 +443,9 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 #buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
 .choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: #e9e1d2; }
+/* Kauffenster: Lichter und Tane, 14 Karten im Abstand von 43 px, zweimal hintereinander */
+.lights.wide { left: calc(50% - 236.5px); width: 1204px; background: none; }
+.lights.wide > span { flex: none; width: 43px; background-repeat: no-repeat; }
 /* Fünf Lichter im Abstand von 43 px, fünfmal hintereinander; in Ruhe steht die zweite Karte (Vorhang) in der Mitte */
 .lights { position: absolute; top: 10px; left: calc(50% - 279.5px); display: flex; width: 1075px; height: 64px; background: 0 0 / 215px 64px repeat-x; }
 /* Mit Maus sind die äußeren Karten immer etwa halb angeschnitten, sie laden zum Wandern ein: In schmalen Kästen
@@ -616,7 +620,8 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 
 /* Alle Karten: Umschalter und Raster */
 .viewer-modes { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 8px); display: flex; gap: 2px; }
-.viewer-modes [aria-pressed="true"] { background: rgb(255 246 230 / .22); }
+.viewer-modes .icon-btn { color: rgb(255 246 230 / .8); }
+.viewer-modes [aria-pressed="true"] { color: var(--gold); }
 .viewer-grid { --head: calc(var(--safe-t) + 60px); display: none; position: absolute; inset: var(--head) 0 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 22px 36px; align-content: start; padding: 14px max(var(--safe-r) + 22px, 4vw + 6px, 50% - 560px) calc(var(--safe-b) + 24px) max(var(--safe-l) + 22px, 4vw + 6px, 50% - 560px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
 .viewer-grid::-webkit-scrollbar { display: none; }
 .viewer-grid section { container-type: inline-size; }
@@ -645,9 +650,9 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
   .viewer-text strong { font-size: 1.05rem; }
 }
 
-/* Am Handy: Knöpfe unter der schmalen roten Leiste */
+/* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
-  [data-view="home"] :is(.viewer-close, .viewer-modes) { top: calc(var(--safe-t) + 20px); }
+  .viewer :is(.viewer-close, .viewer-modes) { top: calc(var(--safe-t) + 4px); }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {

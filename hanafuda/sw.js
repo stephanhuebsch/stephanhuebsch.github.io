@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 53;
+const VERSION = 54;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -69,6 +69,7 @@ const VENDOR_FILES = [
   "vendor/fonts/LICENSE-BricolageGrotesque.txt",
   "vendor/lucide/LICENSE.txt",
   ...["mantia", ...Object.keys(DECKS)].flatMap((id) => [`vendor/cards-${id}/lichter.webp`, `vendor/cards-${id}/SOURCES.txt`]),
+  ...Object.keys(DECKS).map((id) => `vendor/cards-${id}/tane.webp`),
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
   "vendor/cards-nachtgarten/LICENSE.txt",
   "vendor/sounds/SOURCES.txt",

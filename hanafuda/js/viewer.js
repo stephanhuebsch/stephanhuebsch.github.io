@@ -9,6 +9,7 @@ import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
 const EDGE = 1.05; // so weit reicht das Neigen: bis 5 % über den Rand der Karte hinaus
+const HOLD = 180; // Millisekunden: So lange liegt der Finger still, bis er die Karte neigt statt zu blättern
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const $ = (id) => document.getElementById(id);
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
@@ -51,7 +52,8 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
   $("viewerBg").animate({ opacity: [0, 1] }, fade);
-  $("viewerInfo").animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
     view.slides[0].animate({ transform: [flight(), "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
@@ -61,37 +63,48 @@ export function openViewer(cards, { index = 0, from = null, browse = false } = {
   }
 }
 
+// Am Handy wächst die Leiste aus dem Streifen der Startseite heraus und zieht sich beim Schließen dorthin zurück
+function barLift() {
+  const bar = $("viewerBar").offsetHeight;
+  return `translateY(${bar && Math.min(0, document.querySelector(".bar").offsetHeight - bar)}px)`;
+}
+
 const isGrid = () => view?.mode === "grid";
 
-// Der Cover-Flow blendet als Ganzes ein. Im Raster liegen erst alle Karten verdeckt; dann drehen sie sich
-// einzeln um, als Welle von links oben nach rechts unten; eine Karte, deren Bild noch lädt, wartet darauf.
-// Karten oberhalb des Bildschirms sind schon offen.
+// Der Cover-Flow blendet als Ganzes ein. Im Raster liegen alle Karten verdeckt, bis jedes Bild geladen ist; dann
+// drehen sie sich einzeln um, als Welle von links oben nach rechts unten. Karten oberhalb des Bildschirms sind schon offen.
 function showMode() {
   if (calm.matches) return;
   if (!isGrid()) {
     $("viewerTrack").animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: 260, easing: "ease-out" });
     return;
   }
-  const area = $("viewerGrid").getBoundingClientRect();
-  const places = [...$("viewerGrid").querySelectorAll(".mini")].map((mini) => [mini.firstChild, mini.getBoundingClientRect()]);
-  const start = performance.now();
-  for (const [leaf, box] of places) {
-    if (box.bottom <= area.top) continue;
+  const grid = $("viewerGrid"), leaves = [...grid.querySelectorAll(".leaf")];
+  const top = grid.getBoundingClientRect().top;
+  const flips = [];
+  for (const leaf of leaves) {
     leaf.querySelector(".back")?.remove(); // noch von einer unterbrochenen Welle
+    leaf.getAnimations().forEach((a) => a.cancel());
+    if (leaf.getBoundingClientRect().bottom <= top) continue;
     const back = renderBack();
     leaf.append(back);
-    const way = (box.left - area.left + box.top - area.top) / (area.width + area.height);
-    const delay = 180 + way * WAVE;
-    const flip = leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 480, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" });
-    flip.onfinish = () => back.remove();
-    const picture = leaf.querySelector("img");
-    if (!picture) continue;
+    const flip = leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 480, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" });
     flip.pause();
-    picture.decode().catch(() => {}).then(() => {
-      flip.currentTime = Math.min(performance.now() - start, delay); // zu spät geladen: sofort umdrehen
-      flip.play();
-    });
+    flip.onfinish = () => back.remove();
+    flips.push([leaf.parentElement, flip]);
   }
+  const wave = view.wave = {}, opened = performance.now();
+  Promise.allSettled([...grid.querySelectorAll("img")].map((img) => img.decode())).then(() => {
+    if (view?.wave !== wave) return; // inzwischen geschlossen oder neu begonnen
+    const area = grid.getBoundingClientRect();
+    const rest = Math.max(0, 180 - (performance.now() - opened));
+    for (const [mini, flip] of flips) {
+      const box = mini.getBoundingClientRect(); // erst jetzt: Man kann inzwischen gescrollt haben
+      const way = Math.max(0, (box.left - area.left + box.top - area.top) / (area.width + area.height));
+      flip.effect.updateTiming({ delay: rest + way * WAVE });
+      flip.play();
+    }
+  });
 }
 
 function setMode(mode, index) {
@@ -205,7 +218,8 @@ async function close() {
   tiltX.to = tiltY.to = 0;
   wake();
   const opt = { duration: calm.matches ? 0 : 260, easing: "ease-in-out", fill: "forwards" };
-  const runs = [$("viewerBg"), $("viewerInfo"), $("viewerModes"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("viewerInfo"), $("viewerModes"), $("viewerClose"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  runs.push($("viewerBar").animate({ transform: barLift() }, opt));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt));
   runs.push(view.from
     ? view.slides[0].animate({ transform: flight() }, opt)
@@ -281,7 +295,7 @@ function tick(now) {
 function tiltTo(e) {
   if (isGrid()) return;
   // Die Maus liest oder blättert unten oder ist oben in der Zeile mit den Knöpfen
-  if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo") || e.clientY < $("viewer").querySelector(".viewer-close").getBoundingClientRect().bottom)) return level();
+  if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo") || e.clientY < $("viewerClose").getBoundingClientRect().bottom)) return level();
   const box = view.slides[view.shown].getBoundingClientRect();
   const big = view.slides[view.shown].firstChild;
   // Abstand von der Mitte der ungeneigten Karte, 1 = Rand
@@ -291,6 +305,21 @@ function tiltTo(e) {
   tiltY.to = clamp(x, 1) * TILT;
   tiltX.to = clamp(-y, 1) * TILT;
   wake();
+}
+
+// Der Finger liegt still auf der mittleren Karte: Ab jetzt neigt er sie. Bewegt er sich vorher, ist es ein Wischen
+function hold(p) {
+  if (view?.press !== p || p.moved || view.closing || isGrid() || Math.abs(position() - view.shown) > .02) return;
+  p.tilting = true;
+  tiltTo(p.last);
+}
+
+function release() {
+  const p = view?.press;
+  if (!p) return;
+  clearTimeout(p.timer);
+  if (p.tilting && performance.now() - p.at > 450) p.moved = true; // lange gehalten: kein Tipp, der die Karte umdreht
+  p.tilting = false;
 }
 
 function level() {
@@ -362,17 +391,25 @@ export function setupViewer() {
 
   viewer.addEventListener("wheel", onWheel, { passive: false });
   viewer.addEventListener("pointerdown", (e) => {
-    view.press = { x: e.clientX, y: e.clientY, moved: false };
+    if (!view || !e.isPrimary) return;
+    release();
+    const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e };
     if (!gallery()) tiltTo(e);
+    else if (e.pointerType !== "mouse" && e.target.closest(".near .big-card")) p.timer = setTimeout(hold, HOLD, p);
   });
   viewer.addEventListener("pointermove", (e) => {
     if (!view || view.closing) return;
     const p = view.press;
+    if (p) p.last = e;
     if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) p.moved = true;
-    if (e.pointerType === "mouse" || !gallery()) tiltTo(e);
+    if (e.pointerType === "mouse" || !gallery() || p?.tilting) tiltTo(e);
   });
-  viewer.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") level(); });
-  viewer.addEventListener("pointercancel", level);
+  viewer.addEventListener("pointerup", (e) => { release(); if (e.pointerType !== "mouse") level(); });
+  viewer.addEventListener("pointercancel", () => { release(); level(); });
+  // Neigt der Finger die Karte, darf der Browser nicht scrollen; das geht nur hier, touch-action gilt schon ab der Berührung
+  $("viewerTrack").addEventListener("touchmove", (e) => { if (view?.press?.tilting && e.cancelable) e.preventDefault(); }, { passive: false });
+  // Langes Drücken öffnet unter Android sonst das Menü für Bilder
+  viewer.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a")) e.preventDefault(); });
   viewer.addEventListener("pointerleave", level);
   viewer.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return close();
