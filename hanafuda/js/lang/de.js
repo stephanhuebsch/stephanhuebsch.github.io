@@ -146,7 +146,6 @@ export default {
   percent: (n) => `${n} %`,
   times: (n) => `${n}×`,
   duration: (s) => (s < 60 ? `${s} Sek.` : s < 3600 ? `${Math.floor(s / 60)} Min.` : `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")} h`),
-  "game.probe": "Testspiel",
   "game.koikoi": "Koi-Koi",
   "stat.all": "Insgesamt",
   "stat.played": "Gespielt",

@@ -43,10 +43,8 @@ function koikoi(s) {
   ];
 }
 
-// past: gibt es nicht mehr, steht nur noch da, wo es gespielt wurde (das Testspiel bis Version 40)
 const GAMES = [
   { id: "koikoi", content: koikoi },
-  { id: "probe", content: (s) => [list(basics(s))], past: true },
 ];
 
 function favorites(plays) {
@@ -76,7 +74,7 @@ export function renderStats() {
       [t("stat.thrown"), store.get("thrown")],
       [t("stat.different"), t("countOf", Object.keys(plays).length, 48)],
     ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays)] : [])),
-    ...GAMES.filter((g) => !g.past || store.gameStats(g.id).played).map((g) => section(t(`game.${g.id}`),
+    ...GAMES.map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
   );
 }

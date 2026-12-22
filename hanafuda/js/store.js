@@ -31,6 +31,12 @@ function load() {
     for (const key of Object.keys(saved)) if (!valid(key, saved[key])) delete saved[key];
     // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
     if (!saved.rev && saved.background === "tatami") delete saved.background;
+    // Bis Version 40 gab es ein kleines Übungsspiel; seine Siege zählen nicht
+    const practice = saved.stats?.probe;
+    if (practice) {
+      if (saved.winsBefore > 0) saved.winsBefore = Math.max(0, saved.winsBefore - practice.won);
+      delete saved.stats.probe;
+    }
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
   } catch { return { ...DEFAULTS }; }
 }
