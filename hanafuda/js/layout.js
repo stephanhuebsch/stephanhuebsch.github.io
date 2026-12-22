@@ -46,6 +46,14 @@ export function measure(root, rowsFor) {
   };
 }
 
+// Kasten einer gedrehten Karte im Fenster; root ist der Tisch, zu dem x und y gehören. Die Tabletts am Rand weichen
+// allen Kästen aus (js/trays.js). raise: so weit kann die Karte angehoben werden
+export function cardBox(root, { x, y, angle = 0 }, cardW, raise = 0) {
+  const at = root.getBoundingClientRect(), a = Math.abs(angle) * Math.PI / 180, cardH = cardW * RATIO;
+  const w = (Math.cos(a) * cardW + Math.sin(a) * cardH) / 2, h = (Math.cos(a) * cardH + Math.sin(a) * cardW) / 2;
+  return { left: at.left + x - w, right: at.left + x + w, top: at.top + y - h - raise, bottom: at.top + y + h };
+}
+
 // Nächster freier Platz in Reichweite, sonst null
 export function nearest(slots, x, y, reach, isFree) {
   let best = null, bestD = reach;

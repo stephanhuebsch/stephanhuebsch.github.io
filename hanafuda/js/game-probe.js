@@ -2,7 +2,7 @@
 // Es dient dazu, die Handhabung der Karten auszuprobieren; Koi-Koi baut später auf table.js auf.
 import { DECK, cardLabel, shuffled } from "./cards.js";
 import { t } from "./i18n.js";
-import { measure, nearest } from "./layout.js";
+import { cardBox, measure, nearest } from "./layout.js";
 import { CardSprite, Table } from "./table.js";
 
 const COUNT = 5;
@@ -190,6 +190,11 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
   observer.observe(root);
 
   return {
+    // Alles, wo Karten liegen können; dort darf kein Tablett sein
+    boxes: () => [
+      ...size.slots.map((slot) => cardBox(root, slot, size.cardW)),
+      ...Array.from({ length: COUNT }, (_, i) => cardBox(root, size.hand(i, COUNT), size.cardW, size.cardH * .2)),
+    ],
     redraw() { table.sprites.forEach((s) => s.redraw()); },
     rename() { table.sprites.forEach((s) => s.rename()); nameSlots(); status(); }, // nach einem Sprachwechsel
     destroy() {

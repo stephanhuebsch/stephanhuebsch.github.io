@@ -1,6 +1,7 @@
 // Die Kartenhand auf der Startseite: greifen, werfen und umsortieren wie im Spiel. Ablegen kann
 // man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
 // unten ausgeteilt, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns.
+import { cardBox } from "./layout.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const SPREAD = 11; // Grad zwischen zwei Karten
@@ -52,10 +53,10 @@ export function startHomeHand(root, cards, onLook) {
   });
 
   // Fächer um einen Drehpunkt unterhalb des Bildschirms; hervorgehobene Karten rücken nach außen
-  function spot(s, i) {
-    if (waiting.has(s)) return { x: base.x, y: base.y + cardH * 1.6, angle: 0, z: 10 + i };
+  function spot(s, i, rest = false) {
+    if (!rest && waiting.has(s)) return { x: base.x, y: base.y + cardH * 1.6, angle: 0, z: 10 + i };
     const angle = (i - (hand.length - 1) / 2) * SPREAD;
-    const out = PIVOT + (s === raised ? .25 : s === hovered ? .08 : 0);
+    const out = PIVOT + (rest ? 0 : s === raised ? .25 : s === hovered ? .08 : 0);
     const rad = angle * Math.PI / 180;
     return { x: base.x + Math.sin(rad) * out * cardH, y: base.y + (PIVOT - Math.cos(rad) * out) * cardH, angle, z: 10 + i };
   }
@@ -117,6 +118,7 @@ export function startHomeHand(root, cards, onLook) {
   return {
     // Liegt das Blatt mit dieser Unterkante über der Hand?
     under(bottom) { return !!base && root.getBoundingClientRect().top + base.y - cardH / 2 < bottom; },
+    boxes: () => (base ? hand.map((s, i) => cardBox(root, spot(s, i, true), cardH / RATIO)) : []),
     rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
     destroy() {

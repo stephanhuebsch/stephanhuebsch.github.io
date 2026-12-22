@@ -243,6 +243,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .menu .quiet { min-height: 50px; }
 }
 
+/* Tabletts mit Matcha am Rand, hinter allem anderen; wo sie liegen, rechnet js/trays.js aus */
+.trays { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.tray { position: absolute; left: 0; top: 0; transition: transform .55s cubic-bezier(.2, .9, .3, 1), translate .4s; }
+.tray.away { transform: translateX(110%); transition: transform .35s ease-in; }
+.tray.away[data-side="links"] { transform: translateX(-110%); }
+@media (prefers-reduced-motion: reduce) { .tray, .tray.away { transition: none; } }
+
 /* ---------- Tisch und Karten ---------- */
 .table { position: fixed; z-index: 2; inset: var(--bar-h) 0 0; /* Karten dürfen beim Ziehen über die Kopfzeile ragen */ touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   padding: 6px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }

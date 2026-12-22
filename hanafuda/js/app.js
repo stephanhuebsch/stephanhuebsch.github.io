@@ -9,6 +9,7 @@ import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { openViewer, setupViewer } from "./viewer.js";
+import { setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -42,6 +43,7 @@ function startGame() {
     onLook: look,
     onWin: showWin,
   });
+  showTrays(game.boxes);
 }
 
 function showWin() {
@@ -79,6 +81,7 @@ function route() {
     game?.destroy();
     game = null;
     homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), look);
+    showTrays(() => [document.querySelector(".logo"), document.querySelector(".menu")].map((e) => e.getBoundingClientRect()).concat(homeHand.boxes()));
   }
 }
 
@@ -116,6 +119,7 @@ setupSettings({
 setupAchievements();
 setupRules();
 setupViewer();
+setupTrays();
 $("koikoiBtn").addEventListener("click", () => {
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
