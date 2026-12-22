@@ -135,6 +135,15 @@ async function close() {
 
 const position = () => $("viewerTrack").scrollLeft / view.slides[0].offsetWidth;
 
+// Schreibt nur, was sich geändert hat: Bei 240 Bildern pro Sekunde bleiben je Bild gut 4 ms
+const written = new WeakMap();
+function put(node, name, value) {
+  const seen = written.get(node) || written.set(node, {}).get(node);
+  if (seen[name] === value) return;
+  seen[name] = value;
+  node.style.setProperty(name, value);
+}
+
 // Nur die Karten in Sichtweite tragen ein Bild
 function paint() {
   if (isGrid()) return;
@@ -149,10 +158,11 @@ function paint() {
     if (!big.firstChild) big.append(renderFace(view.cards[i]));
     const side = clamp(off, 1.5);
     const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
-    big.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`;
-    big.style.setProperty("--shine-x", `${50 + ry * 3.2}%`);
-    big.style.setProperty("--shine-y", `${50 - rx * 3.2}%`);
-    big.style.setProperty("--shine", Math.min(1, Math.hypot(rx, ry) / TILT).toFixed(2));
+    put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
+    put(big, "--shine", Math.min(1, Math.hypot(rx, ry) / TILT).toFixed(2));
+    if (!rx && !ry) return; // ohne Neigung ist der Glanz unsichtbar
+    put(big, "--shine-x", `${(50 + ry * 3.2).toFixed(1)}%`);
+    put(big, "--shine-y", `${(50 - rx * 3.2).toFixed(1)}%`);
   });
   if (near !== view.shown) {
     view.shown = near;

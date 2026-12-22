@@ -36,7 +36,7 @@ function textFace(card) {
 function symbolFace(card) {
   const parts = [el("span", "s-number", String(card.month + 1)), icon(MONTHS[card.month].icon, "s-plant")];
   if (card.ribbon) {
-    const r = icon("bookmark", "s-motif");
+    const r = el("span", "s-motif");
     r.dataset.ribbon = card.ribbon;
     parts.push(r);
   } else if (card.icon) parts.push(icon(card.icon, "s-motif"));

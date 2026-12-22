@@ -140,6 +140,16 @@ export function setupSettings({ version, onDesign, onLanguage, onReset }) {
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildSwitches();
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
+  // In einem anderen Fenster wurde etwas geändert
+  addEventListener("storage", () => {
+    applyLanguage();
+    applyBackground();
+    buildSwitches();
+    if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
+    else renderGame(); // sonst stünden die neuen Schalter alle auf „aus“
+    onDesign();
+    onLanguage();
+  });
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements], ["resetAll", store.resetProgress]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyBackground(); onDesign(); onReset(); renderProgress(); });

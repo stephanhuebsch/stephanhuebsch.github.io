@@ -1,15 +1,16 @@
 // Hanafuda – Service Worker
 //
 // Update veröffentlichen: VERSION hier und alle ?v= in index.html auf dieselbe Zahl setzen.
-//  - index.html kommt immer zuerst frisch vom Server, nur offline aus dem Speicher.
-//  - Sie verweist auf neue ?v=-Adressen, die noch nirgends gespeichert sind. Darum ist jede
-//    Änderung beim nächsten Start da, ohne die App neu zu installieren.
-//  - Die neue VERSION lässt den Browser diesen Worker neu installieren; er lädt alles vorab
-//    und löscht den alten Speicher.
+//  - Die App startet immer sofort aus dem Speicher und wartet nie auf den Server.
+//  - Bei jedem Start sieht der Browser im Hintergrund nach, ob es diese Datei in neuer Fassung gibt.
+//    Die neue VERSION lässt ihn den Worker neu installieren; er lädt alles vorab und löscht den
+//    alten Speicher. Der nächste Start zeigt dann die neue Version.
+//  - Eine Version wird nur vollständig übernommen: Passt index.html (noch) nicht zu VERSION, weil der
+//    Server gerade erst umstellt, bricht die Installation ab und der Browser versucht es später wieder.
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 20;
+const VERSION = 21;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -65,10 +66,15 @@ async function fill(name, files) {
     if (await cache.match(file, MATCH)) return;
     const res = await fresh(file);
     if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    if (file === "./" && !(await res.clone().text()).includes(`js/app.js?v=${VERSION}"`)) throw new Error("index.html gehört zu einer anderen Version");
     await cache.put(file, res);
   }));
 }
-const fillAll = () => Promise.all([fill(APP_CACHE, APP_FILES), fill(VENDOR_CACHE, VENDOR_FILES)]);
+// Zuerst index.html: Passt sie, stammen auch die übrigen Dateien aus derselben Veröffentlichung
+async function fillAll() {
+  await fill(APP_CACHE, ["./"]);
+  await Promise.all([fill(APP_CACHE, APP_FILES), fill(VENDOR_CACHE, VENDOR_FILES)]);
+}
 
 self.addEventListener("install", (e) => e.waitUntil(fillAll().then(() => self.skipWaiting())));
 
@@ -95,17 +101,16 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeou
 const START = /\/(index\.html)?$/;
 
 async function page(req) {
-  const isStart = START.test(new URL(req.url).pathname);
   const cache = await caches.open(APP_CACHE);
+  const start = await cache.match("./", MATCH);
+  if (start && START.test(new URL(req.url).pathname)) return start;
   try {
-    let res = await withTimeout(fresh(req.url), 4000);
+    const res = await withTimeout(fresh(req.url), 4000);
     // Eine umgeleitete Antwort darf keine Navigation beantworten
-    if (res.redirected) res = await fetch(req);
-    if (isStart && res.ok && !res.redirected) await cache.put("./", res.clone());
-    return res;
+    return res.redirected ? await fetch(req) : res;
   } catch {
     // Offline: Lizenztexte und Ähnliches direkt, sonst die Startseite
-    return (!isStart && (await caches.match(req, MATCH))) || (await cache.match("./", MATCH)) || Response.error();
+    return (await caches.match(req, MATCH)) || start || Response.error();
   }
 }
 

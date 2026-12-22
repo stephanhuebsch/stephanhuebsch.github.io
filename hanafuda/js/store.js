@@ -6,9 +6,21 @@ const KEY = "hanafuda";
 // rev: Fassung des Formats · winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
 const DEFAULTS = { design: "mantia", background: "spielmatte", stats: {}, cards: [], throws: 0, winsBefore: 0, koikoi: null, language: null, gallery: "flow", rev: 1 };
 
+const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const CHECKS = {
+  stats: (v) => isObject(v) && Object.values(v).every((s) => isObject(s) && Number.isFinite(s.played) && Number.isFinite(s.won)),
+  cards: Array.isArray,
+  throws: Number.isFinite,
+  winsBefore: Number.isFinite,
+  koikoi: (v) => v === null || isObject(v),
+};
+const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    // Was nicht zum Format passt, weglassen: Ein beschädigter Stand soll die App nicht lahmlegen
+    for (const key of Object.keys(saved)) if (!valid(key, saved[key])) delete saved[key];
     // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
     if (!saved.rev && saved.background === "tatami") delete saved.background;
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
