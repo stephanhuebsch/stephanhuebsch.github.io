@@ -16,6 +16,6 @@
 [data-tray="pflaume"] { --rechts: url("backgrounds/tablett/pflaume-rechts.svg"); --links: url("backgrounds/tablett/pflaume-links.svg"); }
 [data-tray="nuss"] { --rechts: url("backgrounds/tablett/nuss-rechts.svg"); --links: url("backgrounds/tablett/nuss-links.svg"); }
 
-.tiles { grid-template-columns: repeat(auto-fill, minmax(min(210px, 42vw), 1fr)); }
+.tiles { align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(210px, 42vw), 1fr)); }
 @media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
 .tile-text { display: block; margin-top: 2px; font-size: .9rem; line-height: 1.35; color: #d8cbb9; }
