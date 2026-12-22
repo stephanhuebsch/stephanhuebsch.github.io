@@ -33,23 +33,34 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :root:not([data-keys]) :focus-visible { outline: none; }
 
 /* ---------- Hintergründe ---------- */
-/* Sitzt auf html, deckungsgleich auf der Kopfzeile (.bar) und als Vorschau auf .choice-swatch */
+/* Sitzt auf html, deckungsgleich auf der Kopfzeile (.bar) und als Vorschau auf .choice-swatch.
+   Die Statusleiste von iOS ist einfarbig, in der background-color der Kopfzeile. Darum läuft jedes
+   Muster nach oben in genau diese Farbe aus (--fade, liegt über dem Muster). --bg ist sie als RGB. */
+[data-bg] { --fade: linear-gradient(rgb(var(--bg)) calc(var(--safe-t) + 6px), rgb(var(--bg) / .75) calc(var(--safe-t) + 50px), rgb(var(--bg) / .3) calc(var(--safe-t) + 115px), rgb(var(--bg) / 0) calc(var(--safe-t) + 180px)); }
+.choice-swatch[data-bg] { --fade: linear-gradient(transparent, transparent); }
 [data-bg="tatami"] {
+  --bg: 58 79 60;
   background: #3a4f3c;
   background-image:
+    var(--fade),
     repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(0deg, rgb(0 0 0 / .07) 0 2px, transparent 2px 5px);
+    repeating-linear-gradient(180deg, rgb(0 0 0 / .07) 0 2px, transparent 2px 5px);
 }
 [data-bg="wellen"] {
-  background: #1f3157 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='%231f3157' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4'%3E%3Cg id='a'%3E%3Ccircle cx='28' cy='28' r='27'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3C/g%3E%3Cuse href='%23a' x='-28' y='14'/%3E%3Cuse href='%23a' x='28' y='14'/%3E%3Cuse href='%23a' y='28'/%3E%3C/g%3E%3C/svg%3E");
+  --bg: 31 49 87;
+  background: var(--fade), #1f3157 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='%231f3157' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4'%3E%3Cg id='a'%3E%3Ccircle cx='28' cy='28' r='27'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3C/g%3E%3Cuse href='%23a' x='-28' y='14'/%3E%3Cuse href='%23a' x='28' y='14'/%3E%3Cuse href='%23a' y='28'/%3E%3C/g%3E%3C/svg%3E");
 }
 [data-bg="hanfblatt"] {
-  background: #5b2338 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='103.92' viewBox='0 0 40 69.28'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='.8' stroke-linejoin='round' d='M0 0H40M0 34.64H40M0 69.28H40M0 34.64L20 0L40 34.64L20 69.28ZM0 34.64L20 23.09L40 34.64M20 23.09V0M20 0L40 11.55V34.64M40 11.55V0M20 0L0 11.55V34.64M0 11.55V0M0 34.64L20 46.19L40 34.64M20 46.19V69.28M40 34.64V57.74L20 69.28M40 57.74V69.28M0 34.64V57.74L20 69.28M0 57.74V69.28'/%3E%3C/svg%3E");
+  --bg: 91 35 56;
+  background: var(--fade), #5b2338 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='103.92' viewBox='0 0 40 69.28'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='.8' stroke-linejoin='round' d='M0 0H40M0 34.64H40M0 69.28H40M0 34.64L20 0L40 34.64L20 69.28ZM0 34.64L20 23.09L40 34.64M20 23.09V0M20 0L40 11.55V34.64M40 11.55V0M20 0L0 11.55V34.64M0 11.55V0M0 34.64L20 46.19L40 34.64M20 46.19V69.28M40 34.64V57.74L20 69.28M40 57.74V69.28M0 34.64V57.74L20 69.28M0 57.74V69.28'/%3E%3C/svg%3E");
 }
 [data-bg="mondnacht"] {
+  --bg: 18 21 43;
   background: #12152b;
   background-image:
-    radial-gradient(circle at 78% 24%, #f4e6bd 0 min(9vmin, 34%), rgb(244 230 189 / .16) calc(min(9vmin, 34%) + 1px), transparent 46%),
+    radial-gradient(circle at 78% 24%, #f4e6bd 0 min(9vmin, 34%), transparent calc(min(9vmin, 34%) + 1px)), /* Mond */
+    var(--fade),
+    radial-gradient(circle at 78% 24%, rgb(244 230 189 / .16) min(9vmin, 34%), transparent 46%), /* sein Schein */
     linear-gradient(#12152b, #2a2450 62%, #5a3358);
   background-size: 100vw 100dvh; /* gleiche Bezugsgröße für html und Kopfzeile */
 }
