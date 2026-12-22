@@ -578,6 +578,9 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 
 .result { width: min(400px, 100vw - 32px); padding: 26px 24px 22px; text-align: center; }
 .result h2 { margin-bottom: .4rem; font-size: 2rem; }
+/* Liegt hell auf den ebenso hellen Einstellungen: rundum ein Schatten, und schmäler als sie, damit man ihn auch seitlich sieht */
+#buyDialog { width: min(400px, 100vw - 60px); box-shadow: 0 0 0 1px rgb(60 40 20 / .22), 0 0 14px rgb(40 20 10 / .3), 0 14px 44px 4px rgb(40 20 10 / .55); }
+#buyTitle { font-size: min(2rem, 8.2vw); }
 .unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }
 .actions { display: grid; gap: 10px; margin-top: 1.4rem; }
