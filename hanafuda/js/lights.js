@@ -5,12 +5,10 @@ import { designPreview, renderFace } from "./designs.js";
 const LIGHTS = DECK.filter((c) => c.type === "hikari");
 const LOOP = 215; // Breite von fünf Karten samt Abstand, wie in style.css unter .lights
 const ACCELERATION = 130; // Pixel je Sekunde und Sekunde
+const SPEED = 50; // Pixel je Sekunde beim Wandern
+const REWIND = 450; // Millisekunden für das Zurückspulen über eine ganze Runde, kurze Wege dauern bis zur Hälfte
+const EASING = "cubic-bezier(.3, 0, .2, 1.3)"; // läuft kurz an, bremst sanft und schwingt etwas über den Anfang hinaus
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-
-// Tempo beim Wandern in Pixeln je Sekunde, danach das Zurückspulen: Dauer und Pause davor in Millisekunden, der Rest
-// von 0 bis 1. shorter: wie stark ein kurzer Weg die Dauer verkürzt · start, end: wie sanft es anläuft und bremst ·
-// overshoot: wie weit es über den Anfang hinausschwingt
-export const MOTION = { speed: 50, duration: 450, shorter: .5, start: .3, end: .8, overshoot: 0, pause: 0 };
 
 // Das Band bleibt über einen Neuaufbau der Auswahl hinweg dasselbe Element, damit es dabei nicht springt
 const bands = new Map();
@@ -32,14 +30,11 @@ const wandering = new Set();
 const rewinds = new Map(); // laufende Rückspul-Animationen
 
 function rewind(box, x) {
-  const { duration, shorter, start, end, overshoot, pause } = MOTION;
   const band = box.firstChild;
   band.style.transform = "";
   const back = band.animate({ transform: [`translateX(${-x}px)`, "translateX(0)"] }, {
-    duration: duration * (1 - shorter + shorter * Math.abs(x) / LOOP),
-    delay: pause,
-    easing: `cubic-bezier(${start}, 0, ${1 - end}, ${1 + overshoot})`,
-    fill: "backwards",
+    duration: REWIND * (1 + Math.abs(x) / LOOP) / 2,
+    easing: EASING,
   });
   rewinds.set(box, back);
   back.onfinish = () => rewinds.delete(box);
@@ -57,14 +52,14 @@ export function wander(box) {
     rewinds.delete(box);
   }
   requestAnimationFrame(function step(now) {
-    if (!box.closest(".choice:is(:hover, [data-play])")) {
+    if (!box.closest(".choice:hover")) {
       wandering.delete(box);
       rewind(box, x);
       return;
     }
     const dt = Math.min(.05, (now - (last ?? now)) / 1000);
     last = now;
-    speed = Math.min(MOTION.speed, speed + ACCELERATION * dt);
+    speed = Math.min(SPEED, speed + ACCELERATION * dt);
     x = (x + speed * dt) % LOOP;
     band.style.transform = `translateX(${-x}px)`;
     requestAnimationFrame(step);
