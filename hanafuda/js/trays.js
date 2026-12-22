@@ -12,7 +12,8 @@ const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 let pair = "";
 let space = null; // liefert die Kästen der aktuellen Ansicht: [{ left, top, right, bottom }]
-let run = 0;
+let ready = false; // Bilder geladen
+let last = null; // wo die Tabletts gerade stehen, s. plan()
 
 // Wie weit darf die Mitte eines Tabletts vom linken Rand hereinragen? Runde Hindernisse (Steine) haben ein r
 function limit(cy, r, square, things) {
@@ -49,8 +50,12 @@ function plan(boxes, stones) {
     const size = full * k;
     const l = spot(left, { H, top, size, wish: H * .8 }), r = spot(right, { H, top, size, wish: top + H * .05 + size / 2 });
     const score = (l?.score ?? -1) + (r?.score ?? -1) + k * .5;
-    if (!best || score > best.score) best = { score, size, links: l && { x: l.cx, y: l.cy }, rechts: r && { x: W - r.cx, y: r.cy } };
+    if (!best || score > best.score) best = { score, W, H, size, links: l, rechts: r };
   }
+  // Was schon steht, bleibt stehen, solange es dort frei und nicht schlechter zu sehen ist
+  const stays = (now, next, things) => now && next && now.shown >= next.shown - .01 && now.cy >= top + REACH * last.size && now.cy <= H - REACH * last.size
+    && limit(now.cy, REACH * last.size, pair === "hell", things) >= now.cx;
+  if (last?.W === W && last.H === H && last.size >= best.size && stays(last.links, best.links, left) && stays(last.rechts, best.rechts, right)) return last;
   return best;
 }
 
@@ -66,39 +71,37 @@ function stones(ring) {
 }
 
 function place() {
+  if (!ready) return;
   const layer = $("trays");
   let at = null;
-  if (space && GROUNDS.includes(root.dataset.bg)) {
+  if (GROUNDS.includes(root.dataset.bg)) {
     const boxes = space();
     at = plan(boxes, stones(.49)); // möglichst auch nicht auf dem geharkten Kreis um die Steine
     if (!at.links || !at.rechts) at = plan(boxes, stones(.28));
   }
+  last = at;
   for (const tray of layer.children) {
-    const spot = at?.[tray.dataset.side];
+    const { side } = tray.dataset, spot = at?.[side];
     if (spot) {
+      const x = side === "links" ? spot.cx : at.W - spot.cx;
       tray.style.width = `${at.size}px`;
-      tray.style.translate = `${spot.x - at.size / 2}px ${spot.y - at.size / 2}px`;
+      tray.style.translate = `${x - at.size / 2}px ${spot.cy - at.size / 2}px`;
       layer.offsetWidth; // ein verstecktes springt an seinen Platz und gleitet erst dann herein
     }
     tray.classList.toggle("away", !spot);
   }
 }
 
-// Neue Ansicht oder neues Spiel: Die alten Tabletts gleiten hinaus, ein anderes Paar herein
+// Neue Ansicht: Das Paar bleibt, solange die App offen ist, und rückt nur zur Seite, wo es im Weg wäre
 export async function showTrays(boxes) {
-  const me = ++run, layer = $("trays"), first = !pair;
-  space = null;
-  place();
-  const rest = PAIRS.filter((id) => id !== pair);
-  pair = rest[Math.floor(Math.random() * rest.length)];
-  if (!first) await new Promise((done) => setTimeout(done, 360));
-  if (me !== run) return;
-  await Promise.allSettled([...layer.children].map((tray) => {
+  space = boxes;
+  if (pair) return place();
+  pair = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+  await Promise.allSettled([...$("trays").children].map((tray) => {
     tray.src = `backgrounds/tablett/${pair}-${tray.dataset.side}.svg`;
     return tray.decode();
   }));
-  if (me !== run) return;
-  space = boxes;
+  ready = true;
   place();
 }
 

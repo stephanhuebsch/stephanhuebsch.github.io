@@ -245,7 +245,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Tabletts mit Matcha am Rand, hinter allem anderen; wo sie liegen, rechnet js/trays.js aus */
 .trays { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.tray { position: absolute; left: 0; top: 0; transition: transform .55s cubic-bezier(.2, .9, .3, 1), translate .4s; }
+.tray { position: absolute; left: 0; top: 0; transition: transform .55s cubic-bezier(.2, .9, .3, 1), translate .55s cubic-bezier(.4, 0, .2, 1), width .55s cubic-bezier(.4, 0, .2, 1); }
 .tray.away { transform: translateX(110%); transition: transform .35s ease-in; }
 .tray.away[data-side="links"] { transform: translateX(-110%); }
 @media (prefers-reduced-motion: reduce) { .tray, .tray.away { transition: none; } }
