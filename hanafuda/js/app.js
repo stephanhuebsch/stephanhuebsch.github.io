@@ -70,6 +70,10 @@ function goHome() {
   }
 }
 
+// Fokusring nur bei Tastaturbedienung (s. style.css)
+addEventListener("keydown", () => { document.documentElement.dataset.keys = ""; }, true);
+addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
+
 applyBackground();
 setupSettings({
   version: VERSION,
