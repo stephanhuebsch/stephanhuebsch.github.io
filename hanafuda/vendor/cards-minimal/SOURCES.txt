@@ -1,0 +1,21 @@
+Hwatu (Hanafuda) redesign: 48 Karten aus einer Übersicht auf Behance
+
+Urheber:  Jay Lee und Sungmin Kim, Seoul (2016)
+Lizenz:   Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International
+          (CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+          Diese Bilder stehen NICHT unter der GPL des Programms. Auch die hier bearbeiteten Fassungen stehen
+          unter CC BY-NC-SA 4.0: Sie dürfen nur nicht kommerziell und nur unter dieser Lizenz weitergegeben werden.
+Quelle:   https://www.behance.net/gallery/41017155/Hwatu(Hanafuda)-redesign
+          Übersichtsbild: https://mir-s3-cdn-cf.behance.net/project_modules/source/7990fa41017155.57962e662bed6.png
+          (1400 × 6905 px, abgerufen am 22.12.2026)
+Änderung: Karten einzeln ausgeschnitten, feine Randlinie entfernt, abgerundete Ecken mit dem Bildinhalt aufgefüllt,
+          links und rechts je 5 px auf das Kartenformat der App beschnitten.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan. Dazu sind die
+          aufgedruckten Zahlen getauscht: auf den Regenkarten steht jetzt 11, auf den Paulownienkarten 12.
+          Mit Real-ESRGAN (Modell realesrgan-x4plus) vierfach hochskaliert, auf 760 × 1245 px gebracht,
+          als WebP gespeichert.
+
+Zuordnung (Reihe im Übersichtsbild -> Karten):
+  Monate 1 bis 10   je Licht- bzw. Tierkarte, Schleife (8: Wildgänse), zwei Kasu
+  Reihe 11          Paulownie: 12-hikari, 12-kasu-1 bis 12-kasu-3
+  Reihe 12          Regen: 11-hikari, 11-tanzaku, 11-tane, 11-kasu

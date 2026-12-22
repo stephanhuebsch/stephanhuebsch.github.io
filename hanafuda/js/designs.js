@@ -57,6 +57,7 @@ export const DESIGNS = [
   { id: "showa", type: "webp", edge: "#11181b" },
   { id: "hwatu-schlicht", type: "webp", edge: "#d40000" },
   { id: "edo", type: "webp", edge: "#3a2e28" },
+  { id: "minimal", type: "webp", edge: "#ee4540" },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
