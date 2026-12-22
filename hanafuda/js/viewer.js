@@ -243,9 +243,9 @@ function endSwipe(p, cancelled) {
   const slide = view.slides[view.shown], info = $("viewerInfo");
   const now = [slide.style.transform, info.style.opacity];
   unswipe();
-  const back = { duration: calm.matches ? 0 : 320, easing: "cubic-bezier(.2, 1.3, .4, 1)" };
-  slide?.animate({ transform: [now[0], "none"] }, back);
-  info.animate({ opacity: [now[1], 1] }, back);
+  const spring = { duration: calm.matches ? 0 : 320, easing: "cubic-bezier(.2, 1.3, .4, 1)" }; // nicht „back“: das verdeckte back() oben
+  slide?.animate({ transform: [now[0], "none"] }, spring);
+  info.animate({ opacity: [now[1], 1] }, spring);
 }
 
 function unswipe() {
