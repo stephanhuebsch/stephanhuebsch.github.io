@@ -49,6 +49,7 @@ export default {
   "design.mon.name": "家紋",
   "design.scherenschnitt.name": "切り絵",
   "design.neon.name": "ネオン",
+  "design.bauhaus.name": "バウハウス",
   "background.spielmatte.name": "花札マット",
   "background.tatami.name": "青畳",
   "background.tatami-beige.name": "日焼け畳",

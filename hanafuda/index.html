@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=80">
-  <link rel="icon" href="icons/gras/klein.svg?v=80" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=80" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=80">
+  <link rel="manifest" href="icons/gras/manifest.json?v=81">
+  <link rel="icon" href="icons/gras/klein.svg?v=81" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=81" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=81">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,53 +28,53 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=80">
+  <link rel="stylesheet" href="style.css?v=81">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=80",
-      "./js/ai.js": "./js/ai.js?v=80",
-      "./js/capture.js": "./js/capture.js?v=80",
-      "./js/cards.js": "./js/cards.js?v=80",
-      "./js/designs.js": "./js/designs.js?v=80",
-      "./js/dialogs.js": "./js/dialogs.js?v=80",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=80",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=80",
-      "./js/game-rules.js": "./js/game-rules.js?v=80",
-      "./js/game-table.js": "./js/game-table.js?v=80",
-      "./js/games.js": "./js/games.js?v=80",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=80",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=80",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=80",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=80",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=80",
-      "./js/home-hand.js": "./js/home-hand.js?v=80",
-      "./js/i18n.js": "./js/i18n.js?v=80",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=80",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=80",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=80",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=80",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=80",
-      "./js/lang/de.js": "./js/lang/de.js?v=80",
-      "./js/lang/en.js": "./js/lang/en.js?v=80",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=80",
-      "./js/layout.js": "./js/layout.js?v=80",
-      "./js/lights.js": "./js/lights.js?v=80",
-      "./js/rules.js": "./js/rules.js?v=80",
-      "./js/settings.js": "./js/settings.js?v=80",
-      "./js/sheet.js": "./js/sheet.js?v=80",
-      "./js/music.js": "./js/music.js?v=80",
-      "./js/sound.js": "./js/sound.js?v=80",
-      "./js/stats.js": "./js/stats.js?v=80",
-      "./js/store.js": "./js/store.js?v=80",
-      "./js/table.js": "./js/table.js?v=80",
-      "./js/trays.js": "./js/trays.js?v=80",
-      "./js/viewer.js": "./js/viewer.js?v=80"
+      "./js/achievements.js": "./js/achievements.js?v=81",
+      "./js/ai.js": "./js/ai.js?v=81",
+      "./js/capture.js": "./js/capture.js?v=81",
+      "./js/cards.js": "./js/cards.js?v=81",
+      "./js/designs.js": "./js/designs.js?v=81",
+      "./js/dialogs.js": "./js/dialogs.js?v=81",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=81",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=81",
+      "./js/game-rules.js": "./js/game-rules.js?v=81",
+      "./js/game-table.js": "./js/game-table.js?v=81",
+      "./js/games.js": "./js/games.js?v=81",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=81",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=81",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=81",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=81",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=81",
+      "./js/home-hand.js": "./js/home-hand.js?v=81",
+      "./js/i18n.js": "./js/i18n.js?v=81",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=81",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=81",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=81",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=81",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=81",
+      "./js/lang/de.js": "./js/lang/de.js?v=81",
+      "./js/lang/en.js": "./js/lang/en.js?v=81",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=81",
+      "./js/layout.js": "./js/layout.js?v=81",
+      "./js/lights.js": "./js/lights.js?v=81",
+      "./js/rules.js": "./js/rules.js?v=81",
+      "./js/settings.js": "./js/settings.js?v=81",
+      "./js/sheet.js": "./js/sheet.js?v=81",
+      "./js/music.js": "./js/music.js?v=81",
+      "./js/sound.js": "./js/sound.js?v=81",
+      "./js/stats.js": "./js/stats.js?v=81",
+      "./js/store.js": "./js/store.js?v=81",
+      "./js/table.js": "./js/table.js?v=81",
+      "./js/trays.js": "./js/trays.js?v=81",
+      "./js/viewer.js": "./js/viewer.js?v=81"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=80"></script>
+  <script type="module" src="js/app.js?v=81"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -285,6 +285,11 @@
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
           <li data-deck="neon">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
+          </li>
+          <li data-deck="bauhaus">
             <span class="credit-card"></span>
             <strong></strong>
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>

@@ -48,6 +48,7 @@ export default {
   "design.mon.name": "Mon",
   "design.scherenschnitt.name": "Paper Cut",
   "design.neon.name": "Neon",
+  "design.bauhaus.name": "Bauhaus",
   "background.spielmatte.name": "Playing mat",
   "background.tatami.name": "Green tatami",
   "background.tatami-beige.name": "Beige tatami",
