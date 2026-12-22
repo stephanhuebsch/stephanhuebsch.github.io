@@ -183,14 +183,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :is(.segment, .btn.quiet, .confirm .btn):nth-child(4n + 3) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
 :is(.segment, .btn.quiet, .confirm .btn):nth-child(4n) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
 /* Rundenzahl, Regeln und Geberpunkt stehen untereinander: Jeder dieser Knöpfe hat seinen eigenen Abdruck */
-#rounds .segment:nth-child(1) { --stamp: url("stamps/schmal-5.svg"); --frame: url("stamps/schmal-5-rahmen.svg"); }
-#rounds .segment:nth-child(2) { --stamp: url("stamps/schmal-1.svg"); --frame: url("stamps/schmal-1-rahmen.svg"); }
-#rounds .segment:nth-child(3) { --stamp: url("stamps/schmal-7.svg"); --frame: url("stamps/schmal-7-rahmen.svg"); }
-#presets .segment:nth-child(1) { --stamp: url("stamps/schmal-8.svg"); --frame: url("stamps/schmal-8-rahmen.svg"); }
-#presets .segment:nth-child(2) { --stamp: url("stamps/schmal-6.svg"); --frame: url("stamps/schmal-6-rahmen.svg"); }
-#presets .segment:nth-child(3) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
-#dealerPoint .segment:nth-child(1) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
-#dealerPoint .segment:nth-child(2) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
+[data-part="rounds"] .segment:nth-child(1) { --stamp: url("stamps/schmal-5.svg"); --frame: url("stamps/schmal-5-rahmen.svg"); }
+[data-part="rounds"] .segment:nth-child(2) { --stamp: url("stamps/schmal-1.svg"); --frame: url("stamps/schmal-1-rahmen.svg"); }
+[data-part="rounds"] .segment:nth-child(3) { --stamp: url("stamps/schmal-7.svg"); --frame: url("stamps/schmal-7-rahmen.svg"); }
+[data-part="presets"] .segment:nth-child(1) { --stamp: url("stamps/schmal-8.svg"); --frame: url("stamps/schmal-8-rahmen.svg"); }
+[data-part="presets"] .segment:nth-child(2) { --stamp: url("stamps/schmal-6.svg"); --frame: url("stamps/schmal-6-rahmen.svg"); }
+[data-part="presets"] .segment:nth-child(3) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
+.segments.two .segment:nth-child(1) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
+.segments.two .segment:nth-child(2) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
 .btn.red { --stamp-color: var(--stamp-red); }
 .btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
 .btn.quiet { --shape: var(--stamp); --stamp-color: var(--light); }
@@ -259,6 +259,11 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 /* Koi-Koi über die ganze Breite, darunter drei Knöpfe nur mit Symbol */
 .menu { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(340px, 100vw - 40px); }
 .menu .big { grid-column: 1 / -1; }
+/* Noch nicht spielbar: grau statt rot, mit einem Hinweis darunter */
+.menu .big.soon { --stamp-color: #6f655b; flex-direction: column; gap: 0; min-height: 60px; padding-block: .3em; font-size: 1.3rem; color: rgb(251 243 226 / .72); cursor: default; opacity: .8; }
+.menu .big.soon:hover { --stamp-color: #6f655b; }
+.menu .big.soon:active { transform: none; }
+.menu .big.soon small { font-size: .82rem; font-weight: 400; line-height: 1.2; }
 .menu .quiet { min-height: 58px; padding: 0; font-size: 1.25rem; }
 /* Über den Knöpfen, aber nur die Karten selbst fangen den Zeiger */
 .home-hand { position: absolute; z-index: 2; inset: 0; padding-bottom: var(--safe-b); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -272,6 +277,10 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
   .home h1 { font-size: 28vh; }
   .menu .big { min-height: 60px; }
   .menu .quiet { min-height: 50px; }
+  /* Beide Spiele nebeneinander */
+  .menu { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .menu .big { grid-column: span 3; padding-inline: .4em; }
+  .menu .quiet { grid-column: span 2; }
 }
 
 /* Tabletts mit Matcha am Rand, hinter allem anderen; wo sie liegen, rechnet js/trays.js aus */
@@ -368,6 +377,7 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 /* Übersicht der Einstellungen */
 .nav { display: grid; margin: -8px 0 16px; }
 .nav-item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; min-height: 68px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.nav-item.plain { grid-template-columns: 1fr auto; }
 .nav-item > .icon { font-size: 1.15rem; color: var(--red); }
 .nav-item > .icon:last-child { color: var(--ink-soft); }
 .nav-item strong { display: block; font: 600 1.1rem/1.3 var(--sans); }
@@ -478,7 +488,7 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 .games { display: grid; gap: 10px; }
 .rules { line-height: 1.5; }
 /* Rot ist, was sich in den Einstellungen ändern lässt */
-.rules :is(.red, #rulesRounds, [data-rule], [data-rule] > :not(.minis)) { color: var(--red); }
+.rules :is(.red, [data-rounds], [data-points], [data-rule], [data-rule] > :not(.minis)) { color: var(--red); }
 .rules section { margin-top: 1.6rem; }
 .rules p + p, .rules ol + p, .rules ul + p { margin-top: .6rem; }
 .rules ul, .rules ol { margin: .5rem 0 0; padding-left: 1.2em; }
@@ -491,6 +501,9 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
 .yaku p, .yaku .minis { grid-column: 1 / -1; }
 .minis { --w: 46px; display: flex; flex-wrap: wrap; gap: 6px; }
 .yaku .minis { margin-top: 8px; }
+.kinds .minis { flex: none; }
+/* Sieben Karten passen auch am Handy in eine Zeile */
+.minis:has(> :nth-child(7)) { --w: min(46px, (100vw - 98px) / 7); gap: 5px; }
 .mini { position: relative; flex: none; width: var(--w); height: calc(var(--w) * 1.63867); padding: 0; border: 0; border-radius: calc(var(--w) * .05); background: none; cursor: zoom-in; }
 .confirm { display: flex; flex-wrap: wrap; gap: 10px; }
 .confirm p { flex-basis: 100%; }

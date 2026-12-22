@@ -5,10 +5,11 @@ import { DECK, cardLabel } from "./cards.js";
 import { t } from "./i18n.js";
 import { LEVELS, chooseKoi, choosePick, choosePlay, view } from "./koikoi-ai.js";
 import { askKoi, showCombos, showRound } from "./koikoi-dialogs.js";
-import { decide, draw, matches, newMatch, nextRound, pick, play, valid } from "./koikoi-engine.js";
+import { matches, play } from "./capture.js";
+import { decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-engine.js";
 import { currentAccessory } from "./designs.js";
 import { measure } from "./koikoi-layout.js";
-import { currentLevel, currentRounds, currentRules } from "./koikoi-rules.js";
+import { koikoi } from "./koikoi-rules.js";
 import { nearest } from "./layout.js";
 import { isOn, play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
@@ -28,7 +29,7 @@ export function savedMatch() {
 export function startKoikoi(root, { onStatus, onCard, onEnd, onRoom }) {
   let s = savedMatch();
   const resumed = !!s;
-  s = s ? structuredClone(s) : Object.assign(newMatch(currentRules(), currentRounds()), { level: currentLevel() });
+  s = s ? structuredClone(s) : Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { level: koikoi.level() });
 
   const sprites = DECK.map((card) => new CardSprite(card));
   const number = (sprite) => sprites.indexOf(sprite);

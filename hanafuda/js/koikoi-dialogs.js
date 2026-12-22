@@ -3,7 +3,8 @@
 import { DECK, cardLabel } from "./cards.js";
 import { renderFace } from "./designs.js";
 import { t } from "./i18n.js";
-import { sum, worth, yakuOf } from "./koikoi-engine.js";
+import { sum } from "./capture.js";
+import { worth, yakuOf } from "./koikoi-engine.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@ const el = (tag, className, ...content) => {
 };
 
 // Die Namen stehen in den Spielregeln (index.html, übersetzt über data-t)
-export const yakuName = (id) => document.querySelector(`.yaku strong[data-t="${id}"]`).textContent;
+export const yakuName = (id) => document.querySelector(`[data-game=koikoi] .yaku strong[data-t="${id}"]`).textContent;
 
 const mini = (c, state = "") => {
   const box = el("span", `mini ${state}`, renderFace(DECK[c]));

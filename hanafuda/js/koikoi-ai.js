@@ -2,7 +2,8 @@
 // kennt sie nicht. Für jeden möglichen Zug mischt sie die unbekannten Karten viele Male neu, spielt die Runde
 // jeweils schnell zu Ende und nimmt den Zug, der im Schnitt am weitesten führt.
 import { DECK } from "./cards.js";
-import { matches, worth, yakuOf, sum } from "./koikoi-engine.js";
+import { matches, sum } from "./capture.js";
+import { worth, yakuOf } from "./koikoi-engine.js";
 
 // games: durchgespielte Verläufe je Entscheidung · slip: so oft spielt sie stattdessen nach Gefühl ·
 // fog: wie unsicher dieses Gefühl ist, gemessen am Wert der Karten

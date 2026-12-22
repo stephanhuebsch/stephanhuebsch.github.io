@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=49">
-  <link rel="icon" href="icons/gras/klein.svg?v=49" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=49" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=49">
+  <link rel="manifest" href="icons/gras/manifest.json?v=50">
+  <link rel="icon" href="icons/gras/klein.svg?v=50" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=50" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=50">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,40 +28,44 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=49">
+  <link rel="stylesheet" href="style.css?v=50">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=49",
-      "./js/cards.js": "./js/cards.js?v=49",
-      "./js/designs.js": "./js/designs.js?v=49",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=49",
-      "./js/home-hand.js": "./js/home-hand.js?v=49",
-      "./js/i18n.js": "./js/i18n.js?v=49",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=49",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=49",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=49",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=49",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=49",
-      "./js/lang/de.js": "./js/lang/de.js?v=49",
-      "./js/lang/en.js": "./js/lang/en.js?v=49",
-      "./js/layout.js": "./js/layout.js?v=49",
-      "./js/lights.js": "./js/lights.js?v=49",
-      "./js/rules.js": "./js/rules.js?v=49",
-      "./js/settings.js": "./js/settings.js?v=49",
-      "./js/sheet.js": "./js/sheet.js?v=49",
-      "./js/sound-picker.js": "./js/sound-picker.js?v=49",
-      "./js/sound.js": "./js/sound.js?v=49",
-      "./js/stats.js": "./js/stats.js?v=49",
-      "./js/store.js": "./js/store.js?v=49",
-      "./js/table.js": "./js/table.js?v=49",
-      "./js/trays.js": "./js/trays.js?v=49",
-      "./js/viewer.js": "./js/viewer.js?v=49"
+      "./js/achievements.js": "./js/achievements.js?v=50",
+      "./js/capture.js": "./js/capture.js?v=50",
+      "./js/cards.js": "./js/cards.js?v=50",
+      "./js/designs.js": "./js/designs.js?v=50",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=50",
+      "./js/game-rules.js": "./js/game-rules.js?v=50",
+      "./js/games.js": "./js/games.js?v=50",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=50",
+      "./js/home-hand.js": "./js/home-hand.js?v=50",
+      "./js/i18n.js": "./js/i18n.js?v=50",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=50",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=50",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=50",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=50",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=50",
+      "./js/lang/de.js": "./js/lang/de.js?v=50",
+      "./js/lang/en.js": "./js/lang/en.js?v=50",
+      "./js/layout.js": "./js/layout.js?v=50",
+      "./js/lights.js": "./js/lights.js?v=50",
+      "./js/rules.js": "./js/rules.js?v=50",
+      "./js/settings.js": "./js/settings.js?v=50",
+      "./js/sheet.js": "./js/sheet.js?v=50",
+      "./js/sound-picker.js": "./js/sound-picker.js?v=50",
+      "./js/sound.js": "./js/sound.js?v=50",
+      "./js/stats.js": "./js/stats.js?v=50",
+      "./js/store.js": "./js/store.js?v=50",
+      "./js/table.js": "./js/table.js?v=50",
+      "./js/trays.js": "./js/trays.js?v=50",
+      "./js/viewer.js": "./js/viewer.js?v=50"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=49"></script>
+  <script type="module" src="js/app.js?v=50"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -79,6 +83,7 @@
     <h1 aria-label="Hanafuda"><img class="logo" src="lettering/mond.svg" alt="" draggable="false"></h1>
     <div class="menu">
       <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
+      <button class="btn primary big soon" id="hachihachiBtn" type="button" disabled>Hachi-Hachi <small data-t="soon">kommt bald</small></button>
       <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
       <button class="btn quiet" id="achievementsBtn" type="button" data-t-label="achievements" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-trophy"></span></button>
       <button class="btn quiet" id="rulesBtn" type="button" data-t-label="howToPlay" aria-label="Spielregeln" title="Spielregeln" aria-haspopup="dialog"><span class="icon i-book-open-text"></span></button>
@@ -106,25 +111,10 @@
         </nav>
         <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
       </div>
-      <div class="page" data-page="spiel" data-title="Koi-Koi" hidden>
-        <p class="hint" data-t="gameNote">Änderungen gelten ab der nächsten Partie.</p>
-        <section>
-          <h3 id="levelsLabel" data-t="level">Stärke des Gegners</h3>
-          <div class="segments" id="levels" role="group" aria-labelledby="levelsLabel"></div>
-        </section>
-        <section>
-          <h3 id="roundsLabel" data-t="rounds">Runden</h3>
-          <div class="segments" id="rounds" role="group" aria-labelledby="roundsLabel"></div>
-        </section>
-        <section>
-          <h3 id="presetsLabel" data-t="rules">Regeln</h3>
-          <div class="segments" id="presets" role="group" aria-labelledby="presetsLabel"></div>
-          <p class="hint below" data-t="customNote">Änderst du unten eine Regel, werden daraus deine eigenen.</p>
-          <div class="switches" id="switches"></div>
-          <h4 id="dealerPointLabel" data-t="noWinner">Runde ohne Gewinner</h4>
-          <div class="segments two" id="dealerPoint" role="group" aria-labelledby="dealerPointLabel"></div>
-        </section>
-      </div>
+      <!-- Diese Seiten baut settings.js auf -->
+      <div class="page" id="games" data-page="spiel" data-t-title="navGame" data-title="Spiel" hidden></div>
+      <div class="page" data-page="spiel-koikoi" data-title="Koi-Koi" hidden></div>
+      <div class="page" data-page="spiel-hachihachi" data-title="Hachi-Hachi" hidden></div>
       <div class="page" data-page="design" data-t-title="navDesign" data-title="Design" hidden>
         <div class="purse">
           <strong id="purse"></strong>
@@ -334,12 +324,13 @@
     <div class="sheet-body">
       <div class="page games" data-page="" data-t-title="howToPlay" data-title="Spielregeln">
         <button class="btn" type="button" data-goto="koi-koi">Koi-Koi</button>
+        <button class="btn" type="button" data-goto="hachi-hachi">Hachi-Hachi</button>
       </div>
-      <article class="page rules" data-page="koi-koi" data-title="Koi-Koi" hidden>
-        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong id="rulesPreset"></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
+      <article class="page rules" data-page="koi-koi" data-game="koikoi" data-title="Koi-Koi" hidden>
+        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
         <section>
           <h3 data-t="goal">Ziel</h3>
-          <p data-t="goalText">Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span id="rulesRounds"></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
+          <p data-t="goalText">Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span data-rounds></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
         </section>
         <section>
           <h3 data-t="theCards">Die Karten</h3>
@@ -451,6 +442,195 @@
             <li data-t="specialLast">Eine neue Kombination mit der letzten Handkarte beendet die Runde, dann gibt es nichts mehr zu entscheiden.</li>
           </ul>
           <p class="hint" data-t="variants">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
+        </section>
+      </article>
+      <article class="page rules" data-page="hachi-hachi" data-game="hachihachi" data-title="Hachi-Hachi" hidden>
+        <p class="hint"><span data-t="hhSoon">Hachi-Hachi kommt bald; die Regeln kannst du schon lesen.</span> <span data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</span></p>
+        <section>
+          <h3 data-t="goal">Ziel</h3>
+          <p data-t="hhGoalText">Hachi-Hachi heißt „acht-acht“. Drei Spieler sammeln Karten, und jeder soll auf mehr als 88 Kartenpunkte kommen. Dazu gibt es Punkte für Kombinationen. Was einer gewinnt, zahlen die anderen; darum kann der Punktestand auch unter null fallen. Gespielt werden <span data-rounds></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
+        </section>
+        <section>
+          <h3 data-t="theCards">Die Karten</h3>
+          <p data-t="hhCardsText">Alle 48 Karten zusammen sind 264 Kartenpunkte wert, ein Drittel davon sind 88:</p>
+          <ul class="kinds">
+            <li><div class="minis" data-cards="01-hikari"></div><p data-t="hhKindBright"><strong>Licht</strong><br>20 Kartenpunkte</p></li>
+            <li><div class="minis" data-cards="07-tane"></div><p data-t="hhKindTane"><strong>Tane</strong><br>10 Kartenpunkte</p></li>
+            <li><div class="minis" data-cards="04-tanzaku"></div><p data-t="hhKindRibbon"><strong>Schleife</strong><br>5 Kartenpunkte</p></li>
+            <li><div class="minis" data-cards="08-kasu-1"></div><p data-t="hhKindKasu"><strong>Kasu</strong><br>1 Kartenpunkt</p></li>
+          </ul>
+        </section>
+        <section>
+          <h3 data-t="setup">Vorbereitung</h3>
+          <p data-t="hhSetupText">Jeder bekommt sieben Karten, sechs weitere liegen offen auf dem Tisch. Der Rest bildet den verdeckten Stapel. Der Geber beginnt; wer eine Runde gewinnt, gibt die nächste. Liegen vier Karten eines Monats auf dem Tisch, wird neu gegeben.</p>
+        </section>
+        <section>
+          <h3 data-t="hhField">Der Feldfaktor</h3>
+          <p data-t="hhFieldText">Liegt zu Beginn eine Lichtkarte auf dem Tisch, zählen in dieser Runde alle Punkte mehrfach:</p>
+          <ul class="kinds">
+            <li><div class="minis" data-cards="01-hikari 03-hikari 08-hikari"></div><p data-t="hhDouble"><strong>Doppelt</strong><br>Kranich, Vorhang, Vollmond</p></li>
+            <li><div class="minis" data-cards="11-hikari 12-hikari"></div><p data-t="hhFourfold"><strong>Vierfach</strong><br>Dichter im Regen, Phönix</p></li>
+          </ul>
+          <p data-t="hhCarry">Bei mehreren Lichtkarten gilt zuerst der höchste Faktor. Die übrigen gelten nacheinander in den nächsten Runden.</p>
+        </section>
+        <section>
+          <h3 data-t="turn">Ein Zug</h3>
+          <ol>
+            <li data-t="turn1">Spiele eine Handkarte. Liegt auf dem Tisch eine Karte desselben Monats, nimmst du beide. Sonst bleibt deine Karte offen liegen.</li>
+            <li data-t="turn2">Decke die oberste Karte des Stapels auf. Für sie gilt dasselbe.</li>
+          </ol>
+          <p data-t="turnMatches">Passen zwei Karten auf dem Tisch, wählst du eine davon. Passen drei, nimmst du alle.</p>
+        </section>
+        <section>
+          <h3 data-t="hhHand">Kombinationen auf der Hand</h3>
+          <p data-t="hhHandText">Hast du nach dem Austeilen eine dieser Kombinationen, bekommst du die Punkte am Ende der Runde von jedem der beiden anderen. Alle vier Karten der Weide zählen hier als Kasu.</p>
+          <p data-t="hhHandSum">Aus jeder der beiden Gruppen gilt nur die höchste. <span data-rule="bothHands">Hast du aus beiden Gruppen eine, zählen sie zusammen.</span><span data-rule="!bothHands">Hast du aus beiden Gruppen eine, zählt nur die höhere.</span></p>
+          <h4 data-t="hhSameMonth">Gleiche Monate</h4>
+          <ul class="yaku">
+            <li>
+              <strong data-t="triplet">Drilling</strong> <span class="points" data-points="triplet"></span>
+              <p data-t="tripletText">Drei Karten eines Monats.</p>
+              <div class="minis" data-cards="08-hikari 08-tane 08-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="standing">Stehender Drilling</strong> <span class="points" data-points="standing"></span>
+              <p data-t="standingText">Ein Drilling aus Glyzinie, Iris oder Buschklee, oder die drei Kasu der Paulownie.</p>
+              <div class="minis" data-cards="04-tanzaku 04-kasu-1 04-kasu-2"></div>
+            </li>
+            <li>
+              <strong data-t="threePairs">Drei Paare</strong> <span class="points" data-points="threePairs"></span>
+              <p data-t="threePairsText">Dreimal zwei Karten eines Monats.</p>
+              <div class="minis" data-cards="01-tanzaku 01-kasu-1 06-tane 06-kasu-1 09-tane 09-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="twoTriplets">Zwei Drillinge</strong> <span class="points" data-points="twoTriplets"></span>
+              <p data-t="twoTripletsText">Zweimal drei Karten eines Monats.</p>
+              <div class="minis" data-cards="02-tane 02-kasu-1 02-kasu-2 10-tane 10-kasu-1 10-kasu-2"></div>
+            </li>
+            <li>
+              <strong data-t="tripletStanding">Drilling und stehender Drilling</strong> <span class="points" data-points="tripletStanding"></span>
+              <p data-t="tripletStandingText">Einer der beiden Drillinge ist ein stehender.</p>
+            </li>
+            <li>
+              <strong data-t="twoStanding">Zwei stehende Drillinge</strong> <span class="points" data-points="twoStanding"></span>
+              <p data-t="twoStandingText">Beide Drillinge sind stehende.</p>
+            </li>
+            <li>
+              <strong data-t="four">Vierling</strong> <span class="points" data-points="four"></span>
+              <p data-t="fourText">Alle vier Karten eines Monats.</p>
+              <div class="minis" data-cards="03-hikari 03-tanzaku 03-kasu-1 03-kasu-2"></div>
+            </li>
+            <li>
+              <strong data-t="tripletPairs">Drilling und zwei Paare</strong> <span class="points" data-points="tripletPairs"></span>
+              <p data-t="tripletPairsText">Alle sieben Karten gehören dazu.</p>
+              <div class="minis" data-cards="08-hikari 08-kasu-1 08-kasu-2 01-tanzaku 01-kasu-1 06-tane 06-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="fourPair">Vierling und Paar</strong> <span class="points" data-points="fourPair"></span>
+              <p data-t="fourPairText">Die siebte Karte ist beliebig.</p>
+              <div class="minis" data-cards="03-hikari 03-tanzaku 03-kasu-1 03-kasu-2 10-tanzaku 10-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="fourTriplet">Vierling und Drilling</strong> <span class="points" data-points="fourTriplet"></span>
+              <p data-t="fourTripletText">Die seltenste Hand.</p>
+              <div class="minis" data-cards="03-hikari 03-tanzaku 03-kasu-1 03-kasu-2 01-hikari 01-kasu-1 01-kasu-2"></div>
+            </li>
+          </ul>
+          <h4 data-t="hhManyKasu">Viele Kasu</h4>
+          <ul class="yaku">
+            <li>
+              <strong data-t="ribbonsKasu">Schleifen und Kasu</strong> <span class="points" data-points="ribbonsKasu"></span>
+              <p data-t="ribbonsKasuText">Mindestens zwei Schleifen, sonst nur Kasu.</p>
+              <div class="minis" data-cards="01-tanzaku 04-tanzaku 03-kasu-1 05-kasu-1 08-kasu-1 09-kasu-1 12-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="oneRibbon">Eine Schleife</strong> <span class="points" data-points="oneRibbon"></span>
+              <p data-t="oneRibbonText">Eine Schleife, sonst nur Kasu.</p>
+              <div class="minis" data-cards="01-tanzaku 02-kasu-1 03-kasu-1 05-kasu-1 08-kasu-1 09-kasu-1 12-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="oneTane">Ein Tane</strong> <span class="points" data-points="oneTane"></span>
+              <p data-t="oneTaneText">Eine Tane-Karte, sonst nur Kasu.</p>
+              <div class="minis" data-cards="06-tane 02-kasu-1 03-kasu-1 05-kasu-1 08-kasu-1 09-kasu-1 12-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="oneBright">Ein Licht</strong> <span class="points" data-points="oneBright"></span>
+              <p data-t="oneBrightText">Eine Lichtkarte, sonst nur Kasu.</p>
+              <div class="minis" data-cards="08-hikari 02-kasu-1 03-kasu-1 05-kasu-1 07-kasu-1 09-kasu-1 12-kasu-1"></div>
+            </li>
+            <li>
+              <strong data-t="onlyKasu">Nur Kasu</strong> <span class="points" data-points="onlyKasu"></span>
+              <p data-t="onlyKasuText">Sieben Kasu.</p>
+              <div class="minis" data-cards="01-kasu-1 02-kasu-1 03-kasu-1 05-kasu-1 08-kasu-1 09-kasu-1 11-tanzaku"></div>
+            </li>
+          </ul>
+          <p data-rule="handBonus" data-t="hhBonusText">Zusatzpunkte: Nimmst du zu einem Drilling auch die vierte Karte des Monats, bekommst du von jedem noch einmal <span data-points="bonus"></span>. Ebenso, wenn du mit einer Hand aus vielen Kasu über 88 Kartenpunkte kommst; für „Ein Licht“ gilt das nicht.</p>
+        </section>
+        <section>
+          <h3 data-t="hhTaken">Kombinationen aus gewonnenen Karten</h3>
+          <p data-t="hhTakenText">Auch diese Punkte bekommst du von jedem der beiden anderen. Mehrere Kombinationen zählen zusammen.</p>
+          <ul class="yaku">
+            <li>
+              <strong data-t="fiveBrights">Fünf Lichter</strong> <span class="points" data-points="fiveBrights"></span>
+              <p data-t="fiveBrightsText">Alle fünf Lichtkarten.</p>
+              <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 11-hikari 12-hikari"></div>
+            </li>
+            <li>
+              <strong data-t="fourBrights">Vier Lichter</strong> <span class="points" data-points="fourBrights"></span>
+              <p data-t="fourBrightsText">Vier Lichtkarten ohne den Dichter im Regen.</p>
+              <div class="minis" data-cards="01-hikari 03-hikari 08-hikari 12-hikari"></div>
+            </li>
+            <li>
+              <strong data-t="sevenRibbons">Sieben Schleifen</strong> <span class="points" data-points="sevenRibbons"></span>
+              <p data-t="sevenRibbonsText">Sieben Schleifen; die der Weide zählt nicht.<span data-rule="values=nintendo"> Sie ersetzen Gedichtschleifen und blaue Schleifen, außer du hast beide.</span></p>
+              <div class="minis" data-cards="01-tanzaku 02-tanzaku 03-tanzaku 04-tanzaku 05-tanzaku 06-tanzaku 07-tanzaku"></div>
+            </li>
+            <li>
+              <strong data-t="poetry">Rote Gedichtschleifen</strong> <span class="points" data-points="poetry"></span>
+              <p data-t="hhPoetryText">Die drei roten Schleifen mit Schrift.</p>
+              <div class="minis" data-cards="01-tanzaku 02-tanzaku 03-tanzaku"></div>
+            </li>
+            <li>
+              <strong data-t="blues">Blaue Schleifen</strong> <span class="points" data-points="blues"></span>
+              <p data-t="hhBluesText">Alle drei blauen Schleifen.</p>
+              <div class="minis" data-cards="06-tanzaku 09-tanzaku 10-tanzaku"></div>
+            </li>
+            <li data-rule="boarDeer">
+              <strong data-t="boarDeer">Eber, Hirsch und Schmetterlinge</strong> <span class="points" data-points="boarDeer"></span>
+              <p data-t="hhBoarDeerText">Diese drei Karten.</p>
+              <div class="minis" data-cards="07-tane 10-tane 06-tane"></div>
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h3 data-t="hhStop">Aufhören oder weiterspielen?</h3>
+          <p data-t="hhStopText">Sobald du eine neue Kombination hast, entscheidest du:</p>
+          <ul>
+            <li data-t="hhStopNow"><strong>Aufhören:</strong> Die Runde endet, und du bekommst deine Punkte. Die Kartenpunkte zählen dann nicht.</li>
+            <li data-t="hhGoOn"><strong>Weiterspielen:</strong> Schaffst du noch eine Kombination, zählen alle. Schaffst du keine mehr, bekommst du nur die Hälfte. Vor jedem deiner Züge kannst du auch aufgeben und die Hälfte nehmen.</li>
+            <li data-t="hhPayAlone">Beendet ein anderer die Runde, nachdem du weitergespielt hast, zahlst du auch den Anteil des Dritten.<span data-rule="goOnPenalty"> Außerdem zahlst du jedem die Hälfte deiner eigenen Kombinationen.</span></li>
+          </ul>
+          <p data-rule="liability" data-t="hhLiabilityText">Haftung: Fehlt jemandem nur noch eine Karte zu Vier Lichtern oder zu einer Kombination aus drei Karten, und du legst sie oder eine andere Karte desselben Monats auf den Tisch, dann zahlst du allein für beide, wenn die Kombination im nächsten Zug damit gelingt. Für deine letzte Handkarte gilt das nicht.</p>
+        </section>
+        <section>
+          <h3 data-t="hhEnd">Alle Karten gespielt</h3>
+          <p data-t="hhEndText">Hat niemand eine Kombination aus gewonnenen Karten, zählen die Kartenpunkte. Du bekommst jeden Punkt über 88 und zahlst jeden, der darauf fehlt. Die Runde gewinnt, wer die meisten Kartenpunkte hat, bei Gleichstand, wer in der Runde früher an der Reihe war.</p>
+          <p data-t="hhSpecialText">Selten gelingt etwas Besonderes. Auch dafür zahlt jeder der beiden anderen.<span data-rule="blowOut"> Alles andere zählt dann nicht, auch nicht die Kombinationen auf der Hand.</span></p>
+          <ul class="yaku">
+            <li>
+              <strong data-t="all88">Dreimal 88</strong> <span class="points" data-points="all88"></span>
+              <p data-t="all88Text">Alle drei Spieler haben genau 88 Kartenpunkte. Der Geber bekommt die Punkte.</p>
+            </li>
+            <li>
+              <strong data-t="points168">168 Kartenpunkte</strong> <span class="points" data-points="points168"></span>
+              <p data-t="points168Text">Mindestens 168 Kartenpunkte.<span data-rule="values=kan"> Jeder Punkt darüber zählt 12 Punkte mehr.</span></p>
+            </li>
+            <li>
+              <strong data-t="sixteenKasu">Sechzehn Kasu</strong> <span class="points" data-points="sixteenKasu"></span>
+              <p data-t="sixteenKasuText">Mindestens 16 Kasu; alle Karten der Weide zählen mit.<span data-rule="values=nintendo"> 17 Karten zählen 10 Punkte mehr, 18 zählen 25 und 19 zählen 50 mehr.</span><span data-rule="values=kan"> Jede Karte darüber zählt 24 Punkte mehr.</span></p>
+            </li>
+          </ul>
+          <p class="hint" data-t="hhVariants">Hachi-Hachi hat viele örtliche Regeln. „Nintendo“ folgt der vereinfachten Anleitung des Herstellers, „Klassisch“ den überlieferten Regeln aus Tokyo; dort heißen je 12 Punkte ein Kan. Die Regeln für vier bis sieben Spieler, bei denen einige aussetzen, sind hier nicht dabei.</p>
         </section>
       </article>
     </div>

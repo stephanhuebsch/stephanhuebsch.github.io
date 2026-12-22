@@ -4,12 +4,12 @@ const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
-// koikoi: Regeln und Stärke des Gegners · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
+// koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // sound, volume: Klänge an, Lautstärke 0 bis 100 · soundChoice, soundPicker: nur zum Testen (js/sound-picker.js) ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, volume: 80, soundChoice: {}, soundPicker: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, volume: 80, soundChoice: {}, soundPicker: true, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, match: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
@@ -26,6 +26,7 @@ const CHECKS = {
   volume: (v) => Number.isFinite(v) && v >= 0 && v <= 100,
   soundChoice: numbers,
   koikoi: (v) => v === null || isObject(v),
+  hachihachi: (v) => v === null || isObject(v),
   match: (v) => v === null || isObject(v),
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);

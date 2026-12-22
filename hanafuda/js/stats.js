@@ -28,7 +28,7 @@ const basics = (s) => [
 // Gezählt in game-koikoi.js: rounds, roundsWon, koi, koiWon (danach die Runde gewonnen),
 // top (meiste Punkte in einer Runde) und yaku.<Kombination>; deren Namen stehen in den Spielregeln
 function koikoi(s) {
-  const names = [...document.querySelectorAll(".yaku strong[data-t]")];
+  const names = [...document.querySelectorAll("[data-game=koikoi] .yaku strong[data-t]")];
   return [
     list([
       ...basics(s),
@@ -43,7 +43,7 @@ function koikoi(s) {
   ];
 }
 
-const GAMES = [
+const SECTIONS = [
   { id: "koikoi", content: koikoi },
 ];
 
@@ -74,7 +74,7 @@ export function renderStats() {
       [t("stat.thrown"), store.get("thrown")],
       [t("stat.different"), t("countOf", Object.keys(plays).length, 48)],
     ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays)] : [])),
-    ...GAMES.map((g) => section(t(`game.${g.id}`),
+    ...SECTIONS.map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
   );
 }

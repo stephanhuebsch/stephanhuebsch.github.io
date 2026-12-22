@@ -1,27 +1,17 @@
-// Koi-Koi: nur die Regeln, ohne Anzeige. Eine Partie ist ein einfaches Objekt, das sich speichern lässt; Karten
-// sind darin Zahlen, die Stellen in DECK. Spieler 0 ist der Mensch, 1 die KI.
+// Koi-Koi: nur die Regeln, ohne Anzeige. Wie eine Partie gespeichert ist und wie ein Zug abläuft, steht in capture.js.
+// Spieler 1 ist die KI.
 //
-// phase: play (Handkarte spielen) → draw (Stapel aufdecken) → pick (nur wenn zwei Karten passen: eine wählen) →
-// decide (nur mit neuer Kombination: Koi-Koi oder aufhören) → play (der andere) … → roundEnd → matchEnd
-import { DECK } from "./cards.js";
+// phase: play → draw → pick → decide (nur mit neuer Kombination: Koi-Koi oder aufhören) → play (der andere) … →
+// roundEnd → matchEnd
+import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
+import * as turn from "./capture.js";
+import { DECK, shuffled } from "./cards.js";
 
 const HAND = 8;
 const INSTANT = 6; // Sofortpunkte
 
-const at = (id) => DECK.findIndex((c) => c.id === id);
-export const monthOf = (c) => DECK[c].month;
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane");
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);
-
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
-
-export const matches = (field, card) => field.filter((c) => monthOf(c) === monthOf(card));
 
 // Alle Kombinationen in den genommenen Karten: [{ id, points, cards }]; die id ist auch der Schlüssel für den Namen
 // in den Spielregeln (data-t)
@@ -60,8 +50,6 @@ export function yakuOf(taken, rules) {
   return list;
 }
 
-export const sum = (yaku) => yaku.reduce((n, y) => n + y.points, 0);
-
 // Was die Runde wert ist, wenn who sie jetzt mit diesen Punkten beendet
 export function worth(points, rules, otherCalled) {
   const seven = rules.double7 && points >= 7, koi = rules.doubleKoi && otherCalled;
@@ -79,12 +67,12 @@ export function instantHand(hand) {
 function deal(s) {
   let instant;
   do {
-    s.deck = shuffle(DECK.map((_, i) => i));
+    s.deck = shuffled(DECK.map((_, i) => i));
     s.hands = [0, 1].map(() => s.deck.splice(0, HAND).sort((a, b) => a - b));
     s.field = s.deck.splice(0, 8);
     instant = s.hands.map((h) => s.rules.instant && instantHand(h));
-    // Vier gleiche auf dem Tisch könnte niemand nehmen; haben beide Sofortpunkte, hat keiner einen Vorteil
-  } while (s.field.some((c) => matches(s.field, c).length === 4) || (instant[0] && instant[1]));
+    // Haben beide Sofortpunkte, hat keiner einen Vorteil
+  } while (stuck(s.field) || (instant[0] && instant[1]));
   Object.assign(s, { turn: s.dealer, phase: "play", taken: [[], []], koi: [0, 0], best: [0, 0], drawn: null, result: null });
   const winner = instant.findIndex(Boolean);
   if (winner >= 0) finish(s, { winner, instant: instant[winner], yaku: [], points: INSTANT, total: INSTANT });
@@ -100,50 +88,13 @@ function finish(s, result) {
 export const newMatch = (rules, rounds, dealer = Math.random() < .5 ? 0 : 1) =>
   deal({ rules: { ...rules }, rounds, round: 1, dealer, scores: [0, 0] });
 
-// Legt card auf den Tisch oder nimmt, was passt. Liefert die mitgenommenen Karten
-function resolve(s, card, target) {
-  const hits = matches(s.field, card);
-  if (hits.length === 2 && !hits.includes(target)) throw new Error("Zwei Karten passen: eine wählen");
-  const got = hits.length === 2 ? [target] : hits;
-  if (!got.length) s.field.push(card);
-  else {
-    s.field = s.field.filter((c) => !got.includes(c));
-    s.taken[s.turn].push(card, ...got);
-  }
-  return got;
-}
+export const draw = (s) => turn.draw(s, check);
+export const pick = (s, target) => turn.pick(s, target, check);
 
-function expect(s, phase) { if (s.phase !== phase) throw new Error(`${phase} geht nicht in ${s.phase}`); }
-
-export function play(s, card, target = null) {
-  expect(s, "play");
-  if (!s.hands[s.turn].includes(card)) throw new Error("Karte nicht auf der Hand");
-  const got = resolve(s, card, target);
-  s.hands[s.turn] = s.hands[s.turn].filter((c) => c !== card);
-  s.phase = "draw";
-  return got;
-}
-
-// Deckt die oberste Karte auf. null: Zwei Karten passen, pick() entscheidet; sonst die mitgenommenen Karten
-export function draw(s) {
-  expect(s, "draw");
-  s.drawn = s.deck.pop();
-  if (matches(s.field, s.drawn).length === 2) { s.phase = "pick"; return null; }
-  return settle(s, null);
-}
-
-export function pick(s, target) {
-  expect(s, "pick");
-  return settle(s, target);
-}
-
-function settle(s, target) {
-  const got = resolve(s, s.drawn, target);
-  s.drawn = null;
+function check(s) {
   if (sum(yakuOf(s.taken[s.turn], s.rules)) <= s.best[s.turn]) next(s);
   else if (s.hands[s.turn].length) s.phase = "decide";
   else stop(s); // mit leerer Hand wäre Koi-Koi sinnlos
-  return got;
 }
 
 function stop(s) {
@@ -179,9 +130,7 @@ export function nextRound(s) {
 // Lässt sich mit diesem gespeicherten Stand weiterspielen?
 export function valid(s) {
   try {
-    const cards = [...s.deck, ...s.field, ...s.hands.flat(), ...s.taken.flat(), ...(s.drawn === null ? [] : [s.drawn])];
-    return cards.length === 48 && new Set(cards).size === 48 && cards.every((c) => DECK[c])
-      && ["play", "draw", "pick", "decide", "roundEnd"].includes(s.phase) && [0, 1].includes(s.turn) && [0, 1].includes(s.dealer)
+    return complete(s) && ["play", "draw", "pick", "decide", "roundEnd"].includes(s.phase) && [0, 1].includes(s.turn) && [0, 1].includes(s.dealer)
       && [...s.scores, ...s.koi, ...s.best, s.round, s.rounds].every(Number.isFinite) && s.round <= s.rounds
       && !!s.rules && (s.phase === "roundEnd") === !!s.result && (s.phase === "pick") === (s.drawn !== null);
   } catch { return false; }

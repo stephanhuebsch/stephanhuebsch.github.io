@@ -1,10 +1,10 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isOpen, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
-import { PRESETS, ROUNDS, SWITCHES, currentLevel, currentPreset, currentRounds, currentRules, customRules, setLevel, setRounds, setRules } from "./koikoi-rules.js";
-import { LEVELS } from "./koikoi-ai.js";
+import { LEVELS, ROUNDS } from "./game-rules.js";
+import { GAMES } from "./games.js";
 import { lights, wander } from "./lights.js";
 import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
@@ -74,44 +74,74 @@ function segment(label, active, onPick, disabled = false) {
   return b;
 }
 
-function renderGame() {
-  const rules = currentRules(), preset = currentPreset(), custom = customRules();
-  const apply = (next) => { setRules(next); renderGame(); };
-  fill($("presets"), [
-    ...PRESETS.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
-    segment(t("preset.eigene.name"), preset.id === "eigene", () => apply(custom), !custom),
-  ]);
-  fill($("levels"), Object.keys(LEVELS).map((id) => segment(t(`level.${id}`), id === currentLevel(), () => { setLevel(id); renderGame(); })));
-  fill($("rounds"), ROUNDS.map((n) => segment(String(n), n === currentRounds(), () => { setRounds(n); renderGame(); })));
-  fill($("dealerPoint"), [
-    segment(t("dealerNone"), !rules.dealerPoint, () => apply({ ...rules, dealerPoint: false })),
-    segment(t("dealerOne"), rules.dealerPoint, () => apply({ ...rules, dealerPoint: true })),
-  ]);
-  for (const s of SWITCHES) $(`rule-${s.id}`).checked = rules[s.id];
+const element = (tag, props, ...content) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...content);
+  return e;
+};
+
+// Seite „Spiel“: je Spiel ein Eintrag, der seine Seite öffnet
+function renderGames() {
+  $("games").replaceChildren(element("nav", { className: "nav", ariaLabel: t("games") }, ...GAMES.map((g) => {
+    const summary = t("presetAndRounds", g.rules.preset().name, g.rules.rounds());
+    const b = element("button", { type: "button", className: "nav-item plain" },
+      element("span", {}, element("strong", {}, g.name), element("span", {}, g.ready ? summary : `${summary} · ${t("soon")}`)), icon("chevron-right"));
+    b.dataset.goto = gamePage(g);
+    return b;
+  })));
 }
 
-function buildSwitches() {
-  $("switches").replaceChildren(...SWITCHES.map((s) => {
-    const label = document.createElement("label");
-    label.className = "switch";
-    const text = document.createElement("span");
-    const name = document.createElement("strong");
-    name.textContent = s.name;
-    const note = document.createElement("span");
-    note.id = `note-${s.id}`;
-    note.textContent = s.note;
-    text.append(name, note);
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.setAttribute("role", "switch");
-    input.setAttribute("aria-label", s.name);
-    input.setAttribute("aria-describedby", note.id);
-    input.id = `rule-${s.id}`;
-    input.addEventListener("change", () => { setRules({ ...currentRules(), [s.id]: input.checked }); renderGame(); });
-    label.append(text, input);
-    return label;
-  }));
+const gamePage = (g) => `spiel-${g.id}`;
+const part = (g, name) => $(`${g.id}-${name}`);
+
+// Seite eines Spiels mit leeren Gruppen; renderGame füllt sie
+function buildGame(g) {
+  const group = (name, className, Title, title) => {
+    const id = `${g.id}-${name}`;
+    const box = element("div", { id, className });
+    box.dataset.part = name;
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-labelledby", `${id}-label`);
+    return [element(Title, { id: `${id}-label` }, title), box];
+  };
+  const { rules } = g;
+  $("settingsDialog").querySelector(`[data-page="${gamePage(g)}"]`).replaceChildren(
+    element("p", { className: "hint" }, t(g.ready ? "gameNote" : "soonNote", g.name)),
+    element("section", {}, ...group("levels", "segments", "h3", t("level", g.opponents))),
+    element("section", {}, ...group("rounds", "segments", "h3", t("rounds"))),
+    element("section", {},
+      ...group("presets", "segments", "h3", t("rules")),
+      element("p", { className: "hint below" }, t("customNote")),
+      element("div", { className: "switches" }, ...rules.switches.map((s) => switchRow(g, s))),
+      ...rules.choices.flatMap((c) => group(c.id, "segments two", "h4", c.name))),
+  );
 }
+
+function switchRow(g, s) {
+  const id = `${g.id}-${s.id}`;
+  const input = element("input", { type: "checkbox", id });
+  input.setAttribute("role", "switch");
+  input.setAttribute("aria-label", s.name);
+  input.setAttribute("aria-describedby", `${id}-note`);
+  input.addEventListener("change", () => { g.rules.setRules({ ...g.rules.rules(), [s.id]: input.checked }); renderGame(g); });
+  return element("label", { className: "switch" },
+    element("span", {}, element("strong", {}, s.name), element("span", { id: `${id}-note` }, s.note)), input);
+}
+
+function renderGame(g) {
+  const { rules: game } = g, rules = game.rules(), preset = game.preset(), custom = game.custom();
+  const apply = (next) => { game.setRules(next); renderGame(g); };
+  fill(part(g, "presets"), [
+    ...game.presets.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
+    segment(t("preset.eigene.name"), preset.id === "eigene", () => apply(custom), !custom),
+  ]);
+  fill(part(g, "levels"), LEVELS.map((id) => segment(t(`level.${id}`), id === game.level(), () => { game.setLevel(id); renderGame(g); })));
+  fill(part(g, "rounds"), ROUNDS.map((n) => segment(String(n), n === game.rounds(), () => { game.setRounds(n); renderGame(g); })));
+  for (const c of game.choices) fill(part(g, c.id), c.options.map(([value, text]) => segment(t(text), rules[c.id] === value, () => apply({ ...rules, [c.id]: value }))));
+  for (const s of game.switches) part(g, s.id).checked = rules[s.id];
+}
+
+const buildGames = () => GAMES.forEach((g) => { buildGame(g); renderGame(g); });
 
 export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
@@ -200,7 +230,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   }
 
   function renderOverview() {
-    $("sumGame").textContent = `Koi-Koi: ${t("presetAndRounds", currentPreset().name, currentRounds())}`;
+    $("sumGame").textContent = GAMES.map((g) => g.name).join(", ");
     $("sumDesign").textContent = `${currentDesign().name}, ${currentBackground().name}`;
     $("sumSound").textContent = t("soundShort", store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
@@ -235,7 +265,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
       const b = segment(l.name, l === currentLanguage(), () => {
         store.set("language", l.id);
         applyLanguage();
-        buildSwitches();
+        buildGames();
         go("sprache"); // auch der Titel wechselt die Sprache
         onLanguage();
       });
@@ -244,18 +274,17 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     }));
   }
 
-  const render = { "": renderOverview, spiel: renderGame, design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: renderGames, ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
-  buildSwitches();
+  buildGames();
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();
     applyVolume();
     applyAll();
-    buildSwitches();
+    buildGames();
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
-    else renderGame(); // sonst stünden die neuen Schalter alle auf „aus“
     onLanguage();
   });
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));

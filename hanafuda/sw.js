@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 49;
+const VERSION = 50;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,7 +20,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/achievements.js", "js/cards.js", "js/designs.js", "js/game-koikoi.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound-picker.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
+    "js/app.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/designs.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound-picker.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
