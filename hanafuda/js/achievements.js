@@ -1,6 +1,7 @@
 // Erfolge: fünf Ziele, die sich allein aus dem gespeicherten Fortschritt ergeben.
 import { DECK } from "./cards.js";
 import { icon } from "./designs.js";
+import { setupConfirm, setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 const played = () => {
@@ -9,7 +10,7 @@ const played = () => {
 };
 
 export const ACHIEVEMENTS = [
-  { id: "sieg", icon: "trophy", name: "Erster Sieg", text: "Gewinne ein Spiel.", goal: 1, count: () => store.totals().won },
+  { id: "sieg", icon: "trophy", name: "Erster Sieg", text: "Gewinne ein Spiel.", goal: 1, count: () => store.totals().won - store.get("winsBefore") },
   { id: "wurf", icon: "wind", name: "Aus dem Handgelenk", text: "Wirf eine Karte, sodass sie von selbst auf ihren Platz gleitet.", goal: 1, count: () => store.get("throws") },
   { id: "lichter", icon: "sun", name: "Fünf Lichter", text: "Spiele alle fünf Lichtkarten.", goal: 5, count: () => played().filter((c) => c.type === "hikari").length },
   { id: "jahr", icon: "calendar-days", name: "Das ganze Jahr", text: "Spiele eine Karte aus jedem der zwölf Monate.", goal: 12, count: () => new Set(played().map((c) => c.month)).size },
@@ -18,8 +19,10 @@ export const ACHIEVEMENTS = [
 
 export const earned = () => ACHIEVEMENTS.filter((a) => a.count() >= a.goal);
 
-export function renderAchievements(list) {
-  list.replaceChildren(...ACHIEVEMENTS.map((a) => {
+const $ = (id) => document.getElementById(id);
+
+function render() {
+  $("achievements").replaceChildren(...ACHIEVEMENTS.map((a) => {
     const n = Math.min(a.count(), a.goal);
     const done = n >= a.goal;
     const li = document.createElement("li");
@@ -45,4 +48,11 @@ export function renderAchievements(list) {
     li.append(badge, name, text, state);
     return li;
   }));
+  $("achievementsReset").hidden = ACHIEVEMENTS.every((a) => !a.count());
+  $("achievementsConfirm").hidden = true;
+}
+
+export function setupAchievements() {
+  setupSheet($("achievementsDialog"), [$("achievementsBtn")], render);
+  setupConfirm($("achievementsReset"), $("achievementsConfirm"), () => { store.resetAchievements(); render(); });
 }

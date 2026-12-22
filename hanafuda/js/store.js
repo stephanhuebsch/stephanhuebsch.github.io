@@ -1,7 +1,8 @@
 // Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage).
 const KEY = "hanafuda";
-// cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind
-const DEFAULTS = { design: "mantia", background: "tatami", stats: {}, cards: [], throws: 0 };
+// cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
+// winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
+const DEFAULTS = { design: "mantia", background: "tatami", stats: {}, cards: [], throws: 0, winsBefore: 0 };
 
 function load() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...DEFAULTS }; }
@@ -35,6 +36,12 @@ export function recordCard(id, thrown) {
 
 export function totals() {
   return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won }), { played: 0, won: 0 });
+}
+
+// Nur die Erfolge: Siege und damit freigeschaltete Designs bleiben
+export function resetAchievements() {
+  Object.assign(state, { cards: [], throws: 0, winsBefore: totals().won });
+  save();
 }
 
 export function resetProgress() {

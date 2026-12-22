@@ -1,11 +1,10 @@
 // Start, Ansichten und Service Worker.
-import { earned, renderAchievements } from "./achievements.js";
+import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { applyBackground, icon, unlockedBetween } from "./designs.js";
 import { startProbe } from "./game-probe.js";
 import { startHomeHand } from "./home-hand.js";
 import { setupSettings } from "./settings.js";
-import { setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -82,7 +81,7 @@ setupSettings({
     game?.redraw();
   },
 });
-setupSheet($("achievementsDialog"), [$("achievementsBtn")], () => renderAchievements($("achievements")));
+setupAchievements();
 $("koikoiBtn").addEventListener("click", () => {
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();

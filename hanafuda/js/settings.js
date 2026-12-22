@@ -1,7 +1,7 @@
 // Einstellungen: Designs und Hintergründe wählen, Fortschritt, Version.
 import { cardById } from "./cards.js";
 import { BACKGROUNDS, DESIGNS, applyBackground, currentBackground, currentDesign, icon, isUnlocked, renderFace } from "./designs.js";
-import { setupSheet } from "./sheet.js";
+import { setupConfirm, setupSheet } from "./sheet.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -55,7 +55,5 @@ export function setupSettings({ version, onDesign }) {
 
   $("version").textContent = `Version ${version}`;
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], render);
-  $("resetBtn").addEventListener("click", () => { $("resetBtn").hidden = true; $("resetConfirm").hidden = false; $("resetNo").focus(); });
-  $("resetNo").addEventListener("click", () => { render(); $("resetBtn").focus(); });
-  $("resetYes").addEventListener("click", () => { store.resetProgress(); applyBackground(); onDesign(); render(); });
+  setupConfirm($("resetBtn"), $("resetConfirm"), () => { store.resetProgress(); applyBackground(); onDesign(); render(); });
 }
