@@ -1,0 +1,40 @@
+„hanafuda, 2013“: 48 Karten aus 12 Bögen auf Behance
+
+Urheber:  rang (Seoul), Behance-Projekt veröffentlicht am 5.6.2015
+Lizenz:   Creative Commons Namensnennung - Nicht kommerziell 4.0 International (CC BY-NC 4.0)
+          https://creativecommons.org/licenses/by-nc/4.0/deed.de
+          Diese Bilder stehen NICHT unter der GPL des Programms und dürfen nur nicht kommerziell genutzt werden.
+Quelle:   https://www.behance.net/gallery/26856835/hanafuda-2013
+          Bögen von https://mir-s3-cdn-cf.behance.net/project_modules/source/<Dateiname> (je 1321 × 496 px,
+          abgerufen am 22.12.2026)
+Änderung: Jede Karte ohne ihren weißen Rahmen ausgeschnitten, die abgerundeten Ecken mit dem Bildinhalt
+          aufgefüllt, links und rechts auf das Kartenformat der App beschnitten (272 × 446 px),
+          mit Real-ESRGAN (Modell realesrgan-x4plus) vierfach hochskaliert, auf 760 × 1246 px gebracht,
+          als WebP gespeichert.
+          In Korea sind Monat 11 (Paulownie) und 12 (Regen) vertauscht; hier zählen sie wie in Japan.
+
+Zuordnung (Bogen -> Karten von links nach rechts):
+  f1261e26856835.5635d813eafc8.png  SHA-1 2ad1fe2386ee61b39a4b2fc953a9224f1c7cce9d
+      -> 01-hikari, 01-tanzaku, 01-kasu-1, 01-kasu-2
+  51272226856835.5635d8143d499.png  SHA-1 1915fa05200b1f02858e9cb33d5df0398e713949
+      -> 02-tane, 02-tanzaku, 02-kasu-1, 02-kasu-2
+  97743726856835.5635d810a3baf.png  SHA-1 502629752c7df06ed6ef3fa5e07ff925b08c7e66
+      -> 03-hikari, 03-tanzaku, 03-kasu-1, 03-kasu-2
+  38a58926856835.5635d81900c9b.png  SHA-1 191d9fbae65f04687d402f7a085b53fe11c75e9e
+      -> 04-tane, 04-tanzaku, 04-kasu-1, 04-kasu-2
+  a6691a26856835.5635d810ed0d9.png  SHA-1 55769a5b8f2ca6d5fb4bb7975adea9f24a6f6565
+      -> 05-tane, 05-tanzaku, 05-kasu-1, 05-kasu-2
+  ec9e6d26856835.5635d810efe38.png  SHA-1 bd704e77c0cf5300b114286ba58a72dfa5f15d74
+      -> 06-tane, 06-tanzaku, 06-kasu-1, 06-kasu-2
+  dc203526856835.5635d813db71c.png  SHA-1 ef8623ee546ea10ba1036abd64c02e9762a4eead
+      -> 07-tane, 07-tanzaku, 07-kasu-1, 07-kasu-2
+  af7e2c26856835.5635d8144d61d.png  SHA-1 bc0b25bce9b6d39c87a3ddfab2c2487f4b00588d
+      -> 08-hikari, 08-tane, 08-kasu-1, 08-kasu-2
+  2b233226856835.5635d81170402.png  SHA-1 f77784146320150508e931f83c0178af561ebbd9
+      -> 09-tane, 09-tanzaku, 09-kasu-1, 09-kasu-2
+  dd1d2326856835.5635d81072ee0.png  SHA-1 37d8ed390c9c93f1dcedda85db408aadbcfa16e4
+      -> 10-tane, 10-tanzaku, 10-kasu-1, 10-kasu-2
+  cd756226856835.5635d81452fa1.png  SHA-1 286739a70c1fe3fb1800052abe8fc0d0347ab883
+      -> 11-hikari, 11-tane, 11-tanzaku, 11-kasu
+  51cdf426856835.5635d819017ed.png  SHA-1 40486c3fad75bc794d15d1c502c1afc17a63154d
+      -> 12-hikari, 12-kasu-1, 12-kasu-2, 12-kasu-3

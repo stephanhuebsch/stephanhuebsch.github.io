@@ -43,6 +43,7 @@ export default {
   "design.edo.name": "Edo",
   "design.minimal.name": "Minimal",
   "design.lack.name": "Lack",
+  "design.pop.name": "Pop",
   "background.spielmatte.name": "Spielmatte",
   "background.tatami.name": "Tatami grün",
   "background.tatami-beige.name": "Tatami beige",
