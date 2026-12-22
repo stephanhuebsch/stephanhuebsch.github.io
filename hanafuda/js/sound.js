@@ -1,4 +1,6 @@
-// Klänge. play(id) spielt den Klang einer Aktion; die Datei in vendor/sounds heißt wie die Aktion.
+// Klänge und Hintergrundmusik. play(id) spielt den Klang einer Aktion; die Datei in vendor/sounds heißt wie die Aktion.
+// Die Musik (js/music.js) läuft, sobald der Browser Ton erlaubt und store.music an ist.
+import { startMusic } from "./music.js";
 import * as store from "./store.js";
 
 const MP3 = new Set(["mischen", "kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie", "erfolg"]); // die übrigen sind .wav
@@ -13,13 +15,18 @@ const BUTTONS = ["kaufen", "muenzen", "gehtnicht", "auf", "knopf", "zu", "wahl"]
 const NEAR = 60; // Millisekunden: Derselbe Klang so kurz danach entfällt
 const LATE = 250; // so spät darf ein Klang kommen, der noch geladen werden musste
 
-let ctx = null, out = null;
+const MUSIC_LEVEL = .5; // leiser als die Klänge, gegenüber der Gesamtlautstärke
+
+let ctx = null, out = null, sfx = null, bgm = null; // Ausgabe: Gesamtlautstärke, darunter Klänge und Musik
+let song = null; // laufende Musik, s. js/music.js
 let touched = -Infinity; // letzte Berührung
 const last = new Map(); // Aktion → wann sie zuletzt zu hören war
 const buffers = new Map(); // Datei → Versprechen auf den fertigen Klang
 let pressed = null; // Knopfdruck, der gerade verarbeitet wird: { button, ids }
 
-export const isOn = () => store.get("sound") && store.get("volume") > 0;
+export const isOn = () => store.get("sound") && store.get("volume") > 0; // Klänge
+const musicOn = () => store.get("music") && store.get("volume") > 0;
+const anyOn = () => isOn() || musicOn();
 const fileOf = (id) => `${id}.${MP3.has(id) ? "mp3" : "wav"}`;
 
 function load(file) {
@@ -36,21 +43,41 @@ function load(file) {
 // Die Tonausgabe entsteht schon beim Laden: Das hält die Seite spürbar an, und mitten im ersten Griff ginge der verloren.
 // Zu hören ist sie erst nach einer Berührung, vorher erlaubt es der Browser nicht
 function prepare() {
-  if (ctx || !isOn()) return;
+  if (ctx || !anyOn()) return;
   if (navigator.audioSession) navigator.audioSession.type = "ambient"; // iOS: Musik anderer Apps läuft weiter
   ctx = new AudioContext({ latencyHint: "interactive" });
   out = ctx.createGain();
   out.connect(ctx.destination);
+  sfx = ctx.createGain();
+  sfx.connect(out);
+  bgm = ctx.createGain();
+  bgm.gain.value = MUSIC_LEVEL;
+  bgm.connect(out);
   applyVolume();
 }
 
 function wake() {
   touched = performance.now();
   prepare();
-  if (ctx && ctx.state !== "running" && isOn()) ctx.resume().catch(() => {});
+  if (ctx && ctx.state !== "running" && anyOn()) ctx.resume().catch(() => {});
 }
 
-export function applyVolume() { if (out) out.gain.value = store.get("sound") ? (store.get("volume") / 80) ** 1.5 : 0; }
+// Nach jeder Änderung an Klängen, Musik oder Lautstärke
+export function applyVolume() {
+  prepare();
+  if (!out) return;
+  out.gain.value = (store.get("volume") / 80) ** 1.5;
+  sfx.gain.value = store.get("sound") ? 1 : 0;
+  if (ctx.state !== "running" && anyOn() && performance.now() - touched < 1000) ctx.resume().catch(() => {});
+  syncMusic();
+}
+
+// Startet oder blendet die Musik aus, je nach Einstellung
+function syncMusic() {
+  if (!ctx) return;
+  if (musicOn() && !song) song = startMusic(ctx, bgm);
+  else if (!musicOn() && song) { song.stop(); song = null; }
+}
 
 async function start(id, { gain = 1, delay = 0 } = {}) {
   const file = fileOf(id), asked = performance.now();
@@ -64,7 +91,7 @@ async function start(id, { gain = 1, delay = 0 } = {}) {
   source.buffer = buffer;
   source.playbackRate.value = varied ? .94 + Math.random() * .12 : 1;
   level.gain.value = gain * (varied ? .85 + Math.random() * .15 : 1);
-  source.connect(level).connect(out);
+  source.connect(level).connect(sfx);
   source.start(ctx.currentTime + Math.max(0, delay - waited) / 1000);
 }
 
@@ -92,11 +119,11 @@ function release() {
   play(BUTTONS.find((id) => ids.includes(id)));
 }
 
-// Nur wenn der Ton an ist, wird überhaupt etwas geladen
+// Nur was an ist, wird überhaupt geladen
 export function loadSounds() {
-  if (!isOn()) return;
   prepare();
-  for (const id of SOUNDS) load(fileOf(id)).catch(() => {});
+  syncMusic();
+  if (isOn()) for (const id of SOUNDS) load(fileOf(id)).catch(() => {});
 }
 
 export function setupSound() {

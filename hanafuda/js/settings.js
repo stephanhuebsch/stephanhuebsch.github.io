@@ -229,7 +229,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   function renderOverview() {
     $("sumGame").textContent = GAMES.map((g) => g.name).reduce((a, b) => t("pair", a, b));
     $("sumDesign").textContent = t("pair", currentDesign().name, currentBackground().name);
-    $("sumSound").textContent = t("soundShort", store.get("sound"), store.get("volume"));
+    $("sumSound").textContent = t("soundShort", store.get("music"), store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
     $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
   }
@@ -246,13 +246,15 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   }
 
   function renderSound() {
+    $("music").checked = store.get("music");
     $("sound").checked = store.get("sound");
     $("volume").value = store.get("volume");
-    $("volume").disabled = !store.get("sound");
+    $("volume").disabled = !store.get("sound") && !store.get("music");
   }
+  $("music").addEventListener("change", () => { store.set("music", $("music").checked); applyVolume(); renderSound(); });
   $("sound").addEventListener("change", () => { store.set("sound", $("sound").checked); applyVolume(); loadSounds(); renderSound(); });
   $("volume").addEventListener("input", () => { store.set("volume", +$("volume").value); applyVolume(); });
-  $("volume").addEventListener("change", () => play("ablegen"));
+  $("volume").addEventListener("change", () => { if (store.get("sound")) play("ablegen"); });
 
   function renderLanguage() {
     fill($("languages"), LANGUAGES.map((l) => {
