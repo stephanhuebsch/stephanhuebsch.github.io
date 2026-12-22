@@ -94,7 +94,8 @@ export class CardSprite {
 }
 
 // Rückrufe: canGrab(sprite), onMove(sprite), onDrop(sprite, wurfziel), onTap(sprite, perTastatur),
-// onHover(sprite | null), onLook(sprite): eine Karte angetippt, die man nicht greifen kann
+// onHover(sprite | null), onLook(sprite): eine Karte angetippt, die man nicht greifen kann,
+// onAway(element): irgendwo neben die Karten gedrückt, auch außerhalb des Tisches
 export class Table {
   constructor(root, callbacks) {
     this.root = root;
@@ -107,6 +108,8 @@ export class Table {
     this.abort = new AbortController();
     const opt = { signal: this.abort.signal };
     root.addEventListener("pointerdown", (e) => this.down(e), opt);
+    // pointerdown statt click: Den meldet iOS für einfache Flächen nicht bis zum document
+    document.addEventListener("pointerdown", (e) => { if (e.button === 0 && !this.spriteOf(e.target)) this.on.onAway?.(e.target); }, opt);
     root.addEventListener("pointermove", (e) => this.move(e), opt);
     root.addEventListener("pointerup", (e) => this.up(e), opt);
     root.addEventListener("pointercancel", (e) => this.up(e, true), opt);

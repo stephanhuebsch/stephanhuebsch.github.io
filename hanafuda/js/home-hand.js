@@ -31,6 +31,11 @@ export function startHomeHand(root, cards, onLook) {
       layout();
       if (again) onLook(s);
     },
+    onAway() {
+      if (!raised) return;
+      raised = null;
+      layout();
+    },
     onHover(s) {
       if (s === hovered) return;
       hovered = s;

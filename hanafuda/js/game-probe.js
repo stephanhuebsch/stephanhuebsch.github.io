@@ -53,7 +53,13 @@ export function startProbe(root, { onStatus, onCard, onLook, onWin }) {
       select(s);
       if (byKeyboard && selected) slots.find((x) => !x.sprite)?.node.focus();
     },
-    onLook(s) { if (!selected && !over) onLook(s); },
+    onLook(s) {
+      if (selected) select(null);
+      else if (!over) onLook(s);
+    },
+    onAway(node) { // freie Plätze nehmen die gewählte Karte an, alles andere legt sie zurück
+      if (!slots.some((slot) => slot.node === node && !slot.sprite)) select(null);
+    },
     onHover(s) {
       const next = s && hand.includes(s) ? s : null;
       if (next === hovered) return;
