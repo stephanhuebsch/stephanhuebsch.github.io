@@ -1,19 +1,26 @@
 // Sprachen. Neue Sprache: js/lang/en.js übersetzen, hier und in index.html (Import Map) und sw.js eintragen.
+// Schrift und Umbruch für Japanisch: style.css, :lang(ja).
 // Namen von Kartendesigns, Hintergründen und Icons dürfen höchstens 120 px breit sein, sonst passen sie nicht in ihre Zeile.
 // Die deutschen Texte der Seite stehen in index.html; Elemente mit data-t="schlüssel" bekommen in anderen
 // Sprachen den Text aus page. Alles, was die Skripte schreiben, holen sie mit t("schlüssel").
 import de from "./lang/de.js";
 import en from "./lang/en.js";
+import ja from "./lang/ja.js";
 import * as store from "./store.js";
 
 export const LANGUAGES = [
   { id: "de", name: "Deutsch", texts: de },
   { id: "en", name: "English", texts: en },
+  { id: "ja", name: "日本語", texts: ja },
 ];
 
 // Ohne eigene Wahl gilt die Sprache des Geräts: Deutsch für Deutschland, Österreich und die Schweiz (Firefox
-// meldet nur „de“), für alle anderen Englisch
-const detect = () => LANGUAGES[/^de(-(de|at|ch))?$/i.test(navigator.languages?.[0] || navigator.language) ? 0 : 1];
+// meldet nur „de“), Japanisch für Geräte auf Japanisch, für alle anderen Englisch
+const detect = () => {
+  const device = navigator.languages?.[0] || navigator.language || "";
+  const id = /^de(-(de|at|ch))?$/i.test(device) ? "de" : /^ja\b/i.test(device) ? "ja" : "en";
+  return LANGUAGES.find((l) => l.id === id);
+};
 export const currentLanguage = () => LANGUAGES.find((l) => l.id === store.get("language")) || detect();
 
 // Manche Texte sind Funktionen, etwa für Einzahl und Mehrzahl: t("wins", 3)

@@ -120,7 +120,7 @@ function months() {
     sign.lang = "ja";
     sign.setAttribute("aria-hidden", "true");
     sign.textContent = kanji;
-    title.append(sign, `${plantName(cards[0])}, ${monthName(cards[0])}`);
+    title.append(sign, t("pair", plantName(cards[0]), monthName(cards[0])));
     const row = document.createElement("div");
     row.className = "viewer-row";
     row.append(...cards.map((card) => {
@@ -254,7 +254,7 @@ function paint() {
     view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
     const c = view.cards[near];
     $("viewerKanji").textContent = MONTHS[c.month].kanji;
-    $("viewerName").textContent = `${plantName(c)}, ${monthName(c)}`;
+    $("viewerName").textContent = t("pair", plantName(c), monthName(c));
     $("viewerType").textContent = c.type === "kasu" ? t("plainCard") : c.ribbon ? motifName(c) : `${motifName(c)} · ${typeName(c)}`;
     $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
   }

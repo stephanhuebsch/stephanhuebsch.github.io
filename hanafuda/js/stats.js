@@ -26,13 +26,11 @@ const basics = (s) => [
   [t("stat.time"), t("duration", s.time || 0)],
 ];
 
-// Siege gegen jede Stärke, von wie vielen Spielen. Bis Version 51 wurde das nicht mitgezählt
-function levels(s) {
-  const rows = LEVELS.map((id) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)]);
-  const before = s.won - LEVELS.reduce((n, id) => n + (s[`won.${id}`] || 0), 0);
-  if (before > 0) rows.push([t("stat.before"), t("winsOnly", before)]);
-  return [element("h4", "", t("stat.levels")), list(rows)];
-}
+// Siege gegen jede Stärke, von wie vielen Spielen
+const levels = (s) => [
+  element("h4", "", t("stat.levels")),
+  list(LEVELS.map((id) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
+];
 
 const yakuRows = (names, s) => list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0]));
 

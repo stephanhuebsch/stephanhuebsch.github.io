@@ -38,7 +38,7 @@ export default {
       if (gone()) return;
       decide(s, koi);
       keep();
-      if (koi) await shout("Koi-Koi!", t(mine ? "youCall" : "theyCall"));
+      if (koi) await shout(`${t("koi")}!`, t(mine ? "youCall" : "theyCall"));
     },
   },
   outcome: ({ result }) => (result.draw ? null : result.winner === ME ? "won" : "lost"),

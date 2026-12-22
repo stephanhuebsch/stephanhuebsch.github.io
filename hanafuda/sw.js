@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 52;
+const VERSION = 53;
 const VENDOR = 1;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,14 +20,14 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/ai.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound-picker.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
+    "js/app.js", "js/ai.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound-picker.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
   // aus style.css, dort ohne ?v=
-  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "mond.svg", "pfeilfedern.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "kartenruecken.webp", "kartenschatten.webp", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami-beige.svg", "tatami-gruen.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
-  ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "pfeilfedern", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
-  ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
+  ...["bambus-hinten.svg", "bambus-vorn.svg", "bluetenblaetter.svg", "fuji.svg", "hanfblatt.svg", "herbstlaub.svg", "holz.svg", "kies.svg", "kintsugi.svg", "kirschzweig-unten.svg", "kirschzweig.svg", "koi-oben.svg", "koi-unten.svg", "laternen-hinten.svg", "laternen-vorn.svg", "matte.svg", "marmor-schwarz.webp", "marmor-weiss.webp", "mond.svg", "seerosen.svg", "steine-oben.svg", "steine-unten.svg", "sterne.svg", "kartenruecken.webp", "kartenschatten.webp", "struktur-flecken.webp", "struktur-holzdruck.webp", "struktur-korn.webp", "struktur-wolken.webp", "tatami-beige.svg", "tatami-gruen.svg", "washi.svg", "wasser.svg", "wellen.svg"].map((f) => `backgrounds/${f}`),
+  ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "marmor-weiss", "marmor-schwarz", "steingarten", "goldrisse", "laternen"].map((id) => `backgrounds/klein/${id}.webp`),
+  ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
   "icons/own/acht.svg",

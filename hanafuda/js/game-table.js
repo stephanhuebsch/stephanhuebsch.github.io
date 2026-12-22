@@ -359,7 +359,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   async function land(who, c, got, target, cell) {
     send(c);
     tilt.set(c, (Math.random() - .5) * 4); // von Hand hingelegt, nicht ausgerichtet
-    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who)), cardLabel(DECK[c]), got.map((x) => cardLabel(DECK[x])).join(", "));
+    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who)), cardLabel(DECK[c]), got.length ? got.map((x) => cardLabel(DECK[x])).reduce((a, b) => t("pair", a, b)) : "");
     if (!got.length) {
       shown.cells.set(cell ?? freeCell(), [c]);
       layout();

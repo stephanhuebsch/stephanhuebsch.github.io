@@ -63,7 +63,7 @@ export const DECK = SPECIAL.flatMap((special, i) => {
 
 export const cardById = (id) => DECK.find((c) => c.id === id);
 
-export const cardLabel = (c) => `${plantName(c)}, ${motifName(c)} (${monthName(c)})`;
+export const cardLabel = (c) => `${t("pair", plantName(c), motifName(c))} (${monthName(c)})`;
 
 // Fisher-Yates, ohne das Original zu verändern
 export function shuffled(list) {

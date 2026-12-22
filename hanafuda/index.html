@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=52">
-  <link rel="icon" href="icons/gras/klein.svg?v=52" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=52" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=52">
+  <link rel="manifest" href="icons/gras/manifest.json?v=53">
+  <link rel="icon" href="icons/gras/klein.svg?v=53" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=53" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=53">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,52 +28,53 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=52">
+  <link rel="stylesheet" href="style.css?v=53">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=52",
-      "./js/ai.js": "./js/ai.js?v=52",
-      "./js/capture.js": "./js/capture.js?v=52",
-      "./js/cards.js": "./js/cards.js?v=52",
-      "./js/designs.js": "./js/designs.js?v=52",
-      "./js/dialogs.js": "./js/dialogs.js?v=52",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=52",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=52",
-      "./js/game-rules.js": "./js/game-rules.js?v=52",
-      "./js/game-table.js": "./js/game-table.js?v=52",
-      "./js/games.js": "./js/games.js?v=52",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=52",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=52",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=52",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=52",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=52",
-      "./js/home-hand.js": "./js/home-hand.js?v=52",
-      "./js/i18n.js": "./js/i18n.js?v=52",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=52",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=52",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=52",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=52",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=52",
-      "./js/lang/de.js": "./js/lang/de.js?v=52",
-      "./js/lang/en.js": "./js/lang/en.js?v=52",
-      "./js/layout.js": "./js/layout.js?v=52",
-      "./js/lights.js": "./js/lights.js?v=52",
-      "./js/rules.js": "./js/rules.js?v=52",
-      "./js/settings.js": "./js/settings.js?v=52",
-      "./js/sheet.js": "./js/sheet.js?v=52",
-      "./js/sound-picker.js": "./js/sound-picker.js?v=52",
-      "./js/sound.js": "./js/sound.js?v=52",
-      "./js/stats.js": "./js/stats.js?v=52",
-      "./js/store.js": "./js/store.js?v=52",
-      "./js/table.js": "./js/table.js?v=52",
-      "./js/trays.js": "./js/trays.js?v=52",
-      "./js/viewer.js": "./js/viewer.js?v=52"
+      "./js/achievements.js": "./js/achievements.js?v=53",
+      "./js/ai.js": "./js/ai.js?v=53",
+      "./js/capture.js": "./js/capture.js?v=53",
+      "./js/cards.js": "./js/cards.js?v=53",
+      "./js/designs.js": "./js/designs.js?v=53",
+      "./js/dialogs.js": "./js/dialogs.js?v=53",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=53",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=53",
+      "./js/game-rules.js": "./js/game-rules.js?v=53",
+      "./js/game-table.js": "./js/game-table.js?v=53",
+      "./js/games.js": "./js/games.js?v=53",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=53",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=53",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=53",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=53",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=53",
+      "./js/home-hand.js": "./js/home-hand.js?v=53",
+      "./js/i18n.js": "./js/i18n.js?v=53",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=53",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=53",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=53",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=53",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=53",
+      "./js/lang/de.js": "./js/lang/de.js?v=53",
+      "./js/lang/en.js": "./js/lang/en.js?v=53",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=53",
+      "./js/layout.js": "./js/layout.js?v=53",
+      "./js/lights.js": "./js/lights.js?v=53",
+      "./js/rules.js": "./js/rules.js?v=53",
+      "./js/settings.js": "./js/settings.js?v=53",
+      "./js/sheet.js": "./js/sheet.js?v=53",
+      "./js/sound-picker.js": "./js/sound-picker.js?v=53",
+      "./js/sound.js": "./js/sound.js?v=53",
+      "./js/stats.js": "./js/stats.js?v=53",
+      "./js/store.js": "./js/store.js?v=53",
+      "./js/table.js": "./js/table.js?v=53",
+      "./js/trays.js": "./js/trays.js?v=53",
+      "./js/viewer.js": "./js/viewer.js?v=53"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=52"></script>
+  <script type="module" src="js/app.js?v=53"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -90,8 +91,8 @@
   <main class="home" id="home">
     <h1 aria-label="Hanafuda"><img class="logo" src="lettering/mond.svg" alt="" draggable="false"></h1>
     <div class="menu">
-      <button class="btn primary big" id="koikoiBtn" type="button">Koi-Koi</button>
-      <button class="btn primary big" id="hachihachiBtn" type="button">Hachi-Hachi</button>
+      <button class="btn primary big" id="koikoiBtn" type="button" data-t="koikoi">Koi-Koi</button>
+      <button class="btn primary big" id="hachihachiBtn" type="button" data-t="hachihachi">Hachi-Hachi</button>
       <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
       <button class="btn quiet" id="achievementsBtn" type="button" data-t-label="achievements" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-trophy"></span></button>
       <button class="btn quiet" id="rulesBtn" type="button" data-t-label="howToPlay" aria-label="Spielregeln" title="Spielregeln" aria-haspopup="dialog"><span class="icon i-book-open-text"></span></button>
@@ -121,8 +122,8 @@
       </div>
       <!-- Diese Seiten baut settings.js auf -->
       <div class="page" id="games" data-page="spiel" data-t-title="navGame" data-title="Spiel" hidden></div>
-      <div class="page" data-page="spiel-koikoi" data-title="Koi-Koi" hidden></div>
-      <div class="page" data-page="spiel-hachihachi" data-title="Hachi-Hachi" hidden></div>
+      <div class="page" data-page="spiel-koikoi" data-t-title="koikoi" data-title="Koi-Koi" hidden></div>
+      <div class="page" data-page="spiel-hachihachi" data-t-title="hachihachi" data-title="Hachi-Hachi" hidden></div>
       <div class="page" data-page="design" data-t-title="navDesign" data-title="Design" hidden>
         <div class="purse">
           <strong id="purse"></strong>
@@ -165,7 +166,7 @@
         </section>
       </div>
       <div class="page" data-page="sprache" data-t-title="language" data-title="Sprache" hidden>
-        <div class="segments two" id="languages" role="group" aria-labelledby="settingsTitle"></div>
+        <div class="segments" id="languages" role="group" aria-labelledby="settingsTitle"></div>
       </div>
       <div class="page resets" data-page="fortschritt" data-t-title="progress" data-title="Fortschritt" hidden>
         <p id="progress"></p>
@@ -331,10 +332,10 @@
     </div>
     <div class="sheet-body">
       <div class="page games" data-page="" data-t-title="howToPlay" data-title="Spielregeln">
-        <button class="btn" type="button" data-goto="koi-koi">Koi-Koi</button>
-        <button class="btn" type="button" data-goto="hachi-hachi">Hachi-Hachi</button>
+        <button class="btn" type="button" data-goto="koi-koi" data-t="koikoi">Koi-Koi</button>
+        <button class="btn" type="button" data-goto="hachi-hachi" data-t="hachihachi">Hachi-Hachi</button>
       </div>
-      <article class="page rules" data-page="koi-koi" data-game="koikoi" data-title="Koi-Koi" hidden>
+      <article class="page rules" data-page="koi-koi" data-game="koikoi" data-t-title="koikoi" data-title="Koi-Koi" hidden>
         <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
         <section>
           <h3 data-t="goal">Ziel</h3>
@@ -452,7 +453,7 @@
           <p class="hint" data-t="variants">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
         </section>
       </article>
-      <article class="page rules" data-page="hachi-hachi" data-game="hachihachi" data-title="Hachi-Hachi" hidden>
+      <article class="page rules" data-page="hachi-hachi" data-game="hachihachi" data-t-title="hachihachi" data-title="Hachi-Hachi" hidden>
         <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
         <section>
           <h3 data-t="goal">Ziel</h3>

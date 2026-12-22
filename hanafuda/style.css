@@ -22,6 +22,11 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
 }
+/* Japanisch: Ziffern in der Hausschrift, Schriftzeichen vom Gerät; Zeilen brechen, wo es geht, nur zwischen Wortgruppen um */
+:lang(ja) {
+  --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif;
+  line-break: strict; word-break: auto-phrase;
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -80,15 +85,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 [data-bg="tatami"] { --matte: url("backgrounds/tatami-gruen.svg"); }
 [data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
-/* Auf der hellen Matte dunkle Schrift und dunkle Plätze */
-[data-bg="tatami-beige"] .viewer-grid h3 { color: #2c2018; text-shadow: none; }
+/* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
+:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  [data-bg="tatami-beige"] .bar { color: #2c2018; }
-  [data-bg="tatami-beige"] .status { text-shadow: none; }
-  [data-bg="tatami-beige"] .status small { opacity: 1; }
+  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .bar { color: #2c2018; }
+  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
+  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
 }
-[data-bg="tatami-beige"] .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
-[data-bg="tatami-beige"] .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
+:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
+:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
 [data-bg="koiteich"] {
   --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
   background:
@@ -129,7 +134,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     #59564e url("backgrounds/kies.svg") 0 0 / 1170px 780px;
 }
 [data-bg="goldrisse"] { --at: -160px -300px; background: var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
-[data-bg="pfeilfedern"] { --at: -1100px -820px; background: var(--flecken), #4a2f5e url("backgrounds/pfeilfedern.svg") 0 0 / 480px 528px; }
+[data-bg="marmor-weiss"] { background: #f0efec url("backgrounds/marmor-weiss.webp") 0 0 / max(var(--W), var(--H)) auto; }
+[data-bg="marmor-schwarz"] { background: #151518 url("backgrounds/marmor-schwarz.webp") 0 0 / max(var(--W), var(--H)) auto; }
 [data-bg="laternen"] {
   --at: -520px -1050px;
   background:
@@ -442,7 +448,7 @@ aside.sound-picker { width: min(344px, 100vw - 16px); padding: 8px 10px 10px; bo
    steht dafür statt einer Karte die Lücke zwischen den ersten beiden in der Mitte */
 @media (hover: hover) { @container (max-width: 150px) { .lights { left: calc(50% - 258px); } } }
 .lights .face { position: relative; inset: auto; flex: none; width: var(--w); height: 100%; margin: 0 2px; }
-.choice-name { overflow: hidden; font: 600 1rem/1.3 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.choice-name { overflow: hidden; font: 600 clamp(.88rem, 3.9vw, 1rem)/1.3 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
 .choice-note { display: flex; align-items: center; gap: .3em; font-size: .85rem; color: var(--ink-soft); }
 .choice-note:empty { display: none; }
 .choice-note.ready { font-weight: 600; color: var(--red); }

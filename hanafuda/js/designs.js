@@ -71,7 +71,8 @@ export const BACKGROUNDS = [
   { id: "bambus", color: "#1a3025" },
   { id: "fuji", color: "#1f3a5c" },
   { id: "herbstlaub", color: "#3a1e14" },
-  { id: "pfeilfedern", color: "#4a2f5e" },
+  { id: "marmor-weiss", color: "#e8e7e4" },
+  { id: "marmor-schwarz", color: "#151518" },
   { id: "steingarten", color: "#59564e" },
   { id: "goldrisse", color: "#3a4854" },
   { id: "laternen", color: "#28182e" },
@@ -91,15 +92,26 @@ export const APP_ICONS = [
   { id: "lack" },
 ].map(offer("icon"));
 
-// Tabletts am Bildschirmrand, Bilder in backgrounds/tablett/<id>-links.svg und -rechts.svg, s. js/trays.js
+// Zwei Dinge am Bildschirmrand, Bilder in backgrounds/tablett/<id>-links.svg und -rechts.svg, s. js/trays.js.
+// Gezeichnet in Draufsicht mit Licht von links oben; ohne Angabe passen sie in einen Kreis.
+// square: hat Ecken und braucht mehr Abstand · whole: kein Tablett, sondern ein Ding, das möglichst ganz zu sehen sein soll
 export const ACCESSORIES = [
   { id: "keines", free: true },
   { id: "schwarz" },
-  { id: "hell" },
+  { id: "hell", square: true },
   { id: "rot" },
   { id: "bambus" },
   { id: "pflaume" },
   { id: "nuss" },
+  { id: "sushi", square: true },
+  { id: "ramen" },
+  { id: "suess" },
+  { id: "sake", square: true },
+  { id: "maneki", whole: true },
+  { id: "daruma", whole: true },
+  { id: "faecher", whole: true },
+  { id: "kraniche", whole: true },
+  { id: "temari", whole: true },
 ].map(offer("accessory"));
 
 // Nur zum Testen: blendet unter Einstellungen, Design einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
