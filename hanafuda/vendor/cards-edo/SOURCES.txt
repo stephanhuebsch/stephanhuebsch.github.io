@@ -3,7 +3,8 @@ Handgemalte Hanafuda aus der späten Edo-Zeit (1789 bis 1854): 48 Ausschnitte au
 Urheber:  unbekannt; Privatbesitz
 Lizenz:   gemeinfrei (PD-old-100-expired, Angabe auf Wikimedia Commons)
 Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, auf das Kartenformat der App gebracht,
-          äußerer Rand einheitlich nachgezogen, als WebP gespeichert.
+          äußerer Rand einheitlich nachgezogen, mit Real-ESRGAN (Modell realesrgan-x4plus) vierfach
+          hochskaliert, auf 1116 × 1828 px gebracht, als WebP gespeichert.
 Prüfung:  SHA-1 des Scans stimmt mit der Angabe von Wikimedia überein (22.12.2026):
           ecc5655711c8c4c0f9a4b33b93a178fae94c81cb
 
