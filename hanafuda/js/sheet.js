@@ -2,10 +2,12 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const fades = new WeakMap(); // Dialogblatt → seine Animation
 
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
-export function openSheet(dialog) {
+// modal: false lässt die Seite dahinter benutzbar
+export function openSheet(dialog, modal = true) {
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch
-  dialog.showModal();
+  if (modal) dialog.showModal();
+  else dialog.show();
   const fade = dialog.animate({ opacity: [0, 1], transform: ["scale(.95)", "none"] },
     { duration: calm.matches ? 0 : 200, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "backwards" });
   fades.set(dialog, fade);

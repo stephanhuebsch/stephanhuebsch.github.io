@@ -25,7 +25,7 @@ const basics = (s) => [
   [t("stat.time"), t("duration", s.time || 0)],
 ];
 
-// Was das Spiel für Koi-Koi zählen soll: rounds, roundsWon, koi, koiWon (danach die Runde gewonnen),
+// Gezählt in game-koikoi.js: rounds, roundsWon, koi, koiWon (danach die Runde gewonnen),
 // top (meiste Punkte in einer Runde) und yaku.<Kombination>; deren Namen stehen in den Spielregeln
 function koikoi(s) {
   const names = [...document.querySelectorAll(".yaku strong[data-t]")];
@@ -43,10 +43,10 @@ function koikoi(s) {
   ];
 }
 
-// soon: Das Spiel dazu gibt es noch nicht
+// past: gibt es nicht mehr, steht nur noch da, wo es gespielt wurde (das Testspiel bis Version 40)
 const GAMES = [
-  { id: "probe", content: (s) => [list(basics(s))] },
-  { id: "koikoi", content: koikoi, soon: true },
+  { id: "koikoi", content: koikoi },
+  { id: "probe", content: (s) => [list(basics(s))], past: true },
 ];
 
 function favorites(plays) {
@@ -76,8 +76,7 @@ export function renderStats() {
       [t("stat.thrown"), store.get("thrown")],
       [t("stat.different"), t("countOf", Object.keys(plays).length, 48)],
     ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays)] : [])),
-    ...GAMES.map((g) => section(t(`game.${g.id}`),
-      ...(g.soon ? [element("p", "hint", t("statsSoon"))] : []),
+    ...GAMES.filter((g) => !g.past || store.gameStats(g.id).played).map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
   );
 }

@@ -156,7 +156,7 @@ function enlarge(mini, index) {
 function flight() {
   const a = view.from.el.getBoundingClientRect(), b = view.slides[0].getBoundingClientRect();
   const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2;
-  const scale = view.from.el.offsetWidth / view.slides[0].firstChild.offsetWidth;
+  const scale = view.from.el.offsetWidth * view.from.size.value / view.slides[0].firstChild.offsetWidth;
   return `translate(${x}px, ${y}px) rotate(${view.from.angle.value}deg) scale(${scale})`;
 }
 

@@ -3,7 +3,8 @@ import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
 import { APP_ICONS, BACKGROUNDS, DESIGNS, applyBackground, applyIcon, currentBackground, currentDesign, currentIcon, designPreview, icon, isUnlocked, loadDesign, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
-import { PRESETS, ROUNDS, SWITCHES, currentPreset, currentRounds, currentRules, customRules, setRounds, setRules } from "./koikoi-rules.js";
+import { PRESETS, ROUNDS, SWITCHES, currentLevel, currentPreset, currentRounds, currentRules, customRules, setLevel, setRounds, setRules } from "./koikoi-rules.js";
+import { LEVELS } from "./koikoi-ai.js";
 import { lights, wander } from "./lights.js";
 import { setupConfirm, setupPages, setupSheet } from "./sheet.js";
 import { renderStats } from "./stats.js";
@@ -72,6 +73,7 @@ function renderGame() {
     ...PRESETS.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
     segment(t("preset.eigene.name"), preset.id === "eigene", () => apply(custom), !custom),
   ]);
+  fill($("levels"), Object.keys(LEVELS).map((id) => segment(t(`level.${id}`), id === currentLevel(), () => { setLevel(id); renderGame(); })));
   fill($("rounds"), ROUNDS.map((n) => segment(String(n), n === currentRounds(), () => { setRounds(n); renderGame(); })));
   fill($("dealerPoint"), [
     segment(t("dealerNone"), !rules.dealerPoint, () => apply({ ...rules, dealerPoint: false })),

@@ -2,9 +2,10 @@
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
 import { applyBackground, applyIcon, currentDesign, icon, unlockedBetween } from "./designs.js";
-import { startProbe } from "./game-probe.js";
+import { savedMatch, startKoikoi } from "./game-koikoi.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
+import { askResume, setupGameDialogs } from "./koikoi-dialogs.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
@@ -26,7 +27,7 @@ let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 // Spielzeit: zählt, solange ein Spiel läuft und zu sehen ist
 function clock(on) {
   const now = performance.now();
-  if (since !== null) store.count("probe", "time", Math.round((now - since) / 1000));
+  if (since !== null) store.count("koikoi", "time", Math.round((now - since) / 1000));
   since = on && !document.hidden ? now : null;
 }
 
@@ -34,27 +35,32 @@ function startGame() {
   game?.destroy();
   clock(true);
   earnedBefore = earned().map((a) => a.id);
-  game = startProbe($("table"), {
-    onStatus: (text) => { $("status").textContent = text; },
+  game = startKoikoi($("table"), {
+    onStatus(text, round) {
+      $("statusText").textContent = text;
+      $("statusRound").textContent = round;
+    },
     onCard(card, thrown) {
       store.recordCard(card.id, thrown);
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
-    onLook: look,
-    onWin: showWin,
+    onEnd: showEnd,
   });
   showTrays(game.boxes);
 }
 
-function showWin() {
+function showEnd({ scores: [mine, theirs] }) {
   clock(false);
-  const before = store.totals().won;
-  store.recordGame("probe", true);
+  const won = mine > theirs, before = store.totals().won;
+  store.recordGame("koikoi", won);
+  if (won) store.mark("koikoi", "sieg");
+  if (won && !theirs) store.mark("koikoi", "weste");
   const fresh = [
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
-    ...unlockedBetween(before, before + 1).map((i) => ({ icon: "lock-open", label: i.label })),
+    ...unlockedBetween(before, store.totals().won).map((i) => ({ icon: "lock-open", label: i.label })),
   ];
-  $("winText").textContent = t(fresh.length ? "wonNew" : "won");
+  $("winTitle").textContent = t(won ? "won" : mine < theirs ? "lost" : "tied");
+  $("winText").textContent = t("finalScore", mine, theirs);
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -72,7 +78,7 @@ function route() {
   $("home").hidden = playing;
   $("table").hidden = !playing;
   $("backBtn").hidden = !playing;
-  $("status").textContent = "";
+  $("statusText").textContent = $("statusRound").textContent = "";
   homeHand?.destroy();
   homeHand = null;
   if (playing) startGame();
@@ -119,8 +125,11 @@ setupSettings({
 setupAchievements();
 setupRules();
 setupViewer();
+setupGameDialogs();
 setupTrays();
-$("koikoiBtn").addEventListener("click", () => {
+$("koikoiBtn").addEventListener("click", async () => {
+  const match = savedMatch();
+  if (match && !(await askResume(match))) store.set("match", null);
   history.pushState({ fromHome: true }, "", "#koi-koi");
   route();
 });

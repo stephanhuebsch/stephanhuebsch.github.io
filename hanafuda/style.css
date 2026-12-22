@@ -11,6 +11,7 @@
   --paper: #fbf6ec;
   --ink: #221d19;
   --ink-soft: #655c53;
+  --gold: #ffc94d;
   --line: #ddd2c1;
   --brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -28,7 +29,7 @@ html { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-s
 body { height: 100%; margin: 0; overflow: hidden; color: var(--light); font: 1rem/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; touch-action: manipulation; }
-:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 /* Der Ring ist nur für die Tastatur: iOS zeigt ihn sonst auch, wenn ein Dialog beim Öffnen per
    Fingertipp seinen ersten Knopf fokussiert. data-keys setzt app.js. */
 :root:not([data-keys]) :focus-visible { outline: none; }
@@ -77,8 +78,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
 /* Auf der hellen Matte dunkle Schrift und dunkle Plätze */
 [data-bg="tatami-beige"] .viewer-grid h3 { color: #2c2018; text-shadow: none; }
-[data-bg="tatami-beige"] .slot:not(.filled) { border-color: rgb(44 32 24 / .5); background: rgb(60 40 20 / .1); }
-[data-bg="tatami-beige"] .choosing .slot:not(.filled) { border-color: #2c2018; }
+[data-bg="tatami-beige"] .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
 [data-bg="tatami-beige"] .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
 [data-bg="koiteich"] {
   --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
@@ -209,12 +209,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-view="home"] .bar > * { display: none; }
 .bar #settingsBtn { margin-left: auto; }
 .status { position: absolute; z-index: 1; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); text-shadow: 0 1px 5px rgb(0 0 0 / .65); }
+.status span, .status small { display: block; }
+.status small { font-size: .8rem; font-weight: 400; opacity: .85; }
 .viewer-bar { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .bar, .viewer-bar { background: var(--stamp-red); }
   :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: url("stamps/leiste.svg") 50% 0 / 460px 20px repeat-x; pointer-events: none; }
   .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--top); }
   .status { text-shadow: none; }
+  .table { padding-top: 16px !important; } /* unter der ausgefransten Kante der Leiste */
   [data-view="game"] { --y: calc(var(--safe-t) + 14px); } /* die Matte beginnt gleich unter der höheren Leiste, damit alle Plätze darauf liegen */
 }
 
@@ -254,19 +257,39 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   padding: 6px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px); }
 .slot, .card { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.63867); margin: calc(var(--w) * -.819335) 0 0 calc(var(--w) * -.5); }
 .slot { padding: 0; border: 2px dashed rgb(255 246 230 / .42); border-radius: calc(var(--w) * .06); background: rgb(0 0 0 / .13); transition: background .15s, border-color .15s; }
-.choosing .slot:not(.filled) { border-color: var(--light); cursor: pointer; }
+/* Der Platz, auf dem die gewählte Karte landet */
+.slot { z-index: 15; border-color: var(--light); cursor: pointer; }
 .slot.target { border: 2px solid var(--light); background: rgb(255 246 230 / .22); }
-.slot.filled { border-color: transparent; background: none; }
 
 .card { cursor: grab; outline: none; will-change: transform; touch-action: none; }
 /* fängt den Zeiger auf, wenn die Karte beim Überfahren hochrutscht */
 .card::after { content: ""; position: absolute; inset: 100% 0 auto; height: 22%; }
 .card.held { cursor: grabbing; }
 .card.placed { cursor: zoom-in; }
+.card.down { cursor: default; }
+.card.match { cursor: pointer; }
+.card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045) var(--gold), 0 0 0 calc(var(--w) * .085) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
+.card.flat .shadow, .card.buried { visibility: hidden; }
 .body, .shadow { position: absolute; inset: 0; border-radius: calc(var(--w) * .05); }
 .body { transform-style: preserve-3d; will-change: transform; }
 .shadow { background: rgb(0 0 0 / .55); box-shadow: 0 0 calc(var(--w) * .1) calc(var(--w) * .01) rgb(0 0 0 / .6); }
-[data-keys] .card:focus-visible .body { outline: 3px solid #ffc94d; outline-offset: 3px; }
+[data-keys] .card:focus-visible .body { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Punktetafeln: Siegel mit Name und Punkten, rot, wer am Zug ist. Antippen zeigt die Kombinationen */
+.plate.btn { position: absolute; z-index: 5; left: 0; top: 0; display: grid; align-content: center; justify-items: center; gap: 0; min-height: 0; padding: 0; color: var(--light); --shape: var(--stamp); --stamp-color: rgb(34 29 25 / .82); }
+.plate.active { --stamp-color: var(--stamp-red); }
+.plate-name { font: 500 .74rem/1.1 var(--sans); }
+.plate-score { font: 650 1.6rem/1.05 var(--sans); font-variant-numeric: tabular-nums; }
+.small-plates .plate-score { font-size: 1.25rem; }
+.plate-koi { position: absolute; right: -7px; top: -9px; padding: 3px 7px; border-radius: 9px; background: var(--gold); color: var(--ink); font: 700 .7rem/1 var(--sans); }
+/* Anzahl am Ende jedes Stoßes gewonnener Karten */
+.tally { position: absolute; z-index: 90; left: 0; top: 0; min-width: 18px; padding: 2px 4px; border-radius: 9px; background: var(--ink); color: var(--light); font: 600 .72rem/14px var(--sans); text-align: center; pointer-events: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shout { position: absolute; z-index: 900; display: grid; justify-items: center; padding: 20px 44px 22px; color: var(--light); translate: -50% -50%; pointer-events: none; animation: shout 1.5s both; }
+.shout::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-red); -webkit-mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; }
+.shout strong { font: 700 min(3rem, 12vw)/1.1 var(--sans); white-space: nowrap; }
+@keyframes shout { 0% { opacity: 0; transform: scale(1.7) rotate(-9deg); } 14%, 82% { opacity: 1; transform: rotate(-3deg); } 100% { opacity: 0; transform: rotate(-3deg) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .shout { animation: none; } }
 
 /* Geneigte Karten sind eigene Grafikebenen, und deren Außenkante glättet Safari nicht: Es entstehen
    Stufen. Ein praktisch unsichtbarer Schatten macht die Ebene etwas größer als die Karte. So liegt
@@ -429,6 +452,43 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .credits .credit-card { position: relative; grid-column: 1; grid-row: 1 / span 2; height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); background: calc(var(--w) * -2 / 39) 0 / calc(var(--w) * 215 / 39) 100% no-repeat; }
 .credits a { color: var(--red); text-underline-offset: 2px; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
+
+/* Fragen und Ergebnisse im Spiel */
+.game-sheet { z-index: 3; width: min(460px, 100vw - 24px); height: fit-content; color: var(--ink); }
+.game-sheet > h2 { padding: 18px 20px 10px; text-align: center; }
+.game-body { overflow-y: auto; padding: 0 20px 4px; }
+.game-body > * + * { margin-top: 10px; }
+.game-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 12px 20px 6px; }
+.game-buttons .btn { min-height: 58px; padding: .4em .6em; font-size: 1.15rem; text-align: center; }
+.game-buttons small { display: block; font-size: .82rem; font-weight: 500; }
+.peek-btn { align-self: center; min-height: 44px; margin-bottom: 6px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft); font: 500 .95rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.game-sheet:has(.peek-btn[hidden]) { padding-bottom: 12px; }
+/* „Tisch ansehen“: Es bleibt nur der Weg zurück, oben unter der Kopfzeile */
+.game-sheet.peek { inset: calc(var(--top) + 6px) 0 auto; width: fit-content; }
+.game-sheet.peek > :not(.peek-btn) { display: none; }
+.game-sheet.peek .peek-btn { margin: 0; color: var(--red); }
+:is(.game-sheet, .scored) .facts { margin: 0; }
+.game-sheet .facts > div { padding: 6px 0; }
+.game-sheet .total { border-bottom: 0; font-size: 1.15rem; font-weight: 650; }
+.scored { list-style: none; }
+.scored li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.scored li:first-child { border-top: 0; }
+.scored .points { font-weight: 600; }
+.scored li > :is(p, .minis, .facts) { grid-column: 1 / -1; }
+.scored .minis { margin-top: 6px; }
+.scored .facts > div { padding: 4px 0; border: 0; }
+:is(.scored, .game-sheet) .mini { cursor: default; }
+.game-sheet .minis { --w: 34px; gap: 4px; }
+.game-sheet .minis.hand { --w: 40px; justify-content: center; }
+.standing { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.standing strong { font: 650 1.7rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+/* Wer hat welche Karte der Kombination */
+.mini.mine, .legend .mine::before { box-shadow: 0 0 0 3px var(--gold); }
+.mini.theirs .face, .legend .theirs::before { filter: grayscale(1) brightness(.55); }
+.mini.free .face, .legend .free::before { opacity: .5; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 6px; font-size: .92rem; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend span::before { content: ""; width: 13px; height: 20px; border-radius: 2px; background: var(--red); }
 
 .result { width: min(400px, 100vw - 32px); padding: 26px 24px 22px; text-align: center; }
 .result h2 { margin-bottom: .4rem; font-size: 2rem; }

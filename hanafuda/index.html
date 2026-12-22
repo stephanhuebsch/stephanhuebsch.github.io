@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=40">
-  <link rel="icon" href="icons/gras/klein.svg?v=40" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=40" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=40">
+  <link rel="manifest" href="icons/gras/manifest.json?v=41">
+  <link rel="icon" href="icons/gras/klein.svg?v=41" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=41" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=41">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,34 +28,38 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=40">
+  <link rel="stylesheet" href="style.css?v=41">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=40",
-      "./js/cards.js": "./js/cards.js?v=40",
-      "./js/designs.js": "./js/designs.js?v=40",
-      "./js/game-probe.js": "./js/game-probe.js?v=40",
-      "./js/home-hand.js": "./js/home-hand.js?v=40",
-      "./js/i18n.js": "./js/i18n.js?v=40",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=40",
-      "./js/lang/de.js": "./js/lang/de.js?v=40",
-      "./js/lang/en.js": "./js/lang/en.js?v=40",
-      "./js/layout.js": "./js/layout.js?v=40",
-      "./js/lights.js": "./js/lights.js?v=40",
-      "./js/rules.js": "./js/rules.js?v=40",
-      "./js/settings.js": "./js/settings.js?v=40",
-      "./js/sheet.js": "./js/sheet.js?v=40",
-      "./js/stats.js": "./js/stats.js?v=40",
-      "./js/store.js": "./js/store.js?v=40",
-      "./js/table.js": "./js/table.js?v=40",
-      "./js/trays.js": "./js/trays.js?v=40",
-      "./js/viewer.js": "./js/viewer.js?v=40"
+      "./js/achievements.js": "./js/achievements.js?v=41",
+      "./js/cards.js": "./js/cards.js?v=41",
+      "./js/designs.js": "./js/designs.js?v=41",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=41",
+      "./js/home-hand.js": "./js/home-hand.js?v=41",
+      "./js/i18n.js": "./js/i18n.js?v=41",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=41",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=41",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=41",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=41",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=41",
+      "./js/lang/de.js": "./js/lang/de.js?v=41",
+      "./js/lang/en.js": "./js/lang/en.js?v=41",
+      "./js/layout.js": "./js/layout.js?v=41",
+      "./js/lights.js": "./js/lights.js?v=41",
+      "./js/rules.js": "./js/rules.js?v=41",
+      "./js/settings.js": "./js/settings.js?v=41",
+      "./js/sheet.js": "./js/sheet.js?v=41",
+      "./js/stats.js": "./js/stats.js?v=41",
+      "./js/store.js": "./js/store.js?v=41",
+      "./js/table.js": "./js/table.js?v=41",
+      "./js/trays.js": "./js/trays.js?v=41",
+      "./js/viewer.js": "./js/viewer.js?v=41"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=40"></script>
+  <script type="module" src="js/app.js?v=41"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -65,7 +69,7 @@
 
   <header class="bar">
     <button class="icon-btn" id="backBtn" type="button" data-t-label="toHome" aria-label="Zur Startseite" hidden><span class="icon i-arrow-left"></span></button>
-    <p class="status" id="status" role="status"></p>
+    <p class="status" role="status"><span id="statusText"></span><small id="statusRound"></small></p>
     <button class="icon-btn" id="settingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
   </header>
 
@@ -100,7 +104,11 @@
         <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
       </div>
       <div class="page" data-page="spiel" data-title="Koi-Koi" hidden>
-        <p class="hint" data-t="gameNote">Das vollständige Spiel folgt noch, das Testspiel nutzt diese Regeln nicht. Später gelten Änderungen immer ab dem nächsten Spiel.</p>
+        <p class="hint" data-t="gameNote">Änderungen gelten ab der nächsten Partie.</p>
+        <section>
+          <h3 id="levelsLabel" data-t="level">Stärke des Gegners</h3>
+          <div class="segments" id="levels" role="group" aria-labelledby="levelsLabel"></div>
+        </section>
         <section>
           <h3 id="roundsLabel" data-t="rounds">Runden</h3>
           <div class="segments" id="rounds" role="group" aria-labelledby="roundsLabel"></div>
@@ -283,7 +291,7 @@
         <button class="btn" type="button" data-goto="koi-koi">Koi-Koi</button>
       </div>
       <article class="page rules" data-page="koi-koi" data-title="Koi-Koi" hidden>
-        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong id="rulesPreset"></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern. Das vollständige Spiel folgt noch; bis dahin öffnet „Koi-Koi“ ein kurzes Testspiel.</p>
+        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong id="rulesPreset"></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
         <section>
           <h3 data-t="goal">Ziel</h3>
           <p data-t="goalText">Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span id="rulesRounds"></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
@@ -312,7 +320,7 @@
         </section>
         <section>
           <h3 data-t="stopOrKoi">Koi-Koi oder aufhören?</h3>
-          <p data-t="stopOrKoiText">Sobald du eine neue Kombination hast, entscheidest du:</p>
+          <p data-t="stopOrKoiText">Sobald du eine neue Kombination hast oder eine erweiterst, entscheidest du:</p>
           <ul>
             <li data-t="stopText"><strong>Aufhören:</strong> Die Runde endet, und du bekommst deine Punkte. Der andere geht leer aus.</li>
             <li data-t="koiText"><strong>„Koi-Koi“</strong> (etwa „komm, komm“): Es geht weiter, und du sammelst auf mehr Punkte. Beendet aber der andere die Runde zuerst, bekommst du nichts<span data-rule="doubleKoi"> und er das Doppelte</span>.</li>
@@ -394,7 +402,8 @@
           <ul>
             <li data-t="specialSake">Die Sakeschale zählt als Tane und zugleich als Kasu.</li>
             <li data-rule="instant" data-t="specialInstant">Vier Karten eines Monats oder vier Paare auf der Hand bringen sofort 6 Punkte und beenden die Runde.</li>
-            <li data-t="specialRedeal">Liegen zu Beginn vier Karten eines Monats auf dem Tisch, wird neu gegeben.</li>
+            <li data-t="specialRedeal">Liegen zu Beginn vier Karten eines Monats auf dem Tisch, wird neu gegeben.<span data-rule="instant"> Ebenso, wenn beide Spieler Sofortpunkte hätten.</span></li>
+            <li data-t="specialLast">Eine neue Kombination mit der letzten Handkarte beendet die Runde, dann gibt es nichts mehr zu entscheiden.</li>
           </ul>
           <p class="hint" data-t="variants">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
         </section>
@@ -427,8 +436,26 @@
     </div>
   </dialog>
 
+  <dialog class="sheet game-sheet" id="gameDialog" aria-labelledby="gameTitle">
+    <h2 id="gameTitle"></h2>
+    <div class="game-body" id="gameBody"></div>
+    <div class="game-buttons" id="gameButtons"></div>
+    <button class="peek-btn" id="peekBtn" type="button"></button>
+  </dialog>
+
+  <dialog class="sheet" id="combosDialog" aria-labelledby="combosTitle">
+    <div class="sheet-head">
+      <h2 id="combosTitle" data-t="combos">Kombinationen</h2>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
+    </div>
+    <div class="sheet-body">
+      <p class="legend"><span class="mine" data-t="legendMine">hast du</span><span class="theirs" data-t="legendTheirs">hat der Gegner</span><span class="free" data-t="legendFree">noch im Spiel</span></p>
+      <ul class="scored" id="combos"></ul>
+    </div>
+  </dialog>
+
   <dialog class="sheet result" id="winDialog" aria-labelledby="winTitle">
-    <h2 id="winTitle" data-t="wonTitle">Gewonnen!</h2>
+    <h2 id="winTitle"></h2>
     <p id="winText"></p>
     <div id="winUnlocks"></div>
     <div class="actions">

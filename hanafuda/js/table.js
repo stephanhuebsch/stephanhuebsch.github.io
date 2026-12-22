@@ -38,7 +38,8 @@ export class CardSprite {
     this.flip = new Spring(0, 120, 17); // 0 = Vorderseite, 180 = Rückseite
     this.tiltX = new Spring(0, 240, 18);
     this.tiltY = new Spring(0, 240, 18);
-    this.springs = [this.x, this.y, this.angle, this.lift, this.flip, this.tiltX, this.tiltY];
+    this.size = new Spring(1, 200, 25); // Anteil an der Kartenbreite --w: Im Feld und bei den gewonnenen liegen sie kleiner
+    this.springs = [this.x, this.y, this.angle, this.lift, this.flip, this.tiltX, this.tiltY, this.size];
     this.z = 0;
     this.drag = null;
     this.flying = false; // unterwegs zu einem neuen Ort: über allen anderen Karten
@@ -60,23 +61,27 @@ export class CardSprite {
 
   redraw() { this.body.replaceChildren(renderFace(this.card), renderBack()); }
 
-  moveTo({ x, y, angle = 0, z = this.z }) {
+  moveTo({ x, y, angle = 0, z = this.z, size = 1 }) {
     this.home = { x, y, angle };
+    if (z !== this.z) this.painted = false;
     this.z = z;
     if (this.drag) return;
     this.x.to = x;
     this.y.to = y;
     this.angle.to = angle;
+    this.size.to = size;
   }
 
-  placeAt({ x, y, angle = 0 }) {
+  placeAt({ x, y, angle = 0, size = 1 }) {
+    this.painted = false;
     this.x.jump(x);
     this.y.jump(y);
     this.angle.jump(angle);
+    this.size.jump(size);
   }
 
   get resting() {
-    return !this.drag && this.x.resting(.1) && this.y.resting(.1) && [this.angle, this.flip, this.tiltX, this.tiltY].every((s) => s.resting(.05)) && this.lift.resting(.002);
+    return !this.drag && this.x.resting(.1) && this.y.resting(.1) && [this.angle, this.flip, this.tiltX, this.tiltY].every((s) => s.resting(.05)) && this.lift.resting(.002) && this.size.resting(.002);
   }
 
   paint() {
@@ -86,7 +91,7 @@ export class CardSprite {
     // Nur wer losgelassen, gelegt oder ausgeteilt wurde, fliegt über den anderen. Rückt eine Karte
     // bloß zurecht (Überfahren, Platz machen), behält sie ihre Ebene und bleibt im Fächer stecken.
     this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
-    this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0)`;
+    this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0) scale(${this.size.value.toFixed(4)})`;
     this.body.style.transform = `perspective(900px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
     this.shadow.style.transform = `translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
     this.shadow.style.opacity = (.75 - lift * .3).toFixed(2);
@@ -94,7 +99,7 @@ export class CardSprite {
 }
 
 // Rückrufe: canGrab(sprite), onMove(sprite), onDrop(sprite, wurfziel), onTap(sprite, perTastatur),
-// onHover(sprite | null), onLook(sprite): eine Karte angetippt, die man nicht greifen kann,
+// onHover(sprite | null), onLook(sprite, perTastatur): eine Karte angetippt, die man nicht greifen kann,
 // onAway(element): irgendwo neben die Karten gedrückt, auch außerhalb des Tisches
 export class Table {
   constructor(root, callbacks) {
@@ -122,6 +127,7 @@ export class Table {
       if (!s || (e.key !== "Enter" && e.key !== " ")) return;
       e.preventDefault();
       if (this.on.canGrab(s)) this.on.onTap(s, true);
+      else this.on.onLook?.(s, true);
     }, opt);
   }
 
@@ -282,9 +288,6 @@ export class Table {
     this.on.onMove(s);
   }
 
-  // Nach Änderungen an Zielen: alle Karten neu anstoßen
-  refresh() {
-    for (const s of this.sprites) s.painted = false;
-    this.wake();
-  }
+  // Nach Änderungen an Zielen. Ruhende Karten zeichnet tick() nicht neu, das hält viele Karten auf dem Tisch flüssig
+  refresh() { this.wake(); }
 }

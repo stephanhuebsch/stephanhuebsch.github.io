@@ -4,9 +4,10 @@ const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
+// koikoi: Regeln und Stärke des Gegners · match: laufende Partie Koi-Koi (js/koikoi-engine.js) ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, language: null, rev: 1 };
+const DEFAULTS = { design: "mantia", background: "spielmatte", icon: "gras", stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, match: null, language: null, rev: 1 };
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
@@ -19,6 +20,7 @@ const CHECKS = {
   winsBefore: Number.isFinite,
   marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
   koikoi: (v) => v === null || isObject(v),
+  match: (v) => v === null || isObject(v),
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
@@ -55,13 +57,19 @@ export function set(key, value) {
   save();
 }
 
-// Je Spiel getrennt gezählt: { probe: { played, won, streak, best, time, … }, … }; streak und best sind die
+// Je Spiel getrennt gezählt: { koikoi: { played, won, streak, best, time, … }, … }; streak und best sind die
 // laufende und die längste Siegesserie, time die Spielzeit in Sekunden
 export const gameStats = (game) => ({ played: 0, won: 0, ...state.stats[game] });
 const setStats = (game, s) => { state.stats = { ...state.stats, [game]: { ...gameStats(game), ...s } }; };
 
 export function count(game, name, n = 1) {
   setStats(game, { [name]: (gameStats(game)[name] || 0) + n });
+  save();
+}
+
+// Bestwert: bleibt der höchste, der je vorkam
+export function best(game, name, value) {
+  setStats(game, { [name]: Math.max(gameStats(game)[name] || 0, value) });
   save();
 }
 

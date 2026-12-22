@@ -17,7 +17,6 @@ const marks = (list) => store.get("marks")[list] || [];
 // Das Spiel meldet mit store.mark("koikoi", "sieg"), was geschafft ist, und mit store.mark("yaku", id) jede Kombination
 const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 
-// soon: Das Spiel dazu gibt es noch nicht; der Abschnitt ist zu sehen, zählt aber nicht mit
 export const SECTIONS = [
   { id: "alle", list: [
     { id: "sieg", icon: "trophy", goal: 1, count: wins },
@@ -36,7 +35,7 @@ export const SECTIONS = [
     { id: "jahr", icon: "calendar-days", goal: 12, count: () => new Set(played().map((c) => c.month)).size },
     { id: "deck", icon: "layers", goal: DECK.length, count: () => played().length },
   ] },
-  { id: "koikoi", soon: true, list: [
+  { id: "koikoi", list: [
     { id: "kk-sieg", icon: "fish", goal: 1, count: koikoi("sieg") },
     { id: "kk-ruf", icon: "megaphone", goal: 1, count: koikoi("ruf") },
     { id: "kk-jagd", icon: "paw-print", goal: 1, count: koikoi("jagd") },
@@ -52,7 +51,7 @@ for (const s of SECTIONS) {
   localize(s, "achievements");
   for (const a of s.list) localize(a, "achievement", ["name", "text"]);
 }
-export const ACHIEVEMENTS = SECTIONS.filter((s) => !s.soon).flatMap((s) => s.list);
+export const ACHIEVEMENTS = SECTIONS.flatMap((s) => s.list);
 
 export const earned = () => ACHIEVEMENTS.filter((a) => a.count() >= a.goal);
 
@@ -65,22 +64,15 @@ function render() {
     const list = document.createElement("ul");
     title.append(s.name);
     section.append(title, list);
-    if (s.soon) {
-      const note = document.createElement("p");
-      note.className = "hint";
-      note.textContent = t("achievementsSoon");
-      title.after(note);
-    } else {
-      const sum = document.createElement("span");
-      sum.textContent = t("countOf", s.list.filter((a) => a.count() >= a.goal).length, s.list.length);
-      title.append(" ", sum);
-    }
-    list.append(...items(s));
+    const sum = document.createElement("span");
+    sum.textContent = t("countOf", s.list.filter((a) => a.count() >= a.goal).length, s.list.length);
+    title.append(" ", sum);
+    list.append(...items(s.list));
     return section;
   }));
 }
 
-function items({ list, soon }) {
+function items(list) {
   return list.map((a) => {
     const n = Math.min(a.count(), a.goal);
     const done = n >= a.goal;
@@ -103,7 +95,7 @@ function items({ list, soon }) {
       bar.value = n;
       bar.setAttribute("aria-label", a.name);
       state.append(bar, t("countOf", n, a.goal));
-    } else if (!soon) state.append(t("open"));
+    } else state.append(t("open"));
     li.append(badge, name, text, state);
     return li;
   });

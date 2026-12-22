@@ -1,6 +1,6 @@
 // Zwei Tabletts mit einer Schale Matcha, vom linken und rechten Bildschirmrand abgeschnitten. Sie gehören zum
 // Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede Ansicht
-// ihre Kästen (s. boxes() in home-hand.js und game-probe.js), und hier wird der beste freie Platz am Rand gesucht.
+// ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz am Rand gesucht.
 const PAIRS = ["schwarz", "hell", "rot", "bambus", "pflaume", "nuss"]; // backgrounds/tablett/<id>-links.svg und -rechts.svg
 const GROUNDS = ["spielmatte", "tatami", "tatami-beige", "steingarten"];
 const REACH = .47; // halbe Breite eines Tabletts samt Drehung, als Anteil des Bilds
