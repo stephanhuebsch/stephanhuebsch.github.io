@@ -289,7 +289,11 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   }
 
   const render = { "": renderOverview, spiel: renderGames, ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
-  const go = setupPages($("settingsDialog"), (id) => render[id]?.());
+  const go = setupPages($("settingsDialog"), (id) => {
+    render[id]?.();
+    // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen
+    for (const h of $("settingsDialog").querySelectorAll(".stuck")) h.classList.remove("stuck");
+  });
   buildGames();
   // data-settings: Knopf in einem anderen Dialogblatt, der gleich diese Seite öffnet
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn"), ...document.querySelectorAll("[data-settings]")],
