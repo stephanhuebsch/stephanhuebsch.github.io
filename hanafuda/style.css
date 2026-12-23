@@ -65,55 +65,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :root:not([data-keys]) :focus-visible { outline: none; }
 
 /* ---------- Hintergründe ---------- */
-/* Sitzt auf html und hinter der Großansicht (.viewer-bg). Die kleinen Vorschauen in den
-   Einstellungen sind fertige Bilder in backgrounds/klein/, sonst müsste das Handy alle auf einmal zeichnen.
-   --y ist die Oberkante für alles, was oben im Bild sitzt (s. Handy bei .bar). */
-/* --wolken, --flecken, --korn, --druck und --washi liegen als halb durchsichtige Schicht über den Mustern und geben
-   ihnen eine zufällige, aber immer gleiche Struktur. --W und --H sind die Bildmaße. */
-:root { --W: 100vw; --H: 100dvh; }
+/* Sitzt auf html und hinter der Großansicht (.viewer-bg). js/backdrop.js zeichnet das Bild (--bild) genau in Bildschirmgröße; bis es
+   fertig ist, liegt dort die kleine Vorschau (--klein). Passt es einmal nicht genau, etwa während man das Fenster zieht,
+   füllt es die Fläche trotzdem (--ratio: Breite durch Höhe). --y ist die Oberkante, s. Handy bei .bar */
+:root { --y: 0px; }
 [data-bg] {
-  --wolken: url("backgrounds/struktur-wolken.webp") 0 0 / 1260px 1260px;
-  --flecken: url("backgrounds/struktur-flecken.webp") var(--at, 0 0) / 1260px 1260px; /* --at: jeder Hintergrund zeigt einen anderen Ausschnitt */
-  --korn: url("backgrounds/struktur-korn.webp") 0 0 / 400px 400px;
-  --druck: url("backgrounds/struktur-holzdruck.webp") 0 0 / 900px 600px;
-  --washi: url("backgrounds/washi.svg") 0 0 / 760px 700px;
-  --nacht: linear-gradient(transparent, transparent); /* verdunkelt im dunklen Erscheinungsbild, s. „Nacht“ unten */
-  --schleier: linear-gradient(transparent, transparent); --davor: var(--schleier); /* liegt über den Bildern, s. „Lebendig“ unten */
-}
-[data-bg="wellen"] { --at: -840px -130px; background: var(--nacht), var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
-[data-bg="hanfblatt"] { --at: -90px -900px; background: var(--nacht), var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
-[data-bg="mondnacht"] {
-  --mx: calc(var(--W) * .78); --my: calc(var(--H) * .24); --mr: calc(min(var(--W), var(--H)) * .09);
   background:
-    url("backgrounds/mond.svg") calc(var(--mx) - var(--mr)) calc(var(--my) - var(--mr)) / calc(var(--mr) * 2) auto no-repeat,
-    radial-gradient(circle at var(--mx) var(--my), rgb(244 230 189 / .17) var(--mr), transparent calc(var(--mr) * 6)) 0 0 / var(--W) var(--H) no-repeat, /* sein Schein */
-    var(--wolken),
-    url("backgrounds/sterne.svg") 0 0 / 900px 700px repeat-x,
-    #12152b linear-gradient(#12152b, #2a2450 62%, #5a3358) 0 0 / var(--W) var(--H) no-repeat;
+    var(--bild, none) 0 var(--y) / max(100vw, (100dvh - var(--y)) * var(--ratio, 1)) auto no-repeat,
+    var(--klein, none) center / cover no-repeat,
+    #2b2320;
 }
-[data-bg="spielmatte"] {
-  --at: -600px -340px; --m: clamp(0px, var(--W) * .04 - 15px, 44px); /* am Handy ragt die Matte fast bis zum Rand, damit alle Plätze darauf liegen */
-  background:
-    var(--nacht),
-    url("backgrounds/matte.svg") var(--m) calc(var(--y, var(--safe-t)) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--y, var(--safe-t)) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
-    var(--flecken),
-    #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
-}
-/* Tatami: eine große Matte in der Mitte, ringsum grenzen weitere an. Die Reihen darüber und darunter sind versetzt,
-   so wie Matten wirklich verlegt werden */
-[data-bg^="tatami"] {
-  --at: -310px -520px; --m: clamp(0px, var(--W) * .05 - 15px, 80px); --mb: calc(var(--safe-b) + 14px + var(--m) * .6);
-  --mt: calc(var(--y, var(--safe-t)) + 66px); --mw: calc(var(--W) - 2 * var(--m)); --mh: calc(var(--H) - var(--mt) - var(--mb));
-  background:
-    var(--nacht),
-    var(--matte) var(--m) var(--mt) / var(--mw) var(--mh) no-repeat,
-    var(--flecken),
-    var(--matte) var(--m) var(--mt) / var(--mw) var(--mh) repeat-x,
-    var(--matte) calc(var(--m) + var(--mw) * .38) calc(var(--mt) - var(--mh)) / var(--mw) var(--mh) repeat-x,
-    #4d3121 var(--matte) calc(var(--m) + var(--mw) * .62) calc(var(--mt) + var(--mh)) / var(--mw) var(--mh) repeat-x;
-}
-[data-bg="tatami"] { --matte: url("backgrounds/tatami-gruen.svg"); }
-[data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
+:is([data-theme="dark"][data-black], [data-theme="dark"][data-black] *)[data-bg][data-bg] { background: #000; }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
 :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid :is(h3, .viewer-label) { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
@@ -124,148 +86,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
 :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
-[data-bg="koiteich"] {
-  --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
-  --bild-1: url("backgrounds/koi-oben.svg"); --bild-2: url("backgrounds/koi-unten.svg"); --bild-3: url("backgrounds/seerosen.svg");
-  background:
-    var(--bild-1) calc(var(--W) - var(--s) * .92) calc(var(--y, var(--safe-t)) + 46px) / var(--s) auto no-repeat,
-    var(--bild-2) calc(var(--s) * -.16) calc(var(--H) - var(--s) * 1.34) / var(--s) auto no-repeat,
-    var(--bild-3) calc(var(--W) - var(--s) * .5) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .66) auto no-repeat,
-    url("backgrounds/wasser.svg") 0 0 / 900px 820px,
-    var(--flecken),
-    #0e3e46 linear-gradient(#0e3e46, #125058 45%, #0a323b) 0 0 / var(--W) var(--H) no-repeat;
-}
-[data-bg="fuji"] { --schleier: var(--druck), var(--korn); --bild-1: url("backgrounds/fuji.svg"); background: var(--davor), #1f3a5c var(--bild-1) 0 0 / var(--W) var(--H) no-repeat; }
-[data-bg="bambus"] {
-  background:
-    url("backgrounds/bambus-vorn.svg") 0 0 / 610px 760px,
-    var(--wolken),
-    linear-gradient(rgb(26 48 37 / .2), rgb(120 150 110 / .2) 55%, rgb(26 48 37 / .45)) 0 0 / var(--W) var(--H) no-repeat,
-    url("backgrounds/bambus-hinten.svg") 0 0 / 330px 520px,
-    #1a3025;
-}
-[data-bg="kirschzweig"] {
-  --at: -980px -420px; --s: clamp(300px, var(--W) * .36, 580px);
-  --bild-1: url("backgrounds/kirschzweig.svg"); --bild-2: url("backgrounds/kirschzweig-unten.svg");
-  background:
-    var(--bild-1) calc(var(--W) - var(--s) * .97) calc(var(--y, var(--safe-t)) + 52px) / var(--s) auto no-repeat,
-    var(--bild-2) calc(var(--s) * -.12) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .8) auto no-repeat,
-    url("backgrounds/bluetenblaetter.svg") 0 0 / 520px 560px,
-    var(--washi),
-    var(--flecken),
-    #62344a linear-gradient(#62344a, #7d4860 50%, #54304a) 0 0 / var(--W) var(--H) no-repeat;
-}
-[data-bg="herbstlaub"] { --at: -450px -80px; background: var(--nacht), linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), var(--flecken), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 1000px 1080px; }
-[data-bg="steingarten"] { /* js/trays.js liest hier ab, wo die Steine liegen: Schicht 2 und 3 */
-  --at: -700px -640px; --s: clamp(270px, var(--W) * .32, 470px);
-  --bild-1: url("backgrounds/steine-oben.svg"); --bild-2: url("backgrounds/steine-unten.svg"); --schleier: var(--nacht);
-  background:
-    var(--davor),
-    var(--bild-1) calc(var(--W) - var(--s) * .74) calc(var(--y, var(--safe-t)) + 40px) / var(--s) auto no-repeat,
-    var(--bild-2) calc(var(--s) * -.34) calc(var(--H) - var(--s) * 1.12) / calc(var(--s) * 1.12) auto no-repeat,
-    var(--korn),
-    var(--flecken),
-    #59564e url("backgrounds/kies.svg") 0 0 / 1170px 780px;
-}
-[data-bg="goldrisse"] { --at: -160px -300px; background: var(--nacht), var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
-[data-bg="marmor-weiss"] { background: var(--nacht), #f0efec url("backgrounds/marmor-weiss.webp") 0 0 / max(var(--W), var(--H)) auto; }
-[data-bg="marmor-schwarz"] { background: var(--nacht), #151518 url("backgrounds/marmor-schwarz.webp") 0 0 / max(var(--W), var(--H)) auto; }
-[data-bg="laternen"] {
-  --at: -520px -1050px;
-  --bild-1: url("backgrounds/laternen-vorn.svg"); --bild-2: url("backgrounds/laternen-hinten.svg");
-  background:
-    var(--bild-1) 0 calc(var(--y, var(--safe-t)) + 66px) / 1404px 250px repeat-x,
-    var(--bild-2) -58px calc(var(--y, var(--safe-t)) + 36px) / 1170px 150px repeat-x,
-    var(--korn),
-    var(--flecken),
-    #28182e linear-gradient(#28182e, #43233f 55%, #6b3140) 0 0 / var(--W) var(--H) no-repeat;
-}
-
-/* Nacht: Im dunklen Erscheinungsbild liegt über den meisten Hintergründen eine dunkle, kühle Schicht, in der Mitte heller,
-   wie unter einer Lampe. Fuji, Bambus (gezeichnet von tools/nacht/nacht.py), Goldrisse, Kirschzweig, Koiteich, Mondnacht und
-   Laternen haben eine eigene Fassung. Alles gilt für html selbst und für die Großansicht darin */
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg] {
-  --nacht: radial-gradient(120% 90% at 50% 42%, rgb(9 9 18 / .38), rgb(6 6 13 / .74)) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="marmor-weiss"], :is([data-theme="dark"], [data-theme="dark"] *)[data-bg="tatami-beige"] {
-  --nacht: radial-gradient(120% 90% at 50% 42%, rgb(16 17 28 / .62), rgb(8 8 17 / .84)) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="marmor-schwarz"] { --nacht: linear-gradient(rgb(0 0 0 / .4), rgb(0 0 0 / .4)); }
-/* Das Gold liegt noch einmal über der Abdunkelung und schimmert */
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="goldrisse"] { background: url("backgrounds/kintsugi-nacht.svg") 0 0 / var(--W) var(--H) no-repeat, var(--nacht), var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="fuji"] { --schleier: var(--korn); --bild-1: url("backgrounds/fuji-nacht.svg"); background: var(--davor), #070b1c var(--bild-1) 0 0 / var(--W) var(--H) no-repeat; }
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="bambus"] {
-  background:
-    url("backgrounds/bambus-vorn-nacht.svg") 0 0 / 610px 760px,
-    linear-gradient(transparent 45%, rgb(3 8 8 / .7)) 0 0 / var(--W) var(--H) no-repeat,
-    radial-gradient(circle at 68% 24%, rgb(196 220 205 / .34), rgb(120 160 150 / .12) calc(min(var(--W), var(--H)) * .3), transparent calc(min(var(--W), var(--H)) * .75)) 0 0 / var(--W) var(--H) no-repeat, /* Mond hinter dem Dunst */
-    var(--wolken),
-    url("backgrounds/bambus-hinten-nacht.svg") 0 0 / 330px 520px,
-    #070f0e;
-}
-/* Der Zweig leuchtet vor der Nacht, wie bei der Kirschblütenschau im Laternenlicht */
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="kirschzweig"] {
-  --schleier: linear-gradient(rgb(12 8 22 / .22), rgb(12 8 22 / .22));
-  background:
-    var(--davor),
-    var(--bild-1) calc(var(--W) - var(--s) * .97) calc(var(--y, var(--safe-t)) + 52px) / var(--s) auto no-repeat,
-    var(--bild-2) calc(var(--s) * -.12) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .8) auto no-repeat,
-    linear-gradient(rgb(18 11 30 / .55), rgb(18 11 30 / .55)),
-    url("backgrounds/bluetenblaetter.svg") 0 0 / 520px 560px,
-    radial-gradient(circle at 92% 12%, rgb(255 176 150 / .3), transparent calc(var(--s) * 1.1)) 0 0 / var(--W) var(--H) no-repeat,
-    var(--flecken),
-    #1d1329 linear-gradient(#1d1329, #2c1a38 50%, #150e20) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="koiteich"] {
-  --schleier: linear-gradient(rgb(2 10 16 / .3), rgb(2 10 16 / .42)) 0 0 / var(--W) var(--H) no-repeat;
-  background:
-    var(--davor),
-    var(--bild-1) calc(var(--W) - var(--s) * .92) calc(var(--y, var(--safe-t)) + 46px) / var(--s) auto no-repeat,
-    var(--bild-2) calc(var(--s) * -.16) calc(var(--H) - var(--s) * 1.34) / var(--s) auto no-repeat,
-    var(--bild-3) calc(var(--W) - var(--s) * .5) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .66) auto no-repeat,
-    url("backgrounds/wasser.svg") 0 0 / 900px 820px,
-    radial-gradient(60% 26% at 34% 26%, rgb(214 226 214 / .26), transparent) 0 0 / var(--W) var(--H) no-repeat, /* der Mond im Wasser */
-    var(--flecken),
-    #061a22 linear-gradient(#061a22, #0a2b33 45%, #04141b) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="mondnacht"] {
-  background:
-    url("backgrounds/mond.svg") calc(var(--mx) - var(--mr)) calc(var(--my) - var(--mr)) / calc(var(--mr) * 2) auto no-repeat,
-    radial-gradient(circle at var(--mx) var(--my), rgb(244 230 189 / .15) var(--mr), transparent calc(var(--mr) * 6)) 0 0 / var(--W) var(--H) no-repeat,
-    var(--wolken),
-    url("backgrounds/sterne.svg") 0 0 / 900px 700px repeat-x,
-    #05060f linear-gradient(#05060f, #100f26 62%, #241628) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="laternen"] {
-  --schleier: linear-gradient(rgb(12 6 16 / .35), rgb(12 6 16 / .35));
-  background:
-    var(--bild-1) 0 calc(var(--y, var(--safe-t)) + 66px) / 1404px 250px repeat-x,
-    var(--davor),
-    var(--bild-2) -58px calc(var(--y, var(--safe-t)) + 36px) / 1170px 150px repeat-x,
-    var(--korn),
-    var(--flecken),
-    #0e0812 linear-gradient(#0e0812, #1b0f1d 55%, #30161f) 0 0 / var(--W) var(--H) no-repeat;
-}
-:is([data-theme="dark"][data-black], [data-theme="dark"][data-black] *)[data-bg][data-bg] { background: #000; }
-
-/* Lebendig: Nach dem ersten Klick auf Koiteich, Kirschzweig, Fuji, Laternen oder Steingarten zeigt js/scene.js deren
-   Bilder als echte Elemente, damit sie sich bewegen können. Der Hintergrund gibt dann Bilder und Schleier an sie ab.
-   Die Plätze sind dieselben wie oben */
-:root[data-scene][data-scene][data-scene] { --bild-1: none; --bild-2: none; --bild-3: none; --davor: none; }
-.scene { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.scene :is(svg, canvas, .veil, .petals, .rings) { position: absolute; left: 0; top: 0; }
-.scene .veil { width: var(--W); height: var(--H); background: var(--schleier); }
-.scene .petals svg { overflow: visible; }
-.scene .berg { width: var(--W); height: var(--H); }
-.scene .koi-oben { left: calc(var(--W) - var(--s) * .92); top: calc(var(--y, var(--safe-t)) + 46px); width: var(--s); height: auto; }
-.scene .koi-unten { left: calc(var(--s) * -.16); top: calc(var(--H) - var(--s) * 1.34); width: var(--s); height: auto; }
-.scene .seerosen { left: calc(var(--W) - var(--s) * .5); top: calc(var(--H) - var(--s) * .86); width: calc(var(--s) * .66); height: auto; }
-.scene .zweig-oben { left: calc(var(--W) - var(--s) * .97); top: calc(var(--y, var(--safe-t)) + 52px); width: var(--s); height: auto; }
-.scene .zweig-unten { left: calc(var(--s) * -.12); top: calc(var(--H) - var(--s) * .86); width: calc(var(--s) * .8); height: auto; }
-.scene .steine-oben { left: calc(var(--W) - var(--s) * .74); top: calc(var(--y, var(--safe-t)) + 40px); width: var(--s); height: auto; }
-.scene .steine-unten { left: calc(var(--s) * -.34); top: calc(var(--H) - var(--s) * 1.12); width: calc(var(--s) * 1.12); height: auto; }
-.scene .laternen-vorn { top: calc(var(--y, var(--safe-t)) + 66px); }
-.scene .laternen-hinten { top: calc(var(--y, var(--safe-t)) + 36px); }
+/* Steingarten: Darüber liegen die Spuren des Rechens, s. js/garden.js */
+.raked { position: fixed; z-index: 0; left: 0; overflow: hidden; pointer-events: none; }
+.raked canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-bg="steingarten"] .home { touch-action: none; } /* am Startbildschirm soll der Rechen nicht als Scrollen gelten */
 
 /* ---------- Bausteine ---------- */
@@ -376,7 +199,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   [data-view="game"] .bar { z-index: 3; } /* über dem Tisch: Die Hand des Gegners steckt ein Stück darunter (js/koikoi-layout.js) */
   .status { text-shadow: none; }
   .table { padding-top: 16px !important; } /* unter der ausgefransten Kante der Leiste */
-  [data-view="game"] { --y: calc(var(--safe-t) + 14px); } /* die Matte beginnt gleich unter der höheren Leiste, damit alle Plätze darauf liegen */
+  :root { --y: calc(var(--safe-t) + 14px); } /* so viel verdeckt die Leiste in jeder Ansicht, das Bild beginnt erst darunter */
 }
 
 /* ---------- Startseite ---------- */
@@ -1123,7 +946,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
-  [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
+  :root { --y: var(--safe-t); }
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
   .gallery .viewer-info { margin-top: 4px; }
   .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 20px); }

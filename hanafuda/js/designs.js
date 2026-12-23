@@ -1,4 +1,5 @@
 // Kartendesigns, Kartenhüllen, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
+import { showBackdrop } from "./backdrop.js";
 import { DECK, MONTHS, TYPES } from "./cards.js";
 import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
@@ -97,24 +98,29 @@ export const SLEEVES = [
   { id: "lack", edge: "#b27a22" },
 ].map(offer("sleeve"));
 
-// Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
+// Gezeichnet von js/prints.js, gezeigt von js/backdrop.js; color färbt am Desktop die Titelleiste der installierten App
 export const BACKGROUNDS = [
-  { id: "spielmatte", free: true, color: "#4d3121" },
-  { id: "tatami", free: true, color: "#4d3121" },
-  { id: "tatami-beige", free: true, color: "#4d3121" },
-  { id: "wellen", color: "#1f3157" },
-  { id: "hanfblatt", color: "#5b2338" },
-  { id: "koiteich", color: "#0e3e46" },
-  { id: "mondnacht", color: "#12152b" },
-  { id: "kirschzweig", color: "#62344a" },
-  { id: "bambus", color: "#1a3025" },
-  { id: "fuji", color: "#1f3a5c" },
-  { id: "herbstlaub", color: "#3a1e14" },
-  { id: "marmor-weiss", color: "#e8e7e4" },
-  { id: "marmor-schwarz", color: "#151518" },
-  { id: "steingarten", color: "#59564e" },
-  { id: "goldrisse", color: "#3a4854" },
-  { id: "laternen", color: "#28182e" },
+  { id: "spielmatte", free: true, color: "#583b29" },
+  { id: "tatami", free: true, color: "#6b754a" },
+  { id: "tatami-beige", free: true, color: "#b79f70" },
+  { id: "wellen", color: "#33496b" },
+  { id: "hanfblatt", color: "#5e293a" },
+  { id: "koiteich", color: "#17434c" },
+  { id: "mondnacht", color: "#1a203d" },
+  { id: "kirschzweig", color: "#6e4156" },
+  { id: "bambus", color: "#2d4433" },
+  { id: "fuji", color: "#0f1d2a" },
+  { id: "herbstlaub", color: "#502c1a" },
+  { id: "marmor-weiss", color: "#e6e4e0" },
+  { id: "marmor-schwarz", color: "#1c1b20" },
+  { id: "steingarten", color: "#656051" },
+  { id: "goldrisse", color: "#41555b" },
+  { id: "laternen", color: "#1f1632" },
+  { id: "kiefer", color: "#af7b42" },
+  { id: "vorhang", color: "#976d65" },
+  { id: "iris", color: "#8a8170" },
+  { id: "susuki", color: "#76261e" },
+  { id: "weide", color: "#303f3e" },
 ].map(offer("background"));
 
 // Bilder in icons/<id>/: hell (randvoll, für die Einstellungen), klein (vereinfacht, für den Tab), PNGs und Manifest
@@ -231,6 +237,7 @@ export function applyBackground() {
   const b = currentBackground();
   document.documentElement.dataset.bg = b.id;
   document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? BAR() : dimmed(b.color);
+  showBackdrop({ id: b.id, night: isDark(), black: isBlack(), preview: backgroundPreview(b) });
 }
 // Kleines Bild für die Einstellungen, im dunklen Erscheinungsbild die Nachtfassung
 export const backgroundPreview = (b) => new URL(`../backgrounds/klein/${isDark() ? "nacht/" : ""}${b.id}.webp`, import.meta.url);

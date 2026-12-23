@@ -62,7 +62,6 @@ export const SECTIONS = [
   ] },
   { id: "tisch", list: [
     once("kies", "own/rechen"),
-    once("koi", "fish"),
     once("matcha", "own/schale"),
     once("ramen", "own/nudeln"),
     once("asche", "flame"),

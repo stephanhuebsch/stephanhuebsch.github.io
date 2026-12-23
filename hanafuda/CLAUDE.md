@@ -26,7 +26,15 @@ selben Commit angepasst.
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
-  `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+  `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+- **Hintergründe** sollen aussehen wie von Hand gemacht: `js/prints.js` druckt sie im Browser mit Holzstock, Schablone, Pinsel,
+  Nadel und Blattmetall, als Worker ohne `import`, genau in Bildschirmgröße und in zwei Fassungen, für Tag und Nacht.
+  `js/backdrop.js` gibt die Aufträge, zeigt das Bild und speichert die letzten zwölf im Cache `hanafuda-bilder`, den `sw.js` bei
+  Updates stehen lässt. Bis das Bild fertig ist, steht dort die Vorschau aus `backgrounds/klein/`; schlägt das Zeichnen fehl,
+  bleibt sie. Hintergründe bewegen sich nicht, nur im Steingarten kann man selbst Linien rechen (`js/garden.js`). Ändert sich
+  etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
+  Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
+  roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss aus `backgrounds/abgenutzt/`,
   gezeichnet von `tools/abgenutzt/`; den Rest macht `style.css` unter `[data-worn]`. Die Maske liegt auf `.face`: Was außerhalb der
   Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen
@@ -41,14 +49,14 @@ selben Commit angepasst.
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
-- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
   Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 121“).
-- **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
-  und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
+- **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
+  Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
@@ -57,13 +65,15 @@ selben Commit angepasst.
   `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz unter „Über die App“ in `index.html`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
   steht in `style.css` unter `.design-schrift`.
+- **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am
+  oberen Rand, `tools/vorschauen/` nennt sie), Vorschauen, die Liste der `klein`-Bilder in `sw.js` und der Name in allen Sprachen.
 - **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
   Fällt ein Kartendesign weg, stellt `load()` dort Auswahl, Gekauftes und eigene Decks auf ein anderes um.
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
-- **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/scene.js` tun.
+- **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.
 - **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
 
 ## Testen

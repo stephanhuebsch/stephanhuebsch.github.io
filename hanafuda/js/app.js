@@ -7,11 +7,11 @@ import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
 import { ROUNDS, WIN_FACTOR } from "./game-rules.js";
 import { GAMES } from "./games.js";
+import { setupGarden } from "./garden.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
 import { setupRules } from "./rules.js";
-import { setupScene } from "./scene.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play, setupSound } from "./sound.js";
@@ -207,7 +207,7 @@ setupRules();
 setupViewer(redrawCards);
 setupGameDialogs();
 setupTrays();
-setupScene();
+setupGarden();
 // Liegt noch eine Partie da: weiterspielen oder neu? Liefert "resume", "new", "abort" oder null
 async function askMatch(id) {
   const match = savedMatch(PLAY[id]);

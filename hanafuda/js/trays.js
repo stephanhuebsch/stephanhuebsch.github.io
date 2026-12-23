@@ -3,7 +3,9 @@
 // Sie gehören zum Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede
 // Ansicht ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz gesucht.
 import { isUsed, restore, setupAccessory, warm } from "./accessory.js";
+import { frame, onPicture } from "./backdrop.js";
 import { currentAccessory } from "./designs.js";
+import { stoneCircles } from "./garden.js";
 import { isPhone } from "./layout.js";
 
 const REACH = .47; // halbe Breite eines Tabletts samt Drehung, als Anteil des Bilds
@@ -110,16 +112,8 @@ function plan(boxes, stones, scales = [1, .85, .7]) { // lieber etwas kleiner al
   return best;
 }
 
-// Die Steine im Garten; ihre Lage steht in style.css, dort als zweites und drittes Bild nach dem Schleier. ring: Anteil des Bilds, der frei bleiben soll
-function stones(ring) {
-  if (root.dataset.bg !== "steingarten" || root.dataset.black !== undefined) return []; // „Reines Schwarz“ zeigt keine Steine
-  const css = getComputedStyle(root);
-  const places = css.backgroundPosition.split(","), sizes = css.backgroundSize.split(",");
-  return [1, 2].map((i) => {
-    const [x, y] = places[i].trim().split(" ").map(parseFloat), size = parseFloat(sizes[i]);
-    return { x: x + size * .51, y: y + size * (ring < .4 ? .48 : .5), r: size * ring };
-  });
-}
+// Die Steine im Steingarten, mit rings auch die geharkten Kreise darum
+const stones = (rings) => (root.dataset.bg === "steingarten" && frame() ? stoneCircles(frame(), rings) : []); // „Reines Schwarz“ zeigt keine
 
 function place() {
   if (!space || leaving) return;
@@ -128,7 +122,7 @@ function place() {
   if (loaded && pair.id !== "keines") {
     const boxes = space();
     // Möglichst auch nicht auf dem geharkten Kreis um die Steine; zuletzt lieber zwei ganz kleine als nur eines
-    for (const tries of [[.49], [.28], [.28, [.55]]]) {
+    for (const tries of [[true], [false], [false, [.55]]]) {
       const next = plan(boxes, stones(tries[0]), tries[1]);
       if (!at || next.score > at.score) at = next;
       if (at.links && at.rechts) break;
@@ -206,6 +200,7 @@ export function setupTrays() {
   // Nach dem Umbau der Ansicht, darum erst im nächsten Bild
   new ResizeObserver(() => requestAnimationFrame(place)).observe($("trays"));
   new MutationObserver(place).observe(root, { attributeFilter: ["data-bg"] });
+  onPicture(place);
   setupAccessory();
   applyAccessory();
 }

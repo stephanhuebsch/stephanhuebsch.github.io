@@ -1,5 +1,5 @@
-// Gemeinsames Handwerk für alles, was sich hinter den Karten bewegt: lebendige Hintergründe (js/scene.js) und Zubehör
-// (js/accessory.js)
+// Gemeinsames Handwerk für alles, was sich hinter den Karten bewegt: Zubehör (js/accessory.js) und der
+// Rechen im Steingarten (js/garden.js)
 import { Spring } from "./table.js";
 
 export const NS = "http://www.w3.org/2000/svg";
@@ -67,15 +67,4 @@ export function drawing(text, className) {
   const svg = document.importNode(new DOMParser().parseFromString(own, "image/svg+xml").documentElement, true);
   svg.setAttribute("class", className);
   return svg;
-}
-
-// Klick in den Koordinaten eines Elements
-export function inside(node, x, y) {
-  const m = node.getScreenCTM();
-  return m && new DOMPoint(x, y).matrixTransform(m.inverse());
-}
-// Trifft der Klick eine der Flächen? reach: so viele Pixel darf er danebenliegen
-export function hits(shapes, x, y, reach) {
-  const around = [[0, 0], ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * reach, Math.sin(i * Math.PI / 4) * reach])];
-  return shapes.some((shape) => around.some(([dx, dy]) => { const p = inside(shape, x + dx, y + dy); return p && shape.isPointInFill(p); }));
 }
