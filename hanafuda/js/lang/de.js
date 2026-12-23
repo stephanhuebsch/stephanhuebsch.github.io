@@ -114,7 +114,7 @@ export default {
   "icon.pinsel.name": "Pinselstrich",
   "icon.lack.name": "Goldlack",
   "accessory.keines.name": "Keines",
-  "accessory.schwarz.name": "Schwarzer Lack",
+  "accessory.schwarz.name": "Schwarzlack",
   "accessory.hell.name": "Helles Holz",
   "accessory.rot.name": "Roter Lack",
   "accessory.bambus.name": "Bambusgeflecht",
