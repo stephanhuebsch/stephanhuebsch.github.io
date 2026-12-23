@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK } from "./cards.js";
-import { applyBackground, applyIcon, currentAccessory, currentDesign, icon } from "./designs.js";
+import { applyIcon, applyTheme, currentAccessory, currentDesign, icon } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -125,7 +125,7 @@ addEventListener("pointerdown", () => { delete document.documentElement.dataset.
 
 setupSound();
 applyLanguage();
-applyBackground();
+applyTheme();
 applyIcon();
 setupSettings({
   version: VERSION,

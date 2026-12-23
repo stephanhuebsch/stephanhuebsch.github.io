@@ -5,14 +5,25 @@
 
 :root {
   --red: #b3261e;
+  --fill: #b3261e; /* rote Flächen; --red ist für Schrift und Symbole */
   --stamp-red: #c5301f; /* Siegel */
-  --red-deep: #8f1c16;
+  --red-deep: #8f1c16; /* Siegel unter der Maus */
+  --bar-red: #c5301f; /* Kopfzeile am Handy, s. BAR in js/designs.js */
   --light: #fff6e6;
   --paper: #fbf6ec;
   --ink: #221d19;
   --ink-soft: #655c53;
+  --dark: #221d19; /* bleibt in jedem Erscheinungsbild dunkel */
   --gold: #ffc94d;
   --line: #ddd2c1;
+  --raised: #fff; /* Kästen auf dem Papier … */
+  --sunken: #e9e1d2; /* … und Vertiefungen darin */
+  --locked: #f5f1e9; /* noch nicht gekauft */
+  --locked-line: #b9aa94;
+  --off: #a59a8c; /* Schalter aus */
+  --plate: #fff6e6; /* Schilder und helle Knöpfe auf dem Hintergrund */
+  --plate-hover: #e3cfa9;
+  --frame-ink: #8d7f70; /* Rand der Knöpfe */
   --right: #2f6b46; /* richtige Antwort im Quiz */
   --brush: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,6 +33,19 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
+}
+/* Dunkles Erscheinungsbild (applyTheme in js/designs.js). Warmes Dunkelgrau statt Schwarz, das Rot der Flächen gedämpft,
+   das der Schrift aufgehellt. Die Hintergründe dazu stehen weiter unten bei „Nacht“ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --red: #f3897a; --fill: #b03326; --stamp-red: #a92d20; --red-deep: #c63e2e; --bar-red: #6b1f17;
+  --paper: #1f1b18; --ink: #f0e6d8; --ink-soft: #b6a999; --line: #433a33;
+  --raised: #2a2521; --sunken: #14110f; --locked: #221e1a; --locked-line: #5d5147; --off: #5f554b;
+  --plate: #2a2420; --plate-hover: #3d342d; --right: #2f7a4f;
+}
+/* „Reines Schwarz“ dazu: Papier und Hintergrund sind #000, Kästen erkennt man an ihrem Rand */
+[data-theme="dark"][data-black] {
+  --bar-red: #000; --paper: #000; --ink: #ece4d8; --line: #3b342e; --raised: #000; --sunken: #000; --locked: #000; --plate: #1b1816; --plate-hover: #2f2924;
 }
 /* Japanisch: Ziffern in der Hausschrift, Schriftzeichen vom Gerät; Zeilen brechen, wo es geht, nur zwischen Wortgruppen um */
 :lang(ja) {
@@ -53,9 +77,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --korn: url("backgrounds/struktur-korn.webp") 0 0 / 400px 400px;
   --druck: url("backgrounds/struktur-holzdruck.webp") 0 0 / 900px 600px;
   --washi: url("backgrounds/washi.svg") 0 0 / 760px 700px;
+  --nacht: linear-gradient(transparent, transparent); /* verdunkelt im dunklen Erscheinungsbild, s. „Nacht“ unten */
 }
-[data-bg="wellen"] { --at: -840px -130px; background: var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
-[data-bg="hanfblatt"] { --at: -90px -900px; background: var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
+[data-bg="wellen"] { --at: -840px -130px; background: var(--nacht), var(--korn), var(--flecken), #1f3157 url("backgrounds/wellen.svg") 0 0 / 448px 224px; }
+[data-bg="hanfblatt"] { --at: -90px -900px; background: var(--nacht), var(--flecken), var(--washi), #5b2338 url("backgrounds/hanfblatt.svg") 0 0 / 300px 311.76px; }
 [data-bg="mondnacht"] {
   --mx: calc(var(--W) * .78); --my: calc(var(--H) * .24); --mr: calc(min(var(--W), var(--H)) * .09);
   background:
@@ -68,6 +93,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-bg="spielmatte"] {
   --at: -600px -340px; --m: clamp(0px, var(--W) * .04 - 15px, 44px); /* am Handy ragt die Matte fast bis zum Rand, damit alle Plätze darauf liegen */
   background:
+    var(--nacht),
     url("backgrounds/matte.svg") var(--m) calc(var(--y, var(--safe-t)) + 50px) / calc(var(--W) - 2 * var(--m)) calc(var(--H) - var(--y, var(--safe-t)) - var(--safe-b) - 52px - var(--m) / 2) no-repeat,
     var(--flecken),
     #4d3121 url("backgrounds/holz.svg") 0 0 / 1200px 576px;
@@ -78,6 +104,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --at: -310px -520px; --m: clamp(0px, var(--W) * .05 - 15px, 80px); --mb: calc(var(--safe-b) + 14px + var(--m) * .6);
   --mt: calc(var(--y, var(--safe-t)) + 66px); --mw: calc(var(--W) - 2 * var(--m)); --mh: calc(var(--H) - var(--mt) - var(--mb));
   background:
+    var(--nacht),
     var(--matte) var(--m) var(--mt) / var(--mw) var(--mh) no-repeat,
     var(--flecken),
     var(--matte) var(--m) var(--mt) / var(--mw) var(--mh) repeat-x,
@@ -87,15 +114,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-bg="tatami"] { --matte: url("backgrounds/tatami-gruen.svg"); }
 [data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
-:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
+:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-modes .icon-btn) { color: #2c2018; }
-  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
-  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
-  :is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-modes .icon-btn) { color: #2c2018; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
 }
-:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
-:is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
+:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot { border-color: #2c2018; background: rgb(60 40 20 / .16); }
+:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .slot.target { border-color: #2c2018; background: rgb(255 246 230 / .35); }
 [data-bg="koiteich"] {
   --at: -220px -760px; --s: clamp(250px, var(--W) * .26, 420px);
   background:
@@ -125,19 +152,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     var(--flecken),
     #62344a linear-gradient(#62344a, #7d4860 50%, #54304a) 0 0 / var(--W) var(--H) no-repeat;
 }
-[data-bg="herbstlaub"] { --at: -450px -80px; background: linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), var(--flecken), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 1000px 1080px; }
+[data-bg="herbstlaub"] { --at: -450px -80px; background: var(--nacht), linear-gradient(rgb(58 30 20 / .3), rgb(58 30 20 / .3)), var(--flecken), #3a1e14 url("backgrounds/herbstlaub.svg") 0 0 / 1000px 1080px; }
 [data-bg="steingarten"] {
   --at: -700px -640px; --s: clamp(270px, var(--W) * .32, 470px);
   background:
+    var(--nacht),
     url("backgrounds/steine-oben.svg") calc(var(--W) - var(--s) * .74) calc(var(--y, var(--safe-t)) + 40px) / var(--s) auto no-repeat,
     url("backgrounds/steine-unten.svg") calc(var(--s) * -.34) calc(var(--H) - var(--s) * 1.12) / calc(var(--s) * 1.12) auto no-repeat,
     var(--korn),
     var(--flecken),
     #59564e url("backgrounds/kies.svg") 0 0 / 1170px 780px;
 }
-[data-bg="goldrisse"] { --at: -160px -300px; background: var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
-[data-bg="marmor-weiss"] { background: #f0efec url("backgrounds/marmor-weiss.webp") 0 0 / max(var(--W), var(--H)) auto; }
-[data-bg="marmor-schwarz"] { background: #151518 url("backgrounds/marmor-schwarz.webp") 0 0 / max(var(--W), var(--H)) auto; }
+[data-bg="goldrisse"] { --at: -160px -300px; background: var(--nacht), var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
+[data-bg="marmor-weiss"] { background: var(--nacht), #f0efec url("backgrounds/marmor-weiss.webp") 0 0 / max(var(--W), var(--H)) auto; }
+[data-bg="marmor-schwarz"] { background: var(--nacht), #151518 url("backgrounds/marmor-schwarz.webp") 0 0 / max(var(--W), var(--H)) auto; }
 [data-bg="laternen"] {
   --at: -520px -1050px;
   background:
@@ -147,6 +175,68 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     var(--flecken),
     #28182e linear-gradient(#28182e, #43233f 55%, #6b3140) 0 0 / var(--W) var(--H) no-repeat;
 }
+
+/* Nacht: Im dunklen Erscheinungsbild liegt über den meisten Hintergründen eine dunkle, kühle Schicht, in der Mitte heller,
+   wie unter einer Lampe. Fuji, Bambus (gezeichnet von tools/nacht/nacht.py), Kirschzweig, Koiteich, Mondnacht und
+   Laternen haben eine eigene Fassung. Alles gilt für html selbst und für die Großansicht darin */
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg] {
+  --nacht: radial-gradient(120% 90% at 50% 42%, rgb(9 9 18 / .38), rgb(6 6 13 / .74)) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="marmor-weiss"], :is([data-theme="dark"], [data-theme="dark"] *)[data-bg="tatami-beige"] {
+  --nacht: radial-gradient(120% 90% at 50% 42%, rgb(16 17 28 / .62), rgb(8 8 17 / .84)) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="marmor-schwarz"] { --nacht: linear-gradient(rgb(0 0 0 / .4), rgb(0 0 0 / .4)); }
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="fuji"] { background: var(--korn), #070b1c url("backgrounds/fuji-nacht.svg") 0 0 / var(--W) var(--H) no-repeat; }
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="bambus"] {
+  background:
+    url("backgrounds/bambus-vorn-nacht.svg") 0 0 / 610px 760px,
+    linear-gradient(transparent 45%, rgb(3 8 8 / .7)) 0 0 / var(--W) var(--H) no-repeat,
+    radial-gradient(circle at 68% 24%, rgb(196 220 205 / .34), rgb(120 160 150 / .12) calc(min(var(--W), var(--H)) * .3), transparent calc(min(var(--W), var(--H)) * .75)) 0 0 / var(--W) var(--H) no-repeat, /* Mond hinter dem Dunst */
+    var(--wolken),
+    url("backgrounds/bambus-hinten-nacht.svg") 0 0 / 330px 520px,
+    #070f0e;
+}
+/* Der Zweig leuchtet vor der Nacht, wie bei der Kirschblütenschau im Laternenlicht */
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="kirschzweig"] {
+  background:
+    linear-gradient(rgb(12 8 22 / .22), rgb(12 8 22 / .22)),
+    url("backgrounds/kirschzweig.svg") calc(var(--W) - var(--s) * .97) calc(var(--y, var(--safe-t)) + 52px) / var(--s) auto no-repeat,
+    url("backgrounds/kirschzweig-unten.svg") calc(var(--s) * -.12) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .8) auto no-repeat,
+    linear-gradient(rgb(18 11 30 / .55), rgb(18 11 30 / .55)),
+    url("backgrounds/bluetenblaetter.svg") 0 0 / 520px 560px,
+    radial-gradient(circle at 92% 12%, rgb(255 176 150 / .3), transparent calc(var(--s) * 1.1)) 0 0 / var(--W) var(--H) no-repeat,
+    var(--flecken),
+    #1d1329 linear-gradient(#1d1329, #2c1a38 50%, #150e20) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="koiteich"] {
+  background:
+    linear-gradient(rgb(2 10 16 / .3), rgb(2 10 16 / .42)) 0 0 / var(--W) var(--H) no-repeat,
+    url("backgrounds/koi-oben.svg") calc(var(--W) - var(--s) * .92) calc(var(--y, var(--safe-t)) + 46px) / var(--s) auto no-repeat,
+    url("backgrounds/koi-unten.svg") calc(var(--s) * -.16) calc(var(--H) - var(--s) * 1.34) / var(--s) auto no-repeat,
+    url("backgrounds/seerosen.svg") calc(var(--W) - var(--s) * .5) calc(var(--H) - var(--s) * .86) / calc(var(--s) * .66) auto no-repeat,
+    url("backgrounds/wasser.svg") 0 0 / 900px 820px,
+    radial-gradient(60% 26% at 34% 26%, rgb(214 226 214 / .26), transparent) 0 0 / var(--W) var(--H) no-repeat, /* der Mond im Wasser */
+    var(--flecken),
+    #061a22 linear-gradient(#061a22, #0a2b33 45%, #04141b) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="mondnacht"] {
+  background:
+    url("backgrounds/mond.svg") calc(var(--mx) - var(--mr)) calc(var(--my) - var(--mr)) / calc(var(--mr) * 2) auto no-repeat,
+    radial-gradient(circle at var(--mx) var(--my), rgb(244 230 189 / .15) var(--mr), transparent calc(var(--mr) * 6)) 0 0 / var(--W) var(--H) no-repeat,
+    var(--wolken),
+    url("backgrounds/sterne.svg") 0 0 / 900px 700px repeat-x,
+    #05060f linear-gradient(#05060f, #100f26 62%, #241628) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="laternen"] {
+  background:
+    url("backgrounds/laternen-vorn.svg") 0 calc(var(--y, var(--safe-t)) + 66px) / 1404px 250px repeat-x,
+    linear-gradient(rgb(12 6 16 / .35), rgb(12 6 16 / .35)),
+    url("backgrounds/laternen-hinten.svg") -58px calc(var(--y, var(--safe-t)) + 36px) / 1170px 150px repeat-x,
+    var(--korn),
+    var(--flecken),
+    #0e0812 linear-gradient(#0e0812, #1b0f1d 55%, #30161f) 0 0 / var(--W) var(--H) no-repeat;
+}
+:is([data-theme="dark"][data-black], [data-theme="dark"][data-black] *)[data-bg][data-bg] { background: #000; }
 
 /* ---------- Bausteine ---------- */
 .icon { display: inline-block; flex: none; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask-image: var(--icon); mask-image: var(--icon); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
@@ -182,7 +272,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    Es gibt je vier Abdrücke. Welcher es ist, hängt von der Stelle in der Gruppe ab, darum sehen
    benachbarte Knöpfe verschieden aus, auch wenn später weitere Spiele dazukommen. */
 .btn, .segment { position: relative; z-index: 0; border: 0; background: none; cursor: pointer; }
-:is(.btn, .segment, .tiles > div)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-color, #8d7f70); -webkit-mask: var(--shape, var(--frame)) 0 0 / 100% 100%; mask: var(--shape, var(--frame)) 0 0 / 100% 100%; }
+:is(.btn, .segment, .tiles > div)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-color, var(--frame-ink)); -webkit-mask: var(--shape, var(--frame)) 0 0 / 100% 100%; mask: var(--shape, var(--frame)) 0 0 / 100% 100%; }
 :is(.btn, .segment):nth-child(4n + 1) { --stamp: url("stamps/breit-1.svg"); --frame: url("stamps/breit-1-rahmen.svg"); }
 :is(.btn, .segment):nth-child(4n + 2) { --stamp: url("stamps/breit-2.svg"); --frame: url("stamps/breit-2-rahmen.svg"); }
 :is(.btn, .segment):nth-child(4n + 3) { --stamp: url("stamps/breit-3.svg"); --frame: url("stamps/breit-3-rahmen.svg"); }
@@ -202,7 +292,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .segments.two .segment:nth-child(2) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
 .btn.red { --stamp-color: var(--stamp-red); }
 .btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
-.btn.quiet { --shape: var(--stamp); --stamp-color: var(--light); }
+.btn.quiet { --shape: var(--stamp); --stamp-color: var(--plate); }
 .btn.primary::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: var(--frame) 0 0 / 100% 100%; mask: var(--frame) 0 0 / 100% 100%; }
 .btn.big::after { inset: 6px; }
 /* Farben blenden kurz über, sonst springt der Hover-Effekt */
@@ -212,7 +302,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .icon-btn:hover { background: rgb(128 128 128 / .22); }
   .btn:hover, .segment:not(:disabled, [aria-pressed="true"]):hover { --stamp-color: var(--ink); }
   .btn.red:hover, .btn.primary:hover { --stamp-color: var(--red-deep); }
-  .btn.quiet:hover { --stamp-color: #e3cfa9; }
+  .btn.quiet:hover { --stamp-color: var(--plate-hover); }
 }
 
 /* Kopfzeile: am Desktop durchsichtig, am Handy eine rote Leiste im Stil der Siegel, die mit der
@@ -233,8 +323,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .status small { margin-inline: -14px; font-size: .8rem; font-weight: 400; white-space: nowrap; opacity: .85; }
 .viewer-bar { display: none; }
 @media (hover: none) and (pointer: coarse) {
-  .bar, .viewer-bar { background: var(--stamp-red); }
-  :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: url("stamps/leiste.svg") 50% 0 / 460px 20px repeat-x; pointer-events: none; }
+  .bar, .viewer-bar { background: var(--bar-red); }
+  :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste, url("stamps/leiste.svg")) 50% 0 / 460px 20px repeat-x; pointer-events: none; }
+  [data-theme="dark"] { --leiste: url("stamps/leiste-nacht.svg"); }
+  [data-theme="dark"][data-black] { --leiste: none; }
   .viewer-bar { display: block; position: fixed; z-index: 1; inset: 0 0 auto; height: var(--bar-h); }
   [data-view="game"] .bar { z-index: 3; } /* über dem Tisch: Die Hand des Gegners steckt ein Stück darunter (js/koikoi-layout.js) */
   .status { text-shadow: none; }
@@ -320,9 +412,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .plate-name { font: 500 .74rem/1.1 var(--sans); }
 .plate-score { font: 650 1.6rem/1.05 var(--sans); font-variant-numeric: tabular-nums; }
 .small-plates .plate-score { font-size: 1.25rem; }
-.plate-badge { position: absolute; right: -7px; top: -11px; white-space: nowrap; padding: 3px 7px; border-radius: 9px; background: var(--gold); color: var(--ink); font: 700 .7rem/1 var(--sans); }
+.plate-badge { position: absolute; right: -7px; top: -11px; white-space: nowrap; padding: 3px 7px; border-radius: 9px; background: var(--gold); color: var(--dark); font: 700 .7rem/1 var(--sans); }
 /* Anzahl am Ende jedes Stoßes gewonnener Karten */
-.tally { position: absolute; z-index: 90; left: 0; top: 0; min-width: 18px; padding: 2px 4px; border-radius: 9px; background: var(--ink); color: var(--light); font: 600 .72rem/14px var(--sans); text-align: center; pointer-events: none; }
+.tally { position: absolute; z-index: 90; left: 0; top: 0; min-width: 18px; padding: 2px 4px; border-radius: 9px; background: var(--dark); color: var(--light); font: 600 .72rem/14px var(--sans); text-align: center; pointer-events: none; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .shout { position: absolute; z-index: 900; display: grid; justify-items: center; padding: 20px 44px 22px; color: var(--light); translate: -50% -50%; pointer-events: none; animation: shout 1.5s both; }
 .shout::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-red); -webkit-mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; }
@@ -364,12 +456,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* In der Hand sieht man von einer Karte sicher nur links den oberen Teil: Rechts liegt die nächste
    darüber, unten endet der Bildschirm. Darum stehen Monat, Motiv und Art dort. */
 /* Design „Schrift“ */
-.design-schrift { border: calc(var(--w) * .055) solid #000; background: var(--paper); font-family: var(--brush); }
+.design-schrift { border: calc(var(--w) * .055) solid #000; background: #fbf6ec; font-family: var(--brush); }
 .design-schrift > * { position: absolute; line-height: 1; }
 .t-plant { inset: 0 5% 0 33%; display: grid; place-items: center; writing-mode: vertical-rl; font-size: calc(var(--w) * .52); color: var(--month); }
 .t-number, .t-motif, .t-type { left: 9%; font-size: calc(var(--w) * .19); writing-mode: vertical-rl; }
 .t-number { top: 5%; }
-.t-motif { top: 31%; left: 6%; font-size: calc(var(--w) * .25); color: var(--red); }
+.t-motif { top: 31%; left: 6%; font-size: calc(var(--w) * .25); color: #b3261e; }
 .t-type { top: 51%; }
 .t-type[data-ribbon] { padding: .25em .08em; margin-left: -.08em; color: #fff; }
 [data-ribbon="poem"], [data-ribbon="red"] { --ribbon: #c4281f; }
@@ -421,14 +513,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .sheet h4 { margin: 1.1rem 0 .5rem; font: 600 1rem/1.3 var(--sans); }
 .switches { margin-top: 12px; }
 .volume { display: grid; gap: 4px; padding: 14px 0; font: 600 1rem/1.3 var(--sans); }
-.volume input { width: 100%; height: 32px; margin: 0; accent-color: var(--red); cursor: pointer; }
+.volume input { width: 100%; height: 32px; margin: 0; accent-color: var(--fill); cursor: pointer; }
 .volume input:disabled { opacity: .45; cursor: default; }
 .switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .switch strong { display: block; font: 600 1rem/1.3 var(--sans); }
 .switch span span { display: block; margin-top: 2px; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
-.switch input { appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #a59a8c; cursor: pointer; transition: background .15s; }
+.switch input { appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: var(--off); cursor: pointer; transition: background .15s; }
 .switch input::after { content: ""; position: absolute; inset: 4px auto auto 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.switch input:checked { background: var(--red); }
+.switch input:checked { background: var(--fill); }
 .switch input:checked::after { transform: translateX(20px); }
 .resets .btn { display: flex; }
 .resets > .btn { margin: 14px auto 0; }
@@ -442,9 +534,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .hint.below { margin-top: 8px; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
+.choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; cursor: pointer; }
 /* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */
-.choice[aria-haspopup] { border-style: dashed; border-color: #b9aa94; background: #f5f1e9; }
+.choice[aria-haspopup] { border-style: dashed; border-color: var(--locked-line); background: var(--locked); }
 .choice[aria-haspopup] :is(.choice-cards, .choice-swatch) { filter: grayscale(.4); opacity: .7; }
 .choice[aria-haspopup] .choice-name { color: var(--ink-soft); }
 .choice[aria-pressed="true"] { border-color: var(--red); }
@@ -452,7 +544,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-swatch { background: center / cover; }
 .choice-swatch.accessory { background-size: auto 88%, cover; background-repeat: no-repeat; }
 .choice-swatch.accessory:not([style*="tablett"]) { background-size: cover; }
-.purse { display: grid; gap: 2px; margin-bottom: 1.2rem; }
+.purse { display: grid; gap: 2px; margin: 1.6rem 0 1.2rem; }
+#blackRow { margin-top: 6px; border-bottom: 0; }
 .purse strong, .price { display: flex; align-items: center; gap: .45em; font: 600 1.35rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
 .purse .icon, .price .icon { color: var(--red); }
 .purse > span { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
@@ -461,7 +554,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #buyPicture .choice-cards { height: 84px; }
 #buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
-.choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: #e9e1d2; }
+.choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: var(--sunken); }
 /* Kauffenster: Lichter und Tane, 14 Karten im Abstand von 43 px, zweimal hintereinander */
 .lights.wide { left: calc(50% - 236.5px); width: 1204px; background: none; }
 .lights.wide > span { flex: none; width: 43px; background-repeat: no-repeat; }
@@ -483,17 +576,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievements .hint { margin-bottom: 10px; }
 .achievement { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 14px; border: 2px solid var(--line); border-radius: 10px; }
 .achievement > * { grid-column: 2; }
-.achievement .badge { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e9e1d2; color: var(--ink-soft); font-size: 1.3rem; }
-.achievement.done { background: #fff; }
-.achievement.done .badge { background: var(--red); color: var(--light); }
+.achievement .badge { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sunken); color: var(--ink-soft); font-size: 1.3rem; }
+.achievement.done { background: var(--raised); }
+.achievement.done .badge { background: var(--fill); color: var(--light); }
 .achievement p { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
 .achievement .state:empty { display: none; }
 .achievement .state { display: flex; white-space: nowrap; align-items: center; gap: .5em; margin-top: 6px; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .achievement.done .state { color: var(--red); font-weight: 600; }
-.achievement progress { flex: 1 1 0; min-width: 0; max-width: 180px; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: #e9e1d2; }
-.achievement progress::-webkit-progress-bar { background: #e9e1d2; }
-.achievement progress::-webkit-progress-value { background: var(--red); border-radius: 4px; }
-.achievement progress::-moz-progress-bar { background: var(--red); border-radius: 4px; }
+.achievement progress { flex: 1 1 0; min-width: 0; max-width: 180px; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: var(--sunken); }
+.achievement progress::-webkit-progress-bar { background: var(--sunken); }
+.achievement progress::-webkit-progress-value { background: var(--fill); border-radius: 4px; }
+.achievement progress::-moz-progress-bar { background: var(--fill); border-radius: 4px; }
 
 /* Statistik */
 #stats dl, #stats dd { margin: 0; }
@@ -596,12 +689,19 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .mini.free .face, .legend .free::before { opacity: .5; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 6px; font-size: .92rem; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
-.legend span::before { content: ""; width: 13px; height: 20px; border-radius: 2px; background: var(--red); }
+.legend span::before { content: ""; width: 13px; height: 20px; border-radius: 2px; background: var(--fill); }
 
 .result { width: min(400px, 100vw - 32px); padding: 26px 24px 22px; text-align: center; }
 .result h2 { margin-bottom: .4rem; font-size: 2rem; }
 /* Liegt hell auf den ebenso hellen Einstellungen: rundum ein Schatten, und schmäler als sie, damit man ihn auch seitlich sieht */
 #buyDialog { width: min(400px, 100vw - 60px); box-shadow: 0 0 0 1px rgb(60 40 20 / .22), 0 0 14px rgb(40 20 10 / .3), 0 14px 44px 4px rgb(40 20 10 / .55); }
+/* Schatten sieht man im Dunkeln kaum, dafür haben die Blätter einen feinen Rand */
+[data-theme="dark"] .sheet { box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / .7); }
+[data-theme="dark"] #settingsDialog h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
+/* Helle Karten blendeten auf dunklem Tisch: Sie sind etwas gedämpft, auch in den kleinen Bildern der Einstellungen */
+[data-theme="dark"] .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: rgb(10 8 14 / .13); }
+[data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card, .tray) { filter: brightness(.86); }
+[data-theme="dark"] .tray { filter: brightness(.62); }
 #buyTitle { font-size: min(2rem, 8.2vw); }
 .unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }
@@ -622,7 +722,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-info { position: relative; grid-row: 3; display: flex; justify-content: center; align-items: flex-start; padding: 4px calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
 /* Ein helles Schild wie die Knöpfe der Startseite, damit die Schrift auf jedem Hintergrund lesbar ist */
 .viewer-plate { position: relative; z-index: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: min(100%, 290px); padding: 10px 16px 11px; color: var(--ink); text-align: center; line-height: 1.35; }
-.viewer-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--light); -webkit-mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; }
+.viewer-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; }
 .gallery .viewer-plate { grid-template-columns: 48px 1fr 1fr 48px; width: min(100%, 390px); padding-inline: 10px; }
 .viewer-text { display: contents; }
 .viewer-text > * { grid-column: 1 / -1; }
@@ -670,7 +770,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .as-quiz .viewer-quiz { grid-row: 3; justify-self: center; display: grid; gap: 8px; width: min(100%, 480px); padding: 0 calc(var(--safe-r) + 12px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 12px); color: var(--ink); }
 .as-quiz .quiz-count { position: absolute; z-index: 1; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 158px); right: calc(var(--safe-r) + 58px); display: block; font: 500 .95rem/48px var(--sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
 .quiz-plate, .quiz-foot { position: relative; z-index: 0; padding: 14px 13px; }
-:is(.quiz-plate, .quiz-foot)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--light); -webkit-mask: url("stamps/tafel.svg") 0 0 / 100% 100%; mask: url("stamps/tafel.svg") 0 0 / 100% 100%; }
+:is(.quiz-plate, .quiz-foot)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/tafel.svg") 0 0 / 100% 100%; mask: url("stamps/tafel.svg") 0 0 / 100% 100%; }
 .quiz-foot::before { -webkit-mask-image: url("stamps/tafel-schmal.svg"); mask-image: url("stamps/tafel-schmal.svg"); }
 .quiz-months, .quiz-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .quiz-types { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -692,6 +792,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .quiz-mark { width: 26px; height: 26px; }
 .quiz-mark.right { color: var(--right); }
 .quiz-mark.wrong { color: var(--red); }
+.quiz-sign .face + .quiz-mark.wrong { color: var(--fill); }
 .quiz-sign .face + .quiz-mark { position: absolute; right: -9px; bottom: -6px; width: 22px; height: 22px; background: none; -webkit-mask: none; mask: none; border-radius: 50%; }
 .quiz-sign .face + .quiz-mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; }
 .quiz-sign .face + .quiz-mark::after { content: ""; position: absolute; inset: 4px; background: var(--light); -webkit-mask: var(--icon) 0 0 / 100% 100%; mask: var(--icon) 0 0 / 100% 100%; }

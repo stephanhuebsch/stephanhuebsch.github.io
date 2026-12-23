@@ -1,7 +1,7 @@
 // Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isOpen, loadDesign, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, onNight, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
@@ -162,12 +162,27 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
 
   // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
   const SECTIONS = {
-    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([file(`backgrounds/klein/${b.id}.webp`)]), "background", applyBackground],
-    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), file(`backgrounds/klein/${currentBackground().id}.webp`)], "accessory"), "accessory", onAccessory],
+    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([backgroundPreview(b)]), "background", applyBackground],
+    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
   };
 
+  function renderTheme() {
+    fill($("themes"), ["hell", "dunkel", "auto"].map((id) => segment(t(`theme.${id}`), id === store.get("theme"), () => setTheme("theme", id))));
+    $("blackRow").hidden = !isDark();
+    $("black").checked = store.get("black");
+    $("blackNote").hidden = !isBlack();
+  }
+  function setTheme(key, value) {
+    store.set(key, value);
+    applyTheme();
+    renderDesign();
+  }
+  $("black").addEventListener("change", () => setTheme("black", $("black").checked));
+  onNight(() => { applyTheme(); if ($("settingsDialog").open) renderDesign(); }); // das Gerät wechselt zwischen hell und dunkel
+
   function renderDesign() {
+    renderTheme();
     $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
     fill($("designs"), DESIGNS.map((d) => designChoice(d, d.id === currentDesign().id, pickDesign, askBuy)));
     for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
@@ -210,7 +225,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   $("buyDialog").addEventListener("cancel", (e) => { e.preventDefault(); closeSheet($("buyDialog")); });
 
   function applyAll() {
-    applyBackground();
+    applyTheme();
     applyIcon();
     onAccessory();
     onDesign();

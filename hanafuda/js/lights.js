@@ -17,7 +17,7 @@ const bands = new Map();
 export function lights(design) {
   if (bands.has(design)) return bands.get(design);
   const box = document.createElement("span");
-  box.className = "choice-cards";
+  box.className = `choice-cards${design.dark ? " dunkel" : ""}`;
   const band = document.createElement("span");
   band.className = "lights";
   const url = designPreview(design);
@@ -33,7 +33,7 @@ const WIDE = DECK.filter((c) => c.type === "hikari" || c.type === "tane");
 const BEFORE = WIDE.findIndex((c) => c.motif === "vorhang") - 5;
 export function wideLights(design) {
   const box = document.createElement("span");
-  box.className = "choice-cards";
+  box.className = `choice-cards${design.dark ? " dunkel" : ""}`;
   const band = document.createElement("span");
   band.className = "lights wide";
   for (let i = 0; i < WIDE.length * 2; i++) {

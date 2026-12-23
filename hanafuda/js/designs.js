@@ -46,6 +46,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 
 // free: von Anfang an dabei, alles andere kostet Münzen (s. PRICES)
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
+// dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", free: true, type: "svg", edge: "#000" },
@@ -55,18 +56,18 @@ export const DESIGNS = [
   { id: "jahreszeiten", type: "svg", edge: "#000" },
   { id: "holzschnitt", type: "webp", edge: "#1d1b22" },
   { id: "rot", type: "svg", edge: "#992d17" },
-  { id: "nachtgarten", type: "webp", edge: "#f40000" },
+  { id: "nachtgarten", type: "webp", edge: "#f40000", dark: true },
   { id: "hwatu-japan", type: "svg", edge: "#fc1c25" },
   { id: "showa", type: "webp", edge: "#11181b" },
   { id: "hwatu-schlicht", type: "webp", edge: "#d40000" },
   { id: "edo", type: "webp", edge: "#3a2e28" },
   { id: "minimal", type: "webp", edge: "#ee4540" },
-  { id: "lack", type: "webp", edge: "#f80201" },
+  { id: "lack", type: "webp", edge: "#f80201", dark: true },
   { id: "pop", type: "webp", edge: "#f2efe8" },
   { id: "klar", type: "svg", edge: "#f6f1e4" },
   { id: "mon", type: "svg", edge: "#1c1a24" },
   { id: "scherenschnitt", type: "svg", edge: "#efe6d2" },
-  { id: "neon", type: "svg", edge: "#0c0f22" },
+  { id: "neon", type: "svg", edge: "#0c0f22", dark: true },
   { id: "bauhaus", type: "svg", edge: "#161616" },
   { id: "gold", type: "svg", edge: "#c69a3e" },
 ].map(offer("design"));
@@ -139,13 +140,29 @@ export const currentBackground = () => pick(BACKGROUNDS, store.get("background")
 export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
 
+// Erscheinungsbild: Farben in style.css unter [data-theme="dark"]. index.html setzt es schon vor dem ersten Zeichnen
+const NIGHT = matchMedia("(prefers-color-scheme: dark)");
+export const isDark = () => store.get("theme") === "dunkel" || (store.get("theme") === "auto" && NIGHT.matches);
+export const isBlack = () => isDark() && store.get("black");
+export const onNight = (then) => NIGHT.addEventListener("change", then);
+export function applyTheme() {
+  const { dataset } = document.documentElement;
+  if (isDark()) dataset.theme = "dark"; else delete dataset.theme;
+  if (isBlack()) dataset.black = ""; else delete dataset.black;
+  applyBackground();
+}
+
 const PHONE = matchMedia("(hover: none) and (pointer: coarse)"); // hier ist die Kopfzeile rot, s. .bar
+const BAR = () => (isBlack() ? "#000000" : isDark() ? "#6b1f17" : "#c5301f"); // --bar-red in style.css
+const dimmed = (color) => (isBlack() ? "#000000" : isDark() ? color.replace(/[0-9a-f]{2}/g, (c) => Math.round(parseInt(c, 16) * .4).toString(16).padStart(2, "0")) : color);
 
 export function applyBackground() {
   const b = currentBackground();
   document.documentElement.dataset.bg = b.id;
-  document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? "#c5301f" : b.color;
+  document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? BAR() : dimmed(b.color);
 }
+// Kleines Bild für die Einstellungen, im dunklen Erscheinungsbild die Nachtfassung
+export const backgroundPreview = (b) => new URL(`../backgrounds/klein/${isDark() ? "nacht/" : ""}${b.id}.webp`, import.meta.url);
 
 // Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch, ob es gekauft ist
 export function applyIcon() {
@@ -176,6 +193,7 @@ export const designTane = (design) => deckFile(design, "tane.webp");
 export function renderFace(card, design = currentDesign(), big = false) {
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
+  face.classList.toggle("dunkel", !!design.dark);
   if (design.type) {
     face.classList.add("design-bild");
     face.style.setProperty("--edge", design.edge);
