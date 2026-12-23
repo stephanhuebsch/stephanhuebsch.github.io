@@ -4,13 +4,9 @@
 import { matches } from "./capture.js";
 import { DECK, shuffled } from "./cards.js";
 
+// Wie gut sie spielt, steht je Gegner in opponents.js, hier überall als level:
 // games: durchgespielte Verläufe je Entscheidung · slip: so oft spielt sie stattdessen nach Gefühl ·
 // fog: wie unsicher dieses Gefühl ist, gemessen am Wert der Karten
-export const LEVELS = {
-  leicht: { games: 0, slip: 1, fog: 12 },
-  mittel: { games: 40, slip: .1, fog: 2 },
-  stark: { games: 400, slip: 0, fog: 0 },
-};
 const TIME = 1200; // Millisekunden, länger denkt sie auch auf langsamen Geräten nicht nach
 const SLICE = 6; // Millisekunden am Stück, damit die Anzeige nicht stockt
 

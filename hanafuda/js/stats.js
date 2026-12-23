@@ -1,8 +1,8 @@
 // Statistik unter Einstellungen, Fortschritt. Gezählt wird in store.js: store.count("koikoi", "koi") erhöht einen Zähler.
 import { cardById, cardLabel } from "./cards.js";
 import { FINISHES, renderFace } from "./designs.js";
-import { LEVELS } from "./game-rules.js";
 import { t } from "./i18n.js";
+import { LEVELS, OPPONENTS } from "./opponents.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -26,10 +26,10 @@ const basics = (s) => [
   [t("stat.time"), t("duration", s.time || 0)],
 ];
 
-// Siege gegen jede Stärke, von wie vielen Spielen
-const levels = (s) => [
-  element("h4", "", t("stat.levels")),
-  list(LEVELS.map((id) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
+// Siege gegen jede Stärke oder jeden Gegner, von wie vielen Spielen
+const levels = (s, title = "stat.levels", ids = LEVELS) => [
+  element("h4", "", t(title)),
+  list(ids.map((id) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
 ];
 
 const yakuRows = (names, s) => list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0]));
@@ -47,7 +47,7 @@ function koikoi(s) {
       [t("stat.koiWon"), s.koiWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
-    ...levels(s),
+    ...levels(s, "stat.opponents", OPPONENTS.map((o) => o.id)),
     element("h4", "", t("stat.yaku")),
     yakuRows(names, s),
   ];

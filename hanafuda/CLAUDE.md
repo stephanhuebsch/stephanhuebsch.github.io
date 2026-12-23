@@ -13,6 +13,11 @@ selben Commit angepasst.
   `js/ai.js` (KI), `js/teacher.js` (Lehrmeister), `js/game-rules.js`, `js/dialogs.js`, `js/layout.js`.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
   `-dialogs.js`, `-teacher.js`
+- **Gegner:** `js/opponents.js` (Liste: Stärke, eigene Art, Münzen), gewählt vor jeder neuen Partie Koi-Koi in
+  `js/opponent-picker.js`. Hachi-Hachi kennt nur die drei Stärken, sie stehen dort in den Einstellungen. Die id steht als `level`
+  im Spielstand und in den Zählern `won.<id>`: nie ändern. Neue Figur: Eintrag dort, Name und Beschreibung (`level.<id>`,
+  `level.<id>.note`) in allen Sprachen; was sie anders macht, wertet `js/koikoi-ai.js` aus. Vorher viele Partien ohne Anzeige
+  gegen „Mittel“ spielen lassen: Ist die Art zu merken, und passen die Münzen zur Stärke? Das Lernspiel läuft immer gegen „Leicht“
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
@@ -122,10 +127,6 @@ und kein Deck ein Tablett berührt:
 
 Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
 
-- **Gegner auswählen:** Beim Start eines Spiels, etwa Koi-Koi, wählt man seinen Gegner. Zur Wahl stehen die allgemeinen Stärken wie
-  bisher (Leicht, Mittel, Stark) und dazu erfundene Figuren mit Namen und eigener Art, zum Beispiel „sammelt gern Lichter“, „ruft
-  immer Koi-Koi“ oder „ruft nie Koi-Koi“. Die Stärken stehen heute in den Einstellungen; an ihnen hängen auch die Münzen
-  (`WIN_FACTOR` in `js/game-rules.js`) und die Statistik
 - **Weitere Regelvarianten für Koi-Koi:** zum Beispiel verdirbt Regen die Kirschblütenschau, oder jedes „Koi-Koi“ erhöht den Faktor,
   mit dem die Runde zählt. Beides bietet Board Game Arena an. Die genauen Regeln vorher nachlesen
 - **Mehr Erfolge:** Hier sind es 63 (Dezember 2026), Hanafuda Legends wirbt mit über 130

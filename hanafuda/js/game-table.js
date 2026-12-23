@@ -1,6 +1,6 @@
 // Der Spieltisch für alle Sammelspiele: zeigt eine Partie, nimmt die Züge des Menschen an und lässt die KI ziehen.
 // Was ein Spiel ausmacht, bringt es selbst mit (s. game-koikoi.js und game-hachihachi.js):
-//   id, players · create(): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
+//   id, players · create(lernspiel): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
 //   measure(root): Aufteilung, s. koikoi-layout.js · dealing(partie): Reihenfolge der ausgeteilten Karten, Tisch inbegriffen
 //   ai: { play, pick } → Promise · name(wer), turn(wer), starts(wer): Text als [schlüssel, …werte]
 //   round(partie): Text der Rundenanzeige · badge(partie, wer, amZug): Fähnchen an der Tafel oder "" · plate(partie, wer, taken): Tafel angetippt
@@ -10,13 +10,13 @@
 //
 // Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
 // Schritt wird gespeichert, darum geht eine unterbrochene Partie später genau dort weiter.
-import { LEVELS } from "./ai.js";
 import { matches } from "./capture.js";
 import { DECK, cardLabel } from "./cards.js";
 import { currentAccessory } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
 import { nearest } from "./layout.js";
+import { opponentOf } from "./opponents.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
@@ -28,7 +28,7 @@ const ME = 0;
 // Gespeicherte Partie, falls sie sich fortsetzen lässt
 export function savedMatch(game) {
   const s = store.match(game.id);
-  return s && game.valid(s) && LEVELS[s.level] ? s : null;
+  return s && game.valid(s) && opponentOf(s.level) ? s : null;
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
@@ -36,12 +36,12 @@ export function savedMatch(game) {
 export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound, lesson = null }) {
   let s = lesson ? null : savedMatch(game);
   const resumed = !!s;
-  s = s ? structuredClone(s) : game.create();
+  s = s ? structuredClone(s) : game.create(!!lesson);
   if (lesson) {
-    while (s.phase === "roundEnd") s = game.create(); // mit Sofortpunkten gäbe es nichts zu lernen
+    while (s.phase === "roundEnd") s = game.create(true); // mit Sofortpunkten gäbe es nichts zu lernen
     Object.assign(s, { rounds: 1, lesson: true });
   }
-  const level = LEVELS[s.level];
+  const level = opponentOf(s.level);
   const everyone = Array.from({ length: game.players }, (_, who) => who), others = everyone.slice(1);
   const lists = () => everyone.map(() => []);
 
@@ -283,7 +283,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       const { x, y, w, h } = L.plate(who);
       b.style.cssText = `transform: translate(${x}px, ${y}px); width: ${w}px; height: ${h}px`;
       const [name, score, badge] = b.children;
-      name.textContent = say(game.name(who));
+      name.textContent = say(game.name(who, s));
       score.textContent = String(shown.scores[who]).replace("-", "−");
       badge.textContent = shown.turn === null ? "" : game.badge(s, who, who === ME && canPlay());
       badge.hidden = !badge.textContent;
@@ -451,7 +451,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   async function land(who, c, got, target, cell) {
     send(c);
     tilt.set(c, (Math.random() - .5) * 4); // von Hand hingelegt, nicht ausgerichtet
-    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who)), cardLabel(DECK[c]), got.length ? got.map((x) => cardLabel(DECK[x])).reduce((a, b) => t("pair", a, b)) : "");
+    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who, s)), cardLabel(DECK[c]), got.length ? got.map((x) => cardLabel(DECK[x])).reduce((a, b) => t("pair", a, b)) : "");
     if (!got.length) {
       shown.cells.set(cell ?? freeCell(), [c]);
       layout();
@@ -523,7 +523,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       if (s.phase === "play") {
         busy = !mine;
         if (selected !== null) spot = placeFor(selected); // schon während des Zugs der anderen gewählt
-        refreshTurn(game.turn(who));
+        refreshTurn(game.turn(who, s));
         if (!mine && await game.before?.(s, tools)) continue;
         if (mine) {
           lesson?.think(s);
@@ -535,7 +535,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       } else if (s.phase === "draw") await drawCard();
       else if (s.phase === "pick") {
         busy = !mine;
-        refreshTurn(mine ? ["whichCard"] : game.turn(who));
+        refreshTurn(mine ? ["whichCard"] : game.turn(who, s));
         if (mine) {
           lesson?.think(s);
           return focusHand();
@@ -615,7 +615,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, hidden: again ? 0 : Infinity });
     const order = game.dealing(s);
     shown.deck = [...s.deck, ...order.toReversed()];
-    message = game.starts(s.dealer);
+    message = game.starts(s.dealer, s);
     if (again) {
       sprites.forEach((sp) => { sp.flying = true; });
       refresh();

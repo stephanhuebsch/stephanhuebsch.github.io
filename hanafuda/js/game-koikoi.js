@@ -7,6 +7,7 @@ import { HAND, decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-e
 import { measure } from "./koikoi-layout.js";
 import { koikoi } from "./koikoi-rules.js";
 import { teach } from "./koikoi-teacher.js";
+import { called, phrase } from "./opponents.js";
 import * as store from "./store.js";
 
 const ME = 0;
@@ -17,34 +18,34 @@ export default {
   moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
-  create: () => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { level: koikoi.level() }),
+  create: (lesson) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { level: lesson ? "leicht" : koikoi.level() }),
   // In Vierern: der andere, der Tisch, der Geber
   dealing: (s) => [0, 4].flatMap((k) => [...s.hands[1 - s.dealer].slice(k, k + 4), ...s.field.slice(k, k + 4), ...s.hands[s.dealer].slice(k, k + 4)]),
   ai: {
     play: (s, who, level) => choosePlay(view(s, who), level),
     pick: (s, who, level) => choosePick(view(s, who), level),
   },
-  name: (who) => [who === ME ? "you" : "opponent"],
-  turn: (who) => [who === ME ? "yourTurn" : "theirTurn"],
-  starts: (who) => [who === ME ? "youStart" : "theyStart"],
+  name: (who, s) => [who === ME ? "you" : called(s.level, "opponent")],
+  turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s.level, "theirTurn", "turnOf")),
+  starts: (who, s) => (who === ME ? ["youStart"] : phrase(s.level, "theyStart", "startsNow")),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)),
   badge: (s, who) => (s.koi[who] ? "Koi" : ""),
   plate: (s, who, taken) => showCombos(s, taken),
   phases: {
     async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone, consult }) {
       const mine = s.turn === ME;
-      refreshTurn(mine ? null : ["theirTurn"]);
+      refreshTurn(mine ? null : phrase(s.level, "theirTurn", "turnOf"));
       sound("kombination");
       await pause(250);
       const koi = mine ? await consult(() => askKoi(s)) : await settle(700, chooseKoi(view(s, s.turn), level));
       if (gone()) return;
       decide(s, koi);
       keep();
-      if (koi) await shout(`${t("koi")}!`, t(mine ? "youCall" : "theyCall"));
+      if (koi) await shout(`${t("koi")}!`, t(...(mine ? ["youCall"] : phrase(s.level, "theyCall", "callsOn"))));
     },
   },
   outcome: ({ result }) => (result.draw ? null : result.winner === ME ? "won" : "lost"),
-  // Für das Endergebnis: jeder Punkt eine Münze, bei einem Sieg mal WIN_FACTOR (s. app.js)
+  // Für das Endergebnis: jeder Punkt eine Münze, bei einem Sieg mal factor des Gegners (opponents.js)
   coins: (s) => s.scores[ME],
   finalText: ({ scores: [mine, theirs] }) => t("finalScore", mine, theirs),
   markWin(s) { if (!s.scores[1]) store.mark("koikoi", "weste"); },

@@ -552,6 +552,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #progress { margin-bottom: .8rem; }
 .hint { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }
 .hint + section { margin-top: 1.2rem; }
+/* Wahl des Gegners */
+#opponentDialog { height: fit-content; }
+#opponents { padding-top: 14px; }
+#opponents > section { display: grid; gap: 8px; margin-top: 1rem; }
+#opponents h3 { margin-bottom: 0; }
+.opponent { --w: 46px; display: grid; grid-template-columns: var(--w) minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: none; text-align: left; cursor: pointer; transition: background-color .18s, border-color .18s; }
+.opponent.done { background: var(--raised); }
+.opponent .mini { display: block; cursor: inherit; }
+.opponent strong { display: block; font: 600 1.1rem/1.3 var(--sans); }
+.opponent .note { display: block; font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
+.opponent .state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; margin-top: 3px; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.opponent .state > span { display: inline-flex; align-items: center; gap: .5em; }
+.opponent.done .state > :first-child { color: var(--red); font-weight: 600; }
+@media (hover: hover) { .opponent:hover { border-color: var(--frame-ink); } }
+@media (min-width: 620px) { #opponents > section { grid-template-columns: repeat(2, minmax(0, 1fr)); } #opponents h3 { grid-column: 1 / -1; } }
+
 .achievements + .hint { margin: 16px 0 12px; }
 .games { display: grid; gap: 10px; }
 .rules { line-height: 1.5; }

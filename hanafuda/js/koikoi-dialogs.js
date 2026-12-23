@@ -4,6 +4,7 @@ import { sum } from "./capture.js";
 import { DECK } from "./cards.js";
 import { ask, askToResume, el, mini, row, showOverview, yakuList, yakuName } from "./dialogs.js";
 import { t } from "./i18n.js";
+import { called, phrase } from "./opponents.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
 
 const name = (id) => yakuName("koikoi", id);
@@ -36,15 +37,15 @@ export function showRound(s) {
   else if (draw) body.push(el("p", "", t(winner === null ? "noneStopped" : winner ? "dealerPointThem" : "dealerPointYou")));
   else body.push(yakuList("koikoi", yaku));
   if (!draw) body.push(calculation(instant ? { total } : s.result, t("result")));
-  body.push(el("p", "standing", el("span", "", t("you")), el("strong", "", `${s.scores[0]} : ${s.scores[1]}`), el("span", "", t("opponent"))));
+  body.push(el("p", "standing", el("span", "", t("you")), el("strong", "", `${s.scores[0]} : ${s.scores[1]}`), el("span", "", t(called(s.level, "opponent")))));
   return ask({
-    title: t(draw ? "roundNone" : winner ? "roundThem" : "roundYou"),
+    title: t(...(draw ? ["roundNone"] : winner ? phrase(s.level, "roundThem", "roundTheirs") : ["roundYou"])),
     body,
     buttons: [{ label: s.lesson ? t("quizNext") : s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
   });
 }
 
-export const askResume = (s) => askToResume(t("resumeText", s.round, s.rounds, s.scores[0], s.scores[1]));
+export const askResume = (s) => askToResume(t("resumeText", s.round, s.rounds, s.scores[0], s.scores[1], t(`level.${s.level}`)));
 
 // ---------- Übersicht der Kombinationen ----------
 const id = (card) => DECK.findIndex((c) => c.id === card);
@@ -70,6 +71,6 @@ export function showCombos(s, taken) {
     el("div", "minis", ...cards.map((c) => mini(c, taken[0].includes(c) ? "mine" : taken[1].includes(c) ? "theirs" : "free")))));
   const counts = COUNTS.map(([set, goal, fits]) => el("li", "",
     el("strong", "", name(set)), el("span", "points", t("points", 1)),
-    el("dl", "facts", ...["you", "opponent"].map((who, i) => row(t(who), t("countOf", taken[i].filter(fits).length, goal))))));
+    el("dl", "facts", ...["you", called(s.level, "opponent")].map((who, i) => row(t(who), t("countOf", taken[i].filter(fits).length, goal))))));
   showOverview([...sets, ...counts]);
 }

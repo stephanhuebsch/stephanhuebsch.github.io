@@ -6,7 +6,7 @@ export const REV = 2; // Fassung des Formats
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde; done: Erfolge, die
 // mit einem Mal geschafft sind, s. reach() ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
-// koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · matches: laufende Partie je Spiel ·
+// koikoi, hachihachi: Regeln und Gegner je Spiel · matches: laufende Partie je Spiel ·
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz · worn: abgenutzte Karten ·
 // hints: passende Karten hervorheben, in allen Spielen ·
 // language: null = nach dem Browser · rev: s. REV ·
@@ -149,7 +149,7 @@ export function best(game, name, value) {
   save();
 }
 
-// level: Stärke der Gegner; je Stärke werden Spiele und Siege extra gezählt, als played.<stärke> und won.<stärke>
+// level: der Gegner, s. opponents.js; je Gegner werden Spiele und Siege extra gezählt, als played.<id> und won.<id>
 export function recordGame(game, won, level) {
   const s = gameStats(game);
   const streak = won ? (s.streak || 0) + 1 : 0;

@@ -5,12 +5,14 @@ import { applyIcon, applyTheme, applyWorn, currentAccessory, currentDesign, FINI
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
-import { ROUNDS, WIN_FACTOR } from "./game-rules.js";
+import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupGarden } from "./garden.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
+import { pickOpponent, setupOpponentPicker } from "./opponent-picker.js";
+import { opponentOf } from "./opponents.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
@@ -88,7 +90,9 @@ function showEnd(s) {
   clock(false);
   $("realBtn").hidden = true;
   const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
-  const coins = playing.coins(s) * (won ? WIN_FACTOR[s.level] : 1);
+  const coins = playing.coins(s) * (won ? opponentOf(s.level).factor : 1);
+  const { choose, rules } = GAMES.find((g) => g.id === playing.id);
+  const beaten = won && choose && !store.gameStats(playing.id)[`won.${s.level}`]; // zum ersten Mal
   store.recordGame(playing.id, won, s.level);
   store.earn(coins);
   if (won) {
@@ -97,9 +101,10 @@ function showEnd(s) {
     if (s.rounds === ROUNDS.at(-1)) store.reach("lang");
     if (currentDesign().own) store.reach("sieg-eigen");
   }
-  if (GAMES.find((g) => g.id === playing.id).rules.isCustom(s.rules)) store.reach("hausregeln");
+  if (rules.isCustom(s.rules)) store.reach("hausregeln");
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
+    ...(beaten ? [{ icon: "medal", label: t("newlyBeaten", t(`level.${s.level}`)) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
     ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
@@ -208,12 +213,20 @@ setupAchievements();
 setupRules();
 setupViewer(redrawCards);
 setupGameDialogs();
+setupOpponentPicker();
 setupTrays();
 setupGarden();
-// Liegt noch eine Partie da: weiterspielen oder neu? Liefert "resume", "new", "abort" oder null
+// Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort" oder null.
+// Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {
+  const { choose, rules } = GAMES.find((g) => g.id === id);
   const match = savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
+  if (answer === "new" && choose) {
+    const level = await pickOpponent(id, rules.level());
+    if (!level) return null;
+    rules.setLevel(level);
+  }
   if (answer === "new" || answer === "abort") store.setMatch(id, null);
   return answer;
 }
