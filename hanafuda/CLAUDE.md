@@ -3,6 +3,8 @@
 Kartenspiel-App als PWA: Koi-Koi und Hachi-Hachi gegen die KI, Kartendesigns, Galerie. Reines HTML, CSS und ES-Module, ohne
 Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Nichts verlässt das Gerät. Kommentare und Texte im Code sind deutsch.
 Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusammenhängt und woran man denken muss.
+Diese Datei bleibt aktuell: Ändert sich etwas, das hier steht, oder kommt etwas dazu, woran man künftig denken muss, wird sie im
+selben Commit angepasst.
 
 ## Aufbau
 
@@ -14,7 +16,8 @@ Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusa
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei
 - **Galerie:** `js/viewer.js` mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
-  Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort)
+  Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
+  mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
   `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt)
@@ -25,7 +28,7 @@ Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusa
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
-  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 114“).
+  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 117“).
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
   und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
@@ -33,7 +36,10 @@ Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusa
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
 - **Neues Kartendesign:** `DESIGNS` in `js/designs.js`, `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/`
   mit den 48 Karten, `lichter.webp`, `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz
-  unter „Über die App“ in `index.html`.
+  unter „Über die App“ in `index.html`. Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und
+  keinen Eintrag in `DECKS`; ihr Aussehen steht in `style.css` unter `.design-schrift`.
+- **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
+  hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/scene.js` tun.
 - **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
