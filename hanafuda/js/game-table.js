@@ -54,6 +54,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
   let busy = true; // etwas läuft gerade, der Mensch kann nicht ziehen
+  let plan = null; // während des Austeilens: Platz → Karten, wie das ganze Feld am Ende liegt
   let waiting = null; // { c, x, y }: Karte, zu der der Lehrmeister noch überlegt; sie bleibt, wo sie losgelassen wurde
   let advised = []; // Karten des Zugs, den er vorschlägt
   let message = null; // was in der Kopfzeile steht: [schlüssel, …werte]
@@ -344,8 +345,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   async function human(c, target, cell = null, thrown = false) {
     if (!canPlay()) return;
+    const { cells } = shown;
     const said = lesson && await advice(c, target);
     if (said === "again") return;
+    if (shown.cells !== cells) cell = null; // inzwischen gedreht: Der Platz ist vielleicht nicht mehr frei
     selected = hovered = spot = dragged = null;
     navigator.vibrate?.(10);
     onCard(DECK[c], thrown);
@@ -591,14 +594,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
       await Promise.race([pause(1500), Promise.all([pause(500), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
     }
-    const field = spread(s.field), { wide } = L;
+    plan = spread(s.field);
     for (const c of order) {
       if (gone) return;
       shown.deck = without(shown.deck, c);
       const who = s.hands.findIndex((hand) => hand.includes(c));
       if (who >= 0) shown.hands[who] = s.hands[who].filter((x) => x === c || shown.hands[who].includes(x));
       else {
-        const [i, pile] = [...field].find(([, cards]) => cards.includes(c));
+        const [i, pile] = [...plan].find(([, cards]) => cards.includes(c));
         shown.cells.set(i, pile.filter((x) => x === c || shown.cells.get(i)?.includes(x)));
         tilt.set(c, (Math.random() - .5) * 4);
       }
@@ -607,7 +610,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       sound("austeilen", { gain: .55, delay: 60 });
       await pause(55);
     }
-    if (L.wide !== wide) turned(); // beim Austeilen gedreht
+    plan = null;
     shown.still = true;
     layout();
     await pause(420);
@@ -627,9 +630,13 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     });
   }
 
-  // Hoch und quer haben andere Plätze: Karten im Feld neu verteilen
+  // Hoch und quer haben andere Plätze: Karten im Feld neu verteilen. Beim Austeilen bleiben die Plätze für die frei, die noch kommen
   function turned() {
-    shown.cells = spread([...shown.cells.values()].flat());
+    const lying = [...shown.cells.values()].flat();
+    if (plan) plan = spread(s.field);
+    const piles = [...(plan || spread(lying))].map(([i, cards]) => [i, cards.filter((c) => lying.includes(c))]);
+    shown.cells = new Map(piles.filter(([, cards]) => cards.length));
+    if (waiting) Object.assign(waiting, { x: (L.area.left + L.area.right) / 2, y: (L.area.top + L.area.bottom) / 2 }); // die alte Stelle liegt vielleicht außerhalb
   }
 
   function resize() {
