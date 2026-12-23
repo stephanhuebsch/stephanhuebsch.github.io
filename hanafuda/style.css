@@ -923,7 +923,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .deck-count { font-size: .95rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .deck-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
 .deck-buttons .btn { min-height: 44px; padding: .4em 1.1em; font-size: .98rem; }
-.viewer-label { display: block; margin-top: 6px; font: 600 .85rem/1.25 var(--sans); text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .6); overflow-wrap: anywhere; hyphens: auto; }
+.viewer-label { display: block; margin: 6px -6px 0; font: 600 clamp(.7rem, (var(--w) + 12px) / 7.7, .85rem)/1.25 var(--sans); text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .6); overflow-wrap: anywhere; hyphens: auto; }
 @container (min-width: 480px) { .viewer-designs-all .viewer-row { --n: 5; } }
 @container (min-width: 700px) { .viewer-designs-all .viewer-row { --n: 6; --gap: 20px; } }
 @container (min-width: 1000px) { .viewer-designs-all .viewer-row { --n: 8; } }

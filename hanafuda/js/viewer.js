@@ -208,8 +208,9 @@ function setMode(mode, index) {
   if (isGrid()) {
     if (!grid.firstChild) grid.append(...(view.outer ? [variants()] : [...(view.build ? [workbench()] : []), ...months()]));
     if (view.build && !view.outer) showProgress();
-    if (index || !view.build) grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
-    else grid.scrollTop = 0; // da steht das Schild mit dem Namen
+    grid.scrollTop = 0; // da steht die erste Überschrift oder das Schild mit dem Namen
+    const mini = grid.querySelectorAll(".mini")[index], at = mini.getBoundingClientRect();
+    if ((index || !view.build) && at.bottom - at.height / 3 > grid.getBoundingClientRect().bottom) mini.scrollIntoView({ block: "center" });
   } else if (isQuiz()) {
     view.stop = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
   } else if (isTable()) {
