@@ -115,3 +115,15 @@ und kein Deck ein Tablett berührt:
 - hoch und quer am Handy (z. B. 320 × 568, 375 × 812, 740 × 360), am Tablet (820 × 1180) und am Desktop (1280 × 800, 1920 × 1080)
 - auf Spielmatte und Steingarten, mit eckigem (`hell`, `sushi`, `sake`: `square` in `js/designs.js`) und rundem Tablett (`schwarz`) und einer Figur (`maneki`: `whole`)
 - mit der größten Zahl an Karten, die auf dem Tisch liegen kann
+
+## Mögliche Erweiterungen
+
+Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
+
+- **Gegner auswählen:** Beim Start eines Spiels, etwa Koi-Koi, wählt man seinen Gegner. Zur Wahl stehen die allgemeinen Stärken wie
+  bisher (Leicht, Mittel, Stark) und dazu erfundene Figuren mit Namen und eigener Art, zum Beispiel „sammelt gern Lichter“, „ruft
+  immer Koi-Koi“ oder „ruft nie Koi-Koi“. Die Stärken stehen heute in den Einstellungen; an ihnen hängen auch die Münzen
+  (`WIN_FACTOR` in `js/game-rules.js`) und die Statistik
+- **Weitere Regelvarianten für Koi-Koi:** zum Beispiel verdirbt Regen die Kirschblütenschau, oder jedes „Koi-Koi“ erhöht den Faktor,
+  mit dem die Runde zählt. Beides bietet Board Game Arena an. Die genauen Regeln vorher nachlesen
+- **Mehr Erfolge:** Hier sind es 63 (Dezember 2026), Hanafuda Legends wirbt mit über 130
