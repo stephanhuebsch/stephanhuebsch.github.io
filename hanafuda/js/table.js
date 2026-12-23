@@ -3,12 +3,22 @@
 // Jede Karte ist ein normales DOM-Element. Beim Ziehen klebt sie 1:1 am Zeiger; alles andere
 // (Zurückgleiten, Neigung, Anheben, Umdrehen) läuft über gedämpfte Federn. Beim Loslassen
 // übernimmt die Feder die Geschwindigkeit der Hand, deshalb reißt die Bewegung nie ab.
+// Dabei drückt die Luft gegen die Karte: Je schneller sie ist, desto stärker neigt sie sich, auch im Flug.
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
 import { renderBack, renderFace } from "./designs.js";
 import { play } from "./sound.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
+
+// Luftwiderstand. Tempo zählt in Kartenbreiten je Sekunde, damit es sich am Handy und am Desktop gleich anfühlt
+const AIR = .3; // Neigung, die mit dem Quadrat des Tempos wächst …
+const STEADY = 1.4; // … und die schon bei ruhiger Bewegung dazukommt, in Grad je Kartenbreite pro Sekunde
+const STEEPEST = 56; // Grad, in denen die Neigung weich ausläuft
+const EDGE_ON = 74; // weiter kippt sie auch beim Überschwingen nie, sonst blitzt die andere Seite auf
+const IN_FLIGHT = .9; // Anteil der Neigung bei einer Karte, die niemand hält
+const STIFF = 190, SWAY = .55; // die Feder der Neigung, und wie stark sie nachschwingt (0 = gar nicht, 1 = ewig)
+const SWING = 20; // Grad: An einer Ecke gefasst, schwenkt die Karte höchstens so weit hinterher
 
 const TAP_DISTANCE = 8;
 const HOLD_TIME = 200; // ab hier gilt ein ruhender Finger als Halten: Die Karte wird aufgenommen
@@ -40,8 +50,8 @@ export class CardSprite {
     this.angle = new Spring(0, 220, 20);
     this.lift = new Spring(0, 420, 32); // 0 = liegt, 1 = in der Hand
     this.flip = new Spring(0, 120, 17); // 0 = Vorderseite, 180 = Rückseite
-    this.tiltX = new Spring(0, 240, 18);
-    this.tiltY = new Spring(0, 240, 18);
+    this.tiltX = new Spring(0, STIFF, 2 * Math.sqrt(STIFF) * (1 - SWAY));
+    this.tiltY = new Spring(0, STIFF, 2 * Math.sqrt(STIFF) * (1 - SWAY));
     this.size = new Spring(1, 200, 25); // Anteil an der Kartenbreite --w: Im Feld und bei den gewonnenen liegen sie kleiner
     this.springs = [this.x, this.y, this.angle, this.lift, this.flip, this.tiltX, this.tiltY, this.size];
     this.z = 0;
@@ -96,7 +106,7 @@ export class CardSprite {
     // bloß zurecht (Überfahren, Platz machen), behält sie ihre Ebene und bleibt im Fächer stecken.
     this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
     this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0) scale(${this.size.value.toFixed(4)})`;
-    this.body.style.transform = `perspective(900px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
+    this.body.style.transform = `perspective(700px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
     const flip = this.flip.value; // ganz auf- oder zugedeckt ist nur eine Seite zu zeichnen
     if (flip !== this.paintedFlip) {
       this.body.classList.toggle("up", flip === 0);
@@ -238,13 +248,12 @@ export class Table {
     s.drag = null;
     s.flying = true;
     s.lift.to = 0;
-    s.tiltX.to = s.tiltY.to = 0;
     s.x.velocity = clamp(d.vx, 3000);
     s.y.velocity = clamp(d.vy, 3000);
     s.el.classList.remove("held");
     s.moveTo(s.home);
     if (!cancelled && d.moved) {
-      const x = d.px + d.grabX, y = d.py + d.grabY + d.raise;
+      const x = s.x.value, y = s.y.value;
       // Wurf: ein Stück in Bewegungsrichtung weiterdenken
       this.on.onDrop(s, { x, y, throwX: x + clamp(d.vx, 2500) * .09, throwY: y + clamp(d.vy, 2500) * .09 });
     } else if (!cancelled && e.timeStamp - d.startTime < TAP_TIME) {
@@ -273,14 +282,21 @@ export class Table {
   tick(now) {
     const dt = Math.min(.05, Math.max(.001, (now - this.last) / 1000));
     this.last = now;
+    this.width = this.sprites[0]?.el.offsetWidth || 1; // alle Karten eines Tisches sind gleich breit (--w); gelesen, bevor sich etwas bewegt
     if (this.held) this.follow(this.held, dt);
     const steps = Math.ceil(dt / .004);
     let busy = !!this.held;
     for (const s of this.sprites) {
       if (s.resting && s.painted) continue;
+      if (!s.drag) this.lean(s, s.x.velocity, s.y.velocity, IN_FLIGHT);
       for (const spring of s.springs) {
         if (s.drag && (spring === s.x || spring === s.y)) continue;
         for (let i = 0; i < steps; i++) spring.step(dt / steps);
+      }
+      for (const tilt of [s.tiltX, s.tiltY]) {
+        if (Math.abs(tilt.value) <= EDGE_ON) continue;
+        tilt.value = clamp(tilt.value, EDGE_ON);
+        tilt.velocity *= -.2;
       }
       s.painted = s.resting;
       if (s.painted) for (const spring of s.springs) spring.jump(spring.to);
@@ -288,6 +304,15 @@ export class Table {
       s.paint();
     }
     this.frame = busy && !this.destroyed ? requestAnimationFrame((t) => this.tick(t)) : 0;
+  }
+
+  // Die Luft neigt die Karte gegen die Bewegung; vx, vy in Pixeln je Sekunde
+  lean(s, vx, vy, share = 1) {
+    const v = Math.hypot(vx, vy), u = v / this.width;
+    if (calm || v < 3) { s.tiltX.to = s.tiltY.to = 0; return; }
+    const a = STEEPEST * Math.tanh((STEADY * u + AIR * u * u) / STEEPEST) * share;
+    s.tiltY.to = a * vx / v;
+    s.tiltX.to = -a * vy / v;
   }
 
   follow(s, dt) {
@@ -301,9 +326,15 @@ export class Table {
     d.lastX = s.x.value;
     d.lastY = s.y.value;
     if (!d.moved) return;
-    s.angle.to = clamp(d.vx * .008, 9);
-    s.tiltY.to = clamp(d.vx * .016, 22);
-    s.tiltX.to = clamp(-d.vy * .016, 22);
+    this.lean(s, d.vx, d.vy);
+    // Die Luft greift in der Mitte der Karte an, gehalten wird sie am Finger: Das dreht sie hinterher
+    const v = Math.hypot(d.vx, d.vy), w = this.width, u = v / w;
+    const torque = v ? (d.grabY * d.vx - d.grabX * d.vy) / w / v * Math.tanh(.05 * u + .006 * u * u) : 0;
+    s.angle.to = calm ? 0 : clamp(torque * SWING * 1.6, SWING) + clamp(d.vx * .008, 9) * .4;
+    // Der Punkt unter dem Finger bleibt unter dem Finger, auch wenn sich die Karte dreht. Das Tempo oben zählt ohne diese Drehung
+    const a = (s.angle.value - (d.angle ??= s.angle.value)) * Math.PI / 180;
+    s.x.value = d.px + d.grabX * Math.cos(a) - d.grabY * Math.sin(a);
+    s.y.value = d.py + d.grabX * Math.sin(a) + d.grabY * Math.cos(a) + d.raise;
     this.on.onMove(s);
   }
 
