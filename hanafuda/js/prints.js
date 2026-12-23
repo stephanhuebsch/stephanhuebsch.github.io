@@ -648,9 +648,10 @@ SCENES.koiteich = (S) => {
   }
 };
 
-// Spielmatte: indigogefärbtes Tuch auf Dielen. Das Kreismuster (shippo) ist von zwei Ecken her aufgedruckt und bricht zur Mitte hin ab
+// Spielmatte: indigogefärbtes Tuch auf Dielen. Das Kreismuster (shippo) ist von zwei Ecken her aufgedruckt und bricht zur Mitte hin ab.
+// Ringsum bleibt Holz zu sehen; hoch am Handy unten so viel, dass die runden Bildschirmecken die Ecken des Tuchs nicht abschneiden
 SCENES.spielmatte = (S) => {
-  const { W, H, landscape } = S, m = clamp(W * .04 - 15, 0, 44), top = 50, x0 = m, y0 = top, w = W - 2 * m, h = H - top - 2 - m / 2, board = landscape ? 104 : 84;
+  const { W, H, landscape } = S, m = clamp(W * .04 - 15, 10, 44), top = landscape ? 50 : 58, x0 = m, y0 = top, w = W - 2 * m, h = H - top - (landscape ? 2 + m / 2 : 24), board = landscape ? 104 : 84;
   S.paper("#6b4a33", { grain: .1, flecks: 0 });
   const planks = Math.ceil(H / board);
   const woodgrain = S.woodgrain({ dense: 2.1, wild: 30, knots: [[W * .1, board * .45, 90, 13, 40], [W * .72, H - board * .3, 110, 12, 36], [W * .5, board * .2, 80, 10, -26]] });
