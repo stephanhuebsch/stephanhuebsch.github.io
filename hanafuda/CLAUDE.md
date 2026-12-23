@@ -21,6 +21,9 @@ Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusa
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`physik.html` und `physik/`:** Testseite, auf der zwei Physik-Engines für die Spielwiese verglichen werden (Rapier, Box3D).
+  Gehört nicht zur App und steht nicht in `sw.js`. Eigene `?v=` in `physik.html` und oben in `physik/physik.js`, bei jeder Änderung
+  dort beide hochzählen. Ist die Entscheidung gefallen, kommt beides wieder weg
 
 ## Bei jeder Änderung
 

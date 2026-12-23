@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c5301f">
+  <title>Physik-Test – Hanafuda</title>
+  <!-- Testseite für die Spielwiese: Rapier und Box3D im Vergleich. Kommt nach der Entscheidung wieder weg, samt Ordner physik/ -->
+  <link rel="stylesheet" href="physik/physik.css?v=5">
+  <script type="module" src="physik/physik.js?v=5"></script>
+</head>
+<body>
+  <div class="room" id="room"><div class="cards" id="cards"></div></div>
+  <header>
+    <div class="group" id="engines" role="group" aria-label="Physik-Engine"></div>
+    <button type="button" id="deck">Mischen</button>
+    <button type="button" id="heap">Haufen</button>
+    <button type="button" id="more" aria-expanded="false" aria-controls="panel">Regler</button>
+  </header>
+  <section id="panel" hidden>
+    <div id="sliders"></div>
+    <label class="check"><input type="checkbox" id="depth"> Tiefe vom Browser berechnen (aus: Karten nur nach Höhe ordnen)</label>
+    <button type="button" id="reset">Voreinstellung</button>
+  </section>
+  <p id="stats" role="status">Lädt …</p>
+</body>
+</html>
