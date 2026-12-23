@@ -259,7 +259,7 @@ export default {
   you: "あなた",
   opponent: "相手",
   roundOf: (n, all) => `第${n}局（全${all}局）`,
-  moveOf: (n, all) => `${n}手目（全${all}手）`,
+  moveOf: (n, all) => `${n}/${all}手目`,
   points: (n) => `${n}文`,
   plateLabel: (name, points, cards, badge) => `${name}：${points}文、取り札${cards}枚${badge ? `、${badge}` : ""}。役を見る`,
   freePlace: "この空いた場所に札を置く",

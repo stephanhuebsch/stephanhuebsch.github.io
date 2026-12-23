@@ -228,7 +228,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .bar #settingsBtn { margin-left: auto; }
 .status { position: absolute; z-index: 1; left: 64px; right: 64px; text-align: center; font: 500 1.05rem/1.25 var(--sans); text-shadow: 0 1px 5px rgb(0 0 0 / .65); }
 .status span, .status small { display: block; }
-.status small { font-size: .8rem; font-weight: 400; opacity: .85; }
+.status small { margin-inline: -14px; font-size: .8rem; font-weight: 400; white-space: nowrap; opacity: .85; }
 .viewer-bar { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .bar, .viewer-bar { background: var(--stamp-red); }
