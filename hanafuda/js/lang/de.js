@@ -117,7 +117,7 @@ export default {
   "accessory.schwarz.name": "Schwarzlack",
   "accessory.hell.name": "Helles Holz",
   "accessory.rot.name": "Roter Lack",
-  "accessory.bambus.name": "Bambusgeflecht",
+  "accessory.bambus.name": "Bambus",
   "accessory.pflaume.name": "Pflaumenblüte",
   "accessory.nuss.name": "Nussbaum",
   "accessory.sushi.name": "Sushi",
