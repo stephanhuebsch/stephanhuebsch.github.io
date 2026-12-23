@@ -28,7 +28,7 @@ selben Commit angepasst.
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
-  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 118“).
+  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 119“).
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
   und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.

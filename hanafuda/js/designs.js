@@ -68,6 +68,7 @@ export const DESIGNS = [
   { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
   { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true },
+  { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
   { id: "minimal", group: "modern", type: "webp", edge: "#ee4540" },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
   { id: "klar", group: "modern", type: "svg", edge: "#f6f1e4" },
@@ -79,7 +80,6 @@ export const DESIGNS = [
   { id: "neon", group: "besonders", type: "svg", edge: "#0c0f22", dark: true },
   { id: "poker", group: "besonders", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
   { id: "pixel", group: "besonders", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
-  { id: "gold", group: "besonders", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
