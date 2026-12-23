@@ -5,7 +5,7 @@
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, cardLabel, kindLabel, monthName, plantName, shuffled } from "./cards.js";
+import { MONTHS, cardLabel, kindLabel, monthName, plantName, shuffled, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
@@ -29,9 +29,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
-// turned: Im Raster sieht man die Rückseiten, s. turnGrid()
+// turned: Im Raster sieht man die Rückseiten, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
 // runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, turned, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, turned, story, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -47,7 +47,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story: false, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
@@ -200,6 +200,7 @@ function setMode(mode, index) {
   $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
   $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
+  markStory();
   view.cards = single ? [view.deck[index]] : view.deck;
   view.slides = single ? [place()] : view.places;
   $("viewerTable").replaceChildren();
@@ -469,6 +470,50 @@ function variants() {
   return group;
 }
 
+// ---------- Geschichte zur Karte ----------
+// Steht auf dem Schild unter der Karte. Die Karte wird dafür kleiner (--more in style.css), bleibt aber zu sehen, und beim
+// Blättern wechselt der Text mit
+const reading = () => !!view?.story && view.mode === "flow";
+function markStory() {
+  $("viewer").classList.toggle("with-story", reading());
+  $("viewerMore").setAttribute("aria-expanded", String(reading()));
+}
+
+function showStory(card) {
+  // Japanische Schrift im deutschen oder englischen Text: Ohne lang nähme der Browser womöglich chinesische Zeichen
+  const parts = storyOf(card).split(/([\u3040-\u30ff\u4e00-\u9fff]+)/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const span = document.createElement("span");
+    span.lang = "ja";
+    span.textContent = part;
+    return span;
+  });
+  $("viewerStoryText").replaceChildren(...parts);
+  $("viewerStoryNote").textContent = t("storyNote");
+  $("viewerStory").scrollTop = 0;
+}
+
+// Karte und Schild gleiten von ihrer alten Größe und Stelle an die neue
+function toggleStory() {
+  if (!view || view.closing || view.mode !== "flow") return;
+  const track = $("viewerTrack"), info = $("viewerInfo"), at = Math.max(0, view.shown), slide = view.slides[at];
+  const measure = () => {
+    const box = slide.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: slide.firstChild.offsetWidth, top: info.firstElementChild.getBoundingClientRect().top };
+  };
+  const a = measure();
+  view.story = !view.story;
+  markStory();
+  track.scrollLeft = at * view.slides[0].offsetWidth;
+  play("wahl");
+  if (calm.matches) return;
+  const b = measure(), box = track.getBoundingClientRect();
+  const transformOrigin = `${b.x - box.left}px ${b.y - box.top}px`, move = { duration: 320, easing: "cubic-bezier(.2, .9, .3, 1)" };
+  track.animate({ transformOrigin: [transformOrigin, transformOrigin], transform: [`translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})`, "none"] }, move);
+  info.animate({ transform: [`translateY(${a.top - b.top}px)`, "none"] }, move);
+  if (reading()) $("viewerStory").animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-in" });
+}
+
 // Veredelung der gezeigten Karte: zu wählen, was freigeschaltet ist, sonst wie weit es noch ist
 function showFinish(card) {
   const box = $("viewerFinish"), open = finishesOf(card), now = finishOf(card), next = FINISHES.find((f) => !open.includes(f));
@@ -586,6 +631,9 @@ function back(vy = 0, dir = 0) {
   else if (view.outer) leaveCompare();
   else close(dir);
 }
+
+// Esc, „Zurück“ am Handy und ein Tipp daneben schließen zuerst die Geschichte
+const retreat = () => (reading() ? toggleStory() : back());
 
 // Beim Loslassen: weit oder schnell genug, dann eine Ebene zurück (ins Raster oder, wo es keines gibt, weg; eine Karte aus
 // dem Spiel fliegt dabei an ihren Platz), sonst federt die Karte zurück
@@ -739,6 +787,7 @@ function paint() {
     const source = document.querySelector(`[data-deck="${designOf(c).id}"] a[rel="noopener"]`);
     $("viewerSource").hidden = !source;
     if (source) $("viewerSource").href = source.href;
+    showStory(c);
     if ($("viewer").classList.contains("with-finish")) showFinish(c);
   }
 }
@@ -833,6 +882,8 @@ const wheel = { sum: 0, at: 0 };
 function onWheel(e) {
   if (!view || noBig() || view.cards.length < 2 || e.ctrlKey) return;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.shiftKey) return;
+  const story = e.target.closest("#viewerStory");
+  if (story && story.scrollHeight > story.clientHeight) return; // der Text ist länger als sein Platz und scrollt selbst
   e.preventDefault();
   if (view.closing) return;
   const now = performance.now();
@@ -855,6 +906,7 @@ export function setupViewer(onClose) {
   $("viewerTrack").addEventListener("scroll", () => { if (view) wake(); }, { passive: true });
   $("viewerDesigns").addEventListener("click", compare);
   $("viewerTurn").addEventListener("click", turnGrid);
+  $("viewerMore").addEventListener("click", toggleStory);
   $("viewerBack").addEventListener("click", () => back());
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {
@@ -911,7 +963,7 @@ export function setupViewer(onClose) {
   // Langes Drücken öffnet unter Android sonst das Menü für Bilder
   viewer.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a")) e.preventDefault(); });
   viewer.addEventListener("pointerleave", level);
-  // Der Klick des Tipps, der die Ansicht geöffnet hat, trifft schon, was jetzt unter dem Finger liegt, etwa „Quelle“.
+  // Der Klick des Tipps, der die Ansicht geöffnet hat, trifft schon, was jetzt unter dem Finger liegt, etwa „Geschichte“.
   // Einen eigenen Klick erkennt man am press davor, einen von der Tastatur am fehlenden detail
   viewer.addEventListener("click", (e) => {
     if (!view || view.press || !e.detail) return;
@@ -922,13 +974,13 @@ export function setupViewer(onClose) {
     if (e.target.closest("[data-close]")) return close();
     if (!view?.press || view.press.moved || view.closing || noBig() || e.target.closest("a")) return;
     // Überall gleich: Ein Tipp auf die Karte dreht sie um, einer auf eine Nachbarkarte holt sie in die Mitte, einer daneben
-    // (auch links und rechts neben der Beschreibung, nur nicht auf sie und keinen Knopf) führt eine Ebene zurück
+    // (auch links und rechts neben der Beschreibung, nur nicht auf sie und keinen Knopf) führt eine Ebene zurück, s. retreat()
     const big = e.target.closest(".big-card"), index = view.slides.indexOf(big?.parentElement);
     if (index === view.shown) turn(Math.sign(e.clientX - middle(big)) || 1);
     else if (index >= 0) scrollToCard(index);
-    else if (!isQuiz() && !e.target.closest(".viewer-plate, button")) back(); // im Quiz tippt man leicht daneben
+    else if (!isQuiz() && !e.target.closest(".viewer-plate, button")) retreat(); // im Quiz tippt man leicht daneben
   });
-  viewer.addEventListener("cancel", (e) => { e.preventDefault(); back(); }); // Esc, am Handy die Geste „Zurück“
+  viewer.addEventListener("cancel", (e) => { e.preventDefault(); retreat(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
     view.stop?.();

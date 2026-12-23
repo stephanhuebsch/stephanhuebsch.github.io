@@ -63,6 +63,14 @@ export const DECK = SPECIAL.flatMap((special, i) => {
   return cards;
 });
 
+// Geschichte zur Karte: Texte in js/lang/ unter „story.…“, bei Kasu eine Liste mit der Pflanze jedes Monats
+export function storyOf(c) {
+  if (c.type === "kasu") return t("story.kasu")[c.month];
+  if (!c.ribbon) return t(`story.${c.motif}`);
+  if (c.ribbon === "poem") return t(c.month === 2 ? "story.miyoshino" : "story.akayoroshi");
+  return t(c.month === 10 ? "story.weidenschleife" : c.ribbon === "blue" ? "story.blau" : "story.rot");
+}
+
 export const cardById = (id) => DECK.find((c) => c.id === id);
 
 export const cardLabel = (c) => `${t("pair", plantName(c), motifName(c))} (${monthName(c)})`;

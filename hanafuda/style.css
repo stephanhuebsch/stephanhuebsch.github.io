@@ -868,14 +868,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-plate .icon-btn { grid-row: 1 / 5; }
 #viewerPrev { grid-column: 1; }
 #viewerNext { grid-column: 4; }
-.viewer-source { grid-column: 1 / -1; justify-self: center; min-height: 38px; margin-top: 5px; padding: .3em 1.1em; font-size: .95rem; color: inherit; text-decoration: none; }
-.gallery .viewer-source { grid-column: 3; justify-self: start; }
-.gallery .viewer-plate:has(.viewer-source[hidden]) .viewer-count { grid-column: 2 / 4; justify-self: center; margin-right: 0; }
+.viewer-more { grid-column: 1 / -1; justify-self: center; min-height: 38px; margin-top: 5px; padding: .3em 1.1em; font-size: .95rem; color: inherit; }
+.gallery .viewer-more { grid-column: 3; justify-self: start; }
+.viewer-more[aria-expanded="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); color: var(--light); }
 /* Wenig Breite: Die Pfeile stehen neben dem Schriftzeichen, der Text darunter nutzt die ganze Zeile */
 @media (max-width: 399px), (max-height: 500px) {
   .gallery .viewer-text > :is(strong, #viewerType) { grid-column: 1 / -1; }
   .gallery .viewer-text .viewer-count { grid-column: 1 / 3; }
-  .gallery .viewer-source { grid-column: 3 / -1; }
+  .gallery .viewer-more { grid-column: 3 / -1; }
   .viewer-plate .icon-btn { grid-row: 1; margin-block: -6px -9px; }
 }
 
@@ -884,6 +884,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .with-finish .viewer-finish { display: flex; }
 .viewer-finish .segment { min-height: 40px; padding: .2em .9em; font: 600 .95rem/1.2 var(--sans); color: var(--ink); }
 .viewer-finish .segment[aria-pressed="true"] { color: var(--light); }
+
+/* Geschichte zur Karte: Das Schild wächst um --more, die Karte wird um so viel niedriger, aber nie kleiner als 170px. Ist der
+   Text länger, scrollt er. Die Veredelung macht so lange Platz */
+.viewer.with-story { --more: min(304px, 100dvh - var(--safe-t) - var(--safe-b) - 408px); }
+.with-story .viewer-plate { width: min(100%, 390px); }
+.with-story .viewer-plate::before { -webkit-mask-image: url("stamps/tafel.svg"); mask-image: url("stamps/tafel.svg"); }
+.with-story .viewer-finish { display: none; }
+.viewer-story { display: none; grid-column: 1 / -1; max-height: calc(var(--more) - 8px); margin-top: 8px; padding: 6px 8px 12px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; font-size: .95rem; line-height: 1.45; text-align: left; hyphens: auto; -webkit-mask-image: linear-gradient(transparent, #000 6px calc(100% - 12px), transparent); mask-image: linear-gradient(transparent, #000 6px calc(100% - 12px), transparent); }
+.with-story .viewer-story { display: block; }
+.viewer-story .hint { margin-top: .6em; }
+.viewer-story a { color: inherit; }
+@media (min-width: 640px) and (min-height: 501px) {
+  .viewer.with-story { --more: min(236px, 100dvh - var(--safe-t) - var(--safe-b) - 408px); }
+  .with-story .viewer-plate { width: min(100%, 620px); }
+  .viewer-story { padding-inline: 22px; }
+}
 
 /* Alle Karten: Umschalter und Raster */
 .viewer-modes { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 8px); display: flex; gap: 2px; }
@@ -1052,6 +1068,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-finish { flex-wrap: wrap; gap: 4px; line-height: 1.2; }
   .viewer-finish .segment { padding-inline: .6em; }
   .viewer-text strong { font-size: 1.05rem; }
+  /* Mit der Geschichte reicht die Tafel bis kurz vor die große Karte; Zeichen und Art der Karte machen dem Text Platz */
+  .viewer.with-story { --more: 0px; }
+  .with-story.gallery { --plate-end: calc(69vw - var(--w) / 2 - 16px); }
+  .with-story:not(.gallery)[open] { grid-template-columns: 56% 44%; }
+  .with-story :is(.viewer-kanji, #viewerType) { display: none; }
+  .with-story .viewer-story { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - var(--buttons, 0px) - 136px); }
 }
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
