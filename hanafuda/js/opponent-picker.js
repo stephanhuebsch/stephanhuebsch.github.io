@@ -32,7 +32,7 @@ export function pickOpponents(game, last) {
   const several = last.length > 1, seats = [...last];
   let marked = 0; // der Platz, auf den der nächste kommt
   let peek = null; // auf wen die Maus gerade zeigt
-  const start = () => { answer?.(seats); answer = null; closeSheet(dialog); };
+  const start = () => { dialog.classList.add("starting"); answer?.(seats); answer = null; closeSheet(dialog); };
 
   // ---------- Die großen Bilder, je Platz eins ----------
   const heroes = seats.map((_, i) => {
@@ -144,6 +144,7 @@ export function pickOpponents(game, last) {
   answer?.(null);
   $("opponentTitle").textContent = t("chooseOpponents", last.length);
   $("opponentsBeaten").textContent = t("opponentsBeaten", ALL.filter(wins).length, ALL.length);
+  dialog.classList.remove("starting");
   dialog.classList.toggle("several", several);
   $("opponentHeroes").replaceChildren(...heroes);
   $("opponents").replaceChildren(grid);

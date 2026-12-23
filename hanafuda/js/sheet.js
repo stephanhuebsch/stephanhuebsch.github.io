@@ -11,7 +11,9 @@ export function openSheet(dialog, { modal = true, sound = "auf" } = {}) {
   if (dialog.open) dialog.close(); // schloss sich gerade noch
   if (modal) dialog.showModal();
   else dialog.show();
-  const fade = dialog.animate({ opacity: [0, 1], transform: ["scale(.95)", "none"] },
+  // Zeichnet das Blatt oben die rote Leiste nach (::before), steht sie sofort da, und nur was darunter liegt, blendet ein
+  const below = dialog.querySelector("[data-below]"), still = below && getComputedStyle(dialog, "::before").content !== "none";
+  const fade = (still ? below : dialog).animate(still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ["scale(.95)", "none"] },
     { duration: calm.matches ? 0 : 200, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "backwards" });
   fades.set(dialog, fade);
   // Das erste Zeichnen dauert auf schwachen Geräten länger als die ganze Bewegung: erst danach beginnen

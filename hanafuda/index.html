@@ -867,14 +867,16 @@
 
   <!-- Füllt opponent-picker.js -->
   <dialog class="sheet" id="opponentDialog" aria-labelledby="opponentTitle">
-    <div id="opponentHeroes" aria-live="polite"></div>
-    <div class="arena-side">
-      <h2 id="opponentTitle"></h2>
-      <p id="opponentsBeaten"></p>
-      <div id="opponents"></div>
+    <div class="arena" data-below>
+      <div id="opponentHeroes" aria-live="polite"></div>
+      <div class="arena-side">
+        <h2 id="opponentTitle"></h2>
+        <p id="opponentsBeaten"></p>
+        <div id="opponents"></div>
+      </div>
+      <div id="opponentGo"></div>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
-    <div id="opponentGo"></div>
-    <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
   </dialog>
 
   <dialog class="sheet" id="combosDialog" aria-labelledby="combosTitle">
