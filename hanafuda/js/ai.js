@@ -82,6 +82,19 @@ export async function study(unknown, options, run, games) {
   };
 }
 export const best = (options, value) => options[value.indexOf(Math.max(...value))];
+// Die Art einer Figur, s. opponents.js. Liegt sie zurück, gilt auch behind
+export const mood = (level, lead) => (level.behind && lead < 0 ? { ...level, ...level.behind } : level);
+// Spielt sie nach einer Kombination immer oder nie weiter? undefined: Sie überlegt. safe: Aufhören gewinnt jetzt die Partie
+export function habit({ on }, lead, safe) {
+  if (on === "nie") return false;
+  if (on === "immer" || (on === "vorn" && lead > 0)) return !safe;
+}
+// Was ihr die gewonnenen Karten wert sind. mine, theirs: { lights, ribbons, tane, kasu, wanted }
+export function fancy({ wants, denies }, mine, theirs) {
+  let x = 0;
+  for (const kind in wants) x += wants[kind] * mine[kind];
+  return denies ? x - denies * theirs.wanted : x;
+}
 export const byGut = (level) => !level.games || Math.random() < level.slip;
 
 // Alle Züge: Handkarte und, wenn zwei passen, die Tischkarte dazu

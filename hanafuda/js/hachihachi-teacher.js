@@ -19,7 +19,7 @@ export const teach = {
   sets: (rules) => Object.entries(SETS).filter(([id]) => rules.boarDeer || id !== "boarDeer").map(([id, cards]) => ({ id, cards })),
   counts: () => COUNTS,
   rivals: [1, 2],
-  nameOf,
+  nameOf: (who) => nameOf(who),
   yakuName: (id) => yakuName("hachihachi", id),
   value: VALUE, precious: 7,
   worth: cardPoints,

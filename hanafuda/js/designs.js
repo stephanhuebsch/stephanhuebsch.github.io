@@ -42,7 +42,7 @@ function textFace(card) {
 
 // Münzen gibt es für jeden Punkt am Ende einer Partie, auch einer verlorenen. Je Sieg kommen so im Schnitt etwa 20
 // zusammen (3 Runden, die Voreinstellung, gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt).
-// Gegen bessere Gegner bringt der Sieg selbst ein Vielfaches (factor in opponents.js)
+// Gegen bessere Gegner bringt der Sieg selbst ein Vielfaches (factorOf in opponents.js)
 const PER_WIN = 20;
 const PRICES = { design: 10 * PER_WIN, sleeve: 3 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
 const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : item.price ?? PRICES[kind] }, kind);

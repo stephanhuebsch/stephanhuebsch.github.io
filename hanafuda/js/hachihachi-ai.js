@@ -1,5 +1,5 @@
 // Die KI für Hachi-Hachi; wie sie sich entscheidet, steht in ai.js. Beide Gegner spielen für sich, nicht gemeinsam.
-import { best, byGut, gut, judge, month, moves, study, tableOf, unknownTo } from "./ai.js";
+import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
 import { DECK, TYPES } from "./cards.js";
 import { PAR, canGiveUp, decide, giveUp, yakuOf } from "./hachihachi-engine.js";
@@ -13,13 +13,13 @@ const GAMES = 3, FOG = 2;
 
 // ---------- Schnelles Zählen ----------
 // Statt der Karten selbst merkt sich ein Zähler je Spieler, wie viele er von jeder Sorte hat; POINTS sind die Kartenpunkte
-const [DRY, RAIN, RIBBON, POEM, BLUE, HUNT, KASU, POINTS] = Array(8).keys();
+const [DRY, RAIN, RIBBON, POEM, BLUE, HUNT, KASU, TANE, POINTS] = Array(9).keys();
 const KINDS = DECK.map((c) => {
   if (c.month === WILLOW) return c.type === "hikari" ? [RAIN, KASU] : [KASU];
   if (c.type === "hikari") return [DRY];
-  if (["07-tane", "10-tane", "06-tane"].includes(c.id)) return [HUNT];
+  if (["07-tane", "10-tane", "06-tane"].includes(c.id)) return [HUNT, TANE];
   if (c.type === "tanzaku") return c.ribbon === "poem" ? [RIBBON, POEM] : c.ribbon === "blue" ? [RIBBON, BLUE] : [RIBBON];
-  return c.type === "kasu" ? [KASU] : [];
+  return [c.type === "kasu" ? KASU : TANE];
 });
 const WORTH = DECK.map((c) => TYPES[c.type].points);
 // Wie begehrt eine Karte ist
@@ -30,7 +30,7 @@ function take(n, c) {
   n[POINTS] += WORTH[c];
 }
 function tally(cards) {
-  const n = new Int16Array(8);
+  const n = new Int16Array(9);
   for (const c of cards) take(n, c);
   return n;
 }
@@ -164,12 +164,22 @@ function start(s, me, cards) {
   return { table: tableOf(s.field), hands, deck: cards, top, want: -1, count: s.taken.map(tally), goneOn: [...s.goneOn], dealer: s.dealer, fed, liable: null, turn: 0 };
 }
 
+// Zähler so, wie fancy() sie braucht; die der beiden anderen zusammen
+const sight = (n) => ({ lights: n[DRY] + n[RAIN], ribbons: n[RIBBON] + n[POEM] + n[BLUE], tane: n[TANE], kasu: n[KASU], wanted: 2 * (n[DRY] + n[RAIN]) + n[HUNT] + n[POEM] + n[BLUE] });
+function liking(level, me, count) {
+  if (!level.wants && !level.denies) return 0;
+  const seen = count.map(sight);
+  return fancy(level, seen[me], { wanted: seen.reduce((n, x, who) => (who === me ? n : n + x.wanted), 0) });
+}
+// Vorsprung auf den besten der anderen
+const leadOf = (s, me) => s.scores[me] - Math.max(...s.scores.filter((_, i) => i !== me));
+
 // Spielt die Möglichkeiten durch; run(option, runde) liefert, was jeder bekommt
-function weigh(s, me, options, run, games) {
+function weigh(s, me, options, run, level, games = level.games) {
   const base = standing(s);
   return judge(unknownTo(s, me), options, (o, cards) => {
-    const delta = run(o, start(s, me, cards));
-    return chance(base.map((n, i) => n + delta[i] * s.factor), me, s);
+    const g = start(s, me, cards), delta = run(o, g);
+    return chance(base.map((n, i) => n + delta[i] * s.factor), me, s) + liking(level, me, g.count);
   }, games * GAMES);
 }
 
@@ -193,20 +203,22 @@ const goingOn = (s, me, p) => (_, g) => {
 
 // Handkarte und, wenn zwei passen, die Tischkarte dazu
 export async function choosePlay(s, me, level) {
+  level = mood(level, leadOf(s, me));
   const hand = s.hands[me], options = moves(hand, s.field);
   if (options.length === 1) return options[0];
   if (byGut(level)) {
     const card = hand[gut(hand, tableOf(s.field), VALUE, level.fog * FOG)], mine = options.filter((o) => o.card === card);
     return best(mine, mine.map((o) => (o.target === null ? 0 : VALUE[o.target])));
   }
-  return best(options, await weigh(s, me, options, playOut(s, me), level.games));
+  return best(options, await weigh(s, me, options, playOut(s, me), level));
 }
 
 // Aufgedeckte Karte passt zu zweien
 export async function choosePick(s, me, level) {
+  level = mood(level, leadOf(s, me));
   const options = matches(s.field, s.drawn);
   if (byGut(level)) return best(options, options.map((c) => VALUE[c]));
-  return best(options, await weigh(s, me, options, picking(s, me), level.games));
+  return best(options, await weigh(s, me, options, picking(s, me), level));
 }
 
 // Was die Partie wert ist, wenn end(kopie) die Runde jetzt beendet
@@ -218,18 +230,23 @@ function ended(s, me, end) {
 
 // true: weiterspielen
 export async function chooseOn(s, me, level) {
+  level = mood(level, leadOf(s, me));
   const left = s.hands[me].length, p = sum(yakuOf(s.taken[me], s.rules));
   if (!level.games) return left >= 4 && Math.random() < .3;
-  const [go] = await weigh(s, me, [null], goingOn(s, me, p), level.games * 2);
-  return go > ended(s, me, (copy) => decide(copy, false));
+  const stop = ended(s, me, (copy) => decide(copy, false));
+  const always = habit(level, leadOf(s, me), s.round === s.rounds && stop === 1);
+  if (always !== undefined) return always;
+  const [go] = await weigh(s, me, [null], goingOn(s, me, p), level, level.games * 2);
+  return go > stop + liking(level, me, s.taken.map(tally));
 }
 
 // true: Runde vor dem Zug beenden und nur die Hälfte nehmen
 export async function chooseGiveUp(s, me, level) {
-  if (!canGiveUp(s)) return false;
+  level = mood(level, leadOf(s, me));
+  if (!canGiveUp(s) || level.on === "immer") return false;
   if (!level.games) return s.hands[me].length < 3 && Math.random() < .3;
-  const options = moves(s.hands[me], s.field), value = await weigh(s, me, options, playOut(s, me), level.games / 2);
-  return ended(s, me, giveUp) > Math.max(...value);
+  const options = moves(s.hands[me], s.field), value = await weigh(s, me, options, playOut(s, me), level, level.games / 2);
+  return ended(s, me, giveUp) + liking(level, me, s.taken.map(tally)) > Math.max(...value);
 }
 
 // ---------- Für den Lehrmeister ----------

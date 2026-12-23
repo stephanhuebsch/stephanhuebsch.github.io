@@ -4,9 +4,13 @@ import { sum } from "./capture.js";
 import { DECK } from "./cards.js";
 import { ask, askToResume, el, mini, row, showOverview, yakuList, yakuName } from "./dialogs.js";
 import { t } from "./i18n.js";
-import { called, phrase } from "./opponents.js";
+import { FIGURES } from "./opponents.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
 
+// Figuren heißen bei ihrem Namen, die Stärken einfach „Gegner“
+export const nameOf = (s) => (FIGURES.includes(s.foes[0]) ? t(`level.${s.foes[0]}`) : t("opponent"));
+// Ganzer Satz als [schlüssel, …werte]: named mit dem Namen der Figur, sonst plain
+export const phrase = (s, plain, named) => (FIGURES.includes(s.foes[0]) ? [named, nameOf(s)] : [plain]);
 const name = (id) => yakuName("koikoi", id);
 
 // Von den Punkten der Kombinationen zum Ergebnis; ohne Verdopplung genügt eine Zeile
@@ -37,15 +41,15 @@ export function showRound(s) {
   else if (draw) body.push(el("p", "", t(winner === null ? "noneStopped" : winner ? "dealerPointThem" : "dealerPointYou")));
   else body.push(yakuList("koikoi", yaku));
   if (!draw) body.push(calculation(instant ? { total } : s.result, t("result")));
-  body.push(el("p", "standing", el("span", "", t("you")), el("strong", "", `${s.scores[0]} : ${s.scores[1]}`), el("span", "", t(called(s.level, "opponent")))));
+  body.push(el("p", "standing", el("span", "", t("you")), el("strong", "", `${s.scores[0]} : ${s.scores[1]}`), el("span", "", nameOf(s))));
   return ask({
-    title: t(...(draw ? ["roundNone"] : winner ? phrase(s.level, "roundThem", "roundTheirs") : ["roundYou"])),
+    title: t(...(draw ? ["roundNone"] : winner ? phrase(s, "roundThem", "roundTheirs") : ["roundYou"])),
     body,
     buttons: [{ label: s.lesson ? t("quizNext") : s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
   });
 }
 
-export const askResume = (s) => askToResume(t("resumeText", s.round, s.rounds, s.scores[0], s.scores[1], t(`level.${s.level}`)));
+export const askResume = (s) => askToResume(t("resumeText", s.round, s.rounds, s.scores[0], s.scores[1], t(`level.${s.foes[0]}`)));
 
 // ---------- Übersicht der Kombinationen ----------
 const id = (card) => DECK.findIndex((c) => c.id === card);
@@ -71,6 +75,6 @@ export function showCombos(s, taken) {
     el("div", "minis", ...cards.map((c) => mini(c, taken[0].includes(c) ? "mine" : taken[1].includes(c) ? "theirs" : "free")))));
   const counts = COUNTS.map(([set, goal, fits]) => el("li", "",
     el("strong", "", name(set)), el("span", "points", t("points", 1)),
-    el("dl", "facts", ...["you", called(s.level, "opponent")].map((who, i) => row(t(who), t("countOf", taken[i].filter(fits).length, goal))))));
+    el("dl", "facts", ...[t("you"), nameOf(s)].map((who, i) => row(who, t("countOf", taken[i].filter(fits).length, goal))))));
   showOverview([...sets, ...counts]);
 }

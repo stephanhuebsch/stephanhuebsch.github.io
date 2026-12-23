@@ -1,5 +1,5 @@
 // Die KI für Koi-Koi; wie sie sich entscheidet, steht in ai.js.
-import { best, byGut, gut, judge, month, moves, study, tableOf, unknownTo } from "./ai.js";
+import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
 import { DECK } from "./cards.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
@@ -122,14 +122,14 @@ function start(v, cards) {
   return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], dealer: v.dealer };
 }
 
-// Was einer Figur die gewonnenen Karten wert sind (eye in opponents.js); n: Zähler beider Spieler
-const sight = (n) => ({ lights: n[DRY] + n[RAIN], wanted: 2 * (n[DRY] + n[RAIN] + n[SAKE]) + n[HUNT] + n[POEM] + n[BLUE] });
-const fancy = (v, level, count) => (level.eye ? level.eye(sight(count[v.me]), sight(count[1 - v.me])) : 0);
+// Zähler eines Spielers so, wie fancy() sie braucht
+const sight = (n) => ({ lights: n[DRY] + n[RAIN], ribbons: n[RIBBON] + n[POEM] + n[BLUE], tane: n[TANE], kasu: n[KASU], wanted: 2 * (n[DRY] + n[RAIN] + n[SAKE]) + n[HUNT] + n[POEM] + n[BLUE] });
+const liking = (v, level, count) => (level.wants || level.denies ? fancy(level, sight(count[v.me]), sight(count[1 - v.me])) : 0);
 
 // run(option, runde) → Punkteunterschied; daraus wird die mittlere Aussicht auf den Sieg und bei Figuren, was ihnen noch wichtig ist
 const weigh = (v, options, run, level, games = level.games) => judge(v.unknown, options, (o, cards) => {
   const g = start(v, cards);
-  return chance(v.lead + run(o, g), v.left) + fancy(v, level, g.count);
+  return chance(v.lead + run(o, g), v.left) + liking(v, level, g.count);
 }, games);
 
 // Je Möglichkeit die Runde ab da zu Ende spielen: eine Handkarte, die aufgedeckte Karte, Koi-Koi mit p Punkten
@@ -155,6 +155,7 @@ const calling = (v, p) => (_, g) => {
 
 // Handkarte und, wenn zwei passen, die Tischkarte dazu
 export async function choosePlay(v, level) {
+  level = mood(level, v.lead);
   const options = moves(v.hand, v.field);
   if (options.length === 1) return options[0];
   if (byGut(level)) {
@@ -167,6 +168,7 @@ export async function choosePlay(v, level) {
 
 // Aufgedeckte Karte passt zu zweien
 export async function choosePick(v, level) {
+  level = mood(level, v.lead);
   const options = matches(v.field, v.drawn);
   if (byGut(level)) return best(options, options.map((c) => VALUE[c]));
   return best(options, await weigh(v, options, picking(v), level));
@@ -174,12 +176,13 @@ export async function choosePick(v, level) {
 
 // true: Koi-Koi
 export async function chooseKoi(v, level) {
+  level = mood(level, v.lead);
   const p = sum(yakuOf(v.taken[v.me], v.rules));
   if (!level.games) return p < 6 && v.hand.length >= 3 && Math.random() < .35;
-  if (level.koi === "nie") return false;
   const lead = v.lead + worth(p, v.rules, v.koi[1 - v.me] > 0).total;
-  if (level.koi === "immer") return !!v.left || lead <= 0; // in der letzten Runde nur, solange der Sieg nicht sicher ist
-  const stop = chance(lead, v.left) + fancy(v, level, v.taken.map(tally));
+  const always = habit(level, v.lead, !v.left && lead > 0);
+  if (always !== undefined) return always;
+  const stop = chance(lead, v.left) + liking(v, level, v.taken.map(tally));
   const [go] = await weigh(v, [null], calling(v, p), level, level.games * 3);
   return go > stop;
 }

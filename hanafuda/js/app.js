@@ -11,8 +11,9 @@ import { setupGarden } from "./garden.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
-import { pickOpponent, setupOpponentPicker } from "./opponent-picker.js";
-import { opponentOf } from "./opponents.js";
+import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
+import { FIGURES, factorOf } from "./opponents.js";
+import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
@@ -82,6 +83,7 @@ function showLesson() {
   $("winTitle").textContent = t("lessonDone");
   $("winText").textContent = lesson.tally.all ? t("lessonScore", lesson.tally.right, lesson.tally.all) : "";
   $("winUnlocks").replaceChildren();
+  $("winSpeech").replaceChildren();
   $("realBtn").hidden = false;
   openSheet($("winDialog"));
 }
@@ -90,10 +92,11 @@ function showEnd(s) {
   clock(false);
   $("realBtn").hidden = true;
   const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
-  const coins = playing.coins(s) * (won ? opponentOf(s.level).factor : 1);
-  const { choose, rules } = GAMES.find((g) => g.id === playing.id);
-  const beaten = won && choose && !store.gameStats(playing.id)[`won.${s.level}`]; // zum ersten Mal
-  store.recordGame(playing.id, won, s.level);
+  const coins = Math.round(playing.coins(s) * (won ? factorOf(s.foes) : 1));
+  const { rules } = GAMES.find((g) => g.id === playing.id);
+  const beaten = won ? [...new Set(s.foes)].filter((id) => !store.gameStats(playing.id)[`won.${id}`]) : []; // zum ersten Mal
+  store.recordGame(playing.id, won, s.foes);
+  rules.setFoes(s.foes); // „Noch einmal“ ist eine Revanche
   store.earn(coins);
   if (won) {
     store.mark(playing.id, "sieg");
@@ -104,13 +107,14 @@ function showEnd(s) {
   if (rules.isCustom(s.rules)) store.reach("hausregeln");
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
-    ...(beaten ? [{ icon: "medal", label: t("newlyBeaten", t(`level.${s.level}`)) }] : []),
+    ...beaten.map((id) => ({ icon: "medal", label: t("newlyBeaten", t(`level.${id}`)) })),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
     ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
   acknowledge(); // sie stehen gleich im Fenster
   $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
   $("winText").textContent = playing.finalText(s);
+  $("winSpeech").replaceChildren(...lastWord(s, won, mine < best));
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -122,6 +126,16 @@ function showEnd(s) {
   const music = won ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
   if (coins) play("muenzen", { delay: mine === best ? 200 : music });
   if (fresh.length > (coins ? 1 : 0)) play("erfolg", { delay: music + 700 });
+}
+
+// Zum Schluss sagt eine Figur etwas, die beste der Gegner. Zwei Sätze für jeden Ausgang, abwechselnd nach Zahl der Spiele
+function lastWord(s, won, lost) {
+  if (!won && !lost) return [];
+  const [id] = s.foes.map((foe, i) => [foe, s.scores[i + 1]]).filter(([foe]) => FIGURES.includes(foe)).sort((a, b) => b[1] - a[1])[0] || [];
+  // Hat ein anderer gewonnen als die Figur, passt keiner der Sätze
+  if (!id || (lost && s.scores[s.foes.indexOf(id) + 1] < Math.max(...s.scores))) return [];
+  const lines = t(`say.${id}`)[won ? "loses" : "wins"];
+  return [speech(id, lines[store.gameStats(playing.id)[`played.${id}`] % lines.length])];
 }
 
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
@@ -219,13 +233,13 @@ setupGarden();
 // Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort" oder null.
 // Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {
-  const { choose, rules } = GAMES.find((g) => g.id === id);
+  const { rules } = GAMES.find((g) => g.id === id);
   const match = savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
-  if (answer === "new" && choose) {
-    const level = await pickOpponent(id, rules.level());
-    if (!level) return null;
-    rules.setLevel(level);
+  if (answer === "new") {
+    const foes = await pickOpponents(id, rules.foes());
+    if (!foes) return null;
+    rules.setFoes(foes);
   }
   if (answer === "new" || answer === "abort") store.setMatch(id, null);
   return answer;

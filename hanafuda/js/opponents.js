@@ -1,27 +1,38 @@
-// Die Gegner. Die ersten drei sind nur verschieden stark und spielen in jedem Spiel mit; die Figuren haben eine eigene Art
-// und gibt es nur bei Koi-Koi, wo man den Gegner vor jeder Partie wählt (js/opponent-picker.js).
+// Die Gegner, für alle Spiele dieselben; gewählt werden sie vor jeder Partie (js/opponent-picker.js). Die ersten drei sind nur
+// verschieden stark, die Figuren stammen von den Karten und haben eine eigene Art.
 //
-// id: steht als level in der Partie, im Spielstand und in den Zählern played.<id> und won.<id>, darum nie ändern; Name und
-// Beschreibung heißen level.<id> und level.<id>.note · card: Karte als Bild · factor: so viel mal mehr Münzen bringt ein Sieg ·
-// games, slip, fog: wie gut er spielt, s. ai.js
-// Nur Figuren, ausgewertet in koikoi-ai.js: koi: „immer“ oder „nie“ · eye(eigene, fremde): was ihm die gewonnenen Karten am
-// Ende der Runde wert sind, zusätzlich zur Aussicht auf den Sieg (0 bis 1). Beides sind Zähler von Lichtern (lights) und
-// begehrten Karten (wanted)
-import { t } from "./i18n.js";
-
+// id: steht in der Partie und in den Einstellungen des Spiels (foes, je Gegner eine) und in den Zählern played.<id> und
+// won.<id>, darum nie ändern. Texte: level.<id>, level.<id>.note und bei Figuren say.<id> (was sie am Ende einer Partie sagen) ·
+// factor: so viel mal mehr Münzen bringt ein Sieg · games, slip, fog: wie gut er spielt, s. ai.js ·
+// icon oder face: Profilbild (js/portrait.js); face: [karte, x, y, radius, grundton], ein Kreis im Kartenbild von „Klassisch“
+//
+// Eigene Art, ausgewertet in ai.js, koikoi-ai.js und hachihachi-ai.js:
+// on: spielt nach einer Kombination weiter („Koi-Koi“): "immer", "nie" oder "vorn" (immer, wenn er führt) ·
+// behind: was sich ändert, wenn er zurückliegt · wants, denies: was ihm Karten am Ende der Runde wert sind, zusätzlich zur
+// Aussicht auf den Sieg (0 bis 1): eigene je Sorte und begehrte in fremder Hand
+const FIGURE = { games: 150, slip: .05, fog: 2 };
 export const OPPONENTS = [
-  { id: "leicht", card: "01-kasu-1", factor: 1, games: 0, slip: 1, fog: 12 },
-  { id: "mittel", card: "01-tanzaku", factor: 2, games: 40, slip: .1, fog: 2 },
-  { id: "stark", card: "01-hikari", factor: 5, games: 400, slip: 0, fog: 0 },
-  { id: "isamu", card: "07-tane", factor: 1, games: 150, slip: .05, fog: 2, koi: "immer" },
-  { id: "shizuka", card: "10-tane", factor: 2, games: 150, slip: .05, fog: 2, koi: "nie" },
-  { id: "hikari", card: "08-hikari", factor: 2, games: 150, slip: .05, fog: 2, eye: (mine) => .3 * mine.lights },
-  { id: "mamoru", card: "11-hikari", factor: 3, games: 150, slip: .05, fog: 2, eye: (_, theirs) => -.05 * theirs.wanted },
+  { id: "leicht", icon: "feather", factor: 1, games: 0, slip: 1, fog: 12 },
+  { id: "mittel", icon: "own/hantel", factor: 2, games: 40, slip: .1, fog: 2 },
+  { id: "stark", icon: "crown", factor: 5, games: 400, slip: 0, fog: 0 },
+  { id: "wildschwein", face: ["07-tane", 312, 960, 260, "#ffd9b0"], factor: 1, ...FIGURE, on: "immer" },
+  { id: "reh", face: ["10-tane", 300, 600, 215, "#f7d9c4"], factor: 2, ...FIGURE, on: "nie" },
+  { id: "buschsaenger", face: ["02-tane", 310, 580, 210, "#f8d3dc"], factor: 2, ...FIGURE, on: "vorn" },
+  { id: "kranich", face: ["01-hikari", 262, 430, 195, "#cfe3d2"], factor: 2, ...FIGURE, wants: { lights: .3 } },
+  { id: "dichter", face: ["11-hikari", 510, 672, 135, "#cfe6ef"], factor: 2, ...FIGURE, wants: { ribbons: .12 } },
+  { id: "schwalbe", face: ["11-tane", 275, 735, 175, "#d5e6c3"], factor: 2, ...FIGURE, wants: { tane: .15 } },
+  { id: "wildgans", face: ["08-tane", 640, 585, 215, "#d9dde6"], factor: 1, ...FIGURE, wants: { kasu: .08 } },
+  { id: "kuckuck", face: ["04-tane", 300, 650, 230, "#dcd3ef"], factor: 3, ...FIGURE, denies: .05 },
+  { id: "phoenix", face: ["12-hikari", 300, 440, 240, "#ffffff"], factor: 3, games: 40, slip: .15, fog: 2, behind: { games: 400, slip: 0 } },
 ];
-export const LEVELS = ["leicht", "mittel", "stark"]; // die Stärken, für Spiele ohne Figuren
-export const CHARACTERS = OPPONENTS.map((o) => o.id).filter((id) => !LEVELS.includes(id));
-// Textschlüssel: Figuren heißen am Tisch bei ihrem Namen, sonst gilt other
-export const called = (id, other) => (CHARACTERS.includes(id) ? `level.${id}` : other);
-// Ganzer Satz am Tisch, als [schlüssel, …werte]: named mit dem Namen der Figur, sonst plain
-export const phrase = (id, plain, named) => (CHARACTERS.includes(id) ? [named, t(`level.${id}`)] : [plain]);
+export const LEVELS = OPPONENTS.filter((o) => o.icon).map((o) => o.id);
+export const FIGURES = OPPONENTS.filter((o) => o.face).map((o) => o.id);
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
+// Münzen: gegen mehrere der Schnitt
+export const factorOf = (foes) => foes.reduce((n, id) => n + opponentOf(id).factor, 0) / foes.length;
+
+// Bis Version 152 stand statt foes nur level da, eine Stärke für alle. Liefert null, wenn etwas nicht stimmt
+export function foesIn(saved, count) {
+  const foes = saved?.foes || (saved?.level ? Array(count).fill(saved.level) : null);
+  return Array.isArray(foes) && foes.length === count && foes.every(opponentOf) ? foes : null;
+}

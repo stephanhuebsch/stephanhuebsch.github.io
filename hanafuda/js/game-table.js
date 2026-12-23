@@ -2,7 +2,8 @@
 // Was ein Spiel ausmacht, bringt es selbst mit (s. game-koikoi.js und game-hachihachi.js):
 //   id, players · create(lernspiel): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
 //   measure(root): Aufteilung, s. koikoi-layout.js · dealing(partie): Reihenfolge der ausgeteilten Karten, Tisch inbegriffen
-//   ai: { play, pick } → Promise · name(wer), turn(wer), starts(wer): Text als [schlüssel, …werte]
+//   ai: { play, pick } → Promise · name(wer, partie) · turn, starts(wer, partie): Text als [schlüssel, …werte]
+//   portrait(wer, partie): id des Gegners, dessen Profilbild auf der Tafel steht, oder null
 //   round(partie): Text der Rundenanzeige · badge(partie, wer, amZug): Fähnchen an der Tafel oder "" · plate(partie, wer, taken): Tafel angetippt
 //   before?(partie, werkzeug): vor jedem Zug; true, wenn sie die Partie verändert hat · phases: { name: async (partie, werkzeug) }
 //   teach: was der Lehrmeister wissen muss, s. teacher.js
@@ -16,7 +17,8 @@ import { currentAccessory } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
 import { nearest } from "./layout.js";
-import { opponentOf } from "./opponents.js";
+import { foesIn, opponentOf } from "./opponents.js";
+import { portrait } from "./portrait.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
@@ -28,7 +30,8 @@ const ME = 0;
 // Gespeicherte Partie, falls sie sich fortsetzen lässt
 export function savedMatch(game) {
   const s = store.match(game.id);
-  return s && game.valid(s) && opponentOf(s.level) ? s : null;
+  const foes = foesIn(s, game.players - 1);
+  return foes && game.valid(s) ? { ...s, foes } : null;
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
@@ -41,7 +44,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     while (s.phase === "roundEnd") s = game.create(true); // mit Sofortpunkten gäbe es nichts zu lernen
     Object.assign(s, { rounds: 1, lesson: true });
   }
-  const level = opponentOf(s.level);
+  const levelOf = (who) => opponentOf(s.foes[who - 1]);
   const everyone = Array.from({ length: game.players }, (_, who) => who), others = everyone.slice(1);
   const lists = () => everyone.map(() => []);
 
@@ -282,8 +285,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     plates.forEach((b, who) => {
       const { x, y, w, h } = L.plate(who);
       b.style.cssText = `transform: translate(${x}px, ${y}px); width: ${w}px; height: ${h}px`;
-      const [name, score, badge] = b.children;
-      name.textContent = say(game.name(who, s));
+      const [name, score, badge] = b.querySelectorAll("[class^=plate-]");
+      name.textContent = game.name(who, s);
+      const foe = game.portrait(who, s);
+      if (foe && !b.querySelector(".portrait")) b.prepend(portrait(foe));
       score.textContent = String(shown.scores[who]).replace("-", "−");
       badge.textContent = shown.turn === null ? "" : game.badge(s, who, who === ME && canPlay());
       badge.hidden = !badge.textContent;
@@ -451,7 +456,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   async function land(who, c, got, target, cell) {
     send(c);
     tilt.set(c, (Math.random() - .5) * 4); // von Hand hingelegt, nicht ausgerichtet
-    log.textContent = t(got.length ? "logTakes" : "logPlaces", say(game.name(who, s)), cardLabel(DECK[c]), got.length ? got.map((x) => cardLabel(DECK[x])).reduce((a, b) => t("pair", a, b)) : "");
+    log.textContent = t(got.length ? "logTakes" : "logPlaces", game.name(who, s), cardLabel(DECK[c]), got.length ? got.map((x) => cardLabel(DECK[x])).reduce((a, b) => t("pair", a, b)) : "");
     if (!got.length) {
       shown.cells.set(cell ?? freeCell(), [c]);
       layout();
@@ -507,7 +512,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const settle = (min, answer) => Promise.all([answer, pause(min)]).then(([a]) => a);
 
   // Was ein Spiel für seine eigenen Phasen braucht
-  const tools = { pause, settle, keep, shout, refreshTurn, level, sound, redraw: refresh, gone: () => gone,
+  const tools = { pause, settle, keep, shout, refreshTurn, levelOf, sound, redraw: refresh, gone: () => gone,
     // Eine Entscheidung des Menschen: question() fragt ihn; im Lernspiel spricht der Lehrmeister mit
     consult: (question) => (lesson ? lesson.decide(s, question) : question()) };
 
@@ -529,7 +534,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           lesson?.think(s);
           return focusHand();
         }
-        const { card, target } = await settle(750, game.ai.play(s, who, level));
+        const { card, target } = await settle(750, game.ai.play(s, who, levelOf(who)));
         if (gone) return;
         await playCard(card, target);
       } else if (s.phase === "draw") await drawCard();
@@ -540,7 +545,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           lesson?.think(s);
           return focusHand();
         }
-        const target = await settle(450, game.ai.pick(s, who, level));
+        const target = await settle(450, game.ai.pick(s, who, levelOf(who)));
         if (gone) return;
         await takeDrawn(game.rules.pick(s, target), target);
       } else if (s.phase === "roundEnd") {
@@ -594,10 +599,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   // Kurzer Ausruf quer über dem Feld
-  async function shout(title, text, id = "koikoi") {
+  async function shout(title, text, who = ME, id = "koikoi") {
     const box = document.createElement("div");
     box.className = "shout";
     box.append(Object.assign(document.createElement("strong"), { textContent: title }), Object.assign(document.createElement("span"), { textContent: text }));
+    if (who !== ME) box.prepend(portrait(s.foes[who - 1]));
     box.setAttribute("role", "status");
     root.append(box);
     sound(id);

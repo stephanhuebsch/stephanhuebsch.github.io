@@ -89,6 +89,7 @@
       "./js/opponent-picker.js": "./js/opponent-picker.js?v=153",
       "./js/opponents.js": "./js/opponents.js?v=153",
       "./js/playground.js": "./js/playground.js?v=153",
+      "./js/portrait.js": "./js/portrait.js?v=153",
       "./js/prints.js": "./js/prints.js?v=153",
       "./js/quiz.js": "./js/quiz.js?v=153",
       "./js/rules.js": "./js/rules.js?v=153",
@@ -266,7 +267,7 @@
           <li data-deck="mantia">
             <span class="credit-card"></span>
             <strong></strong>
-            <span data-t="creditCardsText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+            <span data-t="creditCardsText">Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span>. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Dateien unverändert, Ecken in der Anzeige abgerundet. Die Profilbilder der Gegner sind eingefärbte Ausschnitte daraus. <a href="vendor/cards-mantia/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
           <li data-deck="schrift">
             <span class="credit-card"></span>
@@ -863,10 +864,11 @@
   <!-- Füllt opponent-picker.js -->
   <dialog class="sheet" id="opponentDialog" aria-labelledby="opponentTitle">
     <div class="sheet-head">
-      <h2 id="opponentTitle" data-t="chooseOpponent">Wähle deinen Gegner</h2>
+      <h2 id="opponentTitle"></h2>
       <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
     </div>
     <div class="sheet-body" id="opponents"></div>
+    <div class="seats" id="opponentSeats"></div>
   </dialog>
 
   <dialog class="sheet" id="combosDialog" aria-labelledby="combosTitle">
@@ -894,6 +896,7 @@
   <dialog class="sheet result" id="winDialog" aria-labelledby="winTitle">
     <h2 id="winTitle"></h2>
     <p id="winText"></p>
+    <div id="winSpeech"></div>
     <div id="winUnlocks"></div>
     <div class="actions">
       <button class="btn primary" id="againBtn" type="button" data-t="again">Noch einmal</button>

@@ -5,7 +5,6 @@ import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, currentSleeve, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { ROUNDS } from "./game-rules.js";
-import { LEVELS } from "./opponents.js";
 import { GAMES } from "./games.js";
 import { lights, wander, wideLights } from "./lights.js";
 import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
@@ -141,8 +140,6 @@ function buildGame(g) {
   const { rules } = g;
   $("settingsDialog").querySelector(`[data-page="${gamePage(g)}"]`).replaceChildren(
     element("p", { className: "hint" }, t("gameNote")),
-    ...(g.choose ? [] : [element("section", {}, ...group("levels", "segments", "h3", t("level")),
-      element("p", { className: "hint below" }, t("levelNote")))]),
     element("section", {}, ...group("rounds", "segments", "h3", t("rounds"))),
     element("section", {},
       ...group("presets", "segments", "h3", t("rules")),
@@ -169,7 +166,6 @@ function renderGame(g) {
     ...game.presets.map((p) => segment(p.name, p === preset, () => apply(p.rules))),
     segment(t("preset.eigene.name"), preset.id === "eigene", () => apply(custom), !custom),
   ]);
-  if (!g.choose) fill(part(g, "levels"), LEVELS.map((id) => segment(t(`level.${id}`), id === game.level(), () => { game.setLevel(id); renderGame(g); })));
   fill(part(g, "rounds"), ROUNDS.map((n) => segment(String(n), n === game.rounds(), () => { game.setRounds(n); renderGame(g); })));
   for (const c of game.choices) fill(part(g, c.id), c.options.map(([value, text]) => segment(t(text), rules[c.id] === value, () => apply({ ...rules, [c.id]: value }))));
   for (const s of game.switches) part(g, s.id).checked = rules[s.id];

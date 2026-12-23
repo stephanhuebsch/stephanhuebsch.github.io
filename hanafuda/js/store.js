@@ -149,17 +149,19 @@ export function best(game, name, value) {
   save();
 }
 
-// level: der Gegner, s. opponents.js; je Gegner werden Spiele und Siege extra gezählt, als played.<id> und won.<id>
-export function recordGame(game, won, level) {
+// foes: die Gegner, s. opponents.js; je Gegner werden Spiele und Siege extra gezählt, als played.<id> und won.<id>
+export function recordGame(game, won, foes) {
   const s = gameStats(game);
   const streak = won ? (s.streak || 0) + 1 : 0;
   setStats(game, { played: s.played + 1, won: s.won + (won ? 1 : 0), streak, best: Math.max(streak, s.best || 0) });
-  count(game, `played.${level}`);
-  if (won) count(game, `won.${level}`);
+  for (const id of new Set(foes)) {
+    count(game, `played.${id}`);
+    if (won) count(game, `won.${id}`);
+  }
   const now = new Date();
   mark("days", now.toDateString());
   if (now.getHours() < 4) reach("nacht");
-  if (won && level === "stark") reach("stark");
+  if (won && foes.includes("stark")) reach("stark");
   if (streak >= STREAK) reach("lauf");
   if (won && !state.decks.some((d) => d.id === state.design)) mark("designs", state.design); // eigene Decks sind kein weiteres Design
   save();

@@ -13,11 +13,13 @@ selben Commit angepasst.
   `js/ai.js` (KI), `js/teacher.js` (Lehrmeister), `js/game-rules.js`, `js/dialogs.js`, `js/layout.js`.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
   `-dialogs.js`, `-teacher.js`
-- **Gegner:** `js/opponents.js` (Liste: Stärke, eigene Art, Münzen), gewählt vor jeder neuen Partie Koi-Koi in
-  `js/opponent-picker.js`. Hachi-Hachi kennt nur die drei Stärken, sie stehen dort in den Einstellungen. Die id steht als `level`
-  im Spielstand und in den Zählern `won.<id>`: nie ändern. Neue Figur: Eintrag dort, Name und Beschreibung (`level.<id>`,
-  `level.<id>.note`) in allen Sprachen; was sie anders macht, wertet `js/koikoi-ai.js` aus. Vorher viele Partien ohne Anzeige
-  gegen „Mittel“ spielen lassen: Ist die Art zu merken, und passen die Münzen zur Stärke? Das Lernspiel läuft immer gegen „Leicht“
+- **Gegner:** `js/opponents.js` (Liste für alle Spiele: Stärke, eigene Art, Münzen, Profilbild), gewählt vor jeder neuen Partie in
+  `js/opponent-picker.js`; bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
+  Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
+  ihr Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`. Neue Figur: Eintrag dort, dazu `level.<id>`,
+  `level.<id>.note` und `say.<id>` in allen Sprachen. Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
+  Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
+  Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`

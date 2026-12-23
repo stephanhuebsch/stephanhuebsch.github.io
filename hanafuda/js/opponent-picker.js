@@ -1,44 +1,78 @@
-// Vor einer neuen Partie: gegen wen? Zu jedem Gegner stehen seine Art und wie oft man schon gegen ihn gewonnen hat.
-import { cardById } from "./cards.js";
-import { icon, renderFace } from "./designs.js";
+// Vor einer neuen Partie: gegen wen? Zu jedem Gegner stehen seine Art und wie oft man schon gegen ihn gewonnen hat. Bei einem
+// Gegner gilt der erste Tipp. Bei mehreren stehen unten die Plätze: Wen man antippt, der kommt auf den markierten.
+import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { t } from "./i18n.js";
-import { CHARACTERS, LEVELS, opponentOf } from "./opponents.js";
-import { openSheet, closeSheet, setupSheet } from "./sheet.js";
+import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
+import { portrait } from "./portrait.js";
+import { closeSheet, openSheet, setupSheet } from "./sheet.js";
+import { play } from "./sound.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
+const ARTICLE = /^(Der|Die|Das|The) /; // auf den Plätzen ist es eng
 let answer = null; // wartet auf die Wahl
 
-// last: zuletzt gewählter Gegner. Liefert die id des gewählten, null: nichts davon
-export function pickOpponent(game, last) {
+const button = (className, onClick, ...content) => {
+  const b = el("button", className, ...content);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+};
+
+// last: die zuletzt gewählten. Liefert die ids der gewählten, null: nichts davon
+export function pickOpponents(game, last) {
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
-  const all = [...LEVELS, ...CHARACTERS];
+  const all = [...LEVELS, ...FIGURES], several = last.length > 1, seats = [...last];
+  let next = 0; // der markierte Platz
+  const done = (foes) => { answer?.(foes); answer = null; closeSheet(dialog); };
+
+  function choose(id) {
+    if (!several) return done([id]);
+    // Jede Figur gibt es nur einmal: Sitzt sie schon auf dem anderen Platz, tauschen die beiden
+    const other = seats.indexOf(id);
+    if (FIGURES.includes(id) && other >= 0) seats[other] = seats[next];
+    seats[next] = id;
+    next = (next + 1) % seats.length;
+    play("wahl");
+    renderSeats();
+  }
+  function renderSeats() {
+    $("opponentSeats").replaceChildren(
+      ...seats.map((id, i) => {
+        const b = button("seat", () => { next = i; renderSeats(); $("opponentSeats").children[i].focus(); }, portrait(id), el("span", "", t(`level.${id}`).replace(ARTICLE, "")));
+        b.setAttribute("aria-pressed", String(i === next));
+        b.setAttribute("aria-label", t("seat", i + 1, t(`level.${id}`)));
+        return b;
+      }),
+      button("btn primary", () => done(seats), el("span", "", t("startMatch"), el("small", "", t("opponentCoins", factorOf(seats))))));
+    for (const b of $("opponents").querySelectorAll(".opponent")) b.classList.toggle("chosen", seats.includes(b.dataset.id));
+  }
   const item = (id) => {
-    const o = opponentOf(id), won = wins(id), played = stats[`played.${id}`] || 0;
-    const picture = el("span", "mini", renderFace(cardById(o.card)));
-    picture.setAttribute("aria-hidden", "true");
-    const b = el("button", `opponent${won ? " done" : ""}`, picture, el("span", "",
+    const won = wins(id), played = stats[`played.${id}`] || 0;
+    const b = button(`opponent${won ? " done" : ""}`, () => choose(id), portrait(id), el("span", "",
       el("strong", "", t(`level.${id}`)),
       el("span", "note", t(`level.${id}.note`)),
-      el("span", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, played)), el("span", "", t("opponentCoins", o.factor)))));
-    b.type = "button";
+      el("span", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, played)), el("span", "", t("opponentCoins", opponentOf(id).factor)))));
     b.dataset.id = id;
-    b.addEventListener("click", () => { answer?.(id); closeSheet(dialog); });
     return b;
   };
   const section = (title, ids) => el("section", "", el("h3", "", t(title)), ...ids.map(item));
-  $("opponents").replaceChildren(
-    el("p", "hint", t("opponentsBeaten", all.filter(wins).length, all.length)),
-    section("opponentLevels", LEVELS), section("opponentCharacters", CHARACTERS));
+
   answer?.(null);
-  return new Promise((done) => {
-    answer = done;
+  $("opponentTitle").textContent = t("chooseOpponents", last.length);
+  $("opponents").replaceChildren(
+    el("p", "hint", `${t("opponentsBeaten", all.filter(wins).length, all.length)}${several ? ` ${t("seatsNote")}` : ""}`),
+    section("opponentLevels", LEVELS), section("opponentFigures", FIGURES));
+  $("opponentSeats").hidden = !several;
+  if (several) renderSeats();
+  return new Promise((resolve) => {
+    answer = resolve;
     openSheet(dialog);
-    dialog.querySelector(".sheet-body").scrollTop = 0;
-    const before = dialog.querySelector(`[data-id="${last}"]`);
+    $("opponents").scrollTop = 0;
+    const before = several ? $("opponentSeats").lastChild : dialog.querySelector(`[data-id="${last[0]}"]`);
     before.focus({ preventScroll: true });
-    before.scrollIntoView({ block: "nearest" });
+    if (!several) before.scrollIntoView({ block: "nearest" });
   });
 }
 

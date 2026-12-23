@@ -2,12 +2,11 @@
 import { play } from "./capture.js";
 import { t } from "./i18n.js";
 import { chooseKoi, choosePick, choosePlay, view } from "./koikoi-ai.js";
-import { askKoi, askResume, showCombos, showRound } from "./koikoi-dialogs.js";
+import { askKoi, askResume, nameOf, phrase, showCombos, showRound } from "./koikoi-dialogs.js";
 import { HAND, decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-engine.js";
 import { measure } from "./koikoi-layout.js";
 import { koikoi } from "./koikoi-rules.js";
 import { teach } from "./koikoi-teacher.js";
-import { called, phrase } from "./opponents.js";
 import * as store from "./store.js";
 
 const ME = 0;
@@ -18,30 +17,31 @@ export default {
   moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
-  create: (lesson) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { level: lesson ? "leicht" : koikoi.level() }),
+  create: (lesson) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { foes: lesson ? ["leicht"] : koikoi.foes() }),
   // In Vierern: der andere, der Tisch, der Geber
   dealing: (s) => [0, 4].flatMap((k) => [...s.hands[1 - s.dealer].slice(k, k + 4), ...s.field.slice(k, k + 4), ...s.hands[s.dealer].slice(k, k + 4)]),
   ai: {
     play: (s, who, level) => choosePlay(view(s, who), level),
     pick: (s, who, level) => choosePick(view(s, who), level),
   },
-  name: (who, s) => [who === ME ? "you" : called(s.level, "opponent")],
-  turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s.level, "theirTurn", "turnOf")),
-  starts: (who, s) => (who === ME ? ["youStart"] : phrase(s.level, "theyStart", "startsNow")),
+  name: (who, s) => (who === ME ? t("you") : nameOf(s)),
+  portrait: (who, s) => (who === ME ? null : s.foes[0]),
+  turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s, "theirTurn", "turnOf")),
+  starts: (who, s) => (who === ME ? ["youStart"] : phrase(s, "theyStart", "startsNow")),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)),
   badge: (s, who) => (s.koi[who] ? "Koi" : ""),
   plate: (s, who, taken) => showCombos(s, taken),
   phases: {
-    async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone, consult }) {
+    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
       const mine = s.turn === ME;
-      refreshTurn(mine ? null : phrase(s.level, "theirTurn", "turnOf"));
+      refreshTurn(mine ? null : phrase(s, "theirTurn", "turnOf"));
       sound("kombination");
       await pause(250);
-      const koi = mine ? await consult(() => askKoi(s)) : await settle(700, chooseKoi(view(s, s.turn), level));
+      const koi = mine ? await consult(() => askKoi(s)) : await settle(700, chooseKoi(view(s, s.turn), levelOf(s.turn)));
       if (gone()) return;
       decide(s, koi);
       keep();
-      if (koi) await shout(`${t("koi")}!`, t(...(mine ? ["youCall"] : phrase(s.level, "theyCall", "callsOn"))));
+      if (koi) await shout(`${t("koi")}!`, t(...(mine ? ["youCall"] : phrase(s, "theyCall", "callsOn"))), mine ? ME : 1);
     },
   },
   outcome: ({ result }) => (result.draw ? null : result.winner === ME ? "won" : "lost"),

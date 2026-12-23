@@ -2,7 +2,7 @@
 // nach einer neuen Kombination aufzuhören oder weiterzuspielen.
 import { t } from "./i18n.js";
 import { chooseGiveUp, chooseOn, choosePick, choosePlay } from "./hachihachi-ai.js";
-import { askGiveUp, askOn, askResume, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
+import { askGiveUp, askOn, askResume, isNamed, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
 import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
@@ -19,13 +19,14 @@ export default {
   moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
-  create: () => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { level: hachihachi.level() }),
+  create: (lesson) => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { foes: lesson ? ["leicht", "leicht"] : hachihachi.foes() }),
   // Reihum vier Karten für jeden und drei für den Tisch, dann noch einmal drei
   dealing: (s) => [[0, 4], [4, 7]].flatMap(([from, to], k) => [...[1, 2, 3].flatMap((i) => s.hands[(s.dealer + i) % 3].slice(from, to)), ...s.field.slice(k * 3, k * 3 + 3)]),
   ai: { play: choosePlay, pick: choosePick },
-  name: (who) => [["you", "player1", "player2"][who]],
-  turn: (who) => (who === ME ? ["yourTurn"] : ["turnOf", nameOf(who)]),
-  starts: (who) => (who === ME ? ["youStart"] : ["startsNow", nameOf(who)]),
+  name: nameOf,
+  portrait: (who, s) => (isNamed(who, s) ? s.foes[who - 1] : null),
+  turn: (who, s) => (who === ME ? ["yourTurn"] : ["turnOf", nameOf(who, s)]),
+  starts: (who, s) => (who === ME ? ["youStart"] : ["startsNow", nameOf(who, s)]),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.factor > 1 ? ` · ${t("factorShort", s.factor)}` : ""),
   badge: (s, who, acting) => (!s.goneOn[who] ? "" : t(acting && canGiveUp(s) ? "badgeHalf" : "badgeOn")),
   // Hat man weitergespielt, führt die eigene Tafel vor dem Zug zum vorzeitigen Ende
@@ -35,8 +36,8 @@ export default {
     giveUp(s);
     return true;
   },
-  async before(s, { keep, level }) {
-    if (!await chooseGiveUp(s, s.turn, level)) return false;
+  async before(s, { keep, levelOf }) {
+    if (!await chooseGiveUp(s, s.turn, levelOf(s.turn))) return false;
     giveUp(s);
     keep();
     return true;
@@ -54,21 +55,21 @@ export default {
       begin(s);
       keep();
     },
-    async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone, consult }) {
+    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
       const who = s.turn, mine = who === ME;
-      refreshTurn(mine ? null : ["turnOf", nameOf(who)]);
+      refreshTurn(mine ? null : ["turnOf", nameOf(who, s)]);
       sound("kombination");
       await pause(250);
-      const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, chooseOn(s, who, level));
+      const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, chooseOn(s, who, levelOf(who)));
       if (gone()) return;
       decide(s, on);
       keep();
-      if (on) await shout(t("playOn"), t(mine ? "youCall" : "callsOn", nameOf(who)));
+      if (on) await shout(t("playOn"), t(mine ? "youCall" : "callsOn", nameOf(who, s)), who);
     },
   },
   outcome: ({ result }) => (result.winner === ME ? "won" : "lost"),
   coins: (s) => Math.max(0, Math.ceil(s.scores[ME] / PER_COIN[s.rules.values])),
-  finalText: ({ scores }) => t("finalScoreThree", ...scores.map(minus)),
+  finalText: (s) => t("finalScoreThree", ...s.scores.map(minus), nameOf(1, s), nameOf(2, s)),
   markWin() {},
 };
 

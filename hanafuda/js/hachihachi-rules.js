@@ -12,6 +12,7 @@ const NINTENDO = { values: "nintendo", boarDeer: true, bothHands: false, handBon
 const CLASSIC = { values: "kan", boarDeer: false, bothHands: true, handBonus: true, blowOut: true, liability: true, goOnPenalty: false };
 
 export const hachihachi = gameRules("hachihachi", {
+  opponents: 2,
   presets: [{ id: "nintendo", rules: NINTENDO }, { id: "klassisch", rules: CLASSIC }],
   switches: ["boarDeer", "bothHands", "handBonus", "blowOut", "liability", "goOnPenalty"],
   choices: [{ id: "values", options: [["nintendo", "valuesNintendo"], ["kan", "valuesKan"]] }],
