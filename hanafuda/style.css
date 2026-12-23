@@ -355,6 +355,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .status span, .status small { display: block; }
 .status small { font-size: .8rem; font-weight: 400; white-space: nowrap; opacity: .85; }
 .viewer-bar { display: none; }
+
+/* Ein Erfolg ist geschafft (js/notice.js). Liegt als Popover über allem, auch über offenen Dialogen */
+.notice { position: fixed; z-index: 1000; inset: calc(var(--bar-h) + 10px) 0 auto; display: flex; align-items: center; gap: 12px; width: fit-content; max-width: calc(100vw - 24px); height: auto; margin: 0 auto; padding: 12px 24px 12px 16px; overflow: visible; border: 0; background: none; color: var(--ink); font: 1rem/1.5 var(--sans); text-align: left; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .4)); user-select: none; -webkit-user-select: none; cursor: pointer; }
+.notice::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/breit-2.svg") 0 0 / 100% 100%; mask: url("stamps/breit-2.svg") 0 0 / 100% 100%; }
+.notice-text { display: grid; line-height: 1.25; }
+.notice-text small { font-size: .85rem; color: var(--ink-soft); }
+.notice-text strong { font-size: 1.1rem; font-weight: 600; }
+.notice-ring { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--red); font-size: 1.25rem; }
+.notice-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--line); stroke-width: 3; }
+.notice-ring circle + circle { stroke: var(--fill); }
 @media (hover: none) and (pointer: coarse) {
   .bar, .viewer-bar { background: var(--bar-red); }
   :is(.bar, .viewer-bar)::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste, url("stamps/leiste.svg")) 50% 0 / 460px 20px repeat-x; pointer-events: none; }
@@ -563,14 +573,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-back]:not([hidden]) { margin-left: -12px; }
 [data-back] + h2 { flex: 1; }
 
-/* In den Einstellungen bleibt die Überschrift eines Abschnitts oben stehen, solange er zu sehen ist. Den Abstand oben
+/* In den Einstellungen und Erfolgen bleibt die Überschrift eines Abschnitts oben stehen, solange er zu sehen ist. Den Abstand oben
    hat darum die Seite: Über einer klebenden Überschrift schiene sonst der Inhalt durch */
-#settingsDialog .sheet-body { padding-top: 0; scroll-padding-top: 3.2rem; }
-#settingsDialog .page { padding-top: 20px; }
-#settingsDialog h3 { position: sticky; z-index: 1; top: 0; margin: -10px -20px 0; padding: 10px 20px .6rem; background: var(--paper); transition: box-shadow .15s; }
-#settingsDialog h3.stuck { box-shadow: 0 1px 0 var(--line), 0 7px 10px -4px rgb(0 0 0 / .28); } /* klebt gerade, s. settings.js */
+:is(#settingsDialog, #achievementsDialog) .sheet-body { padding-top: 0; scroll-padding-top: 3.2rem; }
+#settingsDialog .page, .achievements { padding-top: 20px; }
+:is(#settingsDialog, #achievementsDialog) h3 { position: sticky; z-index: 1; top: 0; margin: -10px -20px 0; padding: 10px 20px .6rem; background: var(--paper); transition: box-shadow .15s; }
+:is(#settingsDialog, #achievementsDialog) h3.stuck { box-shadow: 0 1px 0 var(--line), 0 7px 10px -4px rgb(0 0 0 / .28); } /* klebt gerade, s. stickyHeads() in sheet.js */
 /* Zöge man hier eine Markierung auf, rollte Firefox zu der Stelle, an der die Überschrift im Text steht */
-#settingsDialog h3 { user-select: none; -webkit-user-select: none; }
+:is(#settingsDialog, #achievementsDialog) h3 { user-select: none; -webkit-user-select: none; }
 
 /* Übersicht der Einstellungen */
 .nav { display: grid; margin: -8px 0 16px; }
@@ -661,10 +671,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-note.ready { font-weight: 600; color: var(--red); }
 .choice .icon { width: 1em; height: 1em; }
 
-.achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .achievements h3 span { font: 400 .85rem/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .achievements ul { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.achievements .hint { margin-bottom: 10px; }
 .achievement { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 14px; border: 2px solid var(--line); border-radius: 10px; }
 .achievement > * { grid-column: 2; }
 .achievement .badge { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sunken); color: var(--ink-soft); font-size: 1.3rem; }
@@ -820,7 +829,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #buyDialog { width: min(400px, 100vw - 60px); box-shadow: 0 0 0 1px rgb(60 40 20 / .22), 0 0 14px rgb(40 20 10 / .3), 0 14px 44px 4px rgb(40 20 10 / .55); }
 /* Schatten sieht man im Dunkeln kaum, dafür haben die Blätter einen feinen Rand */
 [data-theme="dark"] .sheet { box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / .7); }
-[data-theme="dark"] #settingsDialog h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
+[data-theme="dark"] :is(#settingsDialog, #achievementsDialog) h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
 /* Helle Karten blendeten auf dunklem Tisch: Sie sind etwas gedämpft, auch in den kleinen Bildern der Einstellungen */
 [data-theme="dark"] .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: rgb(10 8 14 / .13); }
 [data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card) { filter: brightness(.86); }

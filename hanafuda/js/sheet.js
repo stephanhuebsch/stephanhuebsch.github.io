@@ -78,6 +78,14 @@ export function setupPages(dialog, onShow) {
   return go;
 }
 
+// Überschriften, die beim Scrollen oben kleben (s. style.css), werfen einen Schatten auf das, was darunter durchläuft
+export function stickyHeads(body, heads) {
+  body.addEventListener("scroll", () => {
+    const top = body.getBoundingClientRect().top;
+    for (const h of body.querySelectorAll(heads)) h.classList.toggle("stuck", body.scrollTop > 0 && h.getBoundingClientRect().top < top + 1);
+  }, { passive: true });
+}
+
 // Dialogblatt: öffnet per Knopf, schließt per X oder Klick daneben. render() füllt es beim Öffnen.
 export function setupSheet(dialog, openers, render) {
   for (const button of openers) {

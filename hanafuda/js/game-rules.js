@@ -29,6 +29,7 @@ export function gameRules(key, { presets, switches, choices }) {
     level: () => (LEVELS.includes(saved().level) ? saved().level : "leicht"),
     preset: () => presets.find((p) => same(p.rules, game.rules())) || custom,
     custom: () => saved().custom || null,
+    isCustom: (rules) => !presets.some((p) => same(p.rules, { ...base, ...rules })), // Regeln einer Partie, nicht die eingestellten
     setRounds: (rounds) => write({ rounds }),
     setLevel: (level) => write({ level }),
     setRules: (rules) => write({ rules, custom: presets.some((p) => same(p.rules, rules)) ? game.custom() : rules }),

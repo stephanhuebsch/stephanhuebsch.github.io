@@ -99,7 +99,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   log.setAttribute("role", "log");
   root.append(log);
 
-  const enlarge = (sp) => openViewer([sp.card], { from: sp, push: (speed) => table.push(sp, speed) });
+  const enlarge = (sp) => {
+    store.reach("nah");
+    openViewer([sp.card], { from: sp, push: (speed) => table.push(sp, speed) });
+  };
   const table = new Table(root, {
     canGrab: (sp) => shown.hands[ME].includes(number(sp)) || (number(sp) === shown.drawn && choosing()),
     onMove(sp) {
@@ -141,6 +144,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       const pile = shown.taken.find((cards) => cards.includes(c));
       if (pile) {
         const cards = groups(pile).flat();
+        store.reach("nah");
         openViewer(cards.map((x) => DECK[x]), { index: cards.indexOf(c) });
       } else if (faceUp(c)) enlarge(sp);
     },

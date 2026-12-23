@@ -1,9 +1,10 @@
-// Erfolge in Abschnitten: erst die, die in jedem Spiel zählen, dann je Spiel ein eigener Abschnitt.
-// Alle ergeben sich allein aus dem gespeicherten Fortschritt.
+// Erfolge in Abschnitten: erst die, die in jedem Spiel zählen, dann die rund ums Spiel, dann je Spiel ein eigener Abschnitt.
+// Alle ergeben sich allein aus dem gespeicherten Fortschritt. Ein neuer erscheint sofort als Einblendung (js/notice.js).
 import { DECK } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
-import { setupSheet } from "./sheet.js";
+import { notify } from "./notice.js";
+import { openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import * as store from "./store.js";
 
 const played = () => {
@@ -18,6 +19,8 @@ const marks = (list) => store.get("marks")[list] || [];
 // (Hachi-Hachi in der Liste hachihachiYaku)
 const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
+// Mit einem Mal geschafft; gemeldet wird es mit store.reach(id), wo es geschieht
+const once = (id, icon) => ({ id, icon, goal: 1, count: () => Number(marks("done").includes(id)) });
 
 export const SECTIONS = [
   { id: "alle", list: [
@@ -28,6 +31,11 @@ export const SECTIONS = [
     { id: "designs", icon: "palette", goal: 3, count: () => marks("designs").length },
     { id: "wurf", icon: "wind", goal: 1, count: () => store.get("throws") },
     { id: "wurf50", icon: "feather", goal: 50, count: () => store.get("throws") },
+    once("stark", "own/hantel"),
+    once("lauf", "own/lauf"),
+    once("lang", "own/sanduhr"),
+    once("hausregeln", "sliders-horizontal"),
+    once("nacht", "moon"),
   ] },
   { id: "karten", list: [
     { id: "saison", icon: "flower", goal: 1, count: () => marks("season").length },
@@ -37,6 +45,37 @@ export const SECTIONS = [
     { id: "jahr", icon: "calendar-days", goal: 12, count: () => new Set(played().map((c) => c.month)).size },
     { id: "deck", icon: "layers", goal: DECK.length, count: () => played().length },
   ] },
+  { id: "lernen", list: [
+    once("lernspiel", "book-open-text"),
+    once("musterschueler", "own/hut"),
+    once("quiz10", "circle-question-mark"),
+    once("quiz48", "medal"),
+  ] },
+  { id: "galerie", list: [
+    once("wiese", "own/karten"),
+    once("offen", "images"),
+    once("ruck", "own/ruck"),
+    once("kehrseite", "own/umdrehen"),
+    once("vergleich", "palette"),
+    once("nah", "own/lupe"),
+    once("hand", "own/tausch"),
+  ] },
+  { id: "tisch", list: [
+    once("kies", "own/rechen"),
+    once("koi", "fish"),
+    once("matcha", "own/schale"),
+    once("ramen", "own/nudeln"),
+    once("asche", "flame"),
+    { id: "zubehoer", icon: "own/tablett", goal: 5, count: () => marks("accessories").length },
+  ] },
+  { id: "gestalten", list: [
+    { id: "kauf", icon: "own/tasche", goal: 1, count: () => marks("bought").length },
+    { id: "kauf10", icon: "coins", goal: 10, count: () => marks("bought").length },
+    once("deck-eigen", "own/stift"),
+    once("sieg-eigen", "own/haus"),
+    once("gold", "own/rahmen"),
+    once("holo", "sparkles"),
+  ] },
   { id: "koikoi", list: [
     { id: "kk-sieg", icon: "fish", goal: 1, count: koikoi("sieg") },
     { id: "kk-ruf", icon: "megaphone", goal: 1, count: koikoi("ruf") },
@@ -45,6 +84,8 @@ export const SECTIONS = [
     { id: "kk-schleifen", icon: "scroll-text", goal: 1, count: koikoi("schleifen") },
     { id: "kk-lichter", icon: "sparkles", goal: 1, count: koikoi("lichter") },
     { id: "kk-punkte", icon: "flame", goal: 1, count: koikoi("punkte") },
+    { id: "kk-nochmal", icon: "own/nochmal", goal: 1, count: koikoi("nochmal") },
+    { id: "kk-sofort", icon: "own/wuerfel", goal: 1, count: koikoi("sofort") },
     { id: "kk-weste", icon: "shield", goal: 1, count: koikoi("weste") },
     { id: "kk-alle", icon: "list-checks", goal: 12, count: () => marks("yaku").length },
   ] },
@@ -53,6 +94,7 @@ export const SECTIONS = [
     { id: "hh-acht", icon: "chart-column", goal: 1, count: hachihachi("acht") },
     { id: "hh-hand", icon: "gallery-horizontal", goal: 1, count: hachihachi("hand") },
     { id: "hh-weiter", icon: "arrow-right", goal: 1, count: hachihachi("weiter") },
+    { id: "hh-haelfte", icon: "own/halb", goal: 1, count: hachihachi("haelfte") },
     { id: "hh-vierfach", icon: "layout-grid", goal: 1, count: hachihachi("vierfach") },
     { id: "hh-schleifen", icon: "ribbon", goal: 1, count: hachihachi("schleifen") },
     { id: "hh-lichter", icon: "sun", goal: 1, count: hachihachi("lichter") },
@@ -68,6 +110,23 @@ for (const s of SECTIONS) {
 export const ACHIEVEMENTS = SECTIONS.flatMap((s) => s.list);
 
 export const earned = () => ACHIEVEMENTS.filter((a) => a.count() >= a.goal);
+
+// ---------- Sofort melden ----------
+let known = new Set(); // was schon geschafft und gemeldet ist
+let pending = 0;
+// Alles bisher Geschaffte gilt als gemeldet, etwa weil es schon im Fenster am Ende der Partie steht
+export function acknowledge() {
+  clearTimeout(pending);
+  pending = 0;
+  known = new Set(earned().map((a) => a.id));
+}
+function announce() {
+  const before = known;
+  acknowledge();
+  ACHIEVEMENTS.filter((a) => known.has(a.id) && !before.has(a.id)).forEach((a) => notify({ icon: a.icon, name: a.name, open: () => showAchievement(a.id) }));
+}
+// Am Spieltisch zählt ein Zug schon, bevor die Karte angekommen ist: Die Meldung wartet das ab
+const atTable = () => document.documentElement.dataset.view === "game" && !document.querySelector("dialog[open]");
 
 const $ = (id) => document.getElementById(id);
 
@@ -92,6 +151,7 @@ function items(list) {
     const done = n >= a.goal;
     const li = document.createElement("li");
     li.className = "achievement";
+    li.dataset.id = a.id;
     li.classList.toggle("done", done);
     const badge = document.createElement("span");
     badge.className = "badge";
@@ -115,6 +175,23 @@ function items(list) {
   });
 }
 
+// Öffnet die Erfolge an der Stelle von diesem und hebt ihn kurz hervor. Liegen schon Dialoge da, dann über ihnen
+function showAchievement(id) {
+  const dialog = $("achievementsDialog");
+  render();
+  if (!dialog.open) openSheet(dialog);
+  const item = dialog.querySelector(`[data-id="${id}"]`);
+  item.tabIndex = -1; // von hier aus geht es mit Tastatur und Vorlesen weiter
+  item.focus({ preventScroll: true });
+  item.scrollIntoView({ block: "center" });
+  const gold = getComputedStyle(item).getPropertyValue("--gold");
+  item.animate({ boxShadow: [`0 0 0 4px ${gold}`, `0 0 0 4px ${gold}`, "0 0 0 4px transparent"], offset: [0, .6, 1] }, { duration: 2600, easing: "ease-out" });
+}
+
 export function setupAchievements() {
   setupSheet($("achievementsDialog"), [$("achievementsBtn")], render);
+  stickyHeads($("achievementsDialog").querySelector(".sheet-body"), "h3");
+  acknowledge();
+  addEventListener("progress", () => { pending ||= setTimeout(announce, atTable() ? 1000 : 250); });
+  addEventListener("storage", acknowledge); // in einem anderen Fenster geschafft und dort gemeldet
 }

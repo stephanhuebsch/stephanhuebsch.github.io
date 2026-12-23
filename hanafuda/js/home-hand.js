@@ -4,6 +4,7 @@
 // Laden bleibt das still: Vor der ersten Berührung spielt der Browser nichts (s. start() in sound.js), nach einem Spiel aber schon.
 import { cardBox } from "./layout.js";
 import { play } from "./sound.js";
+import * as store from "./store.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const SPREAD = 11; // Grad zwischen zwei Karten
@@ -15,6 +16,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export function startHomeHand(root, cards, onLook) {
   let hand = cards.map((card) => new CardSprite(card));
+  let sorted = hand; // Reihenfolge, bevor die Karte in der Hand gegriffen wurde
   let raised = null; // angetippt
   let hovered = null;
   let cardH = 0;
@@ -35,7 +37,12 @@ export function startHomeHand(root, cards, onLook) {
       hand = rest;
       layout();
     },
-    onDrop() { play("zurueck"); layout(); },
+    onDrop() {
+      play("zurueck");
+      layout();
+      if (hand.some((s, i) => s !== sorted[i])) store.reach("hand");
+      sorted = hand;
+    },
     onTap(s) { // erster Tap hebt an, der zweite zeigt die Karte groß
       const again = raised === s;
       raised = again ? null : s;

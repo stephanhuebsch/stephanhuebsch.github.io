@@ -164,6 +164,7 @@ function turnGrid() {
   if (!isGrid() || view.outer || view.closing) return;
   land();
   view.turned = !view.turned;
+  store.reach("kehrseite");
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
   play("umdrehen");
   const minis = [...$("viewerGrid").querySelectorAll(".mini:not(.empty)")];
@@ -289,6 +290,7 @@ function compare() {
   view.seen = Math.max(0, view.deck.findIndex((c) => c.design === (designOf(card) || view.build?.last)));
   grid.replaceChildren();
   setMode("grid", view.seen);
+  store.reach("vergleich");
   play("wahl");
   spread();
   $("viewerBack").focus();
@@ -355,6 +357,7 @@ function setCards(changes) {
   }
   build.deck = { ...build.deck, cards };
   saveDeck(build.deck);
+  if (!gaps().length) store.reach("deck-eigen");
   showProgress();
 }
 

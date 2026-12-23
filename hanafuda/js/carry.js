@@ -17,6 +17,7 @@ const LIFTED = .5; // nach so vielen Breiten ist eine mitgenommene Karte von den
 const SMOOTH = 25; // glättet das Tempo der Hand; der Zeiger meldet es in ungleichen Schritten
 const TURN = .5; // Hebel, an dem die Reibung eine Drehung bremst
 const STEP = .006; // Sekunden: Aus kürzeren Bildern ließe sich kein Tempo ablesen
+const STAYED = 1; // höchstens so viele Breiten ist eine Karte mitgekommen, unter der eine mit einem Ruck hervorgezogen wurde
 const RAD = Math.PI / 180;
 
 // Messpunkte auf der Karte, als Anteil ihrer halben Seiten: Auf welcher Karte liegt sie dort?
@@ -42,10 +43,11 @@ function overlap(a, b, w) {
 }
 
 // order(): alle Karten von unten nach oben · width(): Kartenbreite · inside(x, y): der nächste Punkt am Tisch ·
-// onLeave(sprite, unterste): eine Karte ist vom Haufen gefallen und liegt jetzt unter ihm
+// onLeave(sprite, unterste): eine Karte ist vom Haufen gefallen und liegt jetzt unter ihm ·
+// onJerk(): Die gezogene Karte ist mit einem Ruck unter allen hervorgekommen, die sonst mitgefahren wären
 export class Carry {
-  constructor({ order, width, inside, onLeave }) {
-    Object.assign(this, { order, width, inside, onLeave });
+  constructor({ order, width, inside, onLeave, onJerk }) {
+    Object.assign(this, { order, width, inside, onLeave, onJerk });
     this.card = null; // die gezogene Karte
     this.riders = []; // was auf ihr liegt, von unten nach oben: { s, vx, vy, spin, locked, base, moving, … }
     this.free = []; // heruntergefallen, rutscht noch
@@ -65,6 +67,7 @@ export class Carry {
     this.card = card;
     this.raise = card.drag?.raise || 0;
     this.wait = 0;
+    this.jerked = false;
     this.motion = { s: card, vx: 0, vy: 0, spin: 0, moving: true };
     this.last = { x: card.x.value, y: card.y.value - this.raise, angle: card.angle.value };
     this.riders = group.slice(1).map((s) => {
@@ -75,7 +78,7 @@ export class Carry {
     const table = this.order().map((s) => ({ s, pose: poseOf(s), rider: s === card ? this.motion : null }));
     for (const r of this.riders) {
       const { share, base } = this.contact(r, table, w);
-      r.moving = r.locked = share > 0;
+      r.moving = r.locked = r.along = share > 0;
       if (r.moving) this.attach(r, base);
       table.find((c) => c.s === r.s).rider = r;
     }
@@ -173,7 +176,12 @@ export class Carry {
     }
     if (left.length) {
       this.riders = this.riders.filter((r) => !left.includes(r));
-      for (const r of left) { this.release(r); this.onLeave(r.s, card); }
+      for (const r of left) {
+        this.jerked ||= r.along && Math.hypot(r.s.x.value - r.fromX, r.s.y.value - r.fromY) < STAYED * w;
+        this.release(r);
+        this.onLeave(r.s, card);
+      }
+      if (held && this.jerked && !this.riders.length) this.onJerk();
     }
     if (!held && card.resting) this.settle();
   }

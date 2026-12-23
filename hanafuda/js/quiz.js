@@ -5,6 +5,7 @@ import { MONTHS, TYPES, kindLabel, monthName, plantName, shuffled, typeName } fr
 import { DESIGNS, currentDesign, designOf, icon, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { play } from "./sound.js";
+import * as store from "./store.js";
 
 const LATER = 5; // so viele andere Karten kommen dran, bis eine falsch zugeordnete wiederkommt
 const PAUSE = 1900; // Millisekunden, die eine richtige Antwort stehen bleibt
@@ -112,6 +113,8 @@ export function startQuiz({ box, count, cards, show, idle }) {
     }
     play(right ? "nehmen" : "gehtnicht");
     const end = !round.pile.length;
+    if (round.row >= 10) store.reach("quiz10");
+    if (end) store.reach("quiz48");
     const mark = icon(right ? "check" : "x", `quiz-mark ${right ? "right" : "wrong"}`);
     const sign = el("span", "quiz-sign", ...(designOf(card) === CLASSIC ? [] : [renderFace(card, CLASSIC)]), mark);
     const text = el("p", "quiz-text", el("span", "unseen", `${t(right ? "quizRight" : "quizWrong")}: `), ...(end

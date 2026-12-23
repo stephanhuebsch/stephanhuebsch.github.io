@@ -2,7 +2,8 @@
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
-// marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde ·
+// marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde; done: Erfolge, die
+// mit einem Mal geschafft sind, s. reach() ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
 // koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · matches: laufende Partie je Spiel ·
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz ·
@@ -12,8 +13,9 @@ const KEY = "hanafuda";
 // finish: Veredelung je Karte, „gold“ oder „holo“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
+const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 2 };
 
+const STREAK = 5; // Siege hintereinander für den Erfolg „Lauf“
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
 
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -50,6 +52,19 @@ function withoutNightGarden(saved) {
   saved.owned = [...new Set(saved.owned.map((item) => (item === "design:nachtgarten" ? "design:lack" : item)))];
 }
 
+// Bis Version 136 gab es die Erfolge rund um Einkäufe, Gestaltung und starke Gegner noch nicht: Was sich aus dem Spielstand
+// ablesen lässt, zählt nachträglich
+function creditOld(saved) {
+  if (saved.rev >= 2) return;
+  const stats = Object.values(saved.stats || {}), finishes = Object.values(saved.finish || {});
+  const done = Object.entries({
+    stark: stats.some((s) => s["won.stark"]), lauf: stats.some((s) => s.best >= STREAK),
+    gold: finishes.length, holo: finishes.includes("holo"),
+    "deck-eigen": saved.decks?.some((d) => Object.keys(d.cards).length === 48),
+  }).filter(([, yes]) => yes).map(([id]) => id);
+  saved.marks = { ...saved.marks, done, bought: saved.owned || [] };
+}
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || { coins: WELCOME };
@@ -71,6 +86,7 @@ function load() {
     delete saved.soundPicker;
     localStorage.removeItem("hanafuda-sounds");
     withoutNightGarden(saved);
+    creditOld(saved);
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
   } catch { return { ...DEFAULTS, coins: WELCOME }; }
 }
@@ -87,6 +103,7 @@ if (!navigator.userAgent.includes("Firefox/")) {
 }
 
 function save() {
+  dispatchEvent(new Event("progress")); // vielleicht ist damit ein Erfolg geschafft, s. achievements.js
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* privater Modus: gilt nur bis zum Schließen */ }
 }
 
@@ -127,7 +144,11 @@ export function recordGame(game, won, level) {
   setStats(game, { played: s.played + 1, won: s.won + (won ? 1 : 0), streak, best: Math.max(streak, s.best || 0) });
   count(game, `played.${level}`);
   if (won) count(game, `won.${level}`);
-  mark("days", new Date().toDateString());
+  const now = new Date();
+  mark("days", now.toDateString());
+  if (now.getHours() < 4) reach("nacht");
+  if (won && level === "stark") reach("stark");
+  if (streak >= STREAK) reach("lauf");
   if (won && !state.decks.some((d) => d.id === state.design)) mark("designs", state.design); // eigene Decks sind kein weiteres Design
   save();
 }
@@ -143,6 +164,7 @@ export function spend(item, price) {
   if (state.coins < price) return false;
   state.coins -= price;
   state.owned = [...state.owned, item];
+  mark("bought", item);
   save();
   return true;
 }
@@ -151,6 +173,8 @@ export function spend(item, price) {
 export function setFinish(card, finish) {
   const { [card]: _, ...rest } = state.finish;
   state.finish = finish ? { ...rest, [card]: finish } : rest;
+  if (finish) reach("gold"); // auch Holo hat einen Goldrand
+  if (finish === "holo") reach("holo");
   save();
 }
 
@@ -161,6 +185,9 @@ export function mark(list, value) {
   state.marks = { ...state.marks, [list]: [...old, value] };
   save();
 }
+
+// Ein Erfolg, der mit einem Mal geschafft ist; id wie in achievements.js
+export const reach = (id) => mark("done", id);
 
 export function recordCard(id, thrown) {
   if (!state.cards.includes(id)) state.cards = [...state.cards, id];

@@ -21,7 +21,8 @@ selben Commit angepasst.
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
   `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`)
-- **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`
+- **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
+  `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist)
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
@@ -43,6 +44,8 @@ selben Commit angepasst.
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
   Fällt ein Kartendesign weg, stellt `load()` dort Auswahl, Gekauftes und eigene Decks auf ein anderes um.
+- **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
+  reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/scene.js` tun.
 - **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
 

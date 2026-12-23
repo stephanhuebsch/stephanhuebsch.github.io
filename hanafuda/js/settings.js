@@ -6,7 +6,7 @@ import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { lights, wander, wideLights } from "./lights.js";
-import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet } from "./sheet.js";
+import { closeSheet, openSheet, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
 import { openViewer } from "./viewer.js";
@@ -330,12 +330,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   // data-settings: Knopf in einem anderen Dialogblatt, der gleich diese Seite öffnet
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn"), ...document.querySelectorAll("[data-settings]")],
     ({ dataset: { settings } }) => go(settings || "", !!settings));
-  // Eine Überschrift, die oben klebt (s. style.css), wirft einen Schatten auf das, was darunter durchläuft
-  const body = $("settingsDialog").querySelector(".sheet-body");
-  body.addEventListener("scroll", () => {
-    const top = body.getBoundingClientRect().top;
-    for (const h of body.querySelectorAll(".page:not([hidden]) h3")) h.classList.toggle("stuck", body.scrollTop > 0 && h.getBoundingClientRect().top < top + 1);
-  }, { passive: true });
+  stickyHeads($("settingsDialog").querySelector(".sheet-body"), ".page:not([hidden]) h3");
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();

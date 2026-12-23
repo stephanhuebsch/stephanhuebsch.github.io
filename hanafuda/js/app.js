@@ -1,11 +1,11 @@
 // Start, Ansichten und Service Worker.
-import { earned, setupAchievements } from "./achievements.js";
+import { acknowledge, earned, setupAchievements } from "./achievements.js";
 import { DECK, cardLabel } from "./cards.js";
 import { applyIcon, applyTheme, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
-import { WIN_FACTOR } from "./game-rules.js";
+import { ROUNDS, WIN_FACTOR } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
@@ -74,6 +74,8 @@ function startGame(next = playing, learn = !!lesson) {
 
 // Ende eines Lernspiels: wie viele Entscheidungen gut waren
 function showLesson() {
+  store.reach("lernspiel");
+  if (lesson.tally.all && lesson.tally.right === lesson.tally.all) store.reach("musterschueler");
   $("winTitle").textContent = t("lessonDone");
   $("winText").textContent = lesson.tally.all ? t("lessonScore", lesson.tally.right, lesson.tally.all) : "";
   $("winUnlocks").replaceChildren();
@@ -91,12 +93,16 @@ function showEnd(s) {
   if (won) {
     store.mark(playing.id, "sieg");
     playing.markWin(s);
+    if (s.rounds === ROUNDS.at(-1)) store.reach("lang");
+    if (currentDesign().own) store.reach("sieg-eigen");
   }
+  if (GAMES.find((g) => g.id === playing.id).rules.isCustom(s.rules)) store.reach("hausregeln");
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
     ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
+  acknowledge(); // sie stehen gleich im Fenster
   $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
   $("winText").textContent = playing.finalText(s);
   $("winUnlocks").replaceChildren(...fresh.map((item) => {

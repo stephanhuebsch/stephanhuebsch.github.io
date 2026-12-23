@@ -4,6 +4,7 @@
 // Ebene mit denselben Zeichnungen als echte Elemente (.scene): data-scene an <html> nimmt sie dort aus dem Hintergrund.
 // Wo sie sitzen, steht deshalb in style.css zweimal: bei [data-bg="…"] und bei .scene.
 import { BUSY, NS, Swinger, animate, calm, clamp, drawing, hits, inside, load, rand } from "./motion.js";
+import * as store from "./store.js";
 
 const root = document.documentElement;
 const phone = matchMedia("(hover: none) and (pointer: coarse)"); // dort ist die Kopfzeile eine deckende Leiste
@@ -156,7 +157,10 @@ function pond(el, [upper, lower, lilies]) {
   return {
     down(e) {
       const koi = fish.find((k) => hits(k.shapes, e.clientX, e.clientY, 9));
-      if (koi) return koi.swim();
+      if (koi) {
+        store.reach("koi");
+        return koi.swim();
+      }
       water.drop(e.clientX, e.clientY);
       rock(e.clientX, e.clientY, 1);
       trail = [e.clientX, e.clientY];
@@ -400,7 +404,10 @@ async function sand(el, [upper, lower]) {
         rake.py = m.clientY;
       }
     },
-    up() { rake = null; },
+    up() {
+      if (rake?.poses.length > 3) store.reach("kies"); // sonst war es nur ein Tipp
+      rake = null;
+    },
   };
 }
 

@@ -62,6 +62,8 @@ function countRound({ result, koi }) {
     store.count("koikoi", "koiWon");
     store.mark("koikoi", "ruf");
   }
+  if (koi[ME] >= 2) store.mark("koikoi", "nochmal");
+  if (result.instant) store.mark("koikoi", "sofort");
   const ids = result.yaku.map((y) => y.id);
   for (const id of ids) store.count("koikoi", `yaku.${id}`);
   // Zusammen sind sie eine eigene Kombination, für die Erfolge aber auch jede für sich

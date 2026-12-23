@@ -5,6 +5,7 @@ import { cardLabel, shuffled } from "./cards.js";
 import { Carry } from "./carry.js";
 import { t } from "./i18n.js";
 import { play } from "./sound.js";
+import * as store from "./store.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const FAR = 2; // hier fliegen geworfene Karten weiter als im Spiel, dort sollen sie ihren Platz treffen
@@ -21,7 +22,7 @@ export function startPlayground({ root, shuffle, cards }) {
 
   const table = new Table(root, {
     canGrab: (s) => !pile.includes(s) || s === pile.at(-1),
-    onMove(s) { if (s === pile.at(-1)) { pile.pop(); refresh(); } },
+    onMove(s) { if (s === pile.at(-1)) unpile(); },
     onDrop(s, at) {
       if (!at) return table.refresh(); // nur kurz hochgehoben
       const far = Math.hypot(at.throwX - at.x, at.throwY - at.y) * FAR / w;
@@ -36,6 +37,7 @@ export function startPlayground({ root, shuffle, cards }) {
       s.painted = false;
       play("umdrehen");
       refresh();
+      if (order.every((c) => !c.flip.to)) store.reach("offen");
     },
     onHover() {}, onAway() {},
   });
@@ -43,12 +45,19 @@ export function startPlayground({ root, shuffle, cards }) {
   const inside = (x, y) => ({ x: clamp(x, area.left, area.right), y: clamp(y, area.top, area.bottom) });
   const carry = new Carry({
     order: () => order, width: () => w, inside,
+    onJerk: () => store.reach("ruck"),
     onLeave(s, card) {
       order = order.filter((c) => c !== s);
       order.splice(order.indexOf(card), 0, s);
       refresh();
     },
   });
+
+  function unpile() {
+    pile.pop();
+    store.reach("wiese");
+    refresh();
+  }
 
   // Nimmt eine Karte auf und kommt mit allem, was auf ihr liegt, nach oben
   function lift(s) {
@@ -109,7 +118,7 @@ export function startPlayground({ root, shuffle, cards }) {
     if (!by || !s) return;
     e.preventDefault();
     if (table.held) return;
-    if (s === pile.at(-1)) pile.pop();
+    if (s === pile.at(-1)) unpile();
     lift(s);
     lay(s, s.home.x + by[0] * w * .5, s.home.y + by[1] * w * .5, 0);
   }

@@ -5,6 +5,7 @@
 // bis js/trays.js zur nächsten Runde frisches Zubehör bringt.
 // Maße: Jede Zeichnung ist 400 × 400 groß.
 import { BUSY, NS, Swinger, animate, calm, clamp, drawing, load, rand } from "./motion.js";
+import * as store from "./store.js";
 
 const REACH = 9; // so viele Pixel darf ein Klick neben einem kleinen Ding liegen
 const FINGER = 20; // … und mit dem Finger: Am Handy ragt oft nur ein Streifen ins Bild
@@ -71,6 +72,7 @@ class Piece {
       svg.style.transform = turn || x || y ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${turn.toFixed(2)}deg)` : "";
     });
     const [id] = name.split("-");
+    this.kind = id;
     PIECES[id](this, [...svg.children]);
   }
   id(name) { return this.svg.querySelector(`[id$="-${name}"]`); }
@@ -99,6 +101,7 @@ class Piece {
   down(e) {
     const tap = this.find(e.clientX, e.clientY, e.pointerType === "touch" ? [REACH, FINGER] : [REACH]);
     if (!tap) return;
+    store.mark("accessories", this.kind);
     const m = this.svg.getScreenCTM(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     if (tap(p) === undefined && !calm.matches) this.nudge(p);
   }
@@ -226,7 +229,11 @@ function matcha(piece, nodes, i) {
   const parts = nodes.slice(i, i + 8), surface = group(parts.slice(5, 7));
   const bowl = group([...parts.slice(0, 5), surface, parts[7]]);
   const drink = new Drink(piece, { surface, body: bowl, stain: "#6f9430" });
-  piece.thing(bowl, () => { drink.empty(); return true; });
+  piece.thing(bowl, () => {
+    if (drink.full) drink.empty().then(() => store.reach("matcha"));
+    else drink.empty();
+    return true;
+  });
   return drink;
 }
 
@@ -585,7 +592,10 @@ const PIECES = {
       onions.setAttribute("pointer-events", "none");
       // Die Nudeln verschwinden in drei Portionen, danach wird die Brühe getrunken
       const slurp = () => {
-        if (!noodles.length) { drink.empty(); return true; }
+        if (!noodles.length) {
+          if (drink.full) drink.empty().then(() => store.reach("ramen"));
+          return true;
+        }
         p.spend();
         noodles.splice(0, 12).forEach((lines, i) => {
           const length = lines[0].getTotalLength(), way = Math.random() < .5 ? 1 : -1;
@@ -745,7 +755,11 @@ const PIECES = {
       if (painting) return true;
       p.spend();
       const eye = eyes[step++];
-      if (!eye) { burn(p, whole, inner, [inner.children[1].getAttribute("d")]); return true; }
+      if (!eye) {
+        burn(p, whole, inner, [inner.children[1].getAttribute("d")]);
+        store.reach("asche");
+        return true;
+      }
       painting = true;
       const [pupil, light] = eye.children;
       eye.removeAttribute("display");

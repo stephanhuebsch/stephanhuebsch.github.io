@@ -88,6 +88,7 @@ function countRound(s) {
     mark("hand");
   }
   if (s.goneOn[ME]) count("goneOn");
+  if (kind === "half" && won && s.hands[ME].length) mark("haelfte"); // vorzeitig, nicht erst mit der letzten Karte
   // Eigene Kombinationen, die bezahlt wurden: zum Schluss alle, nach dem Weiterspielen ohne neue die Hälfte
   if ((kind === "yaku" && won) || (kind === "half" && s.goneOn[ME] && (won || !s.hands.some((hand) => hand.length)))) {
     const ids = yakuOf(s.taken[ME], s.rules).map((y) => y.id);
