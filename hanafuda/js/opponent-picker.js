@@ -1,5 +1,6 @@
 // Vor einer neuen Partie: gegen wen? Alle Gegner stehen als Kacheln da, der gewählte groß daneben (am Handy darüber), mit seiner Art
-// und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen; ein Finger wählt im Ziehen.
+// und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen; ein Finger wählt im Ziehen,
+// und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl.
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
 import { icon } from "./designs.js";
@@ -7,7 +8,7 @@ import { el } from "./dialogs.js";
 import { t } from "./i18n.js";
 import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
 import { portrait } from "./portrait.js";
-import { closeSheet, openSheet, setupSheet } from "./sheet.js";
+import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
 import { play } from "./sound.js";
 import * as store from "./store.js";
 
@@ -160,6 +161,7 @@ export function pickOpponents(game, last) {
 export function setupOpponentPicker() {
   const dialog = $("opponentDialog");
   setupSheet(dialog, []);
+  swipeDown(dialog, $("opponentHeroes"), dialog.querySelector(".arena"));
   dialog.addEventListener("keydown", (e) => onKey?.(e));
   dialog.addEventListener("close", () => { answer?.(null); answer = null; });
 }
