@@ -14,6 +14,7 @@ import { LEVELS } from "./ai.js";
 import { matches } from "./capture.js";
 import { DECK, cardLabel } from "./cards.js";
 import { currentAccessory } from "./designs.js";
+import { painted } from "./foil.js";
 import { t } from "./i18n.js";
 import { nearest } from "./layout.js";
 import { play as sound } from "./sound.js";
@@ -628,7 +629,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       });
       layout();
       // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
-      await Promise.race([pause(1500), Promise.all([pause(500), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
+      await Promise.all([pause(500), painted(root, 1500)]);
     }
     plan = spread(s.field);
     shown.hidden = s.deck.length; // die auszuteilenden zeigt er schon jetzt, damit jede rechtzeitig gezeichnet ist

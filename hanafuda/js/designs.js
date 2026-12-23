@@ -1,6 +1,7 @@
 // Kartendesigns, Kartenhüllen, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
 import { showBackdrop } from "./backdrop.js";
 import { DECK, MONTHS, TYPES } from "./cards.js";
+import { canFoil, foil } from "./foil.js";
 import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
 
@@ -22,9 +23,10 @@ const deckFile = (design, name) => new URL(`../vendor/cards-${design.id}/${name}
 
 // Bilder gibt es zweimal: groß für die Großansicht, sonst 400 px breit (klein/), was auf dem Tisch auch mit dreifacher
 // Pixeldichte reicht. Entpackt braucht ein großes Bild bis zu 8 MB Speicher, das Raster mit 48 Karten sonst Hunderte
+const cardFile = (card, design, big) => deckFile(design, `${big || design.type === "svg" ? "" : "klein/"}${card.id}.${design.type}`);
 function imageFace(card, design, big) {
   const img = el("img");
-  img.src = deckFile(design, `${big || design.type === "svg" ? "" : "klein/"}${card.id}.${design.type}`);
+  img.src = cardFile(card, design, big);
   img.alt = "";
   img.draggable = false;
   img.decoding = "async";
@@ -48,6 +50,10 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
+// rim: Breite eines Goldrands in Kartenbreiten, wenn nicht .056. Poker braucht den Platz für die Zeichen in den Ecken, bei
+// 8-Bit sind es zwei von 32 Pixeln wie beim Rand darunter.
+// inset: So weit innen beginnt das Bild, wenn der Rahmen breiter ist als rim · glow: Dunkle Schrift und Linien leuchten vor der
+// Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // group: Abschnitt in den Einstellungen (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
@@ -58,28 +64,28 @@ export const DESIGNS = [
   { id: "rot", group: "klassisch", type: "svg", edge: "#992d17" },
   { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17" },
   { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000" },
-  { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22" },
-  { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28" },
-  { id: "showa", group: "klassisch", type: "webp", edge: "#11181b" },
-  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e" },
+  { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22", glow: true },
+  { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28", painted: true },
+  { id: "showa", group: "klassisch", type: "webp", edge: "#11181b", inset: .08 },
+  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", inset: .1 },
   { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25" },
-  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000" },
+  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09 },
   { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true },
   { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
   { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true },
   { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
-  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540" },
+  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
-  { id: "klar", group: "modern", type: "svg", edge: "#f6f1e4" },
-  { id: "scherenschnitt", group: "modern", type: "svg", edge: "#efe6d2" },
+  { id: "klar", group: "modern", type: "svg", edge: "#f6f1e4", glow: true },
+  { id: "scherenschnitt", group: "modern", type: "svg", edge: "#efe6d2", inset: .11, glow: true },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#161616" },
-  { id: "schrift", group: "besonders", edge: "#000" },
+  { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "svg", edge: "#1c1a24" },
-  { id: "neon", group: "besonders", type: "svg", edge: "#0c0f22", dark: true },
-  { id: "poker", group: "besonders", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
-  { id: "pixel", group: "besonders", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
+  { id: "neon", group: "besonders", type: "svg", edge: "#0c0f22", dark: true, inset: .1 },
+  { id: "poker", group: "besonders", type: "svg", edge: "#ffffff", rim: .036, glow: true }, // erzeugt tools/poker/poker.py
+  { id: "pixel", group: "besonders", type: "webp", edge: "#000000", rim: .0625 }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
 
 // Kartenhüllen: hinten bedruckt, vorn durchsichtig, s. inSleeve() und renderBack(). Bilder in backgrounds/huellen/<id>.svg, gezeichnet
@@ -269,16 +275,18 @@ export const designPreview = (design) => design.type && deckFile(design, "lichte
 // Dasselbe mit den neun Tane-Karten, für das Kauffenster; Mantia ist frei und hat darum keines
 export const designTane = (design) => deckFile(design, "tane.webp");
 
-// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr einen Goldrand geben, später dazu Folienglanz.
-// Sie gilt für die Karte in jedem Design. Aussehen in style.css unter .rim und .foil
-export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }];
+// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr einen Goldrand geben, später die Milchstraße
+// (holo) und zuletzt Kintsugi. Sie gilt für die Karte in jedem Design. Gemalt wird sie in js/foil.js
+export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }, { id: "kintsugi", from: 1000 }];
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (TESTING && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
-function refine(face, card) {
+function refine(face, card, design) {
   const finish = finishOf(card);
-  if (finish === "holo") face.append(el("i", "foil"));
-  if (finish) face.append(el("i", "rim"));
+  if (!finish) return;
+  if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
+  const file = (big) => design.type && cardFile(card, design, big);
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);
@@ -321,7 +329,7 @@ export function renderFace(card, only, big = false, sleeve = only || card.design
     face.style.setProperty("--edge", design.edge);
   } else face.classList.add("design-schrift");
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
-  if (!only) refine(face, card);
+  if (!only) refine(face, card, design);
   fray(face, 1 + DECK.findIndex((c) => c.id === card.id) % WORN);
   return sleeve.edge ? inSleeve(face, sleeve) : face;
 }

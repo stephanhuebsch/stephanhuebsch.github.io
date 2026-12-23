@@ -323,32 +323,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .near .big-card .design-gold { animation: holo-drift 9s ease-in-out infinite alternate; }
 @keyframes holo-drift { from { --drift: -14%; } to { --drift: 14%; } }
 @media (prefers-reduced-motion: reduce) { .near .big-card .design-gold { animation: none; } }
-/* Veredelung (s. FINISHES in js/designs.js): Goldrand, genau so breit wie der Rand der Karten, und Folienglanz über der ganzen
-   Karte. Beide wandern in der Großansicht und beim Neigen am Tisch mit --shine-x/-y */
-.rim, .foil { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.rim, .design-schrift:has(> .rim) {
-  --at: calc((var(--shine-x, 50%) - 50%) * .7);
-  --metal: linear-gradient(128deg, #a87423, #f7e09a calc(14% + var(--at)), #c08a2c calc(30% + var(--at)), #fff6cf calc(46% + var(--at)), #cf9c3b calc(58% + var(--at)), #8f5f18 calc(74% + var(--at)), #f3d684 calc(88% + var(--at)), #a87423);
-}
-.rim {
-  border-image: var(--metal) 1;
-  border-width: calc(var(--w) * .056); border-style: solid;
-  box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .006)) rgb(70 42 4 / .75);
-}
-.foil {
-  --hx: calc(var(--shine-x, 50%) + var(--drift)); --hy: calc(var(--shine-y, 50%) + var(--drift) * .6);
-  background:
-    linear-gradient(115deg, transparent 36%, rgb(255 255 255 / .55) 47%, rgb(255 250 225 / .25) 53%, transparent 62%) var(--hx) var(--hy) / 300% 300%,
-    url("backgrounds/glitzer.webp") calc((var(--hx) - 50%) * -2) calc((var(--hy) - 50%) * -2) / calc(var(--w) * .8) auto,
-    repeating-linear-gradient(125deg, hsl(345 100% 62% / .3), hsl(35 100% 56% / .3) 6%, hsl(85 90% 52% / .3) 12%, hsl(175 95% 48% / .3) 18%, hsl(220 100% 62% / .3) 24%, hsl(285 95% 62% / .3) 30%, hsl(345 100% 62% / .3) 36%) calc(100% - var(--hx)) calc(100% - var(--hy)) / 300% 300%;
-}
-.design-schrift:has(> .rim) { border-color: transparent; background: linear-gradient(var(--sheet), var(--sheet)) padding-box, var(--metal) border-box; }
-.design-schrift > .foil { border-radius: 0; }
-.design-schrift > .rim { border-width: 0; } /* hat schon einen Rand, der wird selbst golden */
-.design-pixel > .rim { border-width: calc(var(--w) * .0625); } /* zwei von 32 Pixeln, wie der Rand darunter */
-.design-poker > .rim { border-width: calc(var(--w) * .036); } /* die Zeichen in den Ecken brauchen den Platz */
-.near .big-card .foil { animation: holo-drift 9s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .near .big-card .foil { animation: none; } }
+/* Veredelung (s. FINISHES in js/designs.js): eine Leinwand über der ganzen Karte, gemalt in js/foil.js. .rim ist der schlichte
+   Goldrand für Browser ohne WebGL */
+.foil, .rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.foil { width: 100%; height: 100%; }
+.design-schrift:has(> :is(.foil, .rim)) { overflow: visible; } /* sie haben selbst einen Rand, die Folie liegt darüber */
+.design-schrift > .foil { inset: calc(var(--w) * -.055); width: var(--w); height: calc(100% + var(--w) * .11); }
+.rim { border: calc(var(--w) * .056) solid; border-image: linear-gradient(128deg, #a87423, #f7e09a 14%, #c08a2c 30%, #fff6cf 46%, #cf9c3b 58%, #8f5f18 74%, #f3d684 88%, #a87423) 1; }
+.design-schrift > .rim { inset: calc(var(--w) * -.055); }
 .back-gold { background: url("vendor/cards-gold/rueckseite.svg") center / 100% 100%, var(--edge); }
 .back-gold::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(255 240 190 / .35); }
 .back-poker { background: url("vendor/cards-poker/rueckseite.webp") center / 100% 100%, var(--edge); }
@@ -744,10 +726,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 
 /* Veredelung der Karte, erst zu sehen, wenn es etwas zu wählen gibt */
-.viewer-finish { display: none; grid-column: 1 / -1; justify-content: center; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; font-size: .9rem; color: var(--ink-soft); }
-.with-finish .viewer-finish { display: flex; }
-.viewer-finish .segment { min-height: 40px; padding: .2em .9em; font: 600 .95rem/1.2 var(--sans); color: var(--ink); }
-.viewer-finish .segment[aria-pressed="true"] { color: var(--light); }
+.viewer-finish { display: none; grid-column: 1 / -1; grid-template-columns: 44px minmax(0, 210px) 44px; justify-content: center; align-items: center; min-height: 44px; margin-top: 4px; }
+.with-finish .viewer-finish { display: grid; } /* Fehlt ein Pfeil, bleibt sein Platz frei, damit der Name in der Mitte steht */
+.viewer-finish > span { grid-column: 2; line-height: 1.2; }
+.viewer-finish strong { display: block; font: 600 1rem/1.2 var(--sans); }
+.viewer-finish small { display: block; font-size: .8rem; color: var(--ink-soft); }
+.viewer-finish .icon-btn { grid-area: 1 / 1; width: 44px; height: 44px; margin: 0; }
+.viewer-finish .more { grid-column: 3; }
+.viewer-finish .less .icon { transform: scaleX(-1); }
 
 /* Geschichte zur Karte: Das Schild wächst um --more, die Karte wird um so viel niedriger, aber nie kleiner als 170px. Ist der
    Text länger, scrollt er. Die Veredelung macht so lange Platz */
@@ -929,8 +915,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .gallery:not(.as-grid) :is(.viewer-modes .icon-btn, .viewer-back) { color: var(--ink-soft); }
   .gallery:not(.as-grid) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   .gallery .viewer-track { --mask: linear-gradient(90deg, transparent, #000 calc(var(--plate-end) - 38vw - 8px), #000 95%, transparent); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
-  .viewer-finish { flex-wrap: wrap; gap: 4px; line-height: 1.2; }
-  .viewer-finish .segment { padding-inline: .6em; }
   .viewer-text strong { font-size: 1.05rem; }
   /* Mit der Geschichte reicht die Tafel bis kurz vor die große Karte; Zeichen und Art der Karte machen dem Text Platz */
   .viewer.with-story { --more: 0px; }

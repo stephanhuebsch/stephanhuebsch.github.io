@@ -12,7 +12,7 @@ export const REV = 2; // Fassung des Formats
 // language: null = nach dem Browser · rev: s. REV ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
-// finish: Veredelung je Karte, „gold“ oder „holo“ (s. FINISHES in js/designs.js) ·
+// finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
 const DEFAULTS = { theme: "hell", black: false, worn: false, hints: true, design: "mantia", sleeve: "keine", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: REV };
@@ -185,8 +185,8 @@ export function spend(item, price) {
 export function setFinish(card, finish) {
   const { [card]: _, ...rest } = state.finish;
   state.finish = finish ? { ...rest, [card]: finish } : rest;
-  if (finish) reach("gold"); // auch Holo hat einen Goldrand
-  if (finish === "holo") reach("holo");
+  if (finish) reach("gold");
+  if (finish && finish !== "gold") reach(finish);
   save();
 }
 

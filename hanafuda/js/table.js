@@ -7,6 +7,7 @@
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
 import { frayBack, renderBack, renderFace } from "./designs.js";
+import { lean } from "./foil.js";
 import { play } from "./sound.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
@@ -78,7 +79,7 @@ export class CardSprite {
   redraw() {
     this.back = renderBack();
     this.body.replaceChildren(renderFace(this.card), this.back);
-    this.foil = this.body.querySelector(".foil"); // veredelt: Der Folienglanz wandert mit dem Neigen
+    this.foil = this.body.querySelector(".foil"); // veredelt: Licht und Folie wandern mit dem Neigen
   }
 
   moveTo({ x, y, angle = 0, z = this.z, size = 1 }) {
@@ -116,11 +117,8 @@ export class CardSprite {
     const f = this.frame;
     const view = f ? `translate(${(-f.x).toFixed(2)}px, ${(-f.y).toFixed(2)}px) perspective(700px) rotateZ(${f.angle.toFixed(2)}deg) rotateX(${f.tiltX.toFixed(2)}deg) rotateY(${f.tiltY.toFixed(2)}deg) scale(${(1 + f.lift * .1).toFixed(4)}) rotateZ(${(-f.angle).toFixed(2)}deg) translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px)` : "perspective(700px)";
     this.body.style.transform = `${view} rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
-    if (this.foil) {
-      this.foil.style.setProperty("--shine-x", `${(50 + (this.tiltY.value + (f?.tiltY || 0)) * 1.6 + this.x.value * .05).toFixed(1)}%`);
-      this.foil.style.setProperty("--shine-y", `${(50 - (this.tiltX.value + (f?.tiltX || 0)) * 1.6 + this.y.value * .05).toFixed(1)}%`);
-    }
     const flip = this.flip.value; // ganz auf- oder zugedeckt ist nur eine Seite zu zeichnen
+    if (this.foil && Math.abs(flip) < 90) lean(this.foil, this.tiltY.value + (f?.tiltY || 0), this.tiltX.value + (f?.tiltX || 0), this.x.value, this.y.value);
     if (flip !== this.paintedFlip) {
       this.body.classList.toggle("up", flip === 0);
       this.body.classList.toggle("under", flip === 180);

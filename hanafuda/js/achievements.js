@@ -74,6 +74,7 @@ export const SECTIONS = [
     once("sieg-eigen", "own/haus"),
     once("gold", "own/rahmen"),
     once("holo", "sparkles"),
+    once("kintsugi", "own/riss"),
   ] },
   { id: "koikoi", list: [
     { id: "kk-sieg", icon: "fish", goal: 1, count: koikoi("sieg") },

@@ -7,6 +7,7 @@
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { MONTHS, cardLabel, kindLabel, monthName, plantName, shuffled, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
+import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
@@ -116,7 +117,7 @@ function showMode() {
     flips.push([leaf.parentElement, flip]);
   }
   const wave = view.wave = {}, opened = performance.now();
-  Promise.allSettled([...grid.querySelectorAll("img")].map((img) => img.decode())).then(() => {
+  painted(grid, 1500).then(() => {
     if (view?.wave !== wave) return; // inzwischen geschlossen oder neu begonnen
     const rest = Math.max(0, 180 - (performance.now() - opened));
     const delays = waveDelays(flips.map(([mini]) => mini)); // erst jetzt: Man kann inzwischen gescrollt haben
@@ -199,7 +200,9 @@ function setMode(mode, index) {
   $("viewer").classList.toggle("as-build", !!view.build);
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
   $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
-  $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
+  const choice = mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length);
+  $("viewer").classList.toggle("with-finish", choice);
+  if (choice) warmUp();
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   markStory();
   view.cards = single ? [view.deck[index]] : view.deck;
@@ -515,35 +518,49 @@ function toggleStory() {
   if (reading()) $("viewerStory").animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-in" });
 }
 
-// Veredelung der gezeigten Karte: zu wählen, was freigeschaltet ist, sonst wie weit es noch ist
+// Veredelung der gezeigten Karte: ihr Name, links und rechts davon ein Pfeil zur Stufe davor und danach. Darunter steht, wie oft
+// die Karte bis zur nächsten Stufe noch zu spielen ist
 function showFinish(card) {
-  const box = $("viewerFinish"), open = finishesOf(card), now = finishOf(card), next = FINISHES.find((f) => !open.includes(f));
-  const hint = document.createElement("span");
-  if (next) hint.textContent = t(`finishNext.${next.id}`, playsOf(card), next.from);
-  if (!open.length) return box.replaceChildren(hint);
-  box.replaceChildren(...[null, ...open.map((f) => f.id)].map((id) => {
+  const box = $("viewerFinish"), open = [null, ...finishesOf(card).map((f) => f.id)], at = open.indexOf(finishOf(card) || null);
+  const next = FINISHES.find((f) => !open.includes(f.id)), name = (id) => t(`finish.${id || "none"}`);
+  const label = document.createElement("span");
+  label.append(Object.assign(document.createElement("strong"), { textContent: name(open[at]) }));
+  if (next && at === open.length - 1) label.append(Object.assign(document.createElement("small"), { textContent: t("finishLeft", name(next.id), next.from - playsOf(card)) }));
+  const arrow = (to, side) => {
+    if (!(to in open)) return [];
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "segment";
-    b.textContent = t(`finish.${id || "none"}`);
-    b.setAttribute("aria-pressed", String((now || null) === id));
+    b.className = `icon-btn ${side}`;
+    b.setAttribute("aria-label", t("finishTo", name(open[to])));
+    b.append(icon("chevron-right"));
     b.addEventListener("click", () => {
-      if ((finishOf(card) || null) === id) return;
-      store.setFinish(card.id, id);
-      play(id ? "kombination" : "wahl");
+      store.setFinish(card.id, open[to]);
+      play(open[to] ? "kombination" : "wahl");
       showFinish(card);
-      box.querySelector('[aria-pressed="true"]').focus();
-      view.slides[view.shown].firstChild.replaceChildren(renderFace(card, undefined, true), renderBack(card.design));
-      const same = (c) => c.id === card.id;
-      $("viewerGrid").querySelectorAll(".leaf").forEach((leaf, i) => { if (same(view.deck[i])) leaf.replaceChildren(renderFace(view.deck[i])); });
-      if (view.outer) { // auch im Deck, zu dem es zurückgeht
-        const i = view.outer.deck.findIndex(same);
-        view.outer.months.flatMap((n) => [...n.querySelectorAll(".leaf")])[i]?.replaceChildren(renderFace(view.outer.deck[i]));
-        view.outer.places[i].firstChild.replaceChildren();
-      }
+      (box.querySelector(`.${side}`) || box.querySelector("button")).focus();
+      refinish(card);
     });
-    return b;
-  }));
+    return [b];
+  };
+  box.replaceChildren(...arrow(at - 1, "less"), label, ...arrow(at + 1, "more"));
+}
+
+// Zeigt die Karte überall in ihrer neuen Veredelung. Die große blendet über, sobald die neue gemalt ist
+function refinish(card) {
+  const big = view.slides[view.shown].firstChild, old = [...big.querySelectorAll(":scope > :not(.back)")];
+  const face = renderFace(card, undefined, true);
+  big.prepend(face);
+  paint();
+  painted(big, 5000).then(() => {
+    for (const o of old) o.animate({ opacity: [1, 0] }, { duration: calm.matches ? 0 : 280, easing: "ease-in-out", fill: "forwards" }).finished.then(() => o.remove(), () => {});
+  });
+  const same = (c) => c.id === card.id;
+  $("viewerGrid").querySelectorAll(".leaf").forEach((leaf, i) => { if (same(view.deck[i])) leaf.replaceChildren(renderFace(view.deck[i])); });
+  if (view.outer) { // auch im Deck, zu dem es zurückgeht
+    const i = view.outer.deck.findIndex(same);
+    view.outer.months.flatMap((n) => [...n.querySelectorAll(".leaf")])[i]?.replaceChildren(renderFace(view.outer.deck[i]));
+    view.outer.places[i].firstChild.replaceChildren();
+  }
 }
 
 // Vom Raster in den Cover-Flow: Die Karte wächst von ihrem Platz aus und zeigt dieselbe Seite wie dort
@@ -682,6 +699,7 @@ function cover() {
   for (const card of view.covering) {
     const copy = card.cloneNode(true);
     for (const img of copy.querySelectorAll("img")) img.decoding = "sync"; // sonst fehlt das Bild kurz
+    copyFoils(card, copy);
     layer.append(copy);
     card.style.opacity = 0;
   }
@@ -782,6 +800,9 @@ function paint() {
     const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
     const flip = view.flips.get(i)?.value || 0;
     put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26 + flip).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
+    const foil = big.querySelector(".foil");
+    if (foil) lean(foil, ry - side * 26, rx);
+    if (i === near) enliven(foil);
     put(big, "--shine", Math.min(1, Math.hypot(rx, ry) / TILT).toFixed(2));
     if (!rx && !ry) return; // ohne Neigung ist der Glanz unsichtbar
     put(big, "--shine-x", `${(50 + ry * 3.2).toFixed(1)}%`);

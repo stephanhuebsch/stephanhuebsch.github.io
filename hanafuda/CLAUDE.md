@@ -35,6 +35,10 @@ selben Commit angepasst.
   etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
   roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
+- **Veredelte Karten** (Goldrand, Milchstraße, Kintsugi; ab wann, sagt `FINISHES` in `js/designs.js`): `js/foil.js` malt sie mit WebGL auf
+  eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Was Linie, Farbe und Hintergrund ist, liest `study()` aus den
+  Farben des Bildes; ein neues Kartendesign darum in allen drei ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
+  sie kopiert, `copyFoils()`. Die Milchstraße heißt im Code und im Spielstand `holo`
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss aus `backgrounds/abgenutzt/`,
   gezeichnet von `tools/abgenutzt/`; den Rest macht `style.css` unter `[data-worn]`. Die Maske liegt auf `.face`: Was außerhalb der
   Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen

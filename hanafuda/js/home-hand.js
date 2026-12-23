@@ -2,6 +2,7 @@
 // man nirgends, darum federt jede Karte in den Fächer zurück. Die Hand wird Karte für Karte von
 // unten ausgeteilt, jede mit ihrem Klang, beim Öffnen der Seite und nach einem Wechsel des Kartendesigns. Beim ersten
 // Laden bleibt das still: Vor der ersten Berührung spielt der Browser nichts (s. start() in sound.js), nach einem Spiel aber schon.
+import { painted } from "./foil.js";
 import { cardBox } from "./layout.js";
 import { play } from "./sound.js";
 import * as store from "./store.js";
@@ -90,7 +91,7 @@ export function startHomeHand(root, cards, onLook) {
       await free;
     }
     // Ohne fertige Bilder flögen leere Karten ein; nach einer Sekunde dann eben doch
-    await Promise.race([wait(1000), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))]);
+    await painted(root, 1000);
     for (const s of [...hand]) {
       if (me !== run) return;
       waiting.delete(s);
