@@ -1,6 +1,7 @@
-// Vor einer neuen Partie: gegen wen? Zu jedem Gegner stehen seine Art und wie oft man schon gegen ihn gewonnen hat. Bei einem
-// Gegner gilt der erste Tipp. Bei mehreren stehen unten die Plätze: Wen man antippt, der kommt auf den
-// markierten; ein anderer Platz ist erst markiert, wenn man ihn selbst antippt.
+// Vor einer neuen Partie: gegen wen? Alle Gegner stehen als Kacheln da, der gewählte groß daneben (am Handy darüber), mit seiner Art
+// und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen.
+// Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
+// ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { t } from "./i18n.js";
@@ -11,8 +12,11 @@ import { play } from "./sound.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
-const ARTICLE = /^(Der|Die|Das|The) /; // auf den Plätzen ist es eng
+const ARTICLE = /^(Der|Die|Das|The) /; // auf den Kacheln ist es eng
+const ALL = [...LEVELS, ...FIGURES];
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let answer = null; // wartet auf die Wahl
+let onKey = null; // Tasten für die offene Wahl
 
 const button = (className, onClick, ...content) => {
   const b = el("button", className, ...content);
@@ -20,63 +24,119 @@ const button = (className, onClick, ...content) => {
   b.addEventListener("click", onClick);
   return b;
 };
+const nameOf = (id) => t(`level.${id}`);
 
 // last: die zuletzt gewählten. Liefert die ids der gewählten, null: nichts davon
 export function pickOpponents(game, last) {
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
-  const all = [...LEVELS, ...FIGURES], several = last.length > 1, seats = [...last];
-  let next = 0; // der markierte Platz
-  const done = (foes) => { answer?.(foes); answer = null; closeSheet(dialog); };
+  const several = last.length > 1, seats = [...last];
+  let marked = 0; // der Platz, auf den der nächste kommt
+  let peek = null; // auf wen die Maus gerade zeigt
+  const start = () => { answer?.(seats); answer = null; closeSheet(dialog); };
 
-  function choose(id) {
-    if (!several) return done([id]);
-    // Jede Figur gibt es nur einmal: Sitzt sie schon auf dem anderen Platz, tauschen die beiden
-    const other = seats.indexOf(id);
-    if (FIGURES.includes(id) && other >= 0) seats[other] = seats[next];
-    seats[next] = id;
-    play("wahl");
-    renderSeats();
+  // ---------- Die großen Bilder, je Platz eins ----------
+  const heroes = seats.map((_, i) => {
+    const hero = el("div", "hero");
+    if (several) hero.addEventListener("click", () => mark(i));
+    return hero;
+  });
+  function fill(hero, id) {
+    if (hero.dataset.id === id) return; // auch beim Wechsel des Platzes: Was schon dasteht, bewegt sich nicht noch einmal
+    const first = !hero.dataset.id, o = opponentOf(id), won = wins(id);
+    hero.dataset.id = id;
+    const art = el("div", "art", portrait(id, .85));
+    if (o.face) art.style.backgroundColor = o.face[4];
+    const words = el("div", "words", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
+      el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
+        ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
+    hero.replaceChildren(art, words);
+    if (first || calm.matches) return;
+    for (const node of [art.firstChild, words]) node.animate({ opacity: [0, 1], translate: ["24px 0", "0 0"] }, { duration: 260, easing: "ease-out" });
   }
-  function renderSeats() {
-    $("opponentSeats").replaceChildren(
-      ...seats.map((id, i) => {
-        const b = button("seat", () => { next = i; renderSeats(); $("opponentSeats").children[i].focus(); }, portrait(id), el("span", "", t(`level.${id}`).replace(ARTICLE, "")));
-        b.setAttribute("aria-pressed", String(i === next));
-        b.setAttribute("aria-label", t("seat", i + 1, t(`level.${id}`)));
-        return b;
-      }),
-      button("btn primary", () => done(seats), el("span", "", t("startMatch"), el("small", "", t("opponentCoins", factorOf(seats))))));
-    for (const b of $("opponents").querySelectorAll(".opponent")) b.classList.toggle("chosen", seats.includes(b.dataset.id));
-  }
-  const item = (id) => {
-    const won = wins(id), played = stats[`played.${id}`] || 0;
-    const b = button(`opponent${won ? " done" : ""}`, () => choose(id), portrait(id), el("span", "",
-      el("strong", "", t(`level.${id}`)),
-      el("span", "note", t(`level.${id}.note`)),
-      el("span", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, played)), el("span", "", t("opponentCoins", opponentOf(id).factor)))));
+
+  // ---------- Kacheln und Plätze ----------
+  const tiles = ALL.map((id) => {
+    const won = wins(id);
+    const b = button("tile", () => choose(id), el("span", "pic", portrait(id), ...(won ? [el("span", "wins", String(won))] : [])), el("span", "name", nameOf(id).replace(ARTICLE, "")));
     b.dataset.id = id;
+    b.setAttribute("aria-label", won ? `${nameOf(id)}, ${t("opponentWins", won, stats[`played.${id}`] || 0)}` : nameOf(id));
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { peek = id; render(); } });
+    if (!several) b.addEventListener("dblclick", start);
     return b;
+  });
+  const grid = el("div", "arena-tiles", ...tiles);
+  grid.addEventListener("pointerleave", () => { peek = null; render(); });
+  const places = several ? seats.map((_, i) => button("seat", () => mark(i))) : [];
+  const go = button("btn primary", start);
+
+  function mark(i) {
+    marked = i;
+    peek = null;
+    render();
+  }
+  function choose(id) {
+    // Jede Figur gibt es nur einmal: Sitzt sie schon auf einem anderen Platz, tauschen die beiden
+    const other = seats.indexOf(id);
+    if (other === marked) return;
+    if (FIGURES.includes(id) && other >= 0) seats[other] = seats[marked];
+    seats[marked] = id;
+    peek = null;
+    play("wahl");
+    render();
+  }
+  function render() {
+    seats.forEach((id, i) => {
+      fill(heroes[i], i === marked && peek && !seats.includes(peek) ? peek : id);
+      heroes[i].classList.toggle("marked", i === marked);
+    });
+    places.forEach((b, i) => {
+      if (b.dataset.id !== seats[i]) b.replaceChildren(portrait(seats[i]), el("span", "place", String(i + 1)));
+      b.dataset.id = seats[i];
+      b.setAttribute("aria-pressed", String(i === marked));
+      b.setAttribute("aria-label", t("seat", i + 1, nameOf(seats[i])));
+    });
+    for (const b of tiles) {
+      const at = seats.flatMap((id, i) => (id === b.dataset.id ? [i + 1] : []));
+      b.setAttribute("aria-pressed", String(at.length > 0));
+      b.querySelector(".place")?.remove();
+      if (several && at.length) b.querySelector(".pic").append(el("span", "place", at.join("+")));
+    }
+    go.replaceChildren(el("span", "", several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several ? "opponentCoins" : "winCoins", factorOf(seats)))));
+  }
+  // Pfeiltasten gehen durch die Kacheln; bei einem Gegner wählen sie gleich, und Enter beginnt
+  onKey = (e) => {
+    const across = tiles.filter((b) => b.offsetTop === tiles[0].offsetTop).length;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -across, ArrowDown: across }[e.key];
+    const on = tiles.indexOf(document.activeElement);
+    if (step) {
+      e.preventDefault();
+      const to = tiles[(on >= 0 ? on : ALL.indexOf(seats[marked])) + step];
+      to?.focus();
+      if (to && !several) choose(to.dataset.id);
+    } else if (e.key === "Enter" && !several && on >= 0 && ALL[on] === seats[0]) {
+      e.preventDefault();
+      start();
+    }
   };
-  const section = (title, ids) => el("section", "", el("h3", "", t(title)), ...ids.map(item));
 
   answer?.(null);
   $("opponentTitle").textContent = t("chooseOpponents", last.length);
-  $("opponents").replaceChildren(
-    el("p", "hint", `${t("opponentsBeaten", all.filter(wins).length, all.length)}${several ? ` ${t("seatsNote")}` : ""}`),
-    section("opponentLevels", LEVELS), section("opponentFigures", FIGURES));
-  $("opponentSeats").hidden = !several;
-  if (several) renderSeats();
+  $("opponentsBeaten").textContent = t("opponentsBeaten", ALL.filter(wins).length, ALL.length);
+  dialog.classList.toggle("several", several);
+  $("opponentHeroes").replaceChildren(...heroes);
+  $("opponents").replaceChildren(grid);
+  $("opponentGo").replaceChildren(...places, go);
+  render();
   return new Promise((resolve) => {
     answer = resolve;
     openSheet(dialog);
-    $("opponents").scrollTop = 0;
-    const before = several ? $("opponentSeats").lastChild : dialog.querySelector(`[data-id="${last[0]}"]`);
-    before.focus({ preventScroll: true });
-    if (!several) before.scrollIntoView({ block: "nearest" });
+    go.focus({ preventScroll: true });
   });
 }
 
 export function setupOpponentPicker() {
-  setupSheet($("opponentDialog"), []);
-  $("opponentDialog").addEventListener("close", () => { answer?.(null); answer = null; });
+  const dialog = $("opponentDialog");
+  setupSheet(dialog, []);
+  dialog.addEventListener("keydown", (e) => onKey?.(e));
+  dialog.addEventListener("close", () => { answer?.(null); answer = null; });
 }

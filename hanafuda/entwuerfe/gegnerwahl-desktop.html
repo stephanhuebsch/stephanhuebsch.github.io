@@ -139,7 +139,12 @@ const shownIds = () => { const ids = [...chosen()]; if (peek && !ids.includes(pe
 let draws = [];
 function heroes(inside) {
   const box = el("div", "heroes");
-  draws.push(() => { box.classList.toggle("duo", two); const ids = shownIds(), key = ids.join() + chosen().join() + two + next; if (box.dataset.key === key && !inside) return; box.dataset.key = key; box.replaceChildren(...ids.map((id, i) => { const h = hero(byId(id), ...(inside && !two ? [los()] : [])); if (two) { h.classList.toggle("next", i === next); h.onclick = () => seat(i); } return h; })); });
+  draws.push(() => { box.classList.toggle("duo", two); const ids = shownIds(), key = ids.join() + chosen().join() + two + next; if (box.dataset.key === key && !inside) return; box.dataset.key = key; while (box.children.length > ids.length) box.lastChild.remove();
+    ids.forEach((id, i) => { // nur tauschen, was sich ändert: Neu eingehängt liefe die Animation wieder
+      let h = box.children[i];
+      if (!h || h.dataset.id !== id || !two) { const fresh = hero(byId(id), ...(inside && !two ? [los()] : [])); if (h) h.replaceWith(fresh); else box.append(fresh); h = fresh; }
+      h.classList.toggle("next", two && i === next); h.onclick = two ? () => seat(i) : null;
+    }); });
   return box;
 }
 function mark(b, o) {
