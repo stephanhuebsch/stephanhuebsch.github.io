@@ -534,7 +534,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-ribbon="poem"], [data-ribbon="red"] { --ribbon: #c4281f; }
 [data-ribbon="blue"] { --ribbon: #34509e; }
 .t-type[data-ribbon] { background: var(--ribbon); }
-/* „Schrift Schwarz“: echtes Schwarz. Auch auf ganz schwarzem Tisch und übereinander im Fächer erkennt man jede Karte an ihrem
+/* „Tafel“: echtes Schwarz. Auch auf ganz schwarzem Tisch und übereinander im Fächer erkennt man jede Karte an ihrem
    hellen Rand, vorn wie hinten */
 .design-schrift-schwarz { --sheet: #000; --motif: #ff5d4a; border-color: #d8cdb9; color: #f3ebdd; }
 .design-schrift-schwarz [data-ribbon="blue"] { --ribbon: #4567c8; }

@@ -68,7 +68,7 @@ export default {
   "design.schiefer.name": "墨",
   "design.nachtblau.name": "紺",
   "design.schwarz.name": "漆黒",
-  "design.schrift-schwarz.name": "文字札・黒",
+  "design.schrift-schwarz.name": "黒板",
   "design.pixel.name": "8-bit",
   ownDeck: (n) => `マイデッキ${n}`,
   deckNew: "自分のデッキ",
