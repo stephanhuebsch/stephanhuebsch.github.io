@@ -6,6 +6,7 @@ import { askGiveUp, askOn, askResume, minus, nameOf, showCombos, showHands, show
 import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
+import { teach } from "./hachihachi-teacher.js";
 import * as store from "./store.js";
 
 const ME = 0;
@@ -17,7 +18,7 @@ export default {
   players: 3,
   moves: HAND,
   rules: { play, draw, pick, nextRound },
-  measure, valid, showRound, askResume, countRound,
+  measure, teach, valid, showRound, askResume, countRound,
   create: () => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { level: hachihachi.level() }),
   // Reihum vier Karten für jeden und drei für den Tisch, dann noch einmal drei
   dealing: (s) => [[0, 4], [4, 7]].flatMap(([from, to], k) => [...[1, 2, 3].flatMap((i) => s.hands[(s.dealer + i) % 3].slice(from, to)), ...s.field.slice(k * 3, k * 3 + 3)]),
@@ -25,12 +26,12 @@ export default {
   name: (who) => [["you", "player1", "player2"][who]],
   turn: (who) => (who === ME ? ["yourTurn"] : ["turnOf", nameOf(who)]),
   starts: (who) => (who === ME ? ["youStart"] : ["startsNow", nameOf(who)]),
-  round: (s) => t("roundOf", s.round, s.rounds) + (s.factor > 1 ? ` · ${t("factorShort", s.factor)}` : ""),
+  round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.factor > 1 ? ` · ${t("factorShort", s.factor)}` : ""),
   badge: (s, who, acting) => (!s.goneOn[who] ? "" : t(acting && canGiveUp(s) ? "badgeHalf" : "badgeOn")),
   // Hat man weitergespielt, führt die eigene Tafel vor dem Zug zum vorzeitigen Ende
-  async plate(s, who, taken, acting) {
+  async plate(s, who, taken, acting, lesson) {
     if (who !== ME || !acting || !canGiveUp(s)) { showCombos(s, taken); return false; }
-    if (!await askGiveUp(s)) return false;
+    if (!await askGiveUp(s) || (lesson && !await lesson.giveUp(s))) return false;
     giveUp(s);
     return true;
   },
@@ -53,12 +54,12 @@ export default {
       begin(s);
       keep();
     },
-    async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone }) {
+    async decide(s, { pause, settle, keep, shout, refreshTurn, level, sound, gone, consult }) {
       const who = s.turn, mine = who === ME;
       refreshTurn(mine ? null : ["turnOf", nameOf(who)]);
       sound("kombination");
       await pause(250);
-      const on = mine ? await askOn(s, yakuOf(s.taken[ME], s.rules)) : await settle(700, chooseOn(s, who, level));
+      const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, chooseOn(s, who, level));
       if (gone()) return;
       decide(s, on);
       keep();

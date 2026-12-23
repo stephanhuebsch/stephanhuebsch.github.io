@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=110">
-  <link rel="icon" href="icons/gras/klein.svg?v=110" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=110" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=110">
+  <link rel="manifest" href="icons/gras/manifest.json?v=111">
+  <link rel="icon" href="icons/gras/klein.svg?v=111" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=111" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=111">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -32,58 +32,61 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=110">
+  <link rel="stylesheet" href="style.css?v=111">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=110",
-      "./js/accessory.js": "./js/accessory.js?v=110",
-      "./js/ai.js": "./js/ai.js?v=110",
-      "./js/capture.js": "./js/capture.js?v=110",
-      "./js/cards.js": "./js/cards.js?v=110",
-      "./js/designs.js": "./js/designs.js?v=110",
-      "./js/dialogs.js": "./js/dialogs.js?v=110",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=110",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=110",
-      "./js/game-rules.js": "./js/game-rules.js?v=110",
-      "./js/game-table.js": "./js/game-table.js?v=110",
-      "./js/games.js": "./js/games.js?v=110",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=110",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=110",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=110",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=110",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=110",
-      "./js/home-hand.js": "./js/home-hand.js?v=110",
-      "./js/i18n.js": "./js/i18n.js?v=110",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=110",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=110",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=110",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=110",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=110",
-      "./js/lang/de.js": "./js/lang/de.js?v=110",
-      "./js/lang/en.js": "./js/lang/en.js?v=110",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=110",
-      "./js/layout.js": "./js/layout.js?v=110",
-      "./js/lights.js": "./js/lights.js?v=110",
-      "./js/playground.js": "./js/playground.js?v=110",
-      "./js/quiz.js": "./js/quiz.js?v=110",
-      "./js/rules.js": "./js/rules.js?v=110",
-      "./js/scene.js": "./js/scene.js?v=110",
-      "./js/settings.js": "./js/settings.js?v=110",
-      "./js/sheet.js": "./js/sheet.js?v=110",
-      "./js/motion.js": "./js/motion.js?v=110",
-      "./js/music.js": "./js/music.js?v=110",
-      "./js/sound.js": "./js/sound.js?v=110",
-      "./js/stats.js": "./js/stats.js?v=110",
-      "./js/store.js": "./js/store.js?v=110",
-      "./js/table.js": "./js/table.js?v=110",
-      "./js/trays.js": "./js/trays.js?v=110",
-      "./js/viewer.js": "./js/viewer.js?v=110"
+      "./js/achievements.js": "./js/achievements.js?v=111",
+      "./js/accessory.js": "./js/accessory.js?v=111",
+      "./js/ai.js": "./js/ai.js?v=111",
+      "./js/capture.js": "./js/capture.js?v=111",
+      "./js/cards.js": "./js/cards.js?v=111",
+      "./js/designs.js": "./js/designs.js?v=111",
+      "./js/dialogs.js": "./js/dialogs.js?v=111",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=111",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=111",
+      "./js/game-rules.js": "./js/game-rules.js?v=111",
+      "./js/game-table.js": "./js/game-table.js?v=111",
+      "./js/games.js": "./js/games.js?v=111",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=111",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=111",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=111",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=111",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=111",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=111",
+      "./js/home-hand.js": "./js/home-hand.js?v=111",
+      "./js/i18n.js": "./js/i18n.js?v=111",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=111",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=111",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=111",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=111",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=111",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=111",
+      "./js/lang/de.js": "./js/lang/de.js?v=111",
+      "./js/lang/en.js": "./js/lang/en.js?v=111",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=111",
+      "./js/layout.js": "./js/layout.js?v=111",
+      "./js/lights.js": "./js/lights.js?v=111",
+      "./js/playground.js": "./js/playground.js?v=111",
+      "./js/quiz.js": "./js/quiz.js?v=111",
+      "./js/rules.js": "./js/rules.js?v=111",
+      "./js/scene.js": "./js/scene.js?v=111",
+      "./js/settings.js": "./js/settings.js?v=111",
+      "./js/sheet.js": "./js/sheet.js?v=111",
+      "./js/motion.js": "./js/motion.js?v=111",
+      "./js/music.js": "./js/music.js?v=111",
+      "./js/sound.js": "./js/sound.js?v=111",
+      "./js/stats.js": "./js/stats.js?v=111",
+      "./js/store.js": "./js/store.js?v=111",
+      "./js/table.js": "./js/table.js?v=111",
+      "./js/teacher.js": "./js/teacher.js?v=111",
+      "./js/trays.js": "./js/trays.js?v=111",
+      "./js/viewer.js": "./js/viewer.js?v=111"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=110"></script>
+  <script type="module" src="js/app.js?v=111"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -537,6 +540,11 @@
           </ul>
           <p class="hint" data-t="variants">Koi-Koi wird nicht überall gleich gespielt. Punktwerte und Sonderregeln können anderswo abweichen.</p>
         </section>
+        <section class="lesson">
+          <h3 data-t="lessonTitle">Lernspiel</h3>
+          <p data-t="lessonText">Spiel eine Runde mit einem Lehrmeister. Er sagt dir nach jedem Zug, wie gut er war und warum, und hält dich auf, bevor du einen schwachen machst. Das Lernspiel bringt keine Münzen und zählt in keiner Statistik.</p>
+          <button class="btn primary" type="button" data-lesson="koikoi" data-t="startLesson">Lernspiel starten</button>
+        </section>
       </article>
       <article class="page rules" data-page="hachi-hachi" data-game="hachihachi" data-t-title="hachihachi" data-title="Hachi-Hachi" hidden>
         <div class="rules-note">
@@ -729,6 +737,11 @@
           </ul>
           <p class="hint" data-t="hhVariants">Hachi-Hachi hat viele örtliche Regeln. „Nintendo“ folgt der vereinfachten Anleitung des Herstellers, „Klassisch“ den überlieferten Regeln aus Tokyo; dort heißen je 12 Punkte ein Kan. Die Regeln für vier bis sieben Spieler, bei denen einige aussetzen, sind hier nicht dabei.</p>
         </section>
+        <section class="lesson">
+          <h3 data-t="lessonTitle">Lernspiel</h3>
+          <p data-t="lessonText">Spiel eine Runde mit einem Lehrmeister. Er sagt dir nach jedem Zug, wie gut er war und warum, und hält dich auf, bevor du einen schwachen machst. Das Lernspiel bringt keine Münzen und zählt in keiner Statistik.</p>
+          <button class="btn primary" type="button" data-lesson="hachihachi" data-t="startLesson">Lernspiel starten</button>
+        </section>
       </article>
     </div>
   </dialog>
@@ -802,6 +815,7 @@
     <div id="winUnlocks"></div>
     <div class="actions">
       <button class="btn primary" id="againBtn" type="button" data-t="again">Noch einmal</button>
+      <button class="btn" id="realBtn" type="button" data-t="playReal" hidden>Richtig spielen</button>
       <button class="btn" id="homeBtn" type="button" data-t="toHome">Zur Startseite</button>
     </div>
   </dialog>

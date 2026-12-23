@@ -1,5 +1,5 @@
 // Die KI für Koi-Koi; wie sie sich entscheidet, steht in ai.js.
-import { best, byGut, gut, judge, month, moves, tableOf, unknownTo } from "./ai.js";
+import { best, byGut, gut, judge, month, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
 import { DECK } from "./cards.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
@@ -23,7 +23,7 @@ const KINDS = DECK.map((c) => {
   return [c.type === "tanzaku" ? RIBBON : KASU];
 });
 // Wie begehrt eine Karte ist
-const VALUE = DECK.map((c, i) => {
+export const VALUE = DECK.map((c, i) => {
   if (i === at("09-tane")) return 9;
   if (i === at("03-hikari") || i === at("08-hikari")) return 10;
   if (i === at("11-hikari")) return 5;
@@ -85,6 +85,7 @@ function rollout(g, who, me, rules) {
       // Mit wenig in der Hand und vielen Karten vor sich lohnt es sich weiterzuspielen
       if (!left || p >= 6 || left < 4 || g.koi[1 - who] || Math.random() < .55) {
         const total = worth(p, rules, g.koi[1 - who]).total;
+        g.ended = who;
         return who === me ? total : -total;
       }
       g.koi[who] = 1;
@@ -124,6 +125,27 @@ function start(v, cards) {
 // run(option, runde) → Punkteunterschied; daraus wird die mittlere Aussicht auf den Sieg
 const weigh = (v, options, run, games) => judge(v.unknown, options, (o, cards) => chance(v.lead + run(o, start(v, cards)), v.left), games);
 
+// Je Möglichkeit die Runde ab da zu Ende spielen: eine Handkarte, die aufgedeckte Karte, Koi-Koi mit p Punkten
+const playing = (v) => (o, g) => {
+  g.hands[v.me].splice(g.hands[v.me].indexOf(o.card), 1);
+  put(g, v.me, o.card, o.target ?? -1);
+  return rollout(g, v.me, v.me, v.rules);
+};
+const picking = (v) => (target, g) => {
+  g.deck = [v.drawn, ...g.deck.slice(g.top)];
+  g.top = 0;
+  g.want = target;
+  return rollout(g, v.me, v.me, v.rules);
+};
+const calling = (v, p) => (_, g) => {
+  g.koi[v.me] = 1;
+  g.best[v.me] = p;
+  const other = 1 - v.me, hand = g.hands[other];
+  if (!hand.length) return 0;
+  put(g, other, hand.splice(gut(hand, g.table, VALUE), 1)[0]);
+  return rollout(g, other, v.me, v.rules);
+};
+
 // Handkarte und, wenn zwei passen, die Tischkarte dazu
 export async function choosePlay(v, level) {
   const options = moves(v.hand, v.field);
@@ -133,25 +155,14 @@ export async function choosePlay(v, level) {
     const mine = options.filter((o) => o.card === card);
     return best(mine, mine.map((o) => (o.target === null ? 0 : VALUE[o.target])));
   }
-  const run = (o, g) => {
-    g.hands[v.me].splice(g.hands[v.me].indexOf(o.card), 1);
-    put(g, v.me, o.card, o.target ?? -1);
-    return rollout(g, v.me, v.me, v.rules);
-  };
-  return best(options, await weigh(v, options, run, level.games));
+  return best(options, await weigh(v, options, playing(v), level.games));
 }
 
 // Aufgedeckte Karte passt zu zweien
 export async function choosePick(v, level) {
   const options = matches(v.field, v.drawn);
   if (byGut(level)) return best(options, options.map((c) => VALUE[c]));
-  const run = (target, g) => {
-    g.deck = [v.drawn, ...g.deck.slice(g.top)];
-    g.top = 0;
-    g.want = target;
-    return rollout(g, v.me, v.me, v.rules);
-  };
-  return best(options, await weigh(v, options, run, level.games));
+  return best(options, await weigh(v, options, picking(v), level.games));
 }
 
 // true: Koi-Koi
@@ -159,14 +170,21 @@ export async function chooseKoi(v, level) {
   const p = sum(yakuOf(v.taken[v.me], v.rules));
   if (!level.games) return p < 6 && v.hand.length >= 3 && Math.random() < .35;
   const stop = chance(v.lead + worth(p, v.rules, v.koi[1 - v.me] > 0).total, v.left);
-  const run = (_, g) => {
-    g.koi[v.me] = 1;
-    g.best[v.me] = p;
-    const other = 1 - v.me, hand = g.hands[other];
-    if (!hand.length) return 0;
-    put(g, other, hand.splice(gut(hand, g.table, VALUE), 1)[0]);
-    return rollout(g, other, v.me, v.rules);
-  };
-  const [go] = await weigh(v, [null], run, level.games * 3);
+  const [go] = await weigh(v, [null], calling(v, p), level.games * 3);
   return go > stop;
+}
+
+// ---------- Für den Lehrmeister ----------
+// Hier zählen die Punkte der Runde, nicht der Stand der Partie; ein Lernspiel hat nur eine Runde
+const STUDIES = 4000;
+const look = (v, options, run) => study(v.unknown, options, (o, cards) => {
+  const g = start(v, cards), points = run(o, g);
+  return [points, g.ended === undefined ? 0 : g.ended === v.me ? 1 : -1];
+}, STUDIES);
+export const studyPlay = (s, me, options) => { const v = view(s, me); return look(v, options, playing(v)); };
+export const studyPick = (s, me, options) => { const v = view(s, me); return look(v, options, picking(v)); };
+// Weiterspielen; Aufhören bringt sichere Punkte
+export async function studyKoi(s, me) {
+  const v = view(s, me), p = sum(yakuOf(v.taken[me], v.rules));
+  return { go: await look(v, [null], calling(v, p)), stop: worth(p, v.rules, v.koi[1 - me] > 0).total, offset: 0 };
 }

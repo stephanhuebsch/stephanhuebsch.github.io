@@ -1,5 +1,5 @@
 // Die KI für Hachi-Hachi; wie sie sich entscheidet, steht in ai.js. Beide Gegner spielen für sich, nicht gemeinsam.
-import { best, byGut, gut, judge, month, moves, tableOf, unknownTo } from "./ai.js";
+import { best, byGut, gut, judge, month, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
 import { DECK, TYPES } from "./cards.js";
 import { PAR, canGiveUp, decide, giveUp, yakuOf } from "./hachihachi-engine.js";
@@ -23,7 +23,7 @@ const KINDS = DECK.map((c) => {
 });
 const WORTH = DECK.map((c) => TYPES[c.type].points);
 // Wie begehrt eine Karte ist
-const VALUE = DECK.map((c, i) => (c.type === "hikari" ? (c.month === WILLOW ? 10 : 13) : c.type === "tane" ? (KINDS[i].includes(HUNT) ? 8 : 7) : c.type === "tanzaku" ? (c.month === WILLOW ? 3 : c.ribbon === "red" ? 4 : 6) : 1));
+export const VALUE = DECK.map((c, i) => (c.type === "hikari" ? (c.month === WILLOW ? 10 : 13) : c.type === "tane" ? (KINDS[i].includes(HUNT) ? 8 : 7) : c.type === "tanzaku" ? (c.month === WILLOW ? 3 : c.ribbon === "red" ? 4 : 6) : 1));
 
 function take(n, c) {
   for (const k of KINDS[c]) n[k]++;
@@ -110,7 +110,10 @@ function rollout(g, who, rules) {
     if (p > g.goneOn[who]) {
       const left = g.hands[who].length;
       // Weiterspielen ist gewagt; es lohnt sich höchstens früh und solange es kein anderer tut
-      if (left < 4 || g.goneOn.some(Boolean) || Math.random() < .8) return stopped(g, who, p, rules);
+      if (left < 4 || g.goneOn.some(Boolean) || Math.random() < .8) {
+        g.ended = who;
+        return stopped(g, who, p, rules);
+      }
       g.goneOn[who] = p;
     }
     const next = turnTo(g, who);
@@ -152,15 +155,20 @@ function standing(s) {
   return base;
 }
 
+// Neue Runde für einen Verlauf: cards ist eine Mischung der unbekannten Karten
+function start(s, me, cards) {
+  let top = 0;
+  const fed = [];
+  for (const [card, { by }] of Object.entries(s.fed)) fed[month(+card)] = { by, turn: 0 };
+  const hands = s.hands.map((hand, who) => (who === me ? [...hand] : cards.slice(top, top += hand.length)));
+  return { table: tableOf(s.field), hands, deck: cards, top, want: -1, count: s.taken.map(tally), goneOn: [...s.goneOn], dealer: s.dealer, fed, liable: null, turn: 0 };
+}
+
 // Spielt die Möglichkeiten durch; run(option, runde) liefert, was jeder bekommt
 function weigh(s, me, options, run, games) {
-  const unknown = unknownTo(s, me), base = standing(s), fed = [];
-  for (const [card, { by }] of Object.entries(s.fed)) fed[month(+card)] = { by, turn: 0 };
-  return judge(unknown, options, (o, cards) => {
-    let top = 0;
-    const hands = s.hands.map((hand, who) => (who === me ? [...hand] : cards.slice(top, top += hand.length)));
-    const g = { table: tableOf(s.field), hands, deck: cards, top, want: -1, count: s.taken.map(tally), goneOn: [...s.goneOn], dealer: s.dealer, fed: [...fed], liable: null, turn: 0 };
-    const delta = run(o, g);
+  const base = standing(s);
+  return judge(unknownTo(s, me), options, (o, cards) => {
+    const delta = run(o, start(s, me, cards));
     return chance(base.map((n, i) => n + delta[i] * s.factor), me, s);
   }, games * GAMES);
 }
@@ -169,6 +177,18 @@ const playOut = (s, me) => (o, g) => {
   g.hands[me].splice(g.hands[me].indexOf(o.card), 1);
   put(g, me, o.card, o.target ?? -1, true);
   return rollout(g, me, s.rules);
+};
+
+const picking = (s, me) => (target, g) => {
+  g.deck = [s.drawn, ...g.deck.slice(g.top)];
+  g.top = 0;
+  g.want = target;
+  return rollout(g, me, s.rules);
+};
+const goingOn = (s, me, p) => (_, g) => {
+  g.goneOn[me] = p;
+  const next = turnTo(g, me);
+  return next === null ? exhausted(g, s.rules) : rollout(g, next, s.rules);
 };
 
 // Handkarte und, wenn zwei passen, die Tischkarte dazu
@@ -186,13 +206,7 @@ export async function choosePlay(s, me, level) {
 export async function choosePick(s, me, level) {
   const options = matches(s.field, s.drawn);
   if (byGut(level)) return best(options, options.map((c) => VALUE[c]));
-  const run = (target, g) => {
-    g.deck = [s.drawn, ...g.deck.slice(g.top)];
-    g.top = 0;
-    g.want = target;
-    return rollout(g, me, s.rules);
-  };
-  return best(options, await weigh(s, me, options, run, level.games));
+  return best(options, await weigh(s, me, options, picking(s, me), level.games));
 }
 
 // Was die Partie wert ist, wenn end(kopie) die Runde jetzt beendet
@@ -206,11 +220,7 @@ function ended(s, me, end) {
 export async function chooseOn(s, me, level) {
   const left = s.hands[me].length, p = sum(yakuOf(s.taken[me], s.rules));
   if (!level.games) return left >= 4 && Math.random() < .3;
-  const [go] = await weigh(s, me, [null], (_, g) => {
-    g.goneOn[me] = p;
-    const next = turnTo(g, me);
-    return next === null ? exhausted(g, s.rules) : rollout(g, next, s.rules);
-  }, level.games * 2);
+  const [go] = await weigh(s, me, [null], goingOn(s, me, p), level.games * 2);
   return go > ended(s, me, (copy) => decide(copy, false));
 }
 
@@ -221,3 +231,24 @@ export async function chooseGiveUp(s, me, level) {
   const options = moves(s.hands[me], s.field), value = await weigh(s, me, options, playOut(s, me), level.games / 2);
   return ended(s, me, giveUp) > Math.max(...value);
 }
+
+// ---------- Für den Lehrmeister ----------
+// Hier zählen die Punkte der Runde, ohne Feldfaktor und ohne die Kombinationen auf der Hand, denn die ändert kein Zug
+const STUDIES = 6000;
+const look = (s, me, options, run) => study(unknownTo(s, me), options, (o, cards) => {
+  const g = start(s, me, cards), points = run(o, g)[me];
+  return [points, g.ended === undefined ? 0 : g.ended === me ? 1 : -1];
+}, STUDIES);
+export const studyPlay = (s, me, options) => look(s, me, options, playOut(s, me));
+export const studyPick = (s, me, options) => look(s, me, options, picking(s, me));
+// Was end(kopie) sofort einbringt: stop zählt wie die Proberunden; mal Feldfaktor plus offset sind es die echten Punkte
+function now(s, me, end) {
+  const real = structuredClone(s), plain = { ...structuredClone(s), handYaku: [[], [], []] };
+  end(real);
+  end(plain);
+  const points = plain.result.delta[me];
+  return { stop: points / s.factor, offset: real.result.delta[me] - points };
+}
+export const halfNow = (s, me) => (canGiveUp(s) ? now(s, me, giveUp) : null);
+export const studyOn = async (s, me) =>
+  ({ go: await look(s, me, [null], goingOn(s, me, sum(yakuOf(s.taken[me], s.rules)))), ...now(s, me, (copy) => decide(copy, false)) });

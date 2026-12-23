@@ -428,6 +428,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .card.placed { cursor: zoom-in; }
 .card.down { cursor: default; }
 .card.match { cursor: pointer; }
+.card.advised .body { box-shadow: 0 0 0 calc(var(--w) * .045) #35c46a, 0 0 0 calc(var(--w) * .085) rgb(53 196 106 / .4); }
 .card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045) var(--gold), 0 0 0 calc(var(--w) * .085) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
 .card.flat .shadow, .card.buried { visibility: hidden; }
 .body { position: absolute; inset: 0; border-radius: calc(var(--w) * .05); }
@@ -682,6 +683,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievements + .hint { margin: 16px 0 12px; }
 .games { display: grid; gap: 10px; }
 .rules { line-height: 1.5; }
+.lesson .btn { margin-top: .9rem; }
 .rules-note { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
 .rules-note .btn { padding: .5em 1em; }
 @media (max-width: 360px) { .rules-note .icon { display: none; } }
@@ -725,6 +727,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .game-buttons small { display: block; font-size: .82rem; font-weight: 500; }
 .peek-btn { align-self: center; min-height: 44px; margin-bottom: 6px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft); font: 500 .95rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .game-sheet:has(.peek-btn[hidden]) { padding-bottom: 12px; }
+/* Der Lehrmeister im Lernspiel spricht am Rand, damit Hand und Tisch zu sehen bleiben */
+.game-sheet.note { inset: calc(var(--top) + 6px) 0 auto; width: min(400px, 100vw - 16px); max-height: min(400px, 62dvh); }
+.note > h2 { padding: 12px 16px 6px; font-size: 1.2rem; text-align: left; }
+.note .game-body { padding: 0 16px; line-height: 1.4; }
+.note .minis { --w: 32px; align-items: center; margin-top: 6px; }
+.note .game-buttons { padding: 10px 16px 14px; }
+.note .game-buttons .btn { min-height: 46px; padding-inline: .3em; font-size: 1rem; }
+.note.game-sheet { padding-bottom: 0; }
+.advice { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.advice .minis { margin: 0; }
+@media (min-aspect-ratio: 1/1) { .game-sheet.note { inset: calc(var(--top) + 6px) 10px auto auto; width: min(330px, 37vw); max-height: calc(100dvh - var(--top) - 16px); } }
+@media (max-height: 420px) {
+  .game-sheet.note { font-size: .9rem; }
+  .note > h2 { padding: 9px 14px 4px; font-size: 1.05rem; }
+  .note .game-body { padding: 0 14px; }
+  .note .minis { --w: 26px; }
+  .note .game-buttons { gap: 6px; padding: 6px 12px 10px; }
+  .note .game-buttons .btn { min-height: 44px; font-size: .92rem; }
+}
 /* „Tisch ansehen“: Es bleibt nur der Weg zurück, oben unter der Kopfzeile */
 .game-sheet.peek { inset: calc(var(--top) + 6px) 0 auto; width: fit-content; }
 .game-sheet.peek > :not(.peek-btn) { display: none; }
@@ -777,6 +798,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }
 .actions { display: grid; gap: 10px; margin-top: 1.4rem; }
+/* Drei Knöpfe passen quer am Handy nur nebeneinander */
+@media (max-height: 420px) { .result:has(#realBtn:not([hidden])) { width: min(560px, 100vw - 32px); & .actions { grid-template-columns: repeat(3, auto); } } }
 
 /* ---------- Großansicht und Galerie ---------- */
 /* --w: so groß, dass X, Karte und Beschriftung untereinander passen */

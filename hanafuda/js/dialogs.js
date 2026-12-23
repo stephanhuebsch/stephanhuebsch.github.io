@@ -24,23 +24,29 @@ export const mini = (c, state = "") => {
 
 // Frage mit Knöpfen, liefert den value des gedrückten. Ohne modal bleibt der Tisch dahinter benutzbar, und
 // „Tisch ansehen“ schiebt die Frage beiseite. Mit modal schließt sie auch ein Klick daneben oder Escape, das liefert null
-let dismiss = null;
-export function ask({ title, body, buttons, modal = false }) {
+// note: ein kleineres Fenster am Rand, das der erste Knopf oder ein Druck irgendwo daneben schließt
+let dismiss = null, beside = new AbortController();
+export function ask({ title, body, buttons, modal = false, note = false, sound = modal ? "auf" : null }) { // im Spiel klingt sonst schon der Anlass
   const dialog = $("gameDialog");
   dialog.classList.remove("peek");
+  dialog.classList.toggle("note", note);
+  beside.abort();
+  beside = new AbortController();
   $("gameTitle").textContent = title;
   $("gameBody").replaceChildren(...body);
-  $("peekBtn").hidden = modal;
+  $("peekBtn").hidden = modal || note;
   $("peekBtn").textContent = t("showTable");
   return new Promise((answer) => {
-    dismiss = modal ? () => { closeSheet(dialog); answer(null); } : null;
+    const close = (value) => { beside.abort(); closeSheet(dialog); answer(value); };
+    dismiss = modal ? () => close(null) : note ? () => close(buttons[0].value) : null;
+    if (note) document.addEventListener("pointerdown", (e) => { if (!dialog.contains(e.target)) dismiss?.(); }, { capture: true, signal: beside.signal });
     $("gameButtons").replaceChildren(...buttons.map(({ label, note, value, className = "" }) => {
       const b = el("button", `btn ${className}`, el("span", "", label, ...(note ? [el("small", "", note)] : [])));
       b.type = "button";
-      b.addEventListener("click", () => { closeSheet(dialog); answer(value); }, { once: true });
+      b.addEventListener("click", () => close(value), { once: true });
       return b;
     }));
-    openSheet(dialog, { modal, sound: modal ? "auf" : null }); // im Spiel klingt schon der Anlass
+    openSheet(dialog, { modal, sound });
     $("gameButtons").firstChild.focus({ preventScroll: true });
     $("gameBody").scrollTop = 0;
   });

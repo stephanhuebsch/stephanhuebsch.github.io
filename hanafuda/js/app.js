@@ -15,6 +15,7 @@ import { setupScene } from "./scene.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play, setupSound } from "./sound.js";
+import { createLesson } from "./teacher.js";
 import { openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
@@ -26,6 +27,7 @@ const $ = (id) => document.getElementById(id);
 const PLAY = { koikoi, hachihachi }; // so läuft das Spiel am Tisch ab, s. game-table.js
 let game = null; // der Tisch
 let playing = null; // das Spiel daran
+let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
 const look = (sprite, push) => openViewer([sprite.card], { from: sprite, push });
 let drawn = lookOfCards(); // zuletzt gezeichnetes Aussehen der Karten
@@ -38,13 +40,14 @@ let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 function clock(on) {
   const now = performance.now();
   if (since !== null) store.count(playing.id, "time", Math.round((now - since) / 1000));
-  since = on && !document.hidden ? now : null;
+  since = on && !lesson && !document.hidden ? now : null;
 }
 
-function startGame(next = playing) {
+function startGame(next = playing, learn = !!lesson) {
   game?.destroy();
-  if (next !== playing) clock(false);
+  if (next !== playing || learn) clock(false);
   playing = next;
+  lesson = learn ? createLesson(playing.teach) : null;
   $("table").dataset.game = playing.id;
   clock(true);
   earnedBefore = earned().map((a) => a.id);
@@ -54,21 +57,33 @@ function startGame(next = playing) {
       $("statusText").textContent = text;
       $("statusRound").textContent = round;
     },
+    lesson,
     onCard(card, thrown) {
+      if (lesson) return;
       store.recordCard(card.id, thrown);
       const finish = FINISHES.find((f) => f.from === playsOf(card));
       if (finish) refined.push([card, finish]);
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
-    onEnd: showEnd,
+    onEnd: learn ? showLesson : showEnd,
     onRoom: () => game && showTrays(game.boxes),
     onRound: renewTrays,
   });
   showTrays(game.boxes);
 }
 
+// Ende eines Lernspiels: wie viele Entscheidungen gut waren
+function showLesson() {
+  $("winTitle").textContent = t("lessonDone");
+  $("winText").textContent = lesson.tally.all ? t("lessonScore", lesson.tally.right, lesson.tally.all) : "";
+  $("winUnlocks").replaceChildren();
+  $("realBtn").hidden = false;
+  openSheet($("winDialog"));
+}
+
 function showEnd(s) {
   clock(false);
+  $("realBtn").hidden = true;
   const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
   const coins = playing.coins(s) * (won ? WIN_FACTOR[s.level] : 1);
   store.recordGame(playing.id, won, s.level);
@@ -108,7 +123,7 @@ function route() {
   $("statusText").textContent = $("statusRound").textContent = "";
   homeHand?.destroy();
   homeHand = null;
-  if (next) startGame(PLAY[next.id]);
+  if (next) startGame(PLAY[next.id], !!history.state?.lesson);
   else {
     clock(false);
     game?.destroy();
@@ -165,17 +180,35 @@ setupViewer(redrawCards);
 setupGameDialogs();
 setupTrays();
 setupScene();
+// Liegt noch eine Partie da: weiterspielen oder neu? Liefert "resume", "new", "abort" oder null
+async function askMatch(id) {
+  const match = savedMatch(PLAY[id]);
+  const answer = match ? await PLAY[id].askResume(match) : "new";
+  if (answer === "new" || answer === "abort") store.setMatch(id, null);
+  return answer;
+}
 for (const { id, hash } of GAMES) {
   $(`${id}Btn`).addEventListener("click", async () => {
-    const match = savedMatch(PLAY[id]);
-    const answer = match ? await PLAY[id].askResume(match) : "new";
-    if (answer === null) return;
-    if (answer !== "resume") store.setMatch(id, null);
-    if (answer === "abort") return;
+    const answer = await askMatch(id);
+    if (answer === null || answer === "abort") return;
     history.pushState({ fromHome: true }, "", hash);
     route();
   });
+  // Am Ende der Spielregeln, die sich nur von der Startseite aus öffnen lassen
+  document.querySelector(`[data-lesson="${id}"]`).addEventListener("click", () => {
+    history.pushState({ fromHome: true, lesson: true }, "", hash);
+    route();
+  });
 }
+// Nach dem Lernspiel gleich eine richtige Partie
+$("realBtn").addEventListener("click", async () => {
+  await closeSheet($("winDialog"));
+  const answer = await askMatch(playing.id);
+  if (answer === null) return openSheet($("winDialog"));
+  if (answer === "abort") return goHome();
+  history.replaceState({ ...history.state, lesson: false }, "");
+  route();
+});
 $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });

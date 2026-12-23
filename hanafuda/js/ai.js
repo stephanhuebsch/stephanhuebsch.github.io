@@ -48,6 +48,43 @@ export async function judge(unknown, options, run, games) {
   }
   return value.map((x) => x / n);
 }
+
+// Für den Lehrmeister (teacher.js): wie judge, nur mit viel mehr Verläufen und genauerem Ergebnis. run(option, karten) →
+// [punkte, wer die Runde beendet hat: 1 = der Mensch, −1 = ein anderer, 0 = niemand]. Liefert je Möglichkeit value (Punkte
+// im Schnitt), mine und theirs (Anteil der Runden, die der Mensch oder ein anderer beendet) und gap(i, j): so viel bringt
+// i mehr als j, abzüglich dessen, was noch Zufall sein kann
+const STUDY = 2500; // Millisekunden
+export async function study(unknown, options, run, games) {
+  const all = options.map(() => new Float32Array(games)), mine = options.map(() => 0), theirs = options.map(() => 0);
+  const stop = performance.now() + STUDY;
+  let pause = performance.now() + SLICE;
+  let n = 0;
+  while (n < games) {
+    const cards = shuffled(unknown);
+    options.forEach((o, i) => {
+      const [points, ended] = run(o, cards);
+      all[i][n] = points;
+      if (ended > 0) mine[i]++;
+      else if (ended < 0) theirs[i]++;
+    });
+    n++;
+    const now = performance.now();
+    if (now > stop) break;
+    if (now > pause) {
+      await new Promise((go) => setTimeout(go));
+      pause = performance.now() + SLICE;
+    }
+  }
+  const mean = (of) => { let x = 0; for (let k = 0; k < n; k++) x += of(k); return x / n; };
+  const value = all.map((points) => mean((k) => points[k]));
+  return {
+    value, mine: mine.map((x) => x / n), theirs: theirs.map((x) => x / n), top: value.indexOf(Math.max(...value)),
+    gap(i, j) {
+      const diff = value[i] - value[j], spread = mean((k) => (all[i][k] - all[j][k] - diff) ** 2);
+      return Math.max(0, diff - Math.sqrt(spread / n));
+    },
+  };
+}
 export const best = (options, value) => options[value.indexOf(Math.max(...value))];
 export const byGut = (level) => !level.games || Math.random() < level.slip;
 

@@ -82,7 +82,7 @@ export function showRound(s) {
       ...(yaku.length && kind !== "cards" ? [yakuList("hachihachi", yaku)] : []),
       ...(lines.length ? [el("h3", "", t("billTitle", s.factor)), el("dl", "facts", ...lines)] : []),
     ],
-    buttons: [{ label: s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
+    buttons: [{ label: s.lesson ? t("quizNext") : s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
   });
 }
 
