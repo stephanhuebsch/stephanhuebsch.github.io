@@ -54,6 +54,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const tilt = new Map();
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
+  let torn = false; // zur gewählten Karte passen zwei, und der Mensch hat noch nicht gesagt, welche er nimmt
   let busy = true; // etwas läuft gerade, der Mensch kann nicht ziehen
   let plan = null; // während des Austeilens: Platz → Karten, wie das ganze Feld am Ende liegt
   let waiting = null; // { c, x, y }: Karte, zu der der Lehrmeister noch überlegt; sie bleibt, wo sie losgelassen wurde
@@ -76,7 +77,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   slot.type = "button";
   slot.className = "slot";
   slot.hidden = true;
-  slot.addEventListener("click", () => { if (selected !== null && spot !== null) human(selected, null, spot); });
+  slot.addEventListener("click", () => { if (selected !== null && spot !== null) lay(selected, spot); });
   root.append(slot);
   const plates = everyone.map((who) => {
     const b = document.createElement("button");
@@ -111,7 +112,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       selected = null;
       advised = [];
       const at = { x: sp.x.value, y: sp.y.value };
-      spot = canPlay() && c !== shown.drawn && !matches(s.field, c).length && inside(at) ? freeCell(at) : null;
+      spot = hints() && canPlay() && c !== shown.drawn && !matches(s.field, c).length && inside(at) ? freeCell(at) : null;
       if (c !== shown.drawn && sp.y.value > L.handTop) reorder(c, sp.x.value);
       if ([dragged, selected, spot, shown.hands[ME]].some((x, i) => x !== before[i])) layout(); // kommt in jedem Bild
     },
@@ -131,11 +132,12 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         return;
       }
       select(c);
-      if (byKeyboard && canPlay()) (spot === null ? sprites[marked()[0]].el : slot).focus();
+      if (byKeyboard && canPlay()) (spot === null ? sprites[reachable()[0]].el : slot).focus();
     },
     onLook(sp) {
       const c = number(sp);
       if (choosing() && marked().includes(c)) return choose(c);
+      if (choosing() && !hints() && cellOf(c) !== undefined) return sound("gehtnicht"); // daneben geraten
       if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
       if (selected !== null) {
         if (canPlay() && cellOf(c) !== undefined) sound("gehtnicht"); // passt nicht zur gewählten
@@ -164,12 +166,18 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const groups = (cards) => TYPE_ORDER.map((type) => cards.filter((c) => DECK[c].type === type));
   const cellOf = (c) => [...shown.cells].find(([, cards]) => cards.includes(c))?.[0];
 
+  // Ob passende Karten hervorgehoben werden (Einstellungen, Spiel). Wenn nicht, darf auch sonst nichts verraten, was passt:
+  // weder der freie Platz noch die Kopfzeile noch, wohin die Tastatur springt
+  const hints = () => store.get("hints");
+
   // Karten im Feld, die zur gewählten passen
   function marked() {
     if (choosing()) return matches(s.field, shown.drawn);
     const c = dragged ?? selected ?? hovered;
     return canPlay() && c !== null && shown.hands[ME].includes(c) ? matches(s.field, c) : [];
   }
+  // Wo die Tastatur im Feld weitermacht
+  const reachable = () => (hints() ? marked() : [...shown.cells.values()].flat());
 
   // ---------- Plätze im Feld ----------
   // Mit Zubehör kommt die Randspalte erst dran, wenn sonst nichts mehr frei ist; dann weichen die Tabletts
@@ -204,7 +212,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // ---------- Anzeigen ----------
   function layout() {
     if (!L) return;
-    const marks = marked(), put = (c, at) => sprites[c].moveTo(at);
+    const marks = hints() ? marked() : [], put = (c, at) => sprites[c].moveTo(at);
     shown.deck.forEach((c, i) => put(c, { x: L.deck.x, y: L.deck.y - i * L.field * .003, z: 100 + i, size: L.size.field }));
     others.forEach((who) => shown.hands[who].forEach((c, i) => put(c, L.theirs(who, i, shown.hands[who].length))));
     shown.hands[ME].forEach((c, i) => {
@@ -290,7 +298,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   function status(text = message) {
     message = text;
-    const now = canPlay() && selected !== null ? [marked().length ? "takeMarked" : "putDown"] : message;
+    const task = () => (hints() ? (marked().length ? "takeMarked" : "putDown") : torn ? "twoMatch" : "takeOrPut");
+    const now = canPlay() && selected !== null ? [task()] : message;
     onStatus(now ? say(now) : "", game.round(s) + (shown.move ? ` · ${t("moveOf", shown.move, game.moves)}` : ""));
   }
 
@@ -301,12 +310,13 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   // ---------- Züge des Menschen ----------
-  // Wohin die gewählte Karte käme, wenn sie zu keiner passt
-  const placeFor = (c) => (c !== null && canPlay() && !matches(s.field, c).length ? freeCell() : null);
+  // Wohin die gewählte Karte käme, wenn sie zu keiner passt. Ohne Hervorheben steht der Platz immer da
+  const placeFor = (c) => (c !== null && canPlay() && (hints() ? !matches(s.field, c).length : !torn) ? freeCell() : null);
 
   function select(c) {
     if (selected === c) return;
     selected = c;
+    torn = false;
     if (c !== null) {
       sound("greifen");
       advised = [];
@@ -314,6 +324,24 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     spot = placeFor(c);
     layout();
     status();
+  }
+
+  // Zwei passen: antippen, welche
+  function askWhich(c) {
+    const byKeyboard = document.documentElement.dataset.keys !== undefined;
+    select(c);
+    torn = true;
+    spot = placeFor(c);
+    layout();
+    status();
+    if (byKeyboard) sprites[reachable()[0]].el.focus();
+  }
+
+  // Freien Platz angetippt. Passt die Karte doch zu etwas, nimmt sie es, so sind die Regeln
+  function lay(c, cell) {
+    const hits = matches(s.field, c);
+    if (hits.length === 2) askWhich(c);
+    else human(c, hits[0] ?? null, hits.length ? null : cell);
   }
 
   // Zieht man eine Karte über die Hand, machen die anderen Platz
@@ -339,7 +367,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const hits = matches(s.field, c);
     if (!hits.length) return human(c, null, freeCell(goal), flown(at));
     const target = hits.length === 2 ? aimed(hits, at) : hits[0];
-    if (target === null) return select(c); // zwei passen: antippen, welche
+    if (target === null) return askWhich(c);
     human(c, target, null, flown(at));
   }
 
@@ -561,7 +589,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Mit der Tastatur geht es dort weiter, wo man etwas tun kann
   function focusHand() {
     if (document.documentElement.dataset.keys === undefined || document.querySelector("dialog[open]")) return;
-    sprites[choosing() ? marked()[0] : shown.hands[ME][0]]?.el.focus();
+    sprites[choosing() ? reachable()[0] : shown.hands[ME][0]]?.el.focus();
   }
 
   // Kurzer Ausruf quer über dem Feld
@@ -672,6 +700,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   return {
     boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
     accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
+    hints() { spot = placeFor(selected); refresh(); }, // Hervorheben ein- oder ausgeschaltet
     redraw() { sprites.forEach((sp) => sp.redraw()); },
     rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
     destroy() {

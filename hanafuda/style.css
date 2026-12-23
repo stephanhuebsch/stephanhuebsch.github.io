@@ -633,6 +633,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .volume input { width: 100%; height: 32px; margin: 0; accent-color: var(--fill); cursor: pointer; }
 .volume input:disabled { opacity: .45; cursor: default; }
 .switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+/* Seite „Spiel“: der Schalter für alle Spiele steht in einer Reihe mit den Einträgen darunter */
+#games .switch { padding-inline: 4px; }
+.switch + .nav { margin-top: 0; }
 .switch strong { display: block; font: 600 1rem/1.3 var(--sans); }
 .switch span span { display: block; margin-top: 2px; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
 .switch input { appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: var(--off); cursor: pointer; transition: background .15s; }

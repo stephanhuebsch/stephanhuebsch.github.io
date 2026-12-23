@@ -183,6 +183,7 @@ applyWorn();
 applyIcon();
 setupSettings({
   version: VERSION,
+  onHints() { game?.hints(); },
   onDesign: redrawCards,
   async onAccessory() {
     const before = shownAccessory;

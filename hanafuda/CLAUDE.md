@@ -16,6 +16,8 @@ selben Commit angepasst.
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
+- **Passende Karten hervorheben** (Schalter unter Spiel, `hints` im Spielstand) gilt für alle Spiele. Ausgeschaltet darf auch sonst
+  nichts verraten, was zusammenpasst: weder Kopfzeile noch freier Platz noch Tastaturfokus. Das regelt `js/game-table.js`
 - **Galerie:** `js/viewer.js` mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
   Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
   mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.

@@ -112,9 +112,11 @@ const element = (tag, props, ...content) => {
   return e;
 };
 
-// Seite „Spiel“: je Spiel ein Eintrag, der seine Seite öffnet
-function renderGames() {
-  $("games").replaceChildren(element("nav", { className: "nav", ariaLabel: t("games") }, ...GAMES.map((g) => {
+// Seite „Spiel“: was für alle Spiele gilt, dann je Spiel ein Eintrag, der seine Seite öffnet
+function renderGames(onHints) {
+  const hints = switchRow("hints", { name: t("hints"), note: t("hintsNote") }, (on) => { store.set("hints", on); onHints(); });
+  hints.querySelector("input").checked = store.get("hints");
+  $("games").replaceChildren(hints, element("nav", { className: "nav", ariaLabel: t("games") }, ...GAMES.map((g) => {
     const b = element("button", { type: "button", className: "nav-item plain" },
       element("span", {}, element("strong", {}, g.name), element("span", {}, t("presetAndRounds", g.rules.preset().name, g.rules.rounds()))), icon("chevron-right"));
     b.dataset.goto = gamePage(g);
@@ -144,20 +146,19 @@ function buildGame(g) {
     element("section", {},
       ...group("presets", "segments", "h3", t("rules")),
       element("p", { className: "hint below" }, t("customNote")),
-      element("div", { className: "switches" }, ...rules.switches.map((s) => switchRow(g, s))),
+      element("div", { className: "switches" }, ...rules.switches.map((s) => switchRow(`${g.id}-${s.id}`, s, (on) => { rules.setRules({ ...rules.rules(), [s.id]: on }); renderGame(g); }))),
       ...rules.choices.flatMap((c) => group(c.id, "segments two", "h4", c.name))),
   );
 }
 
-function switchRow(g, s) {
-  const id = `${g.id}-${s.id}`;
+function switchRow(id, { name, note }, onChange) {
   const input = element("input", { type: "checkbox", id });
   input.setAttribute("role", "switch");
-  input.setAttribute("aria-label", s.name);
+  input.setAttribute("aria-label", name);
   input.setAttribute("aria-describedby", `${id}-note`);
-  input.addEventListener("change", () => { g.rules.setRules({ ...g.rules.rules(), [s.id]: input.checked }); renderGame(g); });
+  input.addEventListener("change", () => onChange(input.checked));
   return element("label", { className: "switch" },
-    element("span", {}, element("strong", {}, s.name), element("span", { id: `${id}-note` }, s.note)), input);
+    element("span", {}, element("strong", {}, name), element("span", { id: `${id}-note` }, note)), input);
 }
 
 function renderGame(g) {
@@ -176,7 +177,7 @@ function renderGame(g) {
 const buildGames = () => GAMES.forEach((g) => { buildGame(g); renderGame(g); });
 
 // onImport: Gleich wird der Spielstand ersetzt und die Seite neu geladen; bis dahin darf niemand mehr etwas speichern
-export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset, onImport }) {
+export function setupSettings({ version, onHints, onDesign, onAccessory, onLanguage, onReset, onImport }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
   async function pickDesign(design, note, active) {
@@ -392,7 +393,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     }));
   }
 
-  const render = { "": renderOverview, spiel: renderGames, ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen
