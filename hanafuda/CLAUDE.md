@@ -1,9 +1,54 @@
 # Hanafuda
 
+Kartenspiel-App als PWA: Koi-Koi und Hachi-Hachi gegen die KI, Kartendesigns, Galerie. Reines HTML, CSS und ES-Module, ohne
+Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Nichts verlässt das Gerät. Kommentare und Texte im Code sind deutsch.
+Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusammenhängt und woran man denken muss.
+
+## Aufbau
+
+- **Start:** `index.html` (alle Dialoge, Spielregeln und Quellenangaben, auf Deutsch), `js/app.js` (Ansichten), `style.css`
+- **Spiele:** `js/games.js` (Liste), `js/game-table.js` (Spieltisch für alle), `js/capture.js` (gemeinsame Spielzüge),
+  `js/ai.js` (KI), `js/teacher.js` (Lehrmeister), `js/game-rules.js`, `js/dialogs.js`, `js/layout.js`.
+  Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
+  `-dialogs.js`, `-teacher.js`
+- **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
+  und Spielwiese. Wer hier etwas ändert, prüft alle drei
+- **Galerie:** `js/viewer.js` mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
+  Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort)
+- **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
+  `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+- **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt)
+- **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`
+- **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
+- **`tools/`:** Skripte, die Kartendesigns und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+
+## Bei jeder Änderung
+
+- **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
+  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 114“).
+- **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
+  und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
+- **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
+- **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
+  Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
+- **Neues Kartendesign:** `DESIGNS` in `js/designs.js`, `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/`
+  mit den 48 Karten, `lichter.webp`, `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz
+  unter „Über die App“ in `index.html`.
+- **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
+- **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/scene.js` tun.
+- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
+
+## Testen
+
+- Server aus dem Hauptordner starten (`.claude/launch.json`, Name `site`) und `/hanafuda/` öffnen. Über `file://` läuft die App nicht.
+- Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die
+  alte: vor jedem Test Service Worker abmelden, Caches löschen und die Seite neu laden.
+- Hoch und quer am Handy und am Desktop ansehen, hell und dunkel, bei Texten auch Englisch und Japanisch.
+
 ## Tabletts und Karten: bei jedem Spiel prüfen
 
 Wer unter Einstellungen, Design ein Zubehör wählt, sieht auf jedem Hintergrund links und rechts am Bildschirmrand oder
-in den Ecken zwei Tabletts mit Matcha (`js/trays.js`). Für **jedes Spiel**, also Koi-Koi und alle, die noch kommen, gilt:
+in den Ecken zwei Tabletts mit Matcha (`js/trays.js`). Für **jedes Spiel**, also Koi-Koi, Hachi-Hachi und alle, die noch kommen, gilt:
 
 - Keine Karte darf „auf“ einem Tablett abgelegt werden. Die Tabletts stehen immer so weit am Rand, dass sich alle Karten
   und das Deck ausgehen. Im Zweifel weicht das Tablett, nie die Karte.
@@ -15,10 +60,10 @@ So wird es umgesetzt:
 
 - Jedes Spiel liefert `boxes()`: die Kästen (`cardBox()` in `js/layout.js`) von **allem**, wo im Lauf des Spiels Karten
   liegen können, auch wenn dort gerade keine liegt. Das sind Feld mit allen möglichen Plätzen, eigene Hand samt Anheben,
-  Hand des Gegners, Deck und die gewonnenen Karten beider Seiten.
+  Hände der Gegner, Deck und die gewonnenen Karten aller Seiten.
   Vorbild ist `boxes()` in `js/koikoi-layout.js`.
-- Koi-Koi hält im Hochformat die letzte Spalte des Felds frei (`edge`), solange Zubehör gewählt ist. Braucht das Feld sie doch
-  (mehr als 11 Plätze, sehr selten), meldet das Spiel das über `onRoom`, und die Tabletts weichen.
+- Am Handy im Hochformat bleibt die letzte Spalte des Felds frei (`edge` aus `fieldGrid()` in `js/layout.js`), solange Zubehör
+  gewählt ist. Braucht das Feld sie doch (sehr selten), meldet der Spieltisch das über `onRoom`, und die Tabletts weichen.
 - Beim Start ruft das Spiel `showTrays(game.boxes)` auf (s. `startGame()` in `js/app.js`). Den Platz sucht `js/trays.js`;
   reicht er nicht, wird das Tablett kleiner, rückt weiter hinaus oder bleibt ganz weg.
 
