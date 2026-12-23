@@ -68,6 +68,7 @@ export default {
   "design.schiefer.name": "Schiefer",
   "design.nachtblau.name": "Nachtblau",
   "design.schwarz.name": "Tiefschwarz",
+  "design.schrift-schwarz.name": "Schrift Schwarz",
   ownDeck: (n) => `Mein Deck ${n}`,
   deckNew: "Eigenes Deck",
   deckNewNote: "Karten aus deinen Designs mischen",

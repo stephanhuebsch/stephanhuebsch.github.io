@@ -68,6 +68,7 @@ export default {
   "design.schiefer.name": "Slate",
   "design.nachtblau.name": "Midnight blue",
   "design.schwarz.name": "Pitch black",
+  "design.schrift-schwarz.name": "Lettering Black",
   ownDeck: (n) => `My deck ${n}`,
   deckNew: "Your own deck",
   deckNewNote: "Mix cards from your designs",

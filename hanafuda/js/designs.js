@@ -46,6 +46,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 
 // free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
+// Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
@@ -74,6 +75,7 @@ export const DESIGNS = [
   { id: "schiefer", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
   { id: "nachtblau", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", type: "svg", edge: "#000000", dark: true },
+  { id: "schrift-schwarz", edge: "#000000", dark: true },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
@@ -264,12 +266,12 @@ export function renderFace(card, only, big = false) {
   const design = only ? faceOf(card, only) : designOf(card);
   if (!design) return el("div", "face front gap");
   const face = el("div", `face front design-${design.id}`);
-  face.style.setProperty("--month", MONTHS[card.month].color);
+  face.style.setProperty("--month", MONTHS[card.month][design.dark ? "bright" : "color"]);
   face.classList.toggle("dunkel", !!design.dark);
   if (design.type) {
     face.classList.add("design-bild");
     face.style.setProperty("--edge", design.edge);
-  }
+  } else face.classList.add("design-schrift");
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
   if (!only) refine(face, card);
   return face;

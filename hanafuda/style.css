@@ -503,7 +503,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     url("backgrounds/glitzer.webp") calc((var(--hx) - 50%) * -2) calc((var(--hy) - 50%) * -2) / calc(var(--w) * .8) auto,
     repeating-linear-gradient(125deg, hsl(345 100% 62% / .3), hsl(35 100% 56% / .3) 6%, hsl(85 90% 52% / .3) 12%, hsl(175 95% 48% / .3) 18%, hsl(220 100% 62% / .3) 24%, hsl(285 95% 62% / .3) 30%, hsl(345 100% 62% / .3) 36%) calc(100% - var(--hx)) calc(100% - var(--hy)) / 300% 300%;
 }
-.design-schrift:has(> .rim) { border-color: transparent; background: linear-gradient(#fbf6ec, #fbf6ec) padding-box, var(--metal) border-box; }
+.design-schrift:has(> .rim) { border-color: transparent; background: linear-gradient(var(--sheet), var(--sheet)) padding-box, var(--metal) border-box; }
 .design-schrift > .foil { border-radius: 0; }
 .design-schrift > .rim { border-width: 0; } /* hat schon einen Rand, der wird selbst golden */
 .design-poker > .rim { border-width: calc(var(--w) * .036); } /* die Zeichen in den Ecken brauchen den Platz */
@@ -522,17 +522,24 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* In der Hand sieht man von einer Karte sicher nur links den oberen Teil: Rechts liegt die nächste
    darüber, unten endet der Bildschirm. Darum stehen Monat, Motiv und Art dort. */
 /* Design „Schrift“ */
-.design-schrift { border: calc(var(--w) * .055) solid #000; background: #fbf6ec; font-family: var(--brush); }
+.design-schrift { --sheet: #fbf6ec; border: calc(var(--w) * .055) solid #000; background: var(--sheet); font-family: var(--brush); }
 .design-schrift > * { position: absolute; line-height: 1; }
 .t-plant { inset: 0 5% 0 33%; display: grid; place-items: center; writing-mode: vertical-rl; font-size: calc(var(--w) * .52); color: var(--month); }
 .t-number, .t-motif, .t-type { left: 9%; font-size: calc(var(--w) * .19); writing-mode: vertical-rl; }
 .t-number { top: 5%; }
-.t-motif { top: 31%; left: 6%; font-size: calc(var(--w) * .25); color: #b3261e; }
+.t-motif { top: 31%; left: 6%; font-size: calc(var(--w) * .25); color: var(--motif, #b3261e); }
 .t-type { top: 51%; }
 .t-type[data-ribbon] { padding: .25em .08em; margin-left: -.08em; color: #fff; }
 [data-ribbon="poem"], [data-ribbon="red"] { --ribbon: #c4281f; }
 [data-ribbon="blue"] { --ribbon: #34509e; }
 .t-type[data-ribbon] { background: var(--ribbon); }
+/* „Schrift Schwarz“: echtes Schwarz. Auch auf ganz schwarzem Tisch und übereinander im Fächer erkennt man jede Karte an ihrem
+   hellen Rand, vorn wie hinten */
+.design-schrift-schwarz { --sheet: #000; --motif: #ff5d4a; border-color: #d8cdb9; color: #f3ebdd; }
+.design-schrift-schwarz [data-ribbon="blue"] { --ribbon: #4567c8; }
+.back-schrift-schwarz { background: #000; border: calc(var(--w) * .055) solid #d8cdb9; }
+.back-schrift-schwarz::before { content: ""; position: absolute; inset: calc(var(--w) * .045); border: max(1px, calc(var(--w) * .008)) solid #d8cdb9; opacity: .55; }
+.back-schrift-schwarz::after { content: none; }
 
 /* ---------- Dialoge ---------- */
 /* Ohne Verdunklung: Die Statusleiste von iOS bliebe hell und stünde als Streifen darüber. Darum

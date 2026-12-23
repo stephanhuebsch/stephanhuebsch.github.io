@@ -69,6 +69,7 @@ export default {
   "design.schiefer.name": "墨",
   "design.nachtblau.name": "紺",
   "design.schwarz.name": "漆黒",
+  "design.schrift-schwarz.name": "文字札・黒",
   ownDeck: (n) => `マイデッキ${n}`,
   deckNew: "自分のデッキ",
   deckNewNote: "持っている札を組み合わせる",
