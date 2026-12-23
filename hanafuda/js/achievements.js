@@ -5,6 +5,7 @@ import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
 import { notify } from "./notice.js";
 import { FIGURES, OPPONENTS } from "./opponents.js";
+import { portrait } from "./portrait.js";
 import { openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import * as store from "./store.js";
 
@@ -21,6 +22,8 @@ const marks = (list) => store.get("marks")[list] || [];
 const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
 const beaten = (ids) => ids.filter((id) => marks("beaten").includes(id)).length; // in irgendeinem Spiel besiegt
+// Je Spiel ein Abschnitt mit allen Gegnern, jeder mit seinem Profilbild (foe) statt eines Symbols
+const versus = (game) => ({ id: `${game}-gegner`, list: OPPONENTS.map(({ id: foe }) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
 // Mit einem Mal geschafft; gemeldet wird es mit store.reach(id), wo es geschieht
 const once = (id, icon) => ({ id, icon, goal: 1, count: () => Number(marks("done").includes(id)) });
 
@@ -45,7 +48,6 @@ export const SECTIONS = [
     { id: "g-figur", icon: "paw-print", goal: 1, count: () => beaten(FIGURES) },
     once("g-revanche", "rotate-ccw"),
     once("g-zehn", "trophy"),
-    once("g-phoenix", "flame"),
     once("g-voegel", "bird"),
     { id: "g-figuren", icon: "medal", goal: FIGURES.length, count: () => beaten(FIGURES) },
     { id: "g-alle", icon: "crown", goal: OPPONENTS.length, count: () => beaten(OPPONENTS.map((o) => o.id)) },
@@ -109,6 +111,7 @@ export const SECTIONS = [
     { id: "kk-weste", icon: "shield", goal: 1, count: koikoi("weste") },
     { id: "kk-alle", icon: "list-checks", goal: 12, count: () => marks("yaku").length },
   ] },
+  versus("koikoi"),
   { id: "hachihachi", list: [
     { id: "hh-sieg", icon: "own/acht", goal: 1, count: hachihachi("sieg") },
     { id: "hh-acht", icon: "chart-column", goal: 1, count: hachihachi("acht") },
@@ -123,12 +126,20 @@ export const SECTIONS = [
     { id: "hh-besonders", icon: "sparkles", goal: 1, count: hachihachi("besonders") },
     { id: "hh-alle", icon: "list-checks", goal: 10, count: () => marks("hachihachiYaku").length },
   ] },
+  versus("hachihachi"),
 ];
 for (const s of SECTIONS) {
   localize(s, "achievements");
-  for (const a of s.list) localize(a, "achievement", ["name", "text"]);
+  for (const a of s.list) {
+    if (!a.foe) { localize(a, "achievement", ["name", "text"]); continue; }
+    const say = (key) => ({ enumerable: true, get: () => t(key, t(`level.${a.foe}`), FIGURES.includes(a.foe), t(`game.${a.game}`)) });
+    Object.defineProperties(a, { name: say("winOver"), text: say("winOverText") });
+  }
 }
 export const ACHIEVEMENTS = SECTIONS.flatMap((s) => s.list);
+
+// Symbol oder Profilbild
+export const signOf = (a) => (a.foe ? portrait(a.foe) : icon(a.icon));
 
 export const earned = () => ACHIEVEMENTS.filter((a) => a.count() >= a.goal);
 
@@ -144,7 +155,7 @@ export function acknowledge() {
 function announce() {
   const before = known;
   acknowledge();
-  ACHIEVEMENTS.filter((a) => known.has(a.id) && !before.has(a.id)).forEach((a) => notify({ icon: a.icon, name: a.name, open: () => showAchievement(a.id) }));
+  ACHIEVEMENTS.filter((a) => known.has(a.id) && !before.has(a.id)).forEach((a) => notify({ sign: signOf(a), name: a.name, open: () => showAchievement(a.id) }));
 }
 // Am Spieltisch zählt ein Zug schon, bevor die Karte angekommen ist: Die Meldung wartet das ab
 const atTable = () => document.documentElement.dataset.view === "game" && !document.querySelector("dialog[open]");
@@ -176,7 +187,7 @@ function items(list) {
     li.classList.toggle("done", done);
     const badge = document.createElement("span");
     badge.className = "badge";
-    badge.append(icon(a.icon));
+    badge.append(signOf(a));
     const name = document.createElement("strong");
     name.textContent = a.name;
     const text = document.createElement("p");

@@ -59,11 +59,12 @@ function withoutNightGarden(saved) {
 }
 
 // Bis Version 152 wurde nicht vermerkt, wer schon besiegt ist: Es steht in der Statistik. resetAchievements() lässt eine leere Liste
-// stehen, damit es danach nicht noch einmal zählt
+// stehen, damit es danach nicht noch einmal zählt. beaten: in irgendeinem Spiel, beaten-<spiel>: in diesem
 function creditBeaten(saved) {
-  if (saved.marks?.beaten || !isObject(saved.stats)) return;
-  const beaten = new Set(Object.values(saved.stats).flatMap((s) => Object.keys(s || {}).filter((k) => k.startsWith("won.") && s[k] > 0).map((k) => k.slice(4))));
-  saved.marks = { ...saved.marks, beaten: [...beaten] };
+  if (!isObject(saved.stats)) return;
+  const counts = (id) => !saved.marks?.beaten || saved.marks.beaten.includes(id); // in Version 153 zurückgesetzt: bleibt es
+  const lists = Object.entries(saved.stats).map(([game, s]) => [`beaten-${game}`, Object.keys(s || {}).filter((k) => k.startsWith("won.") && s[k] > 0).map((k) => k.slice(4)).filter(counts)]);
+  saved.marks = { beaten: [...new Set(lists.flatMap(([, foes]) => foes))], ...Object.fromEntries(lists), ...saved.marks };
 }
 
 // Bis Version 136 gab es die Erfolge rund um Einkäufe, Gestaltung und starke Gegner noch nicht: Was sich aus dem Spielstand
@@ -170,12 +171,12 @@ export function recordGame(game, won, foes, lost) {
     if (!won) continue;
     count(game, `won.${id}`);
     mark("beaten", id);
+    mark(`beaten-${game}`, id);
     if (gameStats(game)[`won.${id}`] >= 10) reach("g-zehn");
   }
   const them = [...foes].sort().join();
   if (won && state.lostTo[game] === them) reach("g-revanche");
   state.lostTo = { ...state.lostTo, [game]: lost ? them : null };
-  if (won && foes.includes("phoenix")) reach("g-phoenix");
   if (won && foes.includes("schwalbe") && foes.includes("wildgans")) reach("g-voegel");
   const now = new Date();
   mark("days", now.toDateString());
@@ -235,7 +236,8 @@ export function totals(stats = state.stats) {
 
 // Nur die Erfolge: Siege, Münzen und Gekauftes bleiben
 export function resetAchievements() {
-  Object.assign(state, { cards: [], throws: 0, marks: { beaten: [] }, lostTo: {}, winsBefore: totals().won });
+  const beaten = Object.fromEntries(["beaten", ...Object.keys(state.stats).map((game) => `beaten-${game}`)].map((list) => [list, []]));
+  Object.assign(state, { cards: [], throws: 0, marks: beaten, lostTo: {}, winsBefore: totals().won });
   save();
 }
 

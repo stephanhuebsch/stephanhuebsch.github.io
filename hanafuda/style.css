@@ -188,6 +188,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .notice-text small { font-size: .85rem; color: var(--ink-soft); }
 .notice-text strong { font-size: 1.1rem; font-weight: 600; }
 .notice-ring { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--red); font-size: 1.25rem; }
+.notice-ring .portrait { --p: 36px; box-shadow: none; }
 .notice-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--line); stroke-width: 3; }
 .notice-ring circle + circle { stroke: var(--fill); }
 @media (hover: none) and (pointer: coarse) {
@@ -523,13 +524,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice .icon { width: 1em; height: 1em; }
 
 .achievements h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.achievements h3 span { font: 400 .85rem/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.achievements h3 span { flex: none; font: 400 .85rem/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .achievements ul { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .achievement { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 14px; border: 2px solid var(--line); border-radius: 10px; }
 .achievement > * { grid-column: 2; }
 .achievement .badge { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sunken); color: var(--ink-soft); font-size: 1.3rem; }
 .achievement.done { background: var(--raised); }
 .achievement.done .badge { background: var(--fill); color: var(--light); }
+.achievement .portrait { --p: 48px; }
+.achievement:not(.done) .portrait { filter: grayscale(1) opacity(.5); }
 .achievement p { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
 .achievement .state:empty { display: none; }
 .achievement .state { display: flex; white-space: nowrap; align-items: center; gap: .5em; margin-top: 6px; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
@@ -779,6 +782,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #buyTitle { font-size: min(2rem, 8.2vw); }
 .unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }
+.unlock .portrait { --p: 30px; }
 .actions { display: grid; gap: 10px; margin-top: 1.4rem; }
 /* Quer am Handy ist das Ende einer Partie breit und flach */
 @media (max-height: 420px) {

@@ -17,7 +17,8 @@ selben Commit angepasst.
   `js/opponent-picker.js`: am Handy den ganzen Bildschirm füllend, am Desktop als Fenster; bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
   Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
   die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`. Neue Figur: Eintrag dort, dazu `level.<id>`,
-  `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text. Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
+  `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst
+  ein Erfolg für den Sieg über sie dazu (`versus()` in `js/achievements.js`). Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
   Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
 - **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
@@ -132,4 +133,4 @@ und kein Deck ein Tablett berührt:
 
 Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
 
-- **Mehr Erfolge:** Hier sind es 80 (Dezember 2026), Hanafuda Legends wirbt mit über 130
+- **Mehr Erfolge:** Hier sind es 103 (Dezember 2026), Hanafuda Legends wirbt mit über 130

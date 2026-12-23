@@ -1,5 +1,5 @@
 // Start, Ansichten und Service Worker.
-import { acknowledge, earned, setupAchievements } from "./achievements.js";
+import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
 import { applyIcon, applyTheme, applyWorn, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
@@ -94,7 +94,6 @@ function showEnd(s) {
   const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
   const coins = Math.round(playing.coins(s) * (won ? factorOf(s.foes) : 1));
   const { rules } = GAMES.find((g) => g.id === playing.id);
-  const beaten = won ? [...new Set(s.foes)].filter((id) => !store.gameStats(playing.id)[`won.${id}`]) : []; // zum ersten Mal
   store.recordGame(playing.id, won, s.foes, mine < best);
   rules.setFoes(s.foes); // „Noch einmal“ ist eine Revanche
   store.earn(coins);
@@ -107,8 +106,7 @@ function showEnd(s) {
   if (rules.isCustom(s.rules)) store.reach("hausregeln");
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
-    ...beaten.map((id) => ({ icon: "medal", label: t("newlyBeaten", t(`level.${id}`)) })),
-    ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
+    ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ sign: signOf(a), label: t("newAchievement", a.name) })),
     ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
   acknowledge(); // sie stehen gleich im Fenster
@@ -118,7 +116,7 @@ function showEnd(s) {
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
-    p.append(icon(item.icon), item.label);
+    p.append(item.sign || icon(item.icon), item.label);
     return p;
   }));
   openSheet($("winDialog"), { sound: null });

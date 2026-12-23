@@ -3,7 +3,6 @@
 // den Kreis an. Mehrere kommen nacheinander.
 // Sie liegt als Popover auch über offenen Dialogen. Ein modaler Dialog sperrt aber alles außerhalb von ihm, auch das, was über
 // ihm liegt; darum hängt sie immer im obersten.
-import { icon } from "./designs.js";
 import { t } from "./i18n.js";
 import { play } from "./sound.js";
 
@@ -67,10 +66,10 @@ function timer() {
   return ring;
 }
 
-async function show({ icon: sign, name, open }) {
+async function show({ sign, name, open }) {
   await visible();
   const ring = timer();
-  ring.append(icon(sign));
+  ring.append(sign);
   box.replaceChildren(ring, el("span", "notice-text", el("small", "", t("noticeTitle")), el("strong", "", name)));
   spoken.textContent = `${t("noticeTitle")}: ${name}`;
   box.hidden = false;
@@ -89,7 +88,7 @@ async function show({ icon: sign, name, open }) {
   });
 }
 
-// item: { icon, name, open() }; open: was ein Klick darauf öffnet
+// item: { sign, name, open() }; open: was ein Klick darauf öffnet · sign: Symbol oder Profilbild
 export async function notify(item) {
   if (!spoken.isConnected) document.body.append(spoken);
   queue.push(item);
