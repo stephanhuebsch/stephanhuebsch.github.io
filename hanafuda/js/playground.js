@@ -1,6 +1,8 @@
 // Spielwiese in der Großansicht: Links liegt der gemischte Stapel, verdeckt. Man zieht Karten herunter, wirft sie über den
 // Tisch und dreht sie mit einem Tipp um. Nichts wird gezählt, jede Karte bleibt liegen, wo sie landet.
+// Zieht man eine Karte unter anderen hervor, nimmt sie mit, was auf ihr liegt, s. js/carry.js.
 import { cardLabel, shuffled } from "./cards.js";
+import { Carry } from "./carry.js";
 import { t } from "./i18n.js";
 import { play } from "./sound.js";
 import { CardSprite, RATIO, Table } from "./table.js";
@@ -27,6 +29,8 @@ export function startPlayground({ root, shuffle, cards }) {
       lay(s, x, y, crooked(3 + Math.min(14, far * 4)));
       play("ablegen", { delay: far > .5 ? 170 : 40 });
     },
+    onGrab: lift,
+    onStep: (dt) => carry.step(dt),
     onTap(s) {
       s.flip.to = s.flip.to ? 0 : 180;
       s.painted = false;
@@ -36,13 +40,29 @@ export function startPlayground({ root, shuffle, cards }) {
     onHover() {}, onAway() {},
   });
 
-  // Legt eine Karte zuoberst auf den Tisch
-  function lay(s, x, y, angle) {
-    order = [...order.filter((c) => c !== s), s];
-    s.moveTo({ ...inside(x, y), angle });
+  const inside = (x, y) => ({ x: clamp(x, area.left, area.right), y: clamp(y, area.top, area.bottom) });
+  const carry = new Carry({
+    order: () => order, width: () => w, inside,
+    onLeave(s, card) {
+      order = order.filter((c) => c !== s);
+      order.splice(order.indexOf(card), 0, s);
+      refresh();
+    },
+  });
+
+  // Nimmt eine Karte auf und kommt mit allem, was auf ihr liegt, nach oben
+  function lift(s) {
+    const group = carry.grab(s, order.slice(order.indexOf(s) + 1).filter((c) => !pile.includes(c)));
+    order = [...order.filter((c) => !group.includes(c)), ...group];
     refresh();
   }
-  const inside = (x, y) => ({ x: clamp(x, area.left, area.right), y: clamp(y, area.top, area.bottom) });
+
+  // Lässt die aufgenommene Karte samt ihrem Haufen auf den Tisch gleiten. Er rückt vom Rand weg, bis er ganz Platz hat
+  function lay(s, x, y, angle) {
+    const far = carry.reach(angle), within = (v, lo, hi, a, b) => (hi - b >= lo - a ? clamp(v, lo - a, hi - b) : clamp(v, lo, hi));
+    s.moveTo({ x: within(x, area.left, area.right, far.left, far.right), y: within(y, area.top, area.bottom, far.top, far.bottom), angle });
+    refresh();
+  }
   const inPile = (i) => ({ x: area.pile, y: (area.top + area.bottom) / 2 + (pile.length / 2 - i) * w * THICK, angle: 0 });
 
   function refresh() {
@@ -70,6 +90,7 @@ export function startPlayground({ root, shuffle, cards }) {
   // Alle Karten zurück auf den Stapel, neu gemischt und verdeckt
   function collect() {
     if (table.held) return;
+    carry.clear();
     pile = shuffled(order);
     order = [...pile];
     pile.forEach((s, i) => {
@@ -87,7 +108,9 @@ export function startPlayground({ root, shuffle, cards }) {
     const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = table.spriteOf(e.target);
     if (!by || !s) return;
     e.preventDefault();
+    if (table.held) return;
     if (s === pile.at(-1)) pile.pop();
+    lift(s);
     lay(s, s.home.x + by[0] * w * .5, s.home.y + by[1] * w * .5, 0);
   }
 
@@ -107,6 +130,7 @@ export function startPlayground({ root, shuffle, cards }) {
     const old = area, share = (v, a, b) => (b > a ? (v - a) / (b - a) : .5);
     measure();
     if (Object.keys(area).every((k) => area[k] === old[k])) return;
+    carry.clear();
     for (const s of order) {
       const i = pile.indexOf(s);
       const at = i >= 0 ? inPile(i) : {

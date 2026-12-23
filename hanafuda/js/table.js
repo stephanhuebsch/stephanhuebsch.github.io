@@ -57,6 +57,8 @@ export class CardSprite {
     this.z = 0;
     this.drag = null;
     this.flying = false; // unterwegs zu einem neuen Ort: über allen anderen Karten
+    this.carried = false; // gehört zu einem Haufen, den man gerade bewegt: mit ihm über allen anderen, s. js/carry.js
+    this.frame = null; // liegt auf einer Karte, die sich neigt, und neigt sich mit ihr: { x, y, angle, tiltX, tiltY, lift }
 
     this.el = document.createElement("div");
     this.el.className = "card";
@@ -107,12 +109,15 @@ export class CardSprite {
     if (Math.abs(this.x.to - this.x.value) + Math.abs(this.y.to - this.y.value) < 12) this.flying = false;
     // Nur wer losgelassen, gelegt oder ausgeteilt wurde, fliegt über den anderen. Rückt eine Karte
     // bloß zurecht (Überfahren, Platz machen), behält sie ihre Ebene und bleibt im Fächer stecken.
-    this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
+    this.el.style.zIndex = this.carried ? 1000 + this.z : this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
     this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0) scale(${this.size.value.toFixed(4)})`;
-    this.body.style.transform = `perspective(700px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
+    // Wer mitfährt, kippt nicht um die eigene Mitte, sondern mit der ganzen Fläche um die der unteren Karte
+    const f = this.frame;
+    const view = f ? `translate(${(-f.x).toFixed(2)}px, ${(-f.y).toFixed(2)}px) perspective(700px) rotateZ(${f.angle.toFixed(2)}deg) rotateX(${f.tiltX.toFixed(2)}deg) rotateY(${f.tiltY.toFixed(2)}deg) scale(${(1 + f.lift * .1).toFixed(4)}) rotateZ(${(-f.angle).toFixed(2)}deg) translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px)` : "perspective(700px)";
+    this.body.style.transform = `${view} rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
     if (this.foil) {
-      this.foil.style.setProperty("--shine-x", `${(50 + this.tiltY.value * 1.6 + this.x.value * .05).toFixed(1)}%`);
-      this.foil.style.setProperty("--shine-y", `${(50 - this.tiltX.value * 1.6 + this.y.value * .05).toFixed(1)}%`);
+      this.foil.style.setProperty("--shine-x", `${(50 + (this.tiltY.value + (f?.tiltY || 0)) * 1.6 + this.x.value * .05).toFixed(1)}%`);
+      this.foil.style.setProperty("--shine-y", `${(50 - (this.tiltX.value + (f?.tiltX || 0)) * 1.6 + this.y.value * .05).toFixed(1)}%`);
     }
     const flip = this.flip.value; // ganz auf- oder zugedeckt ist nur eine Seite zu zeichnen
     if (flip !== this.paintedFlip) {
@@ -120,13 +125,14 @@ export class CardSprite {
       this.body.classList.toggle("under", flip === 180);
       this.paintedFlip = flip;
     }
-    this.shadow.style.transform = `translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
+    this.shadow.style.transform = `${f ? view : ""} translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;
     this.shadow.style.opacity = (.75 - lift * .3).toFixed(2);
   }
 }
 
 // Rückrufe: canGrab(sprite), onMove(sprite), onDrop(sprite, wurfziel), onTap(sprite, perTastatur),
 // onHover(sprite | null), onLook(sprite, perTastatur): eine Karte angetippt, die man nicht greifen kann,
+// onGrab(sprite): aufgenommen, onStep(sekunden): in jedem Bild vor dem Zeichnen; liefert true, solange sich noch etwas bewegt,
 // onAway(element): irgendwo neben die Karten gedrückt, auch außerhalb des Tisches
 export class Table {
   constructor(root, callbacks) {
@@ -211,6 +217,7 @@ export class Table {
     s.lift.to = 1;
     if (moved) s.angle.to = 0;
     s.el.classList.add("held");
+    this.on.onGrab?.(s);
     this.wake();
   }
 
@@ -292,9 +299,9 @@ export class Table {
     this.width = this.sprites[0]?.el.offsetWidth || 1; // alle Karten eines Tisches sind gleich breit (--w); gelesen, bevor sich etwas bewegt
     if (this.held) this.follow(this.held, dt);
     const steps = Math.ceil(dt / .004);
-    let busy = !!this.held;
     for (const s of this.sprites) {
       if (s.resting && s.painted) continue;
+      s.painted = false;
       if (!s.drag) this.lean(s, s.x.velocity, s.y.velocity, IN_FLIGHT);
       for (const spring of s.springs) {
         if (s.drag && (spring === s.x || spring === s.y)) continue;
@@ -305,6 +312,10 @@ export class Table {
         tilt.value = clamp(tilt.value, EDGE_ON);
         tilt.velocity *= -.2;
       }
+    }
+    let busy = !!this.on.onStep?.(dt) || !!this.held;
+    for (const s of this.sprites) {
+      if (s.painted) continue;
       s.painted = s.resting;
       if (s.painted) for (const spring of s.springs) spring.jump(spring.to);
       else busy = true;
