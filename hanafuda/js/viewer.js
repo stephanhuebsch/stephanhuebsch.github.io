@@ -29,7 +29,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stop, grid, outer, build, onClose }
+// runs: Animationen des Schließens
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -40,7 +41,7 @@ const tiltY = new Spring(0, 200, 20);
 // build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
 export function openViewer(cards, { index = 0, from = null, push = null, browse = false, build = null, onClose = null } = {}) {
   const viewer = $("viewer");
-  if (viewer.open) return;
+  if (viewer.open || view) return; // view: gerade geschlossen, das Ereignis „close“ kommt erst noch
   const gallery = cards.length > 1;
   play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
@@ -608,6 +609,7 @@ async function close(dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
   view.stop?.();
+  view.stop = null;
   land();
   const slide = view.slides[view.shown], swiped = slide?.style.transform || "";
   if (slide) slide.style.transform = ""; // flight() misst die Karte ohne das Wischen
@@ -631,7 +633,10 @@ async function close(dir = 0) {
   if (view.from) runs.push(view.slides[0].animate({ transform: swiped ? [swiped, way.css] : way.css }, { ...opt, easing: BACK_EASING }));
   else if (swiped) runs.push(slide.animate({ transform: [swiped, `translateY(${dir * innerHeight}px)`], opacity: [1, 0] }, { ...opt, easing: "ease-in" }));
   else runs.push($("viewerTrack").animate({ opacity: 0 }, opt));
+  const closed = view;
+  view.runs = runs;
   await Promise.allSettled(runs.map((r) => r.finished));
+  if (view !== closed) return; // ein zweites „Zurück“: Der Browser hat die Ansicht schon selbst geschlossen
   putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
   runs.forEach((r) => r.cancel());
@@ -876,7 +881,9 @@ export function setupViewer(onClose) {
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); back(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
-    putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat
+    putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
+    view.stop?.();
+    view.runs?.forEach((r) => r.cancel()); // sonst bliebe alles unsichtbar
     land();
     $("viewerInfo").style.opacity = "";
     $("viewerTrack").replaceChildren();
