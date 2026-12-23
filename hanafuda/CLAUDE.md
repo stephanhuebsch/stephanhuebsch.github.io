@@ -28,16 +28,17 @@ selben Commit angepasst.
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
-  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 117“).
+  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 118“).
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
   und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
-- **Neues Kartendesign:** `DESIGNS` in `js/designs.js`, `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/`
-  mit den 48 Karten, `lichter.webp`, `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz
-  unter „Über die App“ in `index.html`. Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und
-  keinen Eintrag in `DECKS`; ihr Aussehen steht in `style.css` unter `.design-schrift`.
+- **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt in den Einstellungen: klassisch, modern oder
+  besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
+  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz unter „Über die App“ in `index.html`.
+  Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
+  steht in `style.css` unter `.design-schrift`.
 - **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.

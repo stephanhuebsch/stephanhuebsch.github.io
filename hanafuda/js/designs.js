@@ -48,35 +48,38 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
+// group: Abschnitt in den Einstellungen (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
+// Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
+// das erste Design ist die Vorgabe.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
-  { id: "mantia", free: true, type: "svg", edge: "#000" },
-  { id: "schrift", edge: "#000" },
-  { id: "gruen", type: "svg", edge: "#992d17" },
-  { id: "hwatu", type: "svg", edge: "#ef1d1e" },
-  { id: "jahreszeiten", type: "svg", edge: "#000" },
-  { id: "holzschnitt", type: "webp", edge: "#1d1b22" },
-  { id: "rot", type: "svg", edge: "#992d17" },
-  { id: "nachtgarten", type: "webp", edge: "#f40000", dark: true },
-  { id: "hwatu-japan", type: "svg", edge: "#fc1c25" },
-  { id: "showa", type: "webp", edge: "#11181b" },
-  { id: "hwatu-schlicht", type: "webp", edge: "#d40000" },
-  { id: "edo", type: "webp", edge: "#3a2e28" },
-  { id: "minimal", type: "webp", edge: "#ee4540" },
-  { id: "lack", type: "webp", edge: "#f80201", dark: true },
-  { id: "pop", type: "webp", edge: "#f2efe8" },
-  { id: "klar", type: "svg", edge: "#f6f1e4" },
-  { id: "mon", type: "svg", edge: "#1c1a24" },
-  { id: "scherenschnitt", type: "svg", edge: "#efe6d2" },
-  { id: "neon", type: "svg", edge: "#0c0f22", dark: true },
-  { id: "bauhaus", type: "svg", edge: "#161616" },
-  { id: "poker", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
-  { id: "gold", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
-  { id: "schiefer", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
-  { id: "nachtblau", type: "svg", edge: "#0b1020", dark: true },
-  { id: "schwarz", type: "svg", edge: "#000000", dark: true },
-  { id: "schrift-schwarz", edge: "#000000", dark: true },
-  { id: "pixel", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
+  { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
+  { id: "rot", group: "klassisch", type: "svg", edge: "#992d17" },
+  { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17" },
+  { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000" },
+  { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22" },
+  { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28" },
+  { id: "showa", group: "klassisch", type: "webp", edge: "#11181b" },
+  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e" },
+  { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25" },
+  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000" },
+  { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true },
+  { id: "nachtgarten", group: "klassisch", type: "webp", edge: "#f40000", dark: true },
+  { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
+  { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true },
+  { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true },
+  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540" },
+  { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
+  { id: "klar", group: "modern", type: "svg", edge: "#f6f1e4" },
+  { id: "scherenschnitt", group: "modern", type: "svg", edge: "#efe6d2" },
+  { id: "bauhaus", group: "modern", type: "svg", edge: "#161616" },
+  { id: "schrift", group: "besonders", edge: "#000" },
+  { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
+  { id: "mon", group: "besonders", type: "svg", edge: "#1c1a24" },
+  { id: "neon", group: "besonders", type: "svg", edge: "#0c0f22", dark: true },
+  { id: "poker", group: "besonders", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
+  { id: "pixel", group: "besonders", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
+  { id: "gold", group: "besonders", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App

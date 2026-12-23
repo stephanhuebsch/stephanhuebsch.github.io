@@ -607,6 +607,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (max-width: 540px) { .btn-row .btn { flex: 0 1 auto; min-width: 0; padding: .5em .9em; font-size: .95rem; } }
 .hint.below { margin-top: 8px; }
 
+#designs h4:first-child { margin-top: 0; } /* die Überschrift „Karten“ steht gleich darüber */
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; cursor: pointer; }
 /* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */

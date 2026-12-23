@@ -208,8 +208,10 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     renderTheme();
     $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
     const now = currentDesign().id;
-    fill($("designs"), [
-      ...DESIGNS.map((d) => designChoice(d, d.id === now, pickDesign, askBuy)),
+    for (const group of $("designs").querySelectorAll("[data-group]:not([data-group='eigene'])")) {
+      fill(group, DESIGNS.filter((d) => d.group === group.dataset.group).map((d) => designChoice(d, d.id === now, pickDesign, askBuy)));
+    }
+    fill($("designs").querySelector("[data-group='eigene']"), [
       ...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))),
       addChoice(() => editDeck(newDeck())),
     ]);
