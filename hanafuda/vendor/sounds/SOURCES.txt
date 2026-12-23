@@ -42,7 +42,6 @@ ablegen.wav: casino / cardPlace1
 nehmen.wav: casino / cardPlace1, casino / cardPlace2
 austeilen.wav: casino / cardSlide7
 umdrehen.wav: rpg / bookFlip3
-mischen.mp3: casino / cardShuffle
 zurueck.wav: lavender / Swish_6
 stapel.wav: casino / cardShove1
 kombination.mp3: vsco / KSHarp_C5_mf, vsco / KSHarp_E5_mf, vsco / KSHarp_G5_mf
