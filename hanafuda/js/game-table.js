@@ -537,12 +537,15 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   // Tafeln zeigen die Kombinationen; ein Spiel kann der eigenen zeitweise eine andere Aufgabe geben
   async function tapPlate(who) {
-    if (await game.plate(s, who, shown.taken, who === ME && canPlay(), lesson)) { // die Partie hat sich verändert
-      if (gone) return;
-      select(null);
-      keep();
-      run();
-    }
+    const acting = who === ME && canPlay();
+    if (acting) busy = true; // sonst ginge noch ein Zug, während der Lehrmeister überlegt
+    const changed = await game.plate(s, who, shown.taken, acting, lesson);
+    if (gone) return;
+    if (acting) busy = false;
+    if (!changed) return acting ? refresh() : undefined;
+    select(null);
+    keep();
+    run();
   }
 
   function refreshTurn(text) {
