@@ -604,6 +604,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .seat[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--gold); }
 .seat[aria-pressed="true"] .place { background: var(--gold); }
 @media (hover: hover) { .tile:hover .pic { opacity: 1; } }
+/* Füllt sie am Handy den hohen Bildschirm, bleibt oben die rote Leiste der Startseite mit ihrer Kante stehen (s. .bar), sonst stieße das
+   Bild hart an die rote Statusleiste */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 759px) {
+  #opponentDialog::before { content: ""; position: absolute; z-index: 4; inset: 0 0 auto; height: calc(var(--safe-t) + 26px); background: var(--leiste, url("stamps/leiste.svg")) 50% 100% / 460px 20px repeat-x, linear-gradient(var(--bar-red) 0 0) 0 0 / 100% calc(100% - 20px) no-repeat; pointer-events: none; }
+  [data-theme="dark"][data-black] #opponentDialog::before { height: var(--safe-t); background: var(--bar-red); }
+  #opponentHeroes { margin-top: var(--y); }
+  #opponentDialog .icon-btn { top: calc(var(--safe-t) + 32px); }
+}
 @media (orientation: landscape) and (max-height: 559px) {
   #opponentDialog[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(46%, 420px); }
   #opponentHeroes { grid-row: 1 / 3; }
