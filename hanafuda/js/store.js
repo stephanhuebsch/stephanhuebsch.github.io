@@ -12,6 +12,8 @@ const KEY = "hanafuda";
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
 const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
 
+const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
+
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const numbers = (v) => isObject(v) && Object.values(v).every(Number.isFinite);
 const CHECKS = {
@@ -35,7 +37,7 @@ const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    const saved = JSON.parse(localStorage.getItem(KEY)) || { coins: WELCOME };
     // Was nicht zum Format passt, weglassen: Ein beschädigter Stand soll die App nicht lahmlegen
     for (const key of Object.keys(saved)) if (!valid(key, saved[key])) delete saved[key];
     // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
@@ -54,7 +56,7 @@ function load() {
     delete saved.soundPicker;
     localStorage.removeItem("hanafuda-sounds");
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
-  } catch { return { ...DEFAULTS }; }
+  } catch { return { ...DEFAULTS, coins: WELCOME }; }
 }
 
 const state = load();

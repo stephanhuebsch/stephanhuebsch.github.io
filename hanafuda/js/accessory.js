@@ -316,8 +316,7 @@ function scoop(piece, g, drink) {
 }
 
 // ---------- Feuer ----------
-// Der Daruma verbrennt am Jahresende, von unten nach oben; was noch steht, sinkt dabei in die Glut. Die Flammen sind weiche Lichtpunkte auf einer
-// eigenen Zeichenfläche, die über das Tablett hinausreicht
+// Flammen, Funken und Rauch: weiche Lichtpunkte auf einer eigenen Zeichenfläche, die über das Tablett hinausreicht
 class Fire {
   constructor(piece) {
     this.piece = piece;
@@ -371,86 +370,141 @@ class Fire {
   }
 }
 
+// Der Daruma verbrennt, wie es sich am Jahresende gehört. Alles ist von oben zu sehen: Das Feuer frisst sich von unten her
+// über die liegende Figur, und wo sie lag, bleibt ein flacher Fleck Asche auf dem Tisch
+const BODY = { x: 200, y: 196, rx: 158, ry: 178 };
+// Asche als Bild: ein flaches Relief aus Rauschen, von links oben beleuchtet. Zum Rand hin wird die Schicht dünner und
+// bricht in Flocken und Staub auf
+function powder(size) {
+  const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), picture = c.createImageData(size, size), px = picture.data;
+  canvas.width = canvas.height = size;
+  const grid = Array.from({ length: 4096 }, Math.random), at = (x, y) => grid[(x & 63) + (y & 63) * 64];
+  const noise = (x, y) => {
+    const i = Math.floor(x), j = Math.floor(y), u = soft(x - i), v = soft(y - j);
+    return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v);
+  };
+  const cloud = (x, y, n) => { let sum = 0, high = .5; for (let k = 0; k < n; k++) { sum += high * noise(x, y); x = x * 2.03 + 17; y = y * 2.03 + 5; high *= .5; } return sum / (1 - high * 2); };
+  const high = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const a = x / size * 2 - 1, b = y / size * 2 - 1, far = Math.hypot(a, b) + (cloud(a * 2.2 + 9, b * 2.2 + 9, 3) - .5) * .62;
+    high[y * size + x] = Math.max(0, 1.02 - far * 1.28) * .9 + (cloud(a * 7 + 30, b * 7 + 30, 5) - .5) * .85;
+  }
+  for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
+    const i = y * size + x, h = high[i], a = x / size * 2 - 1, b = y / size * 2 - 1, grain = Math.random();
+    const cover = Math.max(0, Math.min(1, (h - .06 + (grain - .5) * .12) * 7)) * Math.max(0, Math.min(1, (1 - Math.hypot(a, b)) * 6));
+    const light = ((high[i + 1] - high[i - 1]) + (high[i + size] - high[i - size])) * size / 300;
+    const coal = part(cloud(a * 5 + 50, b * 5 + 50, 4), .56, .68); // hier ist es nur verkohlt statt ganz verbrannt
+    const tone = (100 + 80 * Math.min(1, h) + light * 210 + (grain - .5) * 40) * (1 - .62 * coal);
+    px[i * 4] = tone + 3;
+    px[i * 4 + 1] = tone - 1;
+    px[i * 4 + 2] = tone - 5;
+    px[i * 4 + 3] = cover * 255;
+  }
+  c.putImageData(picture, 0, 0);
+  return canvas.toDataURL();
+}
+function ashes(parent, before) {
+  const key = Math.random().toString(36).slice(2), g = make("g", { "pointer-events": "visiblePainted" }, parent, before);
+  // Ruß auf dem Tisch
+  const soot = make("radialGradient", { id: `russ${key}` }, g);
+  for (const [o, a] of [[0, .55], [.5, .42], [.75, .16], [.9, .04], [1, 0]]) make("stop", { offset: o, "stop-color": "#0b0807", "stop-opacity": a }, soot);
+  make("circle", { r: 158, fill: `url(#${soot.id})`, "pointer-events": "none" }, g);
+  make("image", { href: powder(340), x: -150, y: -150, width: 300, height: 300 }, g);
+  const spread = (reach) => { const a = rand(0, Math.PI * 2), far = reach * Math.sqrt(Math.random()); return [Math.cos(a) * far, Math.sin(a) * far]; };
+  const flake = ([x, y], size) => `M${x.toFixed(1)} ${y.toFixed(1)}${Array.from({ length: 4 }, (_, i) => { const a = i * 1.57 + rand(-.5, .5), l = size * rand(.4, 1); return `l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`; }).join("")}Z`;
+  // Flocken, die beim Brennen davongeflogen sind, und verkohlte Reste der Schale; je Farbe ein einziger Pfad
+  const flakes = (color, count, reach, small, big) => make("path", { d: Array.from({ length: count }, () => flake(spread(reach), rand(small, big))).join(""), fill: color, opacity: .8 }, g);
+  flakes("#8d8782", 34, 148, 1.5, 5);
+  flakes("#2a2523", 40, 140, 1.5, 6);
+  flakes("#d6d1cc", 46, 105, 1.2, 4.5);
+  flakes("#191412", 15, 88, 6, 14);
+  const embers = Array.from({ length: 22 }, () => make("path", { d: flake(spread(88), rand(3, 7)), fill: "#ff7a1f" }, g));
+  return { g, embers };
+}
+
 function burn(piece, whole, inner, outline) {
   piece.spend();
   piece.things.clear();
-  const { svg } = piece, parent = whole.parentNode;
-  // Aschehaufen; er wächst, während oben alles verschwindet
-  const heap = make("g", { "pointer-events": "visiblePainted" }, parent, whole), base = { x: 200, y: 372 };
-  const shade = make("radialGradient", { id: `asche${Math.random().toString(36).slice(2)}`, cx: .45, cy: .25, r: .8 }, heap);
-  for (const [o, color] of [[0, "#8f8a86"], [.5, "#5f5a57"], [1, "#2d2a29"]]) make("stop", { offset: o, "stop-color": color }, shade);
-  make("ellipse", { cx: 206, cy: 368, rx: 112, ry: 17, fill: "#050814", opacity: .38 }, heap);
-  make("path", { d: "M92 368C104 352 122 351 136 341C152 329 166 334 180 322C194 312 212 316 224 326C238 332 252 331 264 344C280 350 298 353 310 369C280 380 236 383 200 383C160 383 118 380 92 368Z", fill: `url(#${shade.id})` }, heap);
-  const embers = [];
-  for (let i = 0; i < 90; i++) {
-    const x = 200 + rand(-1, 1) * rand(10, 100), top = 326 + Math.abs(x - 200) ** 1.5 * .038, y = rand(top, 378), glow = i < 16;
-    const bit = make("path", { d: `M${x} ${y}l${rand(2, 7)} ${rand(-3, 2)}l${rand(-2, 4)} ${rand(2, 4)}l${rand(-7, -2)} ${rand(-1, 2)}Z`, fill: glow ? "#ff7a1f" : ["#a9a4a0", "#3a3634", "#1d1a19", "#77716d"][i % 4], opacity: glow ? 1 : .8 }, heap);
-    if (glow) embers.push(bit);
-  }
-  const puff = () => { // ein Klick wirbelt Asche auf
-    for (let i = 0; i < 14; i++) {
-      const bit = make("circle", { r: rand(1, 3.2).toFixed(1), fill: "#a9a4a0", "pointer-events": "none" }, svg), x = rand(140, 270), y = rand(330, 360), dx = rand(-60, 60), up = rand(30, 90);
-      if (calm.matches) bit.remove();
-      else tween(rand(.7, 1.3), (t) => { bit.setAttribute("cx", (x + dx * t).toFixed(1)); bit.setAttribute("cy", (y - up * Math.sin(t * Math.PI * .72)).toFixed(1)); bit.style.opacity = (1 - t).toFixed(3); }).then(() => bit.remove());
+  const { svg } = piece, parent = whole.parentNode, key = Math.random().toString(36).slice(2);
+  const lying = make("g", {}, parent, whole), { g: ash, embers } = ashes(lying), middle = { x: 0, y: 0 }, spot = `translate(${BODY.x} ${BODY.y + 6})`;
+  const place = make("g", { transform: spot }, lying);
+  place.append(ash);
+  const puff = () => { // ein Klick wirbelt Asche auf, von oben gesehen nach allen Seiten
+    if (calm.matches) return true;
+    for (let i = 0; i < 18; i++) {
+      const size = rand(1.2, 3.6), bit = make("circle", { r: size, fill: i % 3 ? "#a9a4a0" : "#5d5753", "pointer-events": "none" }, svg);
+      const a = rand(0, Math.PI * 2), from = rand(5, 70), far = rand(35, 95);
+      tween(rand(.7, 1.3), (t) => {
+        const d = from + far * (1 - (1 - t) ** 2);
+        bit.setAttribute("cx", (BODY.x + Math.cos(a) * d).toFixed(1));
+        bit.setAttribute("cy", (BODY.y + 6 + Math.sin(a) * d).toFixed(1));
+        bit.setAttribute("r", (size * (1 + .7 * Math.sin(t * Math.PI))).toFixed(2)); // näher am Auge
+        bit.style.opacity = (1 - t * t).toFixed(3);
+      }).then(() => bit.remove());
     }
     return true;
   };
-  piece.thing(heap, puff);
+  piece.thing(ash, puff);
   if (calm.matches) { whole.remove(); embers.forEach((b) => b.remove()); return; }
 
-  // Alles unter dem Brandrand fehlt schon, darüber ist es verkohlt, am Rand selbst glüht es. y zählt in der Figur, ground auf
-  // dem Tisch: So tief ist sie dann gesunken
-  const key = Math.random().toString(36).slice(2), burned = make("g", { "clip-path": `url(#rest${key})` }, parent, whole);
-  const rest = make("path", {}, make("clipPath", { id: `rest${key}` }, svg));
-  const sinking = make("g", {}, parent, burned);
-  sinking.append(burned);
+  // Die Brandstelle wächst als unregelmäßiger Kreis vom unteren Rand aus. Darin fehlt die Figur und die Asche liegt frei, am
+  // Rand glüht es, davor ist alles verkohlt
+  const start = { x: 200, y: 376 };
+  const burned = make("g", { "clip-path": `url(#rest${key})` }, parent, whole);
+  const rest = make("path", { "clip-rule": "evenodd" }, make("clipPath", { id: `rest${key}` }, svg));
+  const bare = make("path", {}, make("clipPath", { id: `frei${key}` }, svg));
+  lying.setAttribute("clip-path", `url(#frei${key})`);
   burned.append(whole);
-  const char = make("linearGradient", { id: `kohle${key}`, gradientUnits: "userSpaceOnUse", x1: 0, x2: 0 }, svg);
-  for (const [o, a] of [[0, 0], [.55, .6], [.85, .95], [1, 1]]) make("stop", { offset: o, "stop-color": "#140804", "stop-opacity": a }, char);
+  const char = make("radialGradient", { id: `kohle${key}`, gradientUnits: "userSpaceOnUse" }, svg);
+  const stops = [[0, 1], [0, 1], [0, .8], [1, 0]].map(([o, a]) => make("stop", { offset: o, "stop-color": "#140804", "stop-opacity": a }, char));
   const shape = make("clipPath", { id: `form${key}` }, svg);
   outline.forEach((d) => make("path", { d }, shape));
-  const black = make("g", { "clip-path": `url(#form${key})` }, inner);
-  const soot = make("rect", { x: -50, width: 500, fill: `url(#kohle${key})` }, black);
-  const glow = ["#ff5a12", "#ffd257"].map((stroke, i) => make("path", { fill: "none", stroke, "stroke-width": i ? 3 : 10, opacity: i ? 1 : .6, "stroke-linejoin": "round" }, black));
+  const black = make("g", { "clip-path": `url(#form${key})` }, inner), turned = make("g", {}, black);
+  make("rect", { x: -100, y: -100, width: 600, height: 600, fill: `url(#kohle${key})` }, turned);
+  const glow = ["#ff5a12", "#ffd257"].map((stroke, i) => make("path", { fill: "none", stroke, "stroke-width": i ? 3 : 10, opacity: i ? 1 : .6, "stroke-linejoin": "round" }, turned));
   const dark = shadows(whole), fire = new Fire(piece);
-  const half = (y) => { const q = (y - 196) / 178; return q * q < 1 ? 158 * Math.sqrt(1 - q * q) : 0; };
+  const onBody = (x, y, k = 1) => ((x - BODY.x) / BODY.rx) ** 2 + ((y - BODY.y) / BODY.ry) ** 2 < k;
+  const far = (a, r, time) => r + Math.min(1, r / 60) * (10 * Math.sin(a * 5 + time * 1.1) + 6 * Math.sin(a * 13 - time * 1.7) + 3 * Math.sin(a * 31 + 1));
   let time = 0, feed = 0;
   animate((dt) => {
     if (!svg.isConnected) return false;
     time += dt;
-    const p = part(time, .6, 4.4), y = lerp(420, 10, p ** 1.05), over = p >= 1, ground = 358;
+    const p = part(time, .4, 4.4), r = lerp(0, 385, p ** .9), over = p >= 1;
     if (!over) {
       let edge = "";
-      for (let x = -20; x <= 420; x += 11) edge += `${edge ? "L" : "M"}${x} ${(y + 9 * Math.sin(x * .061 + time * 1.3) + 5 * Math.sin(x * .17 - time * 2) + 3 * Math.sin(x * .43 + 1)).toFixed(1)}`;
-      rest.setAttribute("d", `${edge}L420 -60L-20 -60Z`);
-      // Ruß und Glut liegen in der gedrehten Figur; so genau muss ihre Kante nicht stimmen, sie folgt derselben Linie
-      sinking.setAttribute("transform", `translate(0 ${Math.max(0, ground - y).toFixed(1)}) rotate(${(4 * Math.sin(time * 1.9) * p).toFixed(2)} 200 ${y.toFixed(1)})`);
-      const m = inner.getScreenCTM().inverse().multiply(burned.getScreenCTM());
-      soot.setAttribute("y", y - 230);
-      soot.setAttribute("height", 280);
-      char.setAttribute("y1", y - 210 * Math.min(1, time * .8));
-      char.setAttribute("y2", y + 4);
-      for (const line of glow) { line.setAttribute("d", edge); line.setAttribute("transform", `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`); }
-      for (const s of dark) s.style.opacity = (1 - p).toFixed(3);
-    } else if (sinking.isConnected) { sinking.remove(); rest.parentNode.remove(); shape.remove(); char.remove(); }
-    heap.style.opacity = part(p, .1, .2);
-    pose(heap, { sx: .55 + .45 * soft(part(p, .1, .7)), sy: Math.max(.01, soft(part(p, .12, .85))) }, base);
-    // Zuerst züngelt es unten, dann brennt der ganze Rand, am Ende nur noch der Haufen
-    const w = over ? 75 : lerp(Math.max(30, half(y)), 95, p * .5), strong = over ? Math.max(0, 1 - (time - 4.4) / 1) : Math.min(1, .2 + time * .55);
-    feed += dt * strong * (70 + w * .7);
+      for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2, q = far(a, r, time); edge += `${edge ? "L" : "M"}${(start.x + Math.cos(a) * q).toFixed(1)} ${(start.y + Math.sin(a) * q).toFixed(1)}`; }
+      edge += "Z";
+      rest.setAttribute("d", `M-300 -300H700V700H-300Z${edge}`);
+      bare.setAttribute("d", edge);
+      const wide = r + 20 + 120 * Math.min(1, time * .7), m = turned.parentNode.getScreenCTM().inverse().multiply(burned.getScreenCTM());
+      turned.setAttribute("transform", `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`); // die Figur liegt etwas gedreht
+      for (const [name, v] of Object.entries({ cx: start.x, cy: start.y, r: wide })) char.setAttribute(name, v);
+      stops[1].setAttribute("offset", (r / wide).toFixed(3));
+      stops[2].setAttribute("offset", ((r + (wide - r) * .3) / wide).toFixed(3));
+      for (const line of glow) line.setAttribute("d", edge);
+      for (const s of dark) s.style.opacity = (1 - part(p, .1, .8)).toFixed(3);
+    } else if (burned.isConnected) { burned.remove(); lying.removeAttribute("clip-path"); for (const n of [rest, bare]) n.parentNode.remove(); shape.remove(); char.remove(); }
+    // Was gerade verbrannt ist, fällt noch etwas in sich zusammen
+    pose(ash, { s: lerp(1.28, 1, soft(part(time, 1.6, 5.4))) }, middle);
+    const strong = over ? Math.max(0, 1 - (time - 4.4) / 1.3) : Math.min(1, .25 + time * .55);
+    feed += dt * strong * (over ? 90 : 45 + Math.min(r, 160) * .8);
     while (feed > 1) {
       feed--;
-      const q = rand(-1, 1), x = 200 + q * w * .92, low = over ? rand(335, 365) : ground + rand(-14, 14), tall = 1 - q * q * .6;
-      fire.add("flame", x, low, { size: rand(38, 84) * (.45 + .55 * strong) * tall, vy: rand(-330, -150) * (.4 + .6 * strong) * tall });
-      if (Math.random() < .07) fire.add("spark", x, low);
-      if (Math.random() < .09) fire.add("smoke", x, low - 60);
-      // Einzelne Zungen lecken an der Figur hoch
-      if (!over && Math.random() < .35) fire.add("flame", 200 + rand(-1, 1) * w * .8, ground - rand(20, 130) * strong, { size: rand(20, 42) });
+      // Meist brennt es am Rand der Brandstelle, dahinter züngelt es noch nach
+      let x, y, tries = 0;
+      do {
+        const a = -Math.PI / 2 + rand(-1.6, 1.6), q = over ? 0 : far(a, r, time) * (Math.random() < .75 ? rand(.94, 1.01) : rand(.55, .95));
+        [x, y] = over ? [BODY.x + rand(-85, 85), BODY.y + rand(-80, 90)] : [start.x + Math.cos(a) * q, start.y + Math.sin(a) * q];
+      } while (!onBody(x, y) && ++tries < 8);
+      if (tries > 7) continue;
+      fire.add("flame", x, y, { size: rand(30, 66) * (.45 + .55 * strong), vy: rand(-170, -60) * (.5 + .5 * strong), vx: rand(-34, 34) });
+      if (Math.random() < .07) fire.add("spark", x, y, { vx: rand(-90, 90), vy: rand(-190, 40) });
+      if (Math.random() < .09) fire.add("smoke", x, y - 20);
     }
-    if (over && time < 8.5 && Math.random() < dt * 5) fire.add("smoke", rand(160, 240), 335, { size: rand(18, 30) });
-    embers.forEach((b, i) => { b.style.opacity = (Math.max(0, 1 - Math.max(0, time - 5.5 - i * .22) / 2.5) * (.65 + .35 * Math.sin(time * 5 + i * 2))).toFixed(2); });
+    if (over && time < 8.5 && Math.random() < dt * 5) fire.add("smoke", rand(140, 260), rand(150, 250), { size: rand(18, 30) });
+    embers.forEach((b, i) => { b.style.opacity = (Math.max(0, 1 - Math.max(0, time - 5.5 - i * .17) / 2.5) * (.65 + .35 * Math.sin(time * 5 + i * 2))).toFixed(2); });
     const burning = fire.step(dt);
-    if (time < 11 || burning) return true;
+    if (time < 12 || burning) return true;
     embers.forEach((b) => b.remove());
     fire.canvas.remove();
     return false;
