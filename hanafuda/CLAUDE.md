@@ -14,7 +14,8 @@ selben Commit angepasst.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
   `-dialogs.js`, `-teacher.js`
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
-  und Spielwiese. Wer hier etwas ändert, prüft alle drei
+  und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
+  andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
 - **Galerie:** `js/viewer.js` mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
   Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
   mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.

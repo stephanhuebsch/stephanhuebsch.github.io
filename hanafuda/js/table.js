@@ -142,19 +142,25 @@ export class Table {
     this.press = null; // gedrückt, aber noch nicht aufgenommen
     this.held = null;
     this.look = null;
+    this.hovered = null; // Karte unter der Maus …
+    this.rest = null; // … und wo sie lag, bevor sie dafür hochgerutscht ist
     this.frame = 0;
     this.abort = new AbortController();
     const opt = { signal: this.abort.signal };
     root.addEventListener("pointerdown", (e) => this.down(e), opt);
     // pointerdown statt click: Den meldet iOS für einfache Flächen nicht bis zum document
     document.addEventListener("pointerdown", (e) => { if (e.button === 0 && !this.spriteOf(e.target)) this.on.onAway(e.target); }, opt);
-    root.addEventListener("pointermove", (e) => this.move(e), opt);
+    root.addEventListener("pointermove", (e) => { this.hover(e); this.move(e); }, opt);
     root.addEventListener("pointerup", (e) => this.up(e), opt);
     root.addEventListener("pointercancel", (e) => this.up(e, true), opt);
     root.addEventListener("lostpointercapture", (e) => this.up(e, true), opt);
     root.addEventListener("contextmenu", (e) => e.preventDefault(), opt);
-    root.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && !this.held) this.on.onHover(this.spriteOf(e.target)); }, opt);
-    root.addEventListener("pointerleave", () => { if (!this.held) this.on.onHover(null); }, opt);
+    root.addEventListener("pointerover", (e) => this.hover(e), opt);
+    root.addEventListener("pointerleave", () => {
+      if (this.held) return;
+      this.hovered = null;
+      this.on.onHover(null);
+    }, opt);
     root.addEventListener("keydown", (e) => {
       const s = this.spriteOf(e.target);
       if (!s || (e.key !== "Enter" && e.key !== " ")) return;
@@ -181,9 +187,40 @@ export class Table {
     return node ? this.sprites.find((s) => s.el === node) || null : null;
   }
 
+  // Welche Karte der Zeiger meint. Jede fängt ihn auch noch knapp neben ihrem Rand (Schatten, ::after und das gerade
+  // Rechteck um eine schräge Karte). Ist dort aber eine andere Karte zu sehen, gilt die
+  spriteAt(e) {
+    const s = this.spriteOf(e.target);
+    if (!s || e.target.closest(".body")) return s;
+    const under = document.elementsFromPoint(e.clientX, e.clientY), h = this.hovered;
+    // Die Karte unter der Maus behält den Platz, von dem sie hochgerutscht ist, sonst flattert sie an der Unterkante
+    if (h && this.rest && e.pointerType === "mouse" && this.covers(h, this.rest, e) && under.some((node) => h.el.contains(node))) return h;
+    const other = this.spriteOf(under.find((node) => node.closest(".body")));
+    // Verdeckte Karten, mit denen man nichts tun kann, zählen nicht: Am Stapel trifft man weiter die oberste
+    return other && (other.flip.to === 0 || this.on.canGrab(other)) ? other : s;
+  }
+
+  // Läge die Karte an diesem Platz, wäre sie dann unter dem Zeiger? Ein Pixel Zugabe, so genau trifft der Browser
+  covers(s, { x, y, angle }, e) {
+    const box = this.root.getBoundingClientRect(), a = angle * Math.PI / 180, w = s.el.offsetWidth * s.size.value;
+    const dx = e.clientX - box.left - x, dy = e.clientY - box.top - y;
+    return Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) <= w / 2 + 1 && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) <= w * RATIO / 2 + 1;
+  }
+
+  // Auch bei jeder Bewegung, nicht nur beim Wechsel des Elements: Der Rand einer Karte kann über zwei anderen liegen
+  hover(e) {
+    if (e.pointerType !== "mouse" || this.held || this.press) return;
+    const s = this.spriteAt(e);
+    if (s !== this.hovered) {
+      this.hovered = s;
+      this.rest = s?.home;
+    }
+    this.on.onHover(s);
+  }
+
   down(e) {
     if (this.held || this.press || e.button !== 0) return;
-    const s = this.spriteOf(e.target);
+    const s = this.spriteAt(e);
     if (!s) return;
     if (!this.on.canGrab(s)) {
       this.look = { s, pointer: e.pointerId, x: e.clientX, y: e.clientY };
@@ -213,6 +250,7 @@ export class Table {
       lastX: s.x.value, lastY: s.y.value, vx: 0, vy: 0,
     };
     this.held = s;
+    this.hovered = null; // sie kann woanders landen
     play("greifen");
     s.lift.to = 1;
     if (moved) s.angle.to = 0;
