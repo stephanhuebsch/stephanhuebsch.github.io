@@ -2,7 +2,7 @@
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { pack, unpack } from "./backup.js";
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
@@ -205,10 +205,12 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     renderDesign();
   }
   $("black").addEventListener("change", () => setTheme("black", $("black").checked));
+  $("worn").addEventListener("change", () => { store.set("worn", $("worn").checked); applyWorn(); });
   onNight(() => { applyTheme(); if ($("settingsDialog").open) renderDesign(); }); // das Gerät wechselt zwischen hell und dunkel
 
   function renderDesign() {
     renderTheme();
+    $("worn").checked = store.get("worn");
     $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
     const now = currentDesign().id;
     for (const group of $("designs").querySelectorAll("[data-group]:not([data-group='eigene'])")) {
@@ -261,6 +263,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
 
   function applyAll() {
     applyTheme();
+    applyWorn();
     applyIcon();
     onAccessory();
     onDesign();

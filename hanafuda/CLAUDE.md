@@ -25,6 +25,10 @@ selben Commit angepasst.
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
   `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+- **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss aus `backgrounds/abgenutzt/`,
+  gezeichnet von `tools/abgenutzt/`; den Rest macht `style.css` unter `[data-worn]`. Die Maske liegt auf `.face`: Was außerhalb der
+  Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen
+  liegt, sonst erkennt man verdeckte Karten daran
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`)
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte

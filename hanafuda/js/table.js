@@ -6,7 +6,7 @@
 // Dabei drückt die Luft gegen die Karte: Je schneller sie ist, desto stärker neigt sie sich, auch im Flug.
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
-import { renderBack, renderFace } from "./designs.js";
+import { frayBack, renderBack, renderFace } from "./designs.js";
 import { play } from "./sound.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
@@ -76,7 +76,8 @@ export class CardSprite {
   rename() { this.el.setAttribute("aria-label", cardLabel(this.card)); }
 
   redraw() {
-    this.body.replaceChildren(renderFace(this.card), renderBack());
+    this.back = renderBack();
+    this.body.replaceChildren(renderFace(this.card), this.back);
     this.foil = this.body.querySelector(".foil"); // veredelt: Der Folienglanz wandert mit dem Neigen
   }
 
@@ -123,6 +124,7 @@ export class CardSprite {
     if (flip !== this.paintedFlip) {
       this.body.classList.toggle("up", flip === 0);
       this.body.classList.toggle("under", flip === 180);
+      if (flip === 0) frayBack(this.back); // beim nächsten Mal verdeckt sieht ihr niemand an, welche Karte das war
       this.paintedFlip = flip;
     }
     this.shadow.style.transform = `${f ? view : ""} translate(${(lift * 6).toFixed(1)}px, ${(2 + lift * 20).toFixed(1)}px) rotateZ(${angle.toFixed(2)}deg) scale(${(1 + lift * .06).toFixed(3)})`;

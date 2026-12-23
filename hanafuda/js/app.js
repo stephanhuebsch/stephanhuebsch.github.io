@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { acknowledge, earned, setupAchievements } from "./achievements.js";
 import { DECK, cardLabel } from "./cards.js";
-import { applyIcon, applyTheme, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
+import { applyIcon, applyTheme, applyWorn, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -179,6 +179,7 @@ function redrawCards() {
 setupSound();
 applyLanguage();
 applyTheme();
+applyWorn();
 applyIcon();
 setupSettings({
   version: VERSION,

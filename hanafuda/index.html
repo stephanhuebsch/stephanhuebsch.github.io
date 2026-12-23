@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=146">
-  <link rel="icon" href="icons/gras/klein.svg?v=146" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=146" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=146">
+  <link rel="manifest" href="icons/gras/manifest.json?v=147">
+  <link rel="icon" href="icons/gras/klein.svg?v=147" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=147" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=147">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -32,65 +32,65 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=146">
+  <link rel="stylesheet" href="style.css?v=147">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=146",
-      "./js/accessory.js": "./js/accessory.js?v=146",
-      "./js/ai.js": "./js/ai.js?v=146",
-      "./js/backup.js": "./js/backup.js?v=146",
-      "./js/capture.js": "./js/capture.js?v=146",
-      "./js/carry.js": "./js/carry.js?v=146",
-      "./js/cards.js": "./js/cards.js?v=146",
-      "./js/designs.js": "./js/designs.js?v=146",
-      "./js/dialogs.js": "./js/dialogs.js?v=146",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=146",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=146",
-      "./js/game-rules.js": "./js/game-rules.js?v=146",
-      "./js/game-table.js": "./js/game-table.js?v=146",
-      "./js/games.js": "./js/games.js?v=146",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=146",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=146",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=146",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=146",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=146",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=146",
-      "./js/home-hand.js": "./js/home-hand.js?v=146",
-      "./js/i18n.js": "./js/i18n.js?v=146",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=146",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=146",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=146",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=146",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=146",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=146",
-      "./js/koto.js": "./js/koto.js?v=146",
-      "./js/lang/de.js": "./js/lang/de.js?v=146",
-      "./js/lang/en.js": "./js/lang/en.js?v=146",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=146",
-      "./js/layout.js": "./js/layout.js?v=146",
-      "./js/lights.js": "./js/lights.js?v=146",
-      "./js/playground.js": "./js/playground.js?v=146",
-      "./js/quiz.js": "./js/quiz.js?v=146",
-      "./js/rules.js": "./js/rules.js?v=146",
-      "./js/scene.js": "./js/scene.js?v=146",
-      "./js/settings.js": "./js/settings.js?v=146",
-      "./js/sheet.js": "./js/sheet.js?v=146",
-      "./js/motion.js": "./js/motion.js?v=146",
-      "./js/music.js": "./js/music.js?v=146",
-      "./js/notice.js": "./js/notice.js?v=146",
-      "./js/sound.js": "./js/sound.js?v=146",
-      "./js/stats.js": "./js/stats.js?v=146",
-      "./js/store.js": "./js/store.js?v=146",
-      "./js/table.js": "./js/table.js?v=146",
-      "./js/teacher.js": "./js/teacher.js?v=146",
-      "./js/trays.js": "./js/trays.js?v=146",
-      "./js/viewer.js": "./js/viewer.js?v=146"
+      "./js/achievements.js": "./js/achievements.js?v=147",
+      "./js/accessory.js": "./js/accessory.js?v=147",
+      "./js/ai.js": "./js/ai.js?v=147",
+      "./js/backup.js": "./js/backup.js?v=147",
+      "./js/capture.js": "./js/capture.js?v=147",
+      "./js/carry.js": "./js/carry.js?v=147",
+      "./js/cards.js": "./js/cards.js?v=147",
+      "./js/designs.js": "./js/designs.js?v=147",
+      "./js/dialogs.js": "./js/dialogs.js?v=147",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=147",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=147",
+      "./js/game-rules.js": "./js/game-rules.js?v=147",
+      "./js/game-table.js": "./js/game-table.js?v=147",
+      "./js/games.js": "./js/games.js?v=147",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=147",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=147",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=147",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=147",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=147",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=147",
+      "./js/home-hand.js": "./js/home-hand.js?v=147",
+      "./js/i18n.js": "./js/i18n.js?v=147",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=147",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=147",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=147",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=147",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=147",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=147",
+      "./js/koto.js": "./js/koto.js?v=147",
+      "./js/lang/de.js": "./js/lang/de.js?v=147",
+      "./js/lang/en.js": "./js/lang/en.js?v=147",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=147",
+      "./js/layout.js": "./js/layout.js?v=147",
+      "./js/lights.js": "./js/lights.js?v=147",
+      "./js/playground.js": "./js/playground.js?v=147",
+      "./js/quiz.js": "./js/quiz.js?v=147",
+      "./js/rules.js": "./js/rules.js?v=147",
+      "./js/scene.js": "./js/scene.js?v=147",
+      "./js/settings.js": "./js/settings.js?v=147",
+      "./js/sheet.js": "./js/sheet.js?v=147",
+      "./js/motion.js": "./js/motion.js?v=147",
+      "./js/music.js": "./js/music.js?v=147",
+      "./js/notice.js": "./js/notice.js?v=147",
+      "./js/sound.js": "./js/sound.js?v=147",
+      "./js/stats.js": "./js/stats.js?v=147",
+      "./js/store.js": "./js/store.js?v=147",
+      "./js/table.js": "./js/table.js?v=147",
+      "./js/teacher.js": "./js/teacher.js?v=147",
+      "./js/trays.js": "./js/trays.js?v=147",
+      "./js/viewer.js": "./js/viewer.js?v=147"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=146"></script>
+  <script type="module" src="js/app.js?v=147"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -171,6 +171,7 @@
             <button class="btn" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span><span data-t="allCards">Alle 48 Karten ansehen</span></button>
             <button class="btn" type="button" data-goto="ueber"><span class="icon i-info"></span><span data-t="sourcesShort">Quellen &amp; Lizenzen</span></button>
           </div>
+          <label class="switch"><span><strong data-t="worn">Abgenutzte Karten</strong><span data-t="wornNote">Ausgefranste Ränder, als hättet ihr am Stammtisch schon jahrelang damit gespielt.</span></span><input type="checkbox" role="switch" id="worn"></label>
         </section>
         <section>
           <h3 id="backgroundsLabel" data-t="background">Hintergrund</h3>

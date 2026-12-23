@@ -536,6 +536,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .back-schwarz { --rim: #b92d20; background: #000; }
 :is(.back-schiefer, .back-nachtblau, .back-schwarz)::before { content: ""; position: absolute; inset: calc(var(--w) * .053); border: max(1px, calc(var(--w) * .008)) solid var(--rim); }
 
+/* Abgenutzte Karten (Schalter in den Einstellungen, s. fray() in js/designs.js): --worn ist der ausgefranste Umriss, --marks zeigt,
+   wo am Rand die Farbe ab ist. Dazu sind die Karten außen etwas vergilbt und angegriffen */
+[data-worn] .face { overflow: visible; -webkit-mask: var(--worn) 0 0 / 100% 100%; mask: var(--worn) 0 0 / 100% 100%; }
+[data-worn] .face::after { content: ""; position: absolute; inset: 0; border-radius: 0; background: linear-gradient(var(--dim, transparent) 0 0), var(--marks) 0 0 / 100% 100%, radial-gradient(ellipse 75% 72%, transparent 55%, rgb(110 72 28 / .22)), rgb(222 190 130 / .1); pointer-events: none; }
+[data-worn] :is(.design-schrift, .back-schrift-schwarz)::after { inset: calc(var(--w) * -.055); } /* auch über ihren Rand */
+/* Schatten und Markierung richten sich nach dem Rechteck der Karte: an den abgestoßenen Ecken etwas runder */
+[data-worn] :is(.body, .leaf, .big-card) { border-radius: calc(var(--w) * .085); }
+[data-worn] .big-card::after { inset: calc(var(--w) * .012); }
+[data-worn] .gap, [data-worn] :is(.lights, .credit-card) .face { overflow: hidden; -webkit-mask: none; mask: none; }
+[data-worn] .gap::after { content: none; }
+[data-worn] :is(.lights, .credit-card) .face::after { inset: 0; background: var(--dim, none); }
+
 /* In der Hand sieht man von einer Karte sicher nur links den oberen Teil: Rechts liegt die nächste
    darüber, unten endet der Bildschirm. Darum stehen Monat, Motiv und Art dort. */
 /* Design „Schrift“ */
@@ -835,7 +847,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-theme="dark"] .sheet { box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / .7); }
 [data-theme="dark"] :is(#settingsDialog, #achievementsDialog) h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
 /* Helle Karten blendeten auf dunklem Tisch: Sie sind etwas gedämpft, auch in den kleinen Bildern der Einstellungen */
-[data-theme="dark"] .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: rgb(10 8 14 / .13); }
+[data-theme="dark"] .front:not(.dunkel) { --dim: rgb(10 8 14 / .13); }
+[data-theme="dark"]:not([data-worn]) .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: var(--dim); } /* abgenutzt: s. [data-worn] */
 [data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card) { filter: brightness(.86); }
 [data-theme="dark"] .tray > :not(.fire) { filter: brightness(.62); }
 #buyTitle { font-size: min(2rem, 8.2vw); }

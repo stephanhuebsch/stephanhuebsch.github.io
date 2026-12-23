@@ -590,6 +590,8 @@ export default {
     designsUnusual: "Unusual",
     designsOwn: "Your own decks",
     allCards: "View all 48 cards",
+    worn: "Worn cards",
+    wornNote: "Frayed edges, as if your regulars’ table had been playing with them for years.",
     cardStory: "Story",
     cardSource: "Source of the picture",
     sourcesShort: "Sources &amp; licences",

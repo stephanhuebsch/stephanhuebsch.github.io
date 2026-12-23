@@ -591,6 +591,8 @@ export default {
     designsUnusual: "個性派",
     designsOwn: "自作デッキ",
     allCards: "全48枚を見る",
+    worn: "使い込んだ札",
+    wornNote: "縁がすり切れ、仲間と何年も遊んできたような札になります。",
     cardStory: "由来",
     cardSource: "絵柄の出典",
     sourcesShort: "出典とライセンス",
