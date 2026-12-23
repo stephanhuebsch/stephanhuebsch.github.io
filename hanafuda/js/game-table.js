@@ -48,8 +48,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const number = (sprite) => sprites.indexOf(sprite);
   // cells: Platz im Feld → Karten darauf (drei gleiche vom Austeilen liegen übereinander) · over: gespielte Karten, die
   // kurz auf der getroffenen liegen, [karte, getroffene] · tilt: wie schief eine Karte im Feld liegt ·
-  // move: der wievielte Zug des Spielers, der dran ist, 0 vor dem ersten
-  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false };
+  // move: der wievielte Zug des Spielers, der dran ist, 0 vor dem ersten · hidden: So viele Karten unten im Stapel bleiben
+  // unsichtbar, bis auf ein paar Kanten; die obersten zwei sind immer zu sehen
+  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false, hidden: 0 };
   const tilt = new Map();
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
@@ -245,7 +246,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       classList.toggle("down", !up);
       // Vom Stapel sind nur ein paar Kanten zu sehen; der Rest spart sich das Zeichnen
       classList.toggle("flat", deep > 0);
-      classList.toggle("buried", shown.still && deep > 0 && deep < shown.deck.length - 2 && deep % 5 > 0);
+      classList.toggle("buried", deep > 0 && deep < Math.min(shown.hidden, shown.deck.length - 2) && deep % 5 > 0);
       const known = inHand || (up && !shown.taken.some((cards) => cards.includes(c)));
       sp.el.tabIndex = known ? 0 : -1;
       sp.el.setAttribute("aria-hidden", String(!known));
@@ -578,7 +579,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
   async function deal(again) {
     busy = true;
-    Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, still: false });
+    Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, hidden: again ? 0 : Infinity });
     const order = game.dealing(s);
     shown.deck = [...s.deck, ...order.toReversed()];
     message = game.starts(s.dealer);
@@ -588,8 +589,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       await pause(620);
     } else {
       refresh();
-      sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch
-        sp.placeAt({ x: L.deck.x, y: -L.field * 2.5, size: L.size.field });
+      sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch. Was darin nicht zu sehen ist, liegt schon dort, das spart Rechenzeit
+        sp.placeAt({ x: L.deck.x, y: sp.el.classList.contains("buried") ? sp.home.y : -L.field * 2.5, size: L.size.field });
         sp.flip.jump(180);
         sp.paint();
       });
@@ -598,6 +599,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       await Promise.race([pause(1500), Promise.all([pause(500), Promise.allSettled([...root.querySelectorAll("img")].map((img) => img.decode()))])]);
     }
     plan = spread(s.field);
+    shown.hidden = s.deck.length; // die auszuteilenden zeigt er schon jetzt, damit jede rechtzeitig gezeichnet ist
     for (const c of order) {
       if (gone) return;
       shown.deck = without(shown.deck, c);
@@ -614,7 +616,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       await pause(55);
     }
     plan = null;
-    shown.still = true;
+    shown.hidden = Infinity;
     layout();
     await pause(420);
   }
@@ -623,7 +625,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   function restore() {
     shown = {
       hands: s.hands.map((h) => [...h]), cells: spread(s.field), taken: s.taken.map((x) => [...x]), deck: [...s.deck], drawn: s.drawn, over: [],
-      scores: [...s.scores], turn: s.turn, move: 0, open: s.phase === "roundEnd", still: true,
+      scores: [...s.scores], turn: s.turn, move: 0, open: s.phase === "roundEnd", hidden: Infinity,
     };
     refresh();
     sprites.forEach((sp) => {
