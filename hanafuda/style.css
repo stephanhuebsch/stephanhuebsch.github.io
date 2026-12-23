@@ -182,7 +182,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 
 /* Nacht: Im dunklen Erscheinungsbild liegt über den meisten Hintergründen eine dunkle, kühle Schicht, in der Mitte heller,
-   wie unter einer Lampe. Fuji, Bambus (gezeichnet von tools/nacht/nacht.py), Kirschzweig, Koiteich, Mondnacht und
+   wie unter einer Lampe. Fuji, Bambus (gezeichnet von tools/nacht/nacht.py), Goldrisse, Kirschzweig, Koiteich, Mondnacht und
    Laternen haben eine eigene Fassung. Alles gilt für html selbst und für die Großansicht darin */
 :is([data-theme="dark"], [data-theme="dark"] *)[data-bg] {
   --nacht: radial-gradient(120% 90% at 50% 42%, rgb(9 9 18 / .38), rgb(6 6 13 / .74)) 0 0 / var(--W) var(--H) no-repeat;
@@ -191,6 +191,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --nacht: radial-gradient(120% 90% at 50% 42%, rgb(16 17 28 / .62), rgb(8 8 17 / .84)) 0 0 / var(--W) var(--H) no-repeat;
 }
 :is([data-theme="dark"], [data-theme="dark"] *)[data-bg="marmor-schwarz"] { --nacht: linear-gradient(rgb(0 0 0 / .4), rgb(0 0 0 / .4)); }
+/* Das Gold liegt noch einmal über der Abdunkelung und schimmert */
+:is([data-theme="dark"], [data-theme="dark"] *)[data-bg="goldrisse"] { background: url("backgrounds/kintsugi-nacht.svg") 0 0 / var(--W) var(--H) no-repeat, var(--nacht), var(--flecken), #3a4854 url("backgrounds/kintsugi.svg") 0 0 / var(--W) var(--H) no-repeat; }
 :is([data-theme="dark"], [data-theme="dark"] *)[data-bg="fuji"] { --schleier: var(--korn); --bild-1: url("backgrounds/fuji-nacht.svg"); background: var(--davor), #070b1c var(--bild-1) 0 0 / var(--W) var(--H) no-repeat; }
 :is([data-theme="dark"], [data-theme="dark"] *)[data-bg="bambus"] {
   background:

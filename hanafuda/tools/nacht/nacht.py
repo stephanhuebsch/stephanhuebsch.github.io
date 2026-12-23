@@ -1,6 +1,7 @@
 # Nachtfassungen einiger Hintergründe für das dunkle Erscheinungsbild: python tools/nacht/nacht.py
 # Aus backgrounds/<id>.svg wird backgrounds/<id>-nacht.svg: alle Farben dunkler und kühler, wichtige einzeln gewählt; der
-# Fuji bekommt dazu Mond und Sterne. Alle anderen Hintergründe dunkelt style.css nur ab (--nacht).
+# Fuji bekommt dazu Mond und Sterne. Von den Goldrissen bleibt nur das Gold, mit einem Schimmer rundum; es liegt in style.css
+# über der Abdunkelung. Alle anderen Hintergründe dunkelt style.css nur ab (--nacht).
 import os, random, re
 
 APP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -34,8 +35,22 @@ def fuji(svg):
     assert svg.count(sky) == 1
     return svg.replace(sky, f'{sky}<g fill="#eef1ff">{"".join(stars)}</g>{moon}')
 
+def kintsugi(svg):
+    start = svg.index('<g fill="url(#g)">')
+    gold = svg[start:svg.index("</g>", start) + 4]
+    grad = re.search(r'<linearGradient id="g".*?</linearGradient>', svg)[0]
+    # Schimmer aus immer schmaleren, zarten Linien übereinander statt als Weichzeichner: Der wäre am Handy langsam
+    glow = "".join(f'<use href="#r" stroke-width="{w}" opacity="{o}"/>' for w, o in GLOW)
+    shapes = gold.replace('<g fill="url(#g)">', '<g id="r">')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs>' + grad + shapes + '</defs>'
+            '<svg width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">'
+            f'<g fill="#ffc65c" stroke="#ffc65c" stroke-linejoin="round">{glow}</g>'
+            '<use href="#r" fill="url(#g)" opacity=".5"/></svg></svg>\n')
+GLOW = [(44, .008), (36, .01), (29, .011), (23, .013), (18, .015), (13, .019), (9, .024), (6, .032), (3, .045)] # Breite, Deckkraft
+
 WORK = {
     "fuji": fuji,
+    "kintsugi": kintsugi,
     "bambus-vorn": lambda s: night(s, (.27, .35, .37)),
     "bambus-hinten": lambda s: night(s, (.5, .62, .7)),
 }
