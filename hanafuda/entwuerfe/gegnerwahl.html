@@ -260,7 +260,7 @@ function choice(start) {
     if (two) {
       const other = c.seats.indexOf(id);
       if (other >= 0 && other !== c.next && byId(id).face) c.seats[other] = c.seats[c.next];
-      c.seats[c.next] = id; c.next = 1 - c.next;
+      c.seats[c.next] = id; // der Platz bleibt markiert, bis man selbst den anderen antippt
     } else c.seats[0] = id;
     c.sel = id;
     c.listeners.forEach((f) => f());
@@ -275,7 +275,7 @@ function go(c) {
     const coins = two ? c.seats.reduce((n, id) => n + byId(id).coins, 0) / 2 : byId(c.sel).coins;
     los.append(el("small", "", `Ein Sieg bringt Münzen × ${String(coins).replace(".", ",")}`));
     box.replaceChildren(...(two ? c.seats.map((id, i) => {
-      const b = btn(`seat${c.next === i ? " next" : ""}`, () => { c.next = i; draw(); }, portrait(byId(id)), el("i", "", String(i + 1)));
+      const b = btn(`seat${c.next === i ? " next" : ""}`, () => { c.next = i; c.sel = id; c.listeners.forEach((f) => f()); }, portrait(byId(id)), el("i", "", String(i + 1)));
       b.setAttribute("aria-label", `Platz ${i + 1}: ${byId(id).name}`);
       return b;
     }) : []), los);
@@ -299,6 +299,7 @@ const DESIGNS = [
     const track = el("div", "track"), items = buttons(c, () => "", (o) => [portrait(o)]);
     track.append(...items);
     items.forEach((b) => { b.onclick = () => center(track, b); });
+    c.listeners.push(() => center(track, items[O.findIndex((o) => o.id === c.sel)]));
     const dots = el("div", "dots", ...O.map((o) => el("i", o.won ? "won" : "")));
     let timer;
     const place = () => {
