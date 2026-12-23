@@ -30,8 +30,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
 // turned: Im Raster sieht man die Rückseiten, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
-// runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, turned, story, outer, build, onClose }
+// glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, story, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -47,7 +47,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story: false, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story: false, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
@@ -184,6 +184,7 @@ function calmWave() {
 
 function setMode(mode, index) {
   land();
+  view.glide = null;
   unswipe();
   calmWave();
   view.stop?.();
@@ -223,7 +224,7 @@ function setMode(mode, index) {
     view.flips.clear();
     view.shown = -1;
     view.goal = index;
-    $("viewerTrack").scrollLeft = index * view.slides[0].offsetWidth;
+    park(index);
     paint();
   }
 }
@@ -504,7 +505,7 @@ function toggleStory() {
   const a = measure();
   view.story = !view.story;
   markStory();
-  track.scrollLeft = at * view.slides[0].offsetWidth;
+  park(at);
   play("wahl");
   if (calm.matches) return;
   const b = measure(), box = track.getBoundingClientRect();
@@ -741,7 +742,20 @@ async function close(dir = 0) {
   push({ x: way.x * speed, y: way.y * speed, angle: way.angle * speed, size: size.value * (1 - 1 / way.scale) * speed / 2 });
 }
 
-const position = () => $("viewerTrack").scrollLeft / view.slides[0].offsetWidth;
+// Von einer Karte zur nächsten, auf Bruchteile genau: offsetWidth rundet, und bis zur letzten Karte wären das etliche Pixel
+function stride() {
+  const { slides } = view, n = slides.length - 1;
+  return n ? (slides[n].offsetLeft - slides[0].offsetLeft) / n : slides[0].offsetWidth;
+}
+const position = () => $("viewerTrack").scrollLeft / stride();
+
+// Der Streifen steht sofort bei dieser Karte und rastet wieder ein
+function park(index) {
+  const track = $("viewerTrack");
+  view.glide = null;
+  track.style.scrollSnapType = "";
+  track.scrollLeft = index * stride();
+}
 
 // Schreibt nur, was sich geändert hat: Bei 240 Bildern pro Sekunde bleiben je Bild gut 4 ms
 const written = new WeakMap();
@@ -806,8 +820,14 @@ function tick(now) {
   const steps = Math.ceil(dt / .004);
   const springs = [tiltX, tiltY, ...view.flips.values()];
   for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
+  const { glide } = view;
+  if (glide) {
+    for (let i = 0; i < steps; i++) glide.step(dt / steps);
+    if (glide.resting(.002)) park(glide.to);
+    else $("viewerTrack").scrollLeft = glide.value * stride();
+  }
   paint();
-  if (!springs.every((s) => s.resting(.05))) frame = requestAnimationFrame(tick);
+  if (view.glide || !springs.every((s) => s.resting(.05))) frame = requestAnimationFrame(tick);
 }
 
 function tiltTo(e) {
@@ -868,33 +888,52 @@ function turn(dir = 1) {
   wake();
 }
 
-const heading = () => (performance.now() - view.stepped < 500 ? view.goal : view.shown);
+const heading = () => (view.glide ? view.goal : view.shown);
 
+// Der Streifen gleitet an einer Feder, nicht mit dem sanften Scrollen des Browsers: Das finge bei jeder weiteren Karte wieder aus
+// dem Stand an, und schnelles Blättern ruckelte. Hier rückt nur das Ziel weiter, der Schwung bleibt. Gerechnet wird in Karten
 function scrollToCard(index, smooth = true) {
   view.goal = index;
   view.stepped = performance.now();
-  $("viewerTrack").scrollTo({ left: index * view.slides[0].offsetWidth, behavior: smooth && !calm.matches ? "smooth" : "instant" });
+  if (!view.glide) {
+    view.glide = new Spring(position(), 200, 28);
+    $("viewerTrack").style.scrollSnapType = "none"; // sonst rastet der Browser bei jedem Zwischenschritt ein
+  }
+  if (smooth && !calm.matches) view.glide.to = index;
+  else view.glide.jump(index);
+  wake();
 }
 
-// Mausrad: eine Raste, eine Karte. Touchpads melden viele kleine Schritte, darum wird gesammelt und das
-// Tempo begrenzt. Seitliches Wischen auf dem Touchpad scrollt der Browser selbst.
-const wheel = { sum: 0, at: 0 };
+// Mausrad: eine Raste, eine Karte, auch wenn der Browser schnelle Rasten in einem Ereignis zusammenfasst. Eine Raste erkennt man an
+// wheelDelta: 120, mit Skalierung in Windows 150, 180, …; die kleinste bisher (notch) ist das Maß. Touchpads melden viele kleine
+// Schritte, darum wird gesammelt und das Tempo begrenzt. Seitliches Wischen auf dem Touchpad scrollt der Browser selbst.
+const wheel = { sum: 0, at: 0, notch: Infinity };
 function onWheel(e) {
   if (!view || noBig() || view.cards.length < 2 || e.ctrlKey) return;
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.shiftKey) return;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.shiftKey) {
+    if (view.glide) e.preventDefault(); // zwei Bewegungen zugleich zerrten am Streifen
+    return;
+  }
   const story = e.target.closest("#viewerStory");
   if (story && story.scrollHeight > story.clientHeight) return; // der Text ist länger als sein Platz und scrollt selbst
   e.preventDefault();
   if (view.closing) return;
   const now = performance.now();
   const delta = (e.deltaY || e.deltaX) * [1, 40, 800][e.deltaMode];
-  if (now - wheel.at > 300 || delta * wheel.sum < 0) wheel.sum = 0;
-  wheel.sum += delta;
-  wheel.at = now;
-  if (Math.abs(wheel.sum) < 50 || now - view.stepped < 80) return;
-  const goal = heading() + Math.sign(wheel.sum);
-  wheel.sum = 0;
-  if (view.cards[goal]) scrollToCard(goal); // an den Enden ist Schluss, anders als bei den Pfeilen
+  const turned = Math.abs(e.wheelDeltaY || e.wheelDeltaX || 0);
+  let by = Math.sign(delta);
+  if (turned >= 120 && turned % 30 === 0) {
+    wheel.notch = Math.min(wheel.notch, turned);
+    by *= Math.round(turned / wheel.notch);
+  } else {
+    if (now - wheel.at > 300 || delta * wheel.sum < 0) wheel.sum = 0;
+    wheel.sum += delta;
+    wheel.at = now;
+    if (Math.abs(wheel.sum) < 50 || now - view.stepped < 80) return;
+    wheel.sum = 0;
+  }
+  const goal = Math.max(0, Math.min(view.cards.length - 1, heading() + by)); // an den Enden ist Schluss, anders als bei den Pfeilen
+  if (goal !== heading()) scrollToCard(goal);
 }
 
 // onClose: Die Ansicht ist zu; Karten können jetzt anders aussehen
@@ -918,7 +957,7 @@ export function setupViewer(onClose) {
   }
   new ResizeObserver(() => {
     if (!view || noBig()) return;
-    $("viewerTrack").scrollLeft = Math.max(0, view.shown) * view.slides[0].offsetWidth;
+    if (!view.glide) park(Math.max(0, view.shown)); // sonst passt es das nächste Bild an
     wake();
   }).observe($("viewerTrack"));
 
@@ -954,6 +993,7 @@ export function setupViewer(onClose) {
     if (view?.press?.swipe && view.press.trail.length && !view.closing && !noBig()) endSwipe(view.press);
   });
   viewer.addEventListener("pointercancel", () => {
+    if (view?.glide) park(view.goal); // der Finger übernimmt und scrollt selbst
     release();
     level();
     if (view?.press?.swipe && view.press.trail.length && !view.closing && !noBig()) endSwipe(view.press, true);
