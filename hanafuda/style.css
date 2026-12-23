@@ -377,6 +377,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .game-row .quiet { flex: none; width: 62px; }
 .menu .quiet { min-height: 58px; padding: 0; font-size: 1.25rem; }
 .game-row:nth-child(1) .quiet { --stamp: url("stamps/schmal-1.svg"); --frame: url("stamps/schmal-1-rahmen.svg"); }
+.game-row:nth-child(2) .primary { --stamp: url("stamps/breit-2.svg"); --frame: url("stamps/breit-2-rahmen.svg"); } /* sonst sähen beide Spiele gleich aus */
 .game-row:nth-child(2) .quiet { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
 /* Über den Knöpfen, aber nur die Karten selbst fangen den Zeiger */
 .home-hand { position: absolute; z-index: 2; inset: 0; padding-bottom: var(--safe-b); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
