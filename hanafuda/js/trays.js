@@ -109,12 +109,12 @@ function plan(boxes, stones, scales = [1, .85, .7]) { // lieber etwas kleiner al
   return best;
 }
 
-// Die Steine im Garten; ihre Lage steht in style.css. ring: Anteil des Bilds, der frei bleiben soll
+// Die Steine im Garten; ihre Lage steht in style.css, dort als zweites und drittes Bild nach dem Schleier. ring: Anteil des Bilds, der frei bleiben soll
 function stones(ring) {
   if (root.dataset.bg !== "steingarten") return [];
   const css = getComputedStyle(root);
   const places = css.backgroundPosition.split(","), sizes = css.backgroundSize.split(",");
-  return [0, 1].map((i) => {
+  return [1, 2].map((i) => {
     const [x, y] = places[i].trim().split(" ").map(parseFloat), size = parseFloat(sizes[i]);
     return { x: x + size * .51, y: y + size * (ring < .4 ? .48 : .5), r: size * ring };
   });
