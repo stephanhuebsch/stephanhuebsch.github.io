@@ -1,6 +1,8 @@
 // PAA service worker — network-first with an offline fallback.
-// Bump CACHE on release to evict everything the old worker had stored.
-const CACHE = "paa-v3";
+// Bump CACHE on release to evict everything the old worker had stored. Keep the
+// "paa-" prefix: /lernen/ and /hanafuda/ keep their own caches on this origin,
+// and only ours may be deleted here.
+const CACHE = "paa-v4";
 const CORE = [
   "/",
   "/index.html",
@@ -49,7 +51,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // "offline" was our cache name before the prefix
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith("paa-") && k !== CACHE) || k === "offline").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
