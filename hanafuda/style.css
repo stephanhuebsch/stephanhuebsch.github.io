@@ -736,13 +736,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .game-sheet > h2 { padding: 18px 20px 10px; text-align: center; }
 .game-body { overflow-y: auto; padding: 0 20px 4px; }
 .game-body > * + * { margin-top: 10px; }
-.game-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 12px 20px 6px; }
+.game-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 12px 20px 6px; }
 .game-buttons:has(> :nth-child(3)) { grid: auto / 1fr 1fr; } /* drei: der erste über die ganze Breite */
 .game-buttons:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
-.game-buttons .btn { min-height: 58px; padding: .4em .6em; font-size: 1.15rem; text-align: center; }
+.game-buttons .btn { min-height: 58px; padding: .4em .6em; font-size: min(1.15rem, 4.6vw); text-align: center; }
 .game-buttons small { display: block; font-size: .82rem; font-weight: 500; }
 .peek-btn { align-self: center; min-height: 44px; margin-bottom: 6px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft); font: 500 .95rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .game-sheet:has(.peek-btn[hidden]) { padding-bottom: 12px; }
+/* Quer am Handy stehen Titel und Knöpfe neben dem Inhalt, sonst bliebe von ihm kaum etwas zu sehen */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .game-sheet[open]:not(.note, .peek) { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) min(36%, 230px); width: min(720px, 100vw - 24px); }
+  .game-sheet:not(.note, .peek) > h2 { grid-area: 1 / 2; padding: 16px 16px 4px 0; font-size: 1.25rem; }
+  .game-sheet:not(.note, .peek) > .game-body { grid-area: 1 / 1 / -1 / 2; padding-block: 14px; }
+  .game-body:has(> .standing) { display: flex; flex-direction: column; }
+  .game-body:has(> .standing) > * { flex: none; order: 1; margin-top: 0; }
+  .game-body:has(> .standing) > :is(.standing, .facts) { order: 0; } /* Koi-Koi: Summe und Spielstand vor den Kombinationen */
+  .game-sheet:not(.note, .peek) > .game-buttons { grid-area: 2 / 2; grid: auto / minmax(0, 1fr); gap: 8px; padding: 8px 16px 0 0; }
+  .game-sheet:not(.note, .peek) > .game-buttons > .btn { grid-column: 1; min-height: 48px; font-size: 1.05rem; }
+  .game-sheet:not(.note, .peek) > .peek-btn { grid-area: 3 / 2; align-self: start; justify-self: center; margin-bottom: 0; }
+}
 /* Der Lehrmeister im Lernspiel spricht am Rand, damit Hand und Tisch zu sehen bleiben */
 .game-sheet.note { inset: calc(var(--top) + 6px) 0 auto; width: min(400px, 100vw - 16px); max-height: min(400px, 62dvh); }
 .note > h2 { padding: 12px 16px 6px; font-size: 1.2rem; text-align: left; }
