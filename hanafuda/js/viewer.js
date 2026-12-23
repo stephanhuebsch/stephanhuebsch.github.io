@@ -5,7 +5,7 @@
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, cardLabel, kindLabel, monthName, plantName, shuffled, storyOf } from "./cards.js";
+import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { t } from "./i18n.js";
@@ -40,15 +40,16 @@ const tiltY = new Spring(0, 200, 20);
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
 // push: gibt ihr bei der Rückkehr Schwung, s. Table.push()
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
+// story: gleich mit offener Geschichte · instant: ohne Bewegung und Klang, s. leftViewer()
 // build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
-export function openViewer(cards, { index = 0, from = null, push = null, browse = false, build = null, onClose = null } = {}) {
+export function openViewer(cards, { index = 0, from = null, push = null, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
   const viewer = $("viewer");
   if (viewer.open || view) return; // view: gerade geschlossen, das Ereignis „close“ kommt erst noch
   const gallery = cards.length > 1;
-  play("auf");
+  if (!instant) play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story: false, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
@@ -56,7 +57,11 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   $("viewerTurn").hidden = false;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
   viewer.showModal();
-  setMode(view.grid ? "grid" : "flow", index);
+  setMode(view.grid && !instant ? "grid" : "flow", index);
+  if (instant) {
+    if (from) from.el.style.opacity = 0;
+    return;
+  }
 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
@@ -72,6 +77,33 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   } else {
     showMode();
   }
+}
+
+// Ein Link nach draußen, etwa zur Quelle des Kartenbilds, öffnet in der installierten App auf iOS einen Browser über ihr. Danach
+// lädt iOS die App manchmal neu. Darum merkt sie sich, was zu sehen war, bis die Ansicht zugeht. Im localStorage, weil der
+// sessionStorage einen Neustart der App nicht übersteht. Beim Vergleichen der Designs geht es zur Karte im Deck zurück
+const LEFT = "hanafuda-ansicht";
+const LEFT_FOR = 60 * 60 * 1000; // Millisekunden: Danach will wohl niemand mehr dorthin zurück
+
+function remember() {
+  if (!view || view.closing || view.build) return;
+  const { deck, seen, grid } = view.outer || view;
+  const left = { at: Date.now(), hash: location.hash, ids: deck.map((c) => c.id), index: seen, browse: grid, story: view.story, hand: !!view.from };
+  try { localStorage.setItem(LEFT, JSON.stringify(left)); } catch { /* dann eben zur Startseite */ }
+}
+
+function forget() {
+  try { localStorage.removeItem(LEFT); } catch { /* kein Speicher */ }
+}
+
+// Was beim Verlassen offen war, oder null; gilt nur einmal
+export function leftViewer() {
+  try {
+    const left = JSON.parse(localStorage.getItem(LEFT));
+    forget();
+    const known = left?.ids?.length && left.ids.every(cardById) && left.index in left.ids;
+    return known && left.hash === location.hash && Date.now() - left.at < LEFT_FOR ? left : null;
+  } catch { return null; }
 }
 
 function place() {
@@ -967,6 +999,7 @@ export function setupViewer(onClose) {
   $("viewerDesigns").addEventListener("click", compare);
   $("viewerTurn").addEventListener("click", turnGrid);
   $("viewerMore").addEventListener("click", toggleStory);
+  $("viewerSource").addEventListener("click", remember);
   $("viewerBack").addEventListener("click", () => back());
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {
@@ -1043,6 +1076,7 @@ export function setupViewer(onClose) {
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); retreat(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
+    forget();
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
     view.stop?.();
     view.runs?.forEach((r) => r.cancel()); // sonst bliebe alles unsichtbar

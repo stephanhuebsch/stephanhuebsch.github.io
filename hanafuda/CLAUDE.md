@@ -25,6 +25,8 @@ selben Commit angepasst.
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
+  Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
+  wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
   `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
 - **Hintergründe** sollen aussehen wie von Hand gemacht: `js/prints.js` druckt sie im Browser mit Holzstock, Schablone, Pinsel,

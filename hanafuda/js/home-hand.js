@@ -131,6 +131,11 @@ export function startHomeHand(root, cards, onLook) {
     // Liegt das Blatt mit dieser Unterkante über der Hand?
     under(bottom) { return !!base && root.getBoundingClientRect().top + base.y - cardH / 2 < bottom; },
     boxes: () => (base ? hand.map((s, i) => cardBox(root, spot(s, i, true), cardH / RATIO)) : []),
+    // Zeigt diese Karte groß, wie nach dem zweiten Tap; more geht an onLook
+    show(id, more) {
+      const s = hand.find((c) => c.card.id === id);
+      if (s) onLook(s, (speed) => table.push(s, speed), more);
+    },
     rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
     destroy() {

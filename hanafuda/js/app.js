@@ -1,6 +1,6 @@
 // Start, Ansichten und Service Worker.
 import { acknowledge, earned, setupAchievements } from "./achievements.js";
-import { DECK, cardLabel } from "./cards.js";
+import { DECK, cardById, cardLabel } from "./cards.js";
 import { applyIcon, applyTheme, applyWorn, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
@@ -16,7 +16,7 @@ import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play, setupSound } from "./sound.js";
 import { createLesson } from "./teacher.js";
-import { openViewer, setupViewer } from "./viewer.js";
+import { leftViewer, openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
 
@@ -29,7 +29,8 @@ let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
-const look = (sprite, push) => openViewer([sprite.card], { from: sprite, push });
+const look = (sprite, push, more) => openViewer([sprite.card], { from: sprite, push, ...more });
+let routed; // das Spiel, das route() zuletzt gezeigt hat; undefined ist die Startseite
 let drawn = lookOfCards(); // zuletzt gezeichnetes Aussehen der Karten
 let refined = []; // Karten, die in dieser Partie eine Veredelung freigeschaltet haben: [karte, veredelung]
 let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
@@ -121,6 +122,7 @@ function showEnd(s) {
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
 function route() {
   const next = GAMES.find((g) => g.hash === location.hash);
+  routed = next;
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
   document.documentElement.dataset.view = next ? "game" : "home";
   $("home").hidden = !!next;
@@ -242,8 +244,19 @@ $("homeBtn").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
-window.addEventListener("popstate", route);
+// Meldet der Browser „Zurück“, ohne dass sich die Ansicht ändert, bleibt alles offen, wie es ist
+window.addEventListener("popstate", () => { if (GAMES.find((g) => g.hash === location.hash) !== routed) route(); });
 route();
+reopenViewer();
+
+// Hat iOS die App neu geladen, während die Quelle eines Kartenbilds offen war: wieder zur Karte, s. leftViewer()
+function reopenViewer() {
+  const left = leftViewer();
+  if (!left) return;
+  const { ids, index, browse, story, hand } = left, more = { story, instant: true };
+  if (hand && homeHand) homeHand.show(ids[0], more);
+  else openViewer(ids.map(cardById), { index, browse, ...more });
+}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
