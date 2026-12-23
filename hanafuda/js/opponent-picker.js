@@ -1,5 +1,5 @@
 // Vor einer neuen Partie: gegen wen? Alle Gegner stehen als Kacheln da, der gewählte groß daneben (am Handy darüber), mit seiner Art
-// und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen.
+// und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen; ein Finger wählt im Ziehen.
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
 import { icon } from "./designs.js";
@@ -66,6 +66,26 @@ export function pickOpponents(game, last) {
   });
   const grid = el("div", "arena-tiles", ...tiles);
   grid.addEventListener("pointerleave", () => { peek = null; render(); });
+  // Mit dem Finger auf den Kacheln: Die Wahl folgt ihm, solange er liegt. Jeder Schritt geht vom Stand beim Aufsetzen aus, sonst
+  // brächte ein Weg über die Figur auf dem anderen Platz auch diesen durcheinander
+  let finger = null, slid = false;
+  const follow = (e) => {
+    const id = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tile")?.dataset.id;
+    if (!id || id === finger.at) return; // auch zwischen und neben den Kacheln bleibt die letzte gewählt
+    slid = finger.at !== undefined;
+    finger.at = id;
+    choose(id, finger.seats);
+  };
+  grid.addEventListener("pointerdown", (e) => {
+    slid = false;
+    if (e.pointerType === "mouse" || !e.isPrimary) return;
+    finger = { pointer: e.pointerId, seats: [...seats] };
+    follow(e);
+  });
+  grid.addEventListener("pointermove", (e) => { if (e.pointerId === finger?.pointer) follow(e); });
+  for (const type of ["pointerup", "pointercancel"]) grid.addEventListener(type, (e) => { if (e.pointerId === finger?.pointer) finger = null; });
+  // Nach dem Ziehen kann noch ein Klick auf die erste Kachel kommen
+  grid.addEventListener("click", (e) => { if (slid && e.detail) e.stopPropagation(); }, true);
   const places = several ? seats.map((_, i) => button("seat", () => mark(i))) : [];
   const go = button("btn primary", start);
 
@@ -74,11 +94,13 @@ export function pickOpponents(game, last) {
     peek = null;
     render();
   }
-  function choose(id) {
+  // from: der Stand, von dem aus gewählt wird
+  function choose(id, from = [...seats]) {
+    if (seats[marked] === id) return;
+    seats.splice(0, seats.length, ...from);
     // Jede Figur gibt es nur einmal: Sitzt sie schon auf einem anderen Platz, tauschen die beiden
     const other = seats.indexOf(id);
-    if (other === marked) return;
-    if (FIGURES.includes(id) && other >= 0) seats[other] = seats[marked];
+    if (FIGURES.includes(id) && other >= 0 && other !== marked) seats[other] = seats[marked];
     seats[marked] = id;
     peek = null;
     play("wahl");
