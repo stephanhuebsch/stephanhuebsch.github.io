@@ -11,6 +11,7 @@ import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
 import { setupRules } from "./rules.js";
+import { setupScene } from "./scene.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play, setupSound } from "./sound.js";
@@ -154,6 +155,7 @@ setupRules();
 setupViewer();
 setupGameDialogs();
 setupTrays();
+setupScene();
 for (const { id, hash } of GAMES) {
   $(`${id}Btn`).addEventListener("click", async () => {
     const match = savedMatch(PLAY[id]);
