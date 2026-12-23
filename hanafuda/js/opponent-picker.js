@@ -1,5 +1,6 @@
 // Vor einer neuen Partie: gegen wen? Zu jedem Gegner stehen seine Art und wie oft man schon gegen ihn gewonnen hat. Bei einem
-// Gegner gilt der erste Tipp. Bei mehreren stehen unten die Plätze: Wen man antippt, der kommt auf den markierten.
+// Gegner gilt der erste Tipp. Bei mehreren stehen unten die Plätze: Wen man antippt, der kommt auf den
+// markierten; ein anderer Platz ist erst markiert, wenn man ihn selbst antippt.
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { t } from "./i18n.js";
@@ -33,7 +34,6 @@ export function pickOpponents(game, last) {
     const other = seats.indexOf(id);
     if (FIGURES.includes(id) && other >= 0) seats[other] = seats[next];
     seats[next] = id;
-    next = (next + 1) % seats.length;
     play("wahl");
     renderSeats();
   }
