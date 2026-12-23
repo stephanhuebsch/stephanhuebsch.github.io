@@ -145,6 +145,21 @@ function goHome() {
 addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.documentElement.dataset.keys = ""; }, true);
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
+// Dreht man das Handy, lässt iOS die installierte App manchmal um die Höhe der Statusleiste nach oben gescrollt stehen
+// (scrollY etwa -60). Zu sehen ist das nicht, aber jede Berührung trifft dann, was so weit darüber liegt: Die Knöpfe der
+// Kopfzeile reagieren erst darunter. Die Seite selbst scrollt nie, also darf sie nach jeder neuen Größe an den Anfang.
+// Mehrmals, weil iOS sie auch erst am Ende der Drehung verschiebt
+let settling = [];
+function settle() {
+  settling.forEach(clearTimeout);
+  settling = [0, 350, 1000].map((ms) => setTimeout(() => {
+    const typing = document.activeElement?.matches(".deck-name"); // die Tastatur schiebt das Feld ins Bild
+    if (!typing && !(visualViewport?.scale > 1.01)) scrollTo(0, 0); // und wer hineinzoomt, will den Ausschnitt behalten
+  }, ms));
+}
+for (const type of ["resize", "orientationchange", "pageshow"]) addEventListener(type, settle);
+visualViewport?.addEventListener("resize", settle);
+
 // Anderes Design oder andere Veredelung: Karten auf dem Tisch und auf der Startseite neu zeichnen
 function redrawCards() {
   if (drawn === lookOfCards()) return;
