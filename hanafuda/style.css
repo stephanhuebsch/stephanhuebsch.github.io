@@ -115,9 +115,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-bg="tatami"] { --matte: url("backgrounds/tatami-gruen.svg"); }
 [data-bg="tatami-beige"] { --matte: url("backgrounds/tatami-beige.svg"); }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
-:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
+:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid :is(h3, .viewer-label) { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-shuffle, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
@@ -486,10 +486,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Veredelung (s. FINISHES in js/designs.js): Goldrand, genau so breit wie der Rand der Karten, und Folienglanz über der ganzen
    Karte. Beide wandern in der Großansicht und beim Neigen am Tisch mit --shine-x/-y */
 .rim, .foil { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.rim {
+.rim, .design-schrift:has(> .rim) {
   --at: calc((var(--shine-x, 50%) - 50%) * .7);
-  border: calc(var(--w) * .056) solid; box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .006)) rgb(70 42 4 / .75);
   border-image: linear-gradient(128deg, #a87423, #f7e09a calc(14% + var(--at)), #c08a2c calc(30% + var(--at)), #fff6cf calc(46% + var(--at)), #cf9c3b calc(58% + var(--at)), #8f5f18 calc(74% + var(--at)), #f3d684 calc(88% + var(--at)), #a87423) 1;
+}
+.rim {
+  border: calc(var(--w) * .056) solid; box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .006)) rgb(70 42 4 / .75);
 }
 .foil {
   --hx: calc(var(--shine-x, 50%) + var(--drift)); --hy: calc(var(--shine-y, 50%) + var(--drift) * .6);
@@ -498,7 +500,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     url("vendor/cards-gold/glitzer.svg") calc((var(--hx) - 50%) * -2) calc((var(--hy) - 50%) * -2) / calc(var(--w) * .8) auto,
     repeating-linear-gradient(125deg, hsl(345 100% 62% / .3), hsl(35 100% 56% / .3) 6%, hsl(85 90% 52% / .3) 12%, hsl(175 95% 48% / .3) 18%, hsl(220 100% 62% / .3) 24%, hsl(285 95% 62% / .3) 30%, hsl(345 100% 62% / .3) 36%) calc(100% - var(--hx)) calc(100% - var(--hy)) / 300% 300%;
 }
-.design-schrift > :is(.rim, .foil) { inset: calc(var(--w) * -.055); }
+.design-schrift > .rim { border: 0; } /* hat schon einen Rand, der wird selbst golden */
 .near .big-card .foil { animation: holo-drift 9s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .near .big-card .foil { animation: none; } }
 .back-gold { background: url("vendor/cards-gold/rueckseite.svg") center / 100% 100%, var(--edge); }
@@ -821,6 +823,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-row .mini { transition: transform .15s; }
 @media (hover: hover) { .viewer-row .mini:hover { transform: scale(1.05); } }
 .as-grid .viewer-grid { display: grid; }
+/* Ein Motiv in allen Designs: der Knopf dazu oben rechts im Cover-Flow, zurück geht es oben links */
+.viewer-back, .viewer-designs { display: none; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); }
+.viewer-back { left: calc(var(--safe-l) + 8px); }
+.viewer-designs { right: calc(var(--safe-r) + 58px); }
+.as-designs .viewer-back, .gallery:not(.as-grid, .as-designs) .viewer-designs { display: grid; }
+.viewer-designs-all { grid-column: 1 / -1; }
+.viewer-designs-all h3 { margin-bottom: 12px; }
+.viewer-designs-all .viewer-row { --n: 3; --gap: 14px; --w: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); display: grid; grid-template-columns: repeat(var(--n), var(--w)); gap: 16px var(--gap); }
+.viewer-label { display: block; margin-top: 6px; font: 600 .85rem/1.25 var(--sans); text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .6); overflow-wrap: anywhere; }
+@container (min-width: 480px) { .viewer-designs-all .viewer-row { --n: 5; } }
+@container (min-width: 700px) { .viewer-designs-all .viewer-row { --n: 6; --gap: 20px; } }
+@container (min-width: 1000px) { .viewer-designs-all .viewer-row { --n: 8; } }
 .as-grid :is(.viewer-track, .viewer-info) { display: none; }
 
 /* Quiz: oben die Karte, darunter die Stempel und eine Zeile für Frage und Antwort. Breite Bildschirme zeigen beides
@@ -922,11 +936,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 4px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 4px); }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 20px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 20px); }
 }

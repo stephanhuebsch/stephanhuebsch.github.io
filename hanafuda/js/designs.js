@@ -206,10 +206,13 @@ function refine(face, card) {
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, DECK.map(finishOf)]);
 
+// Das Design, in dem eine Karte erscheint. Karten mit eigenem design zeigt die Großansicht nebeneinander, s. compare() dort
+export const designOf = (card) => card.design || currentDesign();
+
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). Ohne design: so, wie man mit ihr spielt,
 // samt Veredelung. big: das Bild in voller Größe
 export function renderFace(card, only, big = false) {
-  const design = only || currentDesign();
+  const design = only || designOf(card);
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
   face.classList.toggle("dunkel", !!design.dark);

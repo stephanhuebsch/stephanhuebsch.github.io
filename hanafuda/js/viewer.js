@@ -1,10 +1,11 @@
 // Großansicht: eine einzelne Karte, die aus der Hand heranfliegt, oder eine Galerie zum Durchwischen.
 // Das ganze Deck gibt es auch als Raster, nach Monaten geordnet; ein Tipp auf eine Karte zeigt sie groß. Dritte Ansicht ist
 // ein Quiz (js/quiz.js): Dort liegt statt des Streifens mit allen Karten nur die gefragte. Auf der vierten, der Spielwiese
-// (js/playground.js), greift und wirft man die Karten.
+// (js/playground.js), greift und wirft man die Karten. Vom Cover-Flow aus lässt sich ein Motiv in allen Designs vergleichen,
+// s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { MONTHS, cardLabel, kindLabel, monthName, plantName } from "./cards.js";
-import { FINISHES, currentBackground, currentDesign, finishOf, finishesOf, playsOf, renderBack, renderFace } from "./designs.js";
+import { DESIGNS, FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, isOpen, playsOf, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
@@ -25,8 +26,9 @@ const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
+// grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stop }
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stop, grid, outer }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -40,23 +42,19 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   const gallery = cards.length > 1;
   play("auf");
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse, outer: null };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
-  // Die Quelle steht bei den Lizenzen in den Einstellungen; das selbst gestaltete Design hat keine
-  const source = document.querySelector(`[data-deck="${currentDesign().id}"] a[rel="noopener"]`);
-  $("viewerSource").hidden = !source;
-  if (source) $("viewerSource").href = source.href;
+  $("viewerDesigns").hidden = openDesigns().length < 2;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
-  $("viewerModes").hidden = !browse;
   viewer.showModal();
   setMode(browse ? "grid" : "flow", index);
 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
   $("viewerBg").animate({ opacity: [0, 1] }, fade);
-  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerDesigns"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
     view.slides[0].animate({ transform: [flight().css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
@@ -147,6 +145,8 @@ function setMode(mode, index) {
   $("viewer").classList.toggle("as-table", isTable());
   const single = isQuiz() || isTable();
   // Zeile für die Veredelung: für alle Karten, sobald es bei einer etwas zu wählen gibt, sonst sprängen beim Blättern die Größen
+  $("viewer").classList.toggle("as-designs", !!view.outer);
+  $("viewerModes").hidden = !view.grid || !!view.outer;
   $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   view.cards = single ? [view.deck[index]] : view.deck;
@@ -156,7 +156,7 @@ function setMode(mode, index) {
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   const grid = $("viewerGrid");
   if (isGrid()) {
-    if (!grid.firstChild) grid.append(...months());
+    if (!grid.firstChild) grid.append(...(view.outer ? [variants()] : months()));
     grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
   } else if (isQuiz()) {
     view.stop = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
@@ -196,21 +196,85 @@ function months() {
     title.append(sign, t("pair", plantName(cards[0]), monthName(cards[0])));
     const row = document.createElement("div");
     row.className = "viewer-row";
-    row.append(...cards.map((card) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "mini";
-      b.setAttribute("aria-label", t("viewLarge", cardLabel(card)));
-      const leaf = document.createElement("span");
-      leaf.className = "leaf";
-      leaf.append(renderFace(card));
-      b.append(leaf);
-      b.addEventListener("click", () => enlarge(b, view.deck.indexOf(card)));
-      return b;
-    }));
+    row.append(...cards.map((card) => tile(card, cardLabel(card))));
     group.append(title, row);
     return group;
   });
+}
+
+function tile(card, label) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "mini";
+  b.setAttribute("aria-label", t("viewLarge", label));
+  const leaf = document.createElement("span");
+  leaf.className = "leaf";
+  leaf.append(renderFace(card));
+  b.append(leaf);
+  b.addEventListener("click", () => enlarge(b, view.deck.indexOf(card)));
+  return b;
+}
+
+// ---------- Ein Motiv in allen Designs ----------
+const openDesigns = () => DESIGNS.filter(isOpen);
+
+// Legt statt des Decks dieselbe Karte in jedem Design auf, das man hat; back() führt zurück
+function compare() {
+  if (!view || view.closing || view.outer) return;
+  const card = view.deck[view.seen], grid = $("viewerGrid");
+  const { deck, places, seen } = view;
+  view.outer = { deck, places, seen, grid: view.grid, months: [...grid.childNodes] };
+  view.deck = openDesigns().map((design) => ({ ...card, design }));
+  view.places = view.deck.map(place);
+  view.grid = true;
+  view.seen = Math.max(0, view.deck.findIndex((c) => c.design === designOf(card)));
+  grid.replaceChildren();
+  setMode("grid", view.seen);
+  play("wahl");
+  spread();
+  $("viewerBack").focus();
+}
+
+// Die Karten kommen aus der Mitte an ihre Plätze
+function spread() {
+  if (calm.matches) return;
+  const box = $("viewer").getBoundingClientRect(), x = box.width / 2, y = box.height * .4;
+  $("viewerGrid").querySelectorAll(".mini").forEach((mini, i) => {
+    const b = mini.getBoundingClientRect();
+    if (b.top > box.bottom || b.bottom < 0) return;
+    mini.animate({ transform: [`translate(${x - b.left - b.width / 2}px, ${y - b.top - b.height / 2}px) rotate(${i % 2 ? 7 : -7}deg)`, "none"], opacity: [0, 1] }, { duration: 420, delay: Math.min(i, 24) * 14, easing: "cubic-bezier(.2, 1.05, .35, 1)", fill: "backwards" });
+  });
+}
+
+function leaveCompare() {
+  const { deck, places, seen, grid, months: tiles } = view.outer;
+  land();
+  Object.assign(view, { deck, places, seen, grid, outer: null, shown: -1 });
+  $("viewerGrid").replaceChildren(...tiles);
+  setMode("flow", seen);
+  showMode();
+  $("viewerDesigns").focus();
+}
+
+function variants() {
+  const group = document.createElement("section"), title = document.createElement("h3"), sign = document.createElement("span"), row = document.createElement("div");
+  const card = view.deck[0];
+  sign.lang = "ja";
+  sign.setAttribute("aria-hidden", "true");
+  sign.textContent = MONTHS[card.month].kanji;
+  title.append(sign, `${t("pair", plantName(card), monthName(card))} · ${kindLabel(card)}`);
+  group.className = "viewer-designs-all";
+  row.className = "viewer-row";
+  row.append(...view.deck.map((c) => {
+    const cell = document.createElement("div"), name = document.createElement("span");
+    name.className = "viewer-label";
+    name.textContent = c.design.name;
+    name.setAttribute("aria-hidden", "true");
+    cell.append(tile(c, c.design.name), name);
+    return cell;
+  }));
+  group.append(title, row);
+  return group;
 }
 
 // Veredelung der gezeigten Karte: zu wählen, was freigeschaltet ist, sonst wie weit es noch ist
@@ -232,7 +296,13 @@ function showFinish(card) {
       showFinish(card);
       box.querySelector('[aria-pressed="true"]').focus();
       view.slides[view.shown].firstChild.replaceChildren(renderFace(card, undefined, true), renderBack());
-      $("viewerGrid").querySelectorAll(".leaf")[view.seen]?.replaceChildren(renderFace(card));
+      const same = (c) => c.id === card.id;
+      $("viewerGrid").querySelectorAll(".leaf").forEach((leaf, i) => { if (same(view.deck[i])) leaf.replaceChildren(renderFace(view.deck[i])); });
+      if (view.outer) { // auch im Deck, zu dem es zurückgeht
+        const i = view.outer.deck.findIndex(same);
+        view.outer.months.flatMap((n) => [...n.querySelectorAll(".leaf")])[i]?.replaceChildren(renderFace(view.outer.deck[i]));
+        view.outer.places[i].firstChild.replaceChildren();
+      }
       if (!calm.matches && id) { tiltY.velocity = 330; tiltX.velocity = -120; wake(); } // schwenkt einmal durchs Licht
     });
     return b;
@@ -250,7 +320,7 @@ function enlarge(mini, index) {
   const ms = calm.matches ? 0 : 340;
   $("viewerTrack").animate({ transform: [`translate(${x}px, ${y}px) scale(${scale})`, "none"], opacity: [.3, 1] }, { duration: ms, easing: "cubic-bezier(.2, .9, .3, 1)" });
   $("viewerInfo").animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
-  $("viewerModes").querySelector('[data-mode="grid"]').focus(); // führt zurück ins Raster
+  (view.outer ? $("viewerBack") : $("viewerModes").querySelector('[data-mode="grid"]')).focus(); // führt zurück ins Raster
 }
 
 // Vom Cover-Flow oder Quiz zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
@@ -315,7 +385,8 @@ function swipeTo(dy) {
 // Eine Ebene zurück: aus dem Cover-Flow oder Quiz ins Raster, sonst schließen. vy, dir: Schwung und Richtung eines Wischens
 function back(vy = 0, dir = 0) {
   if (!view || view.closing) return;
-  if (!isGrid() && !$("viewerModes").hidden) flyToGrid(vy);
+  if (!isGrid() && view.grid) flyToGrid(vy);
+  else if (view.outer) leaveCompare();
   else close(dir);
 }
 
@@ -404,7 +475,7 @@ async function close(dir = 0) {
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
   const way = view.from && flight();
-  const runs = [$("viewerBg"), $("viewerModes"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
@@ -460,9 +531,13 @@ function paint() {
     const c = view.cards[near];
     view.seen = view.deck.indexOf(c);
     $("viewerKanji").textContent = MONTHS[c.month].kanji;
-    $("viewerName").textContent = t("pair", plantName(c), monthName(c));
+    $("viewerName").textContent = view.outer ? c.design.name : t("pair", plantName(c), monthName(c));
     $("viewerType").textContent = kindLabel(c);
     $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
+    // Die Quelle steht bei den Lizenzen in den Einstellungen; selbst gestaltete Designs haben keine
+    const source = document.querySelector(`[data-deck="${designOf(c).id}"] a[rel="noopener"]`);
+    $("viewerSource").hidden = !source;
+    if (source) $("viewerSource").href = source.href;
     if ($("viewer").classList.contains("with-finish")) showFinish(c);
   }
 }
@@ -577,6 +652,8 @@ export function setupViewer(onClose) {
   $("viewerPrev").addEventListener("click", () => step(-1));
   $("viewerNext").addEventListener("click", () => step(1));
   $("viewerTrack").addEventListener("scroll", () => { if (view) wake(); }, { passive: true });
+  $("viewerDesigns").addEventListener("click", compare);
+  $("viewerBack").addEventListener("click", () => back());
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {
       if (!view || view.closing || view.mode === b.dataset.mode) return;

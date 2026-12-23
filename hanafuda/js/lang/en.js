@@ -600,6 +600,7 @@ export default {
     asQuiz: "Quiz",
     asTable: "Playground",
     finish: "Finish",
+    inAllDesigns: "This card in every design",
     shuffleAgain: "Shuffle again",
     theme: "Appearance",
     black: "Pure black",

@@ -601,6 +601,7 @@ export default {
     asQuiz: "クイズ",
     asTable: "自由に遊ぶ",
     finish: "加工",
+    inAllDesigns: "この札をすべてのデザインで見る",
     shuffleAgain: "切り直す",
     theme: "外観",
     black: "真っ黒",
