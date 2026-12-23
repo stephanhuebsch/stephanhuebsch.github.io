@@ -992,8 +992,19 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer[open] { grid-template: calc(var(--safe-t) + 14px) minmax(0, 1fr) var(--foot) / 38% 62%; }
   .viewer-track { grid-column: 2; }
   .viewer-info { grid-area: 2 / 1; align-items: center; padding-block: 0; }
-  .gallery .viewer-plate { padding-inline: 4px; }
-  .viewer-finish { gap: 4px; line-height: 1.2; }
+  /* In der Galerie ist das Schild eine Tafel fast über die ganze Höhe und reicht bis über die linke Nachbarkarte: Sie und alle
+     davor verschwinden darunter. Die Knöpfe oben links liegen auf ihr. Der Streifen beginnt erst hinter ihr (bei 38 %) und
+     blendet dort aus; das sieht man nur, wenn die Tafel beim Wischen nach oben oder unten verblasst.
+     69 % ist die Mitte der großen Karte, --w + 24px der Abstand zur nächsten */
+  .gallery { --plate-end: max(38vw + 24px, 69vw - var(--w) - 14px); --buttons: 0px; }
+  .gallery:has(.viewer-modes:not([hidden])), .gallery.as-designs { --buttons: 44px; }
+  .gallery .viewer-info { z-index: 1; align-items: stretch; justify-content: flex-end; width: var(--plate-end); margin-top: -10px; padding: 0 0 12px calc(var(--safe-l) + 4px); }
+  .gallery .viewer-plate { align-content: center; width: min(100%, 400px); padding: calc(var(--buttons) + 8px) 10px 10px; }
+  .gallery .viewer-plate::before { -webkit-mask-image: url("stamps/tafel.svg"); mask-image: url("stamps/tafel.svg"); }
+  .gallery:not(.as-grid) :is(.viewer-modes .icon-btn, .viewer-back) { color: var(--ink-soft); }
+  .gallery:not(.as-grid) .viewer-modes [aria-pressed="true"] { color: var(--red); }
+  .gallery .viewer-track { --mask: linear-gradient(90deg, transparent, #000 calc(var(--plate-end) - 38vw - 8px), #000 95%, transparent); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
+  .viewer-finish { flex-wrap: wrap; gap: 4px; line-height: 1.2; }
   .viewer-finish .segment { padding-inline: .6em; }
   .viewer-text strong { font-size: 1.05rem; }
 }
@@ -1006,5 +1017,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
+  .gallery .viewer-info { margin-top: 4px; }
   .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 20px); }
 }
