@@ -45,7 +45,7 @@ export function pickOpponents(game, last) {
     const first = !hero.dataset.id, o = opponentOf(id), won = wins(id);
     hero.dataset.id = id;
     const art = el("div", "art", portrait(id, .85));
-    if (o.face) art.style.backgroundColor = o.face[4];
+    art.style.backgroundColor = o.face[4];
     const words = el("div", "words", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
         ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
