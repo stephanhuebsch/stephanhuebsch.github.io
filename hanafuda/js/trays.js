@@ -112,7 +112,7 @@ function plan(boxes, stones, scales = [1, .85, .7]) { // lieber etwas kleiner al
 
 // Die Steine im Garten; ihre Lage steht in style.css, dort als zweites und drittes Bild nach dem Schleier. ring: Anteil des Bilds, der frei bleiben soll
 function stones(ring) {
-  if (root.dataset.bg !== "steingarten") return [];
+  if (root.dataset.bg !== "steingarten" || root.dataset.black !== undefined) return []; // „Reines Schwarz“ zeigt keine Steine
   const css = getComputedStyle(root);
   const places = css.backgroundPosition.split(","), sizes = css.backgroundSize.split(",");
   return [1, 2].map((i) => {
