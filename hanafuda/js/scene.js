@@ -3,93 +3,17 @@
 // Die Hintergründe sind Bilder in style.css. Erst beim ersten Klick tritt an die Stelle der beweglichen Bilder eine
 // Ebene mit denselben Zeichnungen als echte Elemente (.scene): data-scene an <html> nimmt sie dort aus dem Hintergrund.
 // Wo sie sitzen, steht deshalb in style.css zweimal: bei [data-bg="…"] und bei .scene.
-import { Spring } from "./table.js";
+import { BUSY, NS, Swinger, animate, calm, clamp, drawing, hits, inside, load, rand } from "./motion.js";
 
-const NS = "http://www.w3.org/2000/svg";
 const root = document.documentElement;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const phone = matchMedia("(hover: none) and (pointer: coarse)"); // dort ist die Kopfzeile eine deckende Leiste
-const BUSY = "button, a, input, label, select, .card, .slot, dialog"; // hier gehört der Klick jemand anderem
-const texts = new Map(); // Datei → Versprechen auf ihren Text
-const rand = (a, b) => a + Math.random() * (b - a);
-const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 
 let scene = null; // { el, down(e), move?(e), up?(e) }
 let building = null; // Versprechen auf die Ebene, solange sie entsteht
 let waiting = null; // Zeigerbewegungen aus dieser Zeit
 
-// ---------- Bewegung ----------
-const moving = new Set(); // Funktionen (dt) => noch in Bewegung?
-let frame = 0, last = 0;
-function animate(step) {
-  moving.add(step);
-  if (frame) return;
-  last = performance.now();
-  frame = requestAnimationFrame(tick);
-}
-function tick(now) {
-  const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
-  last = now;
-  for (const step of [...moving]) if (!step(dt)) moving.delete(step);
-  frame = moving.size ? requestAnimationFrame(tick) : 0;
-}
-
-// Etwas, das nach einem Stoß ausschwingt. springs: Name → [Straffheit, Dämpfung]; paint bekommt ihre Werte
-class Swinger {
-  constructor(springs, paint) {
-    this.springs = Object.fromEntries(Object.entries(springs).map(([name, [k, c]]) => [name, new Spring(0, k, c)]));
-    this.paint = paint;
-    this.step = (dt) => {
-      const all = Object.values(this.springs), n = Math.ceil(dt / .012); // kleine Schritte, sonst schaukeln straffe Federn sich auf
-      for (let i = 0; i < n; i++) all.forEach((s) => s.step(dt / n));
-      const rest = all.every((s) => s.resting(s.eps ||= .02));
-      if (rest) all.forEach((s) => s.jump(0));
-      this.paint(this.values());
-      return !rest;
-    };
-  }
-  values() { return Object.fromEntries(Object.entries(this.springs).map(([name, s]) => [name, s.value])); }
-  kick(speeds, delay = 0) {
-    if (delay) {
-      let left = delay;
-      animate((dt) => (left -= dt) > 0 || (this.kick(speeds), false));
-      return;
-    }
-    for (const [name, v] of Object.entries(speeds)) this.springs[name].velocity += v;
-    animate(this.step);
-  }
-}
-
-// ---------- Zeichnungen ----------
-const load = (name) => {
-  if (!texts.has(name)) {
-    const text = fetch(new URL(`../backgrounds/${name}.svg`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(name); return r.text(); });
-    text.catch(() => texts.delete(name));
-    texts.set(name, text);
-  }
-  return texts.get(name);
-};
-let copies = 0;
-function drawing(text, className) {
-  const id = `s${copies++}-`; // mehrere Zeichnungen im selben Dokument: ihre ids dürfen sich nicht in die Quere kommen
-  const own = text.replace(/\bid="/g, `id="${id}`).replace(/url\(#/g, `url(#${id}`).replace(/href="#/g, `href="#${id}`);
-  const svg = document.importNode(new DOMParser().parseFromString(own, "image/svg+xml").documentElement, true);
-  svg.setAttribute("class", className);
-  return svg;
-}
 const veil = () => Object.assign(document.createElement("div"), { className: "veil" });
 const groups = (svg) => [...svg.children].filter((n) => n.localName === "g" && n.hasAttribute("transform"));
-
-// Klick in den Koordinaten eines Elements
-function inside(node, x, y) {
-  const m = node.getScreenCTM();
-  return m && new DOMPoint(x, y).matrixTransform(m.inverse());
-}
-// Trifft der Klick eine der Flächen? reach: so viele Pixel darf er danebenliegen
-function hits(shapes, x, y, reach) {
-  const around = [[0, 0], ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => [Math.cos(i * Math.PI / 4) * reach, Math.sin(i * Math.PI / 4) * reach])];
-  return shapes.some((shape) => around.some(([dx, dy]) => { const p = inside(shape, x + dx, y + dy); return p && shape.isPointInFill(p); }));
-}
 
 // ---------- Koiteich ----------
 const LASTS = 2.4; // Sekunden, bis ein Ring verlaufen ist
@@ -496,7 +420,6 @@ function clear() {
   build.latest = null;
   scene?.el.remove();
   scene = null;
-  moving.clear();
   delete root.dataset.scene;
 }
 

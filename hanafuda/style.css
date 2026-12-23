@@ -403,7 +403,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Tabletts mit Matcha am Rand, hinter allem anderen; wo sie liegen, rechnet js/trays.js aus */
 .trays { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.tray { position: absolute; left: 0; top: 0; transition: transform .55s cubic-bezier(.2, .9, .3, 1), translate .55s cubic-bezier(.4, 0, .2, 1), width .55s cubic-bezier(.4, 0, .2, 1); }
+.tray { position: absolute; left: 0; top: 0; aspect-ratio: 1; transition: transform .55s cubic-bezier(.2, .9, .3, 1), translate .55s cubic-bezier(.4, 0, .2, 1), width .55s cubic-bezier(.4, 0, .2, 1); }
+.tray > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.tray-live { overflow: visible; } /* s. js/accessory.js */
+.tray > .fire { left: -25%; top: -65%; width: 150%; height: 175%; }
 .tray.away { transform: translateX(110%); transition: transform .35s ease-in; }
 .tray.away[data-edge="links"] { transform: translateX(-110%); }
 @media (prefers-reduced-motion: reduce) { .tray, .tray.away { transition: none; } }
@@ -734,8 +737,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-theme="dark"] #settingsDialog h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
 /* Helle Karten blendeten auf dunklem Tisch: Sie sind etwas gedämpft, auch in den kleinen Bildern der Einstellungen */
 [data-theme="dark"] .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: rgb(10 8 14 / .13); }
-[data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card, .tray) { filter: brightness(.86); }
-[data-theme="dark"] .tray { filter: brightness(.62); }
+[data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card) { filter: brightness(.86); }
+[data-theme="dark"] .tray > :not(.fire) { filter: brightness(.62); }
 #buyTitle { font-size: min(2rem, 8.2vw); }
 .unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
 .unlock .icon { color: var(--red); }

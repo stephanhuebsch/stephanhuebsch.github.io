@@ -2,6 +2,7 @@
 // Reicht der Platz dafür nicht, stehen beide auf derselben Seite, leicht versetzt.
 // Sie gehören zum Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede
 // Ansicht ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz gesucht.
+import { isUsed, restore, setupAccessory, warm } from "./accessory.js";
 import { currentAccessory } from "./designs.js";
 import { isPhone } from "./layout.js";
 
@@ -171,17 +172,30 @@ export async function applyAccessory() {
   const urls = next.id === "keines" ? [] : [...$("trays").children].map((tray) => `backgrounds/tablett/${next.id}-${tray.dataset.side}.svg`);
   await Promise.allSettled([leave(), ...urls.map((url) => Object.assign(new Image(), { src: url }).decode())]);
   if (wanted !== next.id) return; // inzwischen anders gewählt
-  urls.forEach((url, i) => { $("trays").children[i].src = url; });
+  [...$("trays").children].forEach(restore);
+  urls.forEach((url, i) => { $("trays").children[i].firstElementChild.src = url; });
   pair = next;
   loaded = true;
   leaving = false;
   place();
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 1500);
 }
 
-function leave() {
+// Neue Runde: Was ausgetrunken, aufgegessen oder verbrannt ist (s. js/accessory.js), wird abgeräumt und frisch gebracht
+export async function renewTrays() {
+  const used = [...$("trays").children].filter(isUsed), id = wanted;
+  if (!used.length || leaving) return;
+  await leave(used);
+  if (wanted !== id) return; // inzwischen ein anderes gewählt, das kommt von selbst
+  used.forEach(restore);
+  leaving = false;
+  place();
+}
+
+function leave(trays = $("trays").children) {
   if (!loaded) return null;
   leaving = true;
-  for (const tray of $("trays").children) {
+  for (const tray of trays) {
     clearTimeout(moves.get(tray));
     tray.classList.add("away");
   }
@@ -192,5 +206,6 @@ export function setupTrays() {
   // Nach dem Umbau der Ansicht, darum erst im nächsten Bild
   new ResizeObserver(() => requestAnimationFrame(place)).observe($("trays"));
   new MutationObserver(place).observe(root, { attributeFilter: ["data-bg"] });
+  setupAccessory();
   applyAccessory();
 }

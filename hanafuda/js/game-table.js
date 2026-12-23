@@ -30,7 +30,7 @@ export function savedMatch(game) {
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
-export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
+export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound }) {
   let s = savedMatch(game);
   const resumed = !!s;
   s = s ? structuredClone(s) : game.create();
@@ -468,6 +468,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
           return onEnd(s);
         }
         keep();
+        onRound();
         await deal(true);
       } else {
         busy = true;
@@ -592,6 +593,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   else {
     keep();
     drawPlates();
+    onRound();
   }
   observer.observe(root);
   (resumed ? Promise.resolve() : deal(false)).then(run);

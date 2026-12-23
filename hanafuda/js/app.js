@@ -16,7 +16,7 @@ import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play, setupSound } from "./sound.js";
 import { openViewer, setupViewer } from "./viewer.js";
-import { applyAccessory, setupTrays, showTrays } from "./trays.js";
+import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -58,6 +58,7 @@ function startGame(next = playing) {
     },
     onEnd: showEnd,
     onRoom: () => game && showTrays(game.boxes),
+    onRound: renewTrays,
   });
   showTrays(game.boxes);
 }
