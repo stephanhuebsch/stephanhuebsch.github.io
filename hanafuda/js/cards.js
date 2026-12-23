@@ -32,6 +32,7 @@ export const monthName = (c) => t("months")[c.month];
 export const plantName = (c) => t("plants")[c.month];
 export const motifName = (c) => t(`motif.${c.motif}`);
 export const typeName = (c) => t(`type.${c.type}`);
+export const kindLabel = (c) => (c.type === "kasu" ? t("plainCard") : c.ribbon ? motifName(c) : `${motifName(c)} · ${typeName(c)}`);
 
 // Je Monat: [Typ, Motiv, Kanji] bzw. [tanzaku, Farbe]; der Rest sind Kasu
 const SPECIAL = [

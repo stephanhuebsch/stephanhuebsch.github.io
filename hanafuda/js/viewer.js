@@ -1,9 +1,11 @@
 // Großansicht: eine einzelne Karte, die aus der Hand heranfliegt, oder eine Galerie zum Durchwischen.
-// Das ganze Deck gibt es auch als Raster, nach Monaten geordnet; ein Tipp auf eine Karte zeigt sie groß.
+// Das ganze Deck gibt es auch als Raster, nach Monaten geordnet; ein Tipp auf eine Karte zeigt sie groß. Dritte Ansicht ist
+// ein Quiz (js/quiz.js): Dort liegt statt des Streifens mit allen Karten nur die gefragte.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, cardLabel, monthName, motifName, plantName, typeName } from "./cards.js";
+import { MONTHS, cardLabel, kindLabel, monthName, plantName } from "./cards.js";
 import { currentBackground, currentDesign, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
+import { startQuiz } from "./quiz.js";
 import { play } from "./sound.js";
 import { Spring } from "./table.js";
 
@@ -19,7 +21,9 @@ const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let view = null; // { cards, mode, from, covering, slides, flips, shown, goal, stepped, press, closing }
+// cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
+// shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stopQuiz }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -32,24 +36,16 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   if (viewer.open) return;
   const gallery = cards.length > 1;
   play("auf");
-  view = { cards, mode: "flow", from, push, flips: new Map(), shown: -1, goal: index, stepped: 0, press: null, closing: false, slides: cards.map(() => {
-    const slide = document.createElement("div");
-    slide.className = "slide";
-    const big = document.createElement("div");
-    big.className = "big-card";
-    slide.append(big);
-    return slide;
-  }) };
+  const places = cards.map(place);
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stopQuiz: null };
   tiltX.jump(0);
   tiltY.jump(0);
-  viewer.classList.toggle("gallery", gallery);
   $("viewerBg").dataset.bg = currentBackground().id;
   // Die Quelle steht bei den Lizenzen in den Einstellungen; das selbst gestaltete Design hat keine
   const source = document.querySelector(`[data-deck="${currentDesign().id}"] a[rel="noopener"]`);
   $("viewerSource").hidden = !source;
   if (source) $("viewerSource").href = source.href;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
-  $("viewerTrack").replaceChildren(...view.slides);
   $("viewerModes").hidden = !browse;
   viewer.showModal();
   setMode(browse ? "grid" : "flow", index);
@@ -68,6 +64,15 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   }
 }
 
+function place() {
+  const slide = document.createElement("div");
+  slide.className = "slide";
+  const big = document.createElement("div");
+  big.className = "big-card";
+  slide.append(big);
+  return slide;
+}
+
 // Am Handy wächst die Leiste aus dem Streifen der Startseite heraus und zieht sich beim Schließen dorthin zurück
 function barLift() {
   const bar = $("viewerBar").offsetHeight;
@@ -75,11 +80,16 @@ function barLift() {
 }
 
 const isGrid = () => view?.mode === "grid";
+const isQuiz = () => view?.mode === "quiz";
 
 // Der Cover-Flow blendet als Ganzes ein. Im Raster liegen alle Karten verdeckt, bis jedes Bild geladen ist; dann
 // drehen sie sich einzeln um, als Welle von links oben nach rechts unten. Karten oberhalb des Bildschirms sind schon offen.
 function showMode() {
   if (calm.matches) return;
+  if (isQuiz()) {
+    for (const e of [$("viewerQuiz"), $("quizCount")]) e.animate({ opacity: [0, 1] }, { duration: 260, easing: "ease-out" });
+    return;
+  }
   if (!isGrid()) {
     $("viewerTrack").animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: 260, easing: "ease-out" });
     return;
@@ -88,8 +98,6 @@ function showMode() {
   const top = grid.getBoundingClientRect().top;
   const flips = [];
   for (const leaf of leaves) {
-    leaf.querySelector(".back")?.remove(); // noch von einer unterbrochenen Welle
-    leaf.getAnimations().forEach((a) => a.cancel());
     if (leaf.getBoundingClientRect().bottom <= top) continue;
     const back = renderBack();
     leaf.append(back);
@@ -112,28 +120,58 @@ function showMode() {
   });
 }
 
+// Die Welle ist noch nicht durch, aber man verlässt das Raster schon: Beim Zurückkommen liegen alle offen da
+function calmWave() {
+  view.wave = null;
+  for (const leaf of $("viewerGrid").querySelectorAll(".leaf")) {
+    leaf.querySelector(".back")?.remove();
+    leaf.getAnimations().forEach((a) => a.cancel());
+  }
+}
+
 function setMode(mode, index) {
   land();
   unswipe();
+  calmWave();
+  view.stopQuiz?.();
+  view.stopQuiz = null;
   view.mode = mode;
   $("viewer").classList.toggle("as-grid", isGrid());
+  $("viewer").classList.toggle("as-quiz", isQuiz());
+  $("viewer").classList.toggle("gallery", !isQuiz() && view.deck.length > 1);
+  view.cards = isQuiz() ? [view.deck[index]] : view.deck;
+  view.slides = isQuiz() ? [place()] : view.places;
+  $("viewerTrack").replaceChildren(...view.slides);
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   const grid = $("viewerGrid");
   if (isGrid()) {
     if (!grid.firstChild) grid.append(...months());
     grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
+  } else if (isQuiz()) {
+    view.stopQuiz = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
   } else {
     view.flips.clear();
+    view.shown = -1;
     view.goal = index;
     $("viewerTrack").scrollLeft = index * view.slides[0].offsetWidth;
     paint();
   }
 }
 
+// Quiz: die nächste Karte, aufgedeckt
+function ask(card) {
+  view.cards = [card];
+  view.flips.clear();
+  view.shown = -1;
+  view.slides[0].firstChild.replaceChildren();
+  paint();
+  if (!calm.matches) view.slides[0].animate({ opacity: [0, 1], transform: ["translateX(60px) rotate(4deg)", "none"] }, { duration: 300, easing: "cubic-bezier(.2, 1.1, .35, 1)" });
+}
+
 // Je Monat eine Überschrift und seine vier Karten
 function months() {
   return MONTHS.map(({ kanji }, month) => {
-    const cards = view.cards.filter((c) => c.month === month);
+    const cards = view.deck.filter((c) => c.month === month);
     const group = document.createElement("section");
     const title = document.createElement("h3");
     const sign = document.createElement("span");
@@ -152,7 +190,7 @@ function months() {
       leaf.className = "leaf";
       leaf.append(renderFace(card));
       b.append(leaf);
-      b.addEventListener("click", () => enlarge(b, view.cards.indexOf(card)));
+      b.addEventListener("click", () => enlarge(b, view.deck.indexOf(card)));
       return b;
     }));
     group.append(title, row);
@@ -174,19 +212,19 @@ function enlarge(mini, index) {
   $("viewerModes").querySelector('[data-mode="grid"]').focus(); // führt zurück ins Raster
 }
 
-// Vom Cover-Flow zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
+// Vom Cover-Flow oder Quiz zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
 // aufgedeckt da. vy: Schwung eines Wischens nach oben oder unten in Pixeln je Sekunde, mit dem sie losfliegt
 function flyToGrid(vy = 0) {
-  const index = Math.max(0, view.shown), big = view.slides[index].firstChild;
+  const index = view.seen, big = view.slides[Math.max(0, view.shown)].firstChild;
   const from = big.getBoundingClientRect(), w = big.offsetWidth, h = big.offsetHeight;
-  const turned = view.flips.get(index)?.value || 0;
+  const turned = view.flips.get(view.shown)?.value || 0;
   setMode("grid", index);
   $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
   const mini = $("viewerGrid").querySelectorAll(".mini")[index], leaf = mini.firstChild;
   const el = document.createElement("div");
   el.className = "big-card viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.cards[index], undefined, true), renderBack());
+  el.append(renderFace(view.deck[index], undefined, true), renderBack());
   $("viewer").append(el);
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
@@ -227,7 +265,7 @@ function swipeTo(dy) {
   $("viewerInfo").style.opacity = Math.max(0, 1 - Math.abs(dy) / 220).toFixed(3);
 }
 
-// Eine Ebene zurück: aus dem Cover-Flow ins Raster, sonst schließen. vy, dir: Schwung und Richtung eines Wischens
+// Eine Ebene zurück: aus dem Cover-Flow oder Quiz ins Raster, sonst schließen. vy, dir: Schwung und Richtung eines Wischens
 function back(vy = 0, dir = 0) {
   if (!view || view.closing) return;
   if (!isGrid() && !$("viewerModes").hidden) flyToGrid(vy);
@@ -303,6 +341,7 @@ function putBack() {
 async function close(dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
+  view.stopQuiz?.();
   land();
   const slide = view.slides[view.shown], swiped = slide?.style.transform || "";
   if (slide) slide.style.transform = ""; // flight() misst die Karte ohne das Wischen
@@ -318,7 +357,7 @@ async function close(dir = 0) {
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
   const way = view.from && flight();
-  const runs = [$("viewerBg"), $("viewerModes"), $("viewerClose"), $("viewerGrid")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("viewerModes"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
@@ -372,9 +411,10 @@ function paint() {
     for (const [i, flip] of view.flips) if (i !== near) flip.to = 0; // weitergeblättert: wieder aufdecken
     view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
     const c = view.cards[near];
+    view.seen = view.deck.indexOf(c);
     $("viewerKanji").textContent = MONTHS[c.month].kanji;
     $("viewerName").textContent = t("pair", plantName(c), monthName(c));
-    $("viewerType").textContent = c.type === "kasu" ? t("plainCard") : c.ribbon ? motifName(c) : `${motifName(c)} · ${typeName(c)}`;
+    $("viewerType").textContent = kindLabel(c);
     $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
   }
 }
@@ -400,7 +440,7 @@ function tick(now) {
 function tiltTo(e) {
   if (isGrid()) return;
   // Die Maus liest oder blättert unten oder ist oben in der Zeile mit den Knöpfen
-  if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo") || e.clientY < $("viewerClose").getBoundingClientRect().bottom)) return level();
+  if (e.pointerType === "mouse" && (e.target.closest("#viewerInfo, #viewerQuiz") || e.clientY < $("viewerClose").getBoundingClientRect().bottom)) return level();
   const box = view.slides[view.shown].getBoundingClientRect();
   const big = view.slides[view.shown].firstChild;
   // Abstand von der Mitte der ungeneigten Karte, 1 = Rand
@@ -492,7 +532,7 @@ export function setupViewer() {
     b.addEventListener("click", () => {
       if (!view || view.closing || view.mode === b.dataset.mode) return;
       if (b.dataset.mode === "grid") return flyToGrid();
-      setMode(b.dataset.mode, Math.max(0, view.shown));
+      setMode(b.dataset.mode, view.seen);
       showMode();
     });
   }
@@ -509,7 +549,7 @@ export function setupViewer() {
     const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e, swipe: null, trail: [] };
     // Nach oben oder unten wischen führt ins Raster zurück oder schließt; ob es ein solches Wischen ist, entscheidet die
     // erste Bewegung. Neigen lässt sich die Karte mit dem Finger erst, wenn er still auf ihr liegt, s. hold()
-    if (e.pointerType === "mouse" || isGrid() || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
+    if (e.pointerType === "mouse" || isGrid() || isQuiz() || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
     if (e.pointerType === "mouse") { if (!gallery()) tiltTo(e); }
     else if (e.target.closest(".near .big-card")) p.timer = setTimeout(hold, HOLD, p);
   });
@@ -558,7 +598,7 @@ export function setupViewer() {
     const big = e.target.closest(".big-card"), index = view.slides.indexOf(big?.parentElement);
     if (index === view.shown) turn(Math.sign(e.clientX - middle(big)) || 1);
     else if (index >= 0) scrollToCard(index);
-    else if (!e.target.closest(".viewer-plate, button")) back();
+    else if (!isQuiz() && !e.target.closest(".viewer-plate, button")) back(); // im Quiz tippt man leicht daneben
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); back(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
@@ -566,7 +606,7 @@ export function setupViewer() {
     land();
     $("viewerInfo").style.opacity = "";
     $("viewerTrack").replaceChildren();
-    $("viewerGrid").replaceChildren();
+    for (const id of ["viewerGrid", "viewerQuiz", "quizCount"]) $(id).replaceChildren();
     view = null;
   });
   addEventListener("keydown", (e) => {

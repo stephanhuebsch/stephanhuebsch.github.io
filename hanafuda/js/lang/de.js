@@ -1,6 +1,7 @@
 // Deutsch: Texte aus den Skripten. Was fest auf der Seite steht, steht in index.html.
 export default {
   months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  monthsShort: ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"],
   plants: ["Kiefer", "Pflaume", "Kirschblüte", "Glyzinie", "Iris", "Pfingstrose", "Buschklee", "Silbergras", "Chrysantheme", "Ahorn", "Weide", "Paulownie"],
   pair: (a, b) => `${a}, ${b}`,
   "type.hikari": "Licht",
@@ -28,6 +29,18 @@ export default {
   plainCard: "Kasu, einfache Karte",
   viewLarge: (card) => `${card}, groß ansehen`,
   countOf: (n, all) => `${n} von ${all}`,
+  quizMonth: "Monat",
+  quizType: "Wert",
+  quizAsk: "Welcher Monat, welcher Wert?",
+  quizAskMonth: "Und welcher Monat?",
+  quizAskType: "Und welcher Wert?",
+  quizRow: (n) => `${n} in Folge`,
+  quizRight: "Richtig",
+  quizWrong: "Falsch",
+  quizNext: "Weiter",
+  quizAgain: "Noch einmal",
+  quizDone: (all) => `Alle ${all} Karten zugeordnet`,
+  quizFirstTry: (n) => `${n} davon auf Anhieb`,
 
   "design.mantia.name": "Klassisch",
   "design.schrift.name": "Schrift",

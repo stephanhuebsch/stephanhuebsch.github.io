@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 95;
+const VERSION = 96;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,7 +20,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/ai.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/music.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
+    "js/app.js", "js/ai.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/music.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/layout.js", "js/lights.js", "js/quiz.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/trays.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -31,7 +31,7 @@ const APP_FILES = [
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
   "icons/own/acht.svg",
-  "stamps/leiste.svg",
+  "stamps/leiste.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),
 ];
@@ -51,7 +51,7 @@ const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "w
 const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]) : []);
 const ICONS = [
   "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check",
-  "chevron-right", "coins", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",
+  "chevron-right", "circle-question-mark", "coins", "crown", "feather", "fish", "flame", "flower", "gallery-horizontal", "images", "info",
   "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "sliders-horizontal",
   "sparkles", "sun", "trophy", "volume-2", "wind", "x",
