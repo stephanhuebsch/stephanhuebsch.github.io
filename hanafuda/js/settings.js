@@ -278,7 +278,8 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
 
   function renderOverview() {
     $("sumGame").textContent = GAMES.map((g) => g.name).reduce((a, b) => t("pair", a, b));
-    $("sumDesign").textContent = t("pair", currentDesign().name, currentBackground().name);
+    const accessory = currentAccessory(), look = [currentDesign(), currentBackground(), ...(accessory.id === "keines" ? [] : [accessory])];
+    $("sumDesign").textContent = look.map((item) => item.name).reduce((a, b) => t("pair", a, b));
     $("sumSound").textContent = t("soundShort", store.get("music"), store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
     $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
