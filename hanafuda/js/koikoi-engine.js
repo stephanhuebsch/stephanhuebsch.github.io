@@ -10,7 +10,7 @@ import { DECK, shuffled } from "./cards.js";
 export const HAND = 8; // Karten für jeden, also auch Züge je Runde
 const INSTANT = 6; // Sofortpunkte
 
-const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane");
+const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane"), WILLOW = monthOf(RAIN);
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);
 
 // Alle Kombinationen in den genommenen Karten: [{ id, points, extra, cards }]; die id ist auch der Schlüssel für den Namen
@@ -28,7 +28,8 @@ export function yakuOf(taken, rules) {
   else if (brights.length === 4) add("rainyBrights", 7, brights);
   else if (dry.length === 3) add("threeBrights", 5, dry);
 
-  if (rules.sake && taken.includes(SAKE)) {
+  // Regen verdirbt beide Schauen: dem, der eine Karte der Weide hat, egal ob vorher oder nachher genommen
+  if (rules.sake && taken.includes(SAKE) && !(rules.rain && taken.some((c) => monthOf(c) === WILLOW))) {
     if (taken.includes(CURTAIN)) add("flowerViewing", 5, [CURTAIN, SAKE]);
     if (taken.includes(MOON)) add("moonViewing", 5, [MOON, SAKE]);
   }
@@ -50,11 +51,14 @@ export function yakuOf(taken, rules) {
   return list;
 }
 
-// Was die Runde wert ist, wenn who sie jetzt mit diesen Punkten beendet
-export function worth(points, rules, otherCalled) {
-  const seven = rules.double7 && points >= 7, koi = rules.doubleKoi && otherCalled;
-  return { points, seven, koi, total: points * (seven ? 2 : 1) * (koi ? 2 : 1) };
+// Was die Runde wert ist, wenn jemand sie jetzt mit diesen Punkten beendet. own, other: wie oft er selbst und der andere
+// „Koi-Koi“ gesagt haben · base: Faktor der Runde (s. deal)
+export function worth(points, rules, { own, other, base = 1 }) {
+  const seven = rules.double7 && points >= 7, koi = rules.doubleKoi && other > 0, raise = rules.raise ? 1 + own : 1;
+  return { points, seven, koi, raise, base, total: points * (seven ? 2 : 1) * (koi ? 2 : 1) * raise * base };
 }
+// Dasselbe für who in dieser Partie
+export const worthFor = (s, who, points) => worth(points, s.rules, { own: s.koi[who], other: s.koi[1 - who], base: s.base });
 
 // Vier Karten eines Monats oder vier Paare auf der Hand
 export function instantHand(hand) {
@@ -73,7 +77,8 @@ function deal(s) {
     instant = s.hands.map((h) => s.rules.instant && instantHand(h));
     // Haben beide Sofortpunkte, hat keiner einen Vorteil
   } while (stuck(s.field) || (instant[0] && instant[1]));
-  Object.assign(s, { turn: s.dealer, phase: "play", taken: [[], []], koi: [0, 0], best: [0, 0], drawn: null, result: null });
+  Object.assign(s, { turn: s.dealer, phase: "play", taken: [[], []], koi: [0, 0], best: [0, 0], drawn: null, result: null,
+    base: s.rules.brights ? Math.max(1, s.field.filter((c) => DECK[c].type === "hikari").length) : 1 }); // Lichter auf dem Tisch vervielfachen die Runde
   const winner = instant.findIndex(Boolean);
   if (winner >= 0) finish(s, { winner, instant: instant[winner], yaku: [], points: INSTANT, total: INSTANT });
   return s;
@@ -92,14 +97,17 @@ export const draw = (s) => turn.draw(s, check);
 export const pick = (s, target) => turn.pick(s, target, check);
 
 function check(s) {
-  if (sum(yakuOf(s.taken[s.turn], s.rules)) <= s.best[s.turn]) next(s);
-  else if (s.hands[s.turn].length) s.phase = "decide";
-  else stop(s); // mit leerer Hand wäre Koi-Koi sinnlos
+  const now = sum(yakuOf(s.taken[s.turn], s.rules));
+  if (now <= s.best[s.turn]) {
+    s.best[s.turn] = now; // weniger wird es nur, wenn der Regen eine Schau verdirbt; dann zählt jede neue Kombination wieder
+    next(s);
+  } else if (s.hands[s.turn].length && !(s.rules.once && s.koi[s.turn])) s.phase = "decide";
+  else stop(s); // mit leerer Hand wäre Koi-Koi sinnlos, und mit once darf man es nur einmal sagen
 }
 
 function stop(s) {
   const yaku = yakuOf(s.taken[s.turn], s.rules);
-  finish(s, { winner: s.turn, yaku, ...worth(sum(yaku), s.rules, s.koi[1 - s.turn] > 0) });
+  finish(s, { winner: s.turn, yaku, ...worthFor(s, s.turn, sum(yaku)) });
 }
 
 function next(s) {
@@ -131,7 +139,7 @@ export function nextRound(s) {
 export function valid(s) {
   try {
     return complete(s) && ["play", "draw", "pick", "decide", "roundEnd"].includes(s.phase) && [0, 1].includes(s.turn) && [0, 1].includes(s.dealer)
-      && [...s.scores, ...s.koi, ...s.best, s.round, s.rounds].every(Number.isFinite) && s.round <= s.rounds
+      && [...s.scores, ...s.koi, ...s.best, s.base ?? 1, s.round, s.rounds].every(Number.isFinite) && s.round <= s.rounds
       && !!s.rules && (s.phase === "roundEnd") === !!s.result && (s.phase === "pick") === (s.drawn !== null);
   } catch { return false; }
 }

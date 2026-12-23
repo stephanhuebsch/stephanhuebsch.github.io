@@ -28,7 +28,7 @@ export default {
   portrait: (who, s) => (who === ME ? null : s.foes[0]),
   turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s, "theirTurn", "turnOf")),
   starts: (who, s) => (who === ME ? ["youStart"] : phrase(s, "theyStart", "startsNow")),
-  round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)),
+  round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.base > 1 ? ` · ${t("factorShort", s.base)}` : ""),
   badge: (s, who) => (s.koi[who] ? "Koi" : ""),
   plate: (s, who, taken) => showCombos(s, taken),
   phases: {

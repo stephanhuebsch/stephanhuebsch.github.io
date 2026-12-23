@@ -10,6 +10,7 @@
 //   studyPlay, studyPick(s, wer, möglichkeiten) · decision(s): { go, stop, offset } · half?(s): { stop, offset } oder null, was die
 //   Hälfte sofort brächte · factor?(s): Feldfaktor; mal ihn plus offset werden aus den Proberunden die echten Punkte
 //   yaku(genommen, regeln) · sets(regeln): [{ id, cards }] · counts(regeln): [{ id, goal, fits, weight }] ·
+//   open?(regeln, id, genommen): ob die Kombination noch zu haben ist ·
 //   rivals: [spieler] · nameOf(wer) · yakuName(id) · value: wie begehrt jede Karte ist · precious: ab diesem Wert wertvoll ·
 //   worth?(karten): Kartenpunkte
 import { moves } from "./ai.js";
@@ -20,6 +21,8 @@ import { currentLanguage, t } from "./i18n.js";
 
 const ME = 0;
 const number = (n) => n.toLocaleString(currentLanguage().id, { maximumFractionDigits: Math.abs(n) < 10 ? 1 : 0 }).replace("-", "−");
+// Kann wer diese Kombination in der Runde noch bekommen?
+const open = (kit, rules, id, taken) => kit.open?.(rules, id, taken) ?? true;
 const named = (kit, id) => t("quoted", kit.yakuName(id));
 const share = (x) => Math.round(x * 100);
 
@@ -56,11 +59,11 @@ function reasonsFor(kit, s, move) {
     const hit = cards.some((c) => fresh.includes(c));
     if (!hit) continue;
     const lack = cards.filter((c) => !after.includes(c)), shown = cards.map((c) => [c, after.includes(c) ? "mine" : "free"]);
-    if (lack.length && !lack.some((c) => theirs.includes(c))) {
+    if (lack.length && open(kit, rules, id, after) && !lack.some((c) => theirs.includes(c))) {
       if (lack.length === 1) add(70, "mine", t("why.oneLeft", named(kit, id)), shown);
       else add(cards.length - lack.length > 1 ? 40 : 28, "mine", t("why.collect", named(kit, id), lack.length), shown);
     }
-    for (const who of kit.rivals) {
+    for (const who of kit.rivals.filter((w) => open(kit, rules, id, s.taken[w]))) {
       const need = cards.filter((c) => !s.taken[who].includes(c)), others = cards.filter((c) => s.taken[who].includes(c)).map((c) => [c, "theirs"]);
       if (need.some((c) => mine.includes(c))) continue; // die bekommt er ohnehin nicht mehr
       const block = need.filter((c) => fresh.includes(c)).map((c) => [c]);
@@ -95,7 +98,7 @@ function reasonsAgainst(kit, s, move, better) {
     const seen = [...s.taken.flat(), ...s.hands[ME]], { month } = DECK[move.card];
     const hidden = DECK.some((d, c) => d.month === month && !seen.includes(c));
     for (const { id, cards } of kit.sets(s.rules)) {
-      for (const who of kit.rivals) {
+      for (const who of kit.rivals.filter((w) => open(kit, s.rules, id, s.taken[w]))) {
         const need = cards.filter((c) => !s.taken[who].includes(c));
         if (need.length !== 1 || DECK[need[0]].month !== month || !hidden) continue;
         const shown = cards.map((c) => [c, c === need[0] ? "free" : "theirs"]);
@@ -226,7 +229,7 @@ export function createLesson(kit) {
 function decisionReasons(kit, s, go) {
   const list = [], theirs = kit.rivals.flatMap((who) => s.taken[who]);
   for (const { id, cards } of kit.sets(s.rules)) {
-    for (const who of go ? [ME] : kit.rivals) {
+    for (const who of (go ? [ME] : kit.rivals).filter((w) => open(kit, s.rules, id, s.taken[w]))) {
       const lack = cards.filter((c) => !s.taken[who].includes(c)), blocked = who === ME ? theirs : s.taken.flatMap((x, o) => (o === who ? [] : x));
       if (lack.length !== 1 || blocked.includes(lack[0])) continue;
       const shown = cards.map((c) => [c, c === lack[0] ? "free" : who === ME ? "mine" : "theirs"]);

@@ -8,7 +8,7 @@ const SPREAD = 10; // typischer Punkteunterschied einer Runde
 
 // ---------- Schnelles Zählen ----------
 // Statt der Karten selbst merkt sich ein Zähler je Spieler, wie viele er von jeder Sorte hat
-const [DRY, RAIN, CURTAIN, MOON, TANE, HUNT, SAKE, RIBBON, POEM, BLUE, KASU] = Array(11).keys();
+const [DRY, RAIN, CURTAIN, MOON, TANE, HUNT, SAKE, RIBBON, POEM, BLUE, KASU, WILLOW] = Array(12).keys();
 const at = (id) => DECK.findIndex((c) => c.id === id);
 const KINDS = DECK.map((c) => {
   if (c.id === "11-hikari") return [RAIN];
@@ -21,7 +21,7 @@ const KINDS = DECK.map((c) => {
   if (c.ribbon === "poem") return [RIBBON, POEM];
   if (c.ribbon === "blue") return [RIBBON, BLUE];
   return [c.type === "tanzaku" ? RIBBON : KASU];
-});
+}).map((kinds, i) => (month(i) === 10 ? [...kinds, WILLOW] : kinds));
 // Wie begehrt eine Karte ist
 export const VALUE = DECK.map((c, i) => {
   if (i === at("09-tane")) return 9;
@@ -33,7 +33,7 @@ export const VALUE = DECK.map((c, i) => {
 });
 
 function tally(cards) {
-  const n = new Uint8Array(11);
+  const n = new Uint8Array(12);
   for (const c of cards) take(n, c);
   return n;
 }
@@ -44,7 +44,7 @@ export function points(n, rules) {
   let p = 0;
   if (n[DRY] === 4) p += n[RAIN] ? 10 : 8;
   else if (n[DRY] === 3) p += n[RAIN] ? 7 : 5;
-  if (rules.sake && n[SAKE]) p += (n[CURTAIN] + n[MOON]) * 5;
+  if (rules.sake && n[SAKE] && !(rules.rain && n[WILLOW])) p += (n[CURTAIN] + n[MOON]) * 5;
   const hunt = n[HUNT] === 3, red = n[POEM] === 3, blue = n[BLUE] === 3;
   if (hunt) p += rules.extra ? n[TANE] + 2 : 5;
   if (n[TANE] >= 5 && !(hunt && rules.extra)) p += n[TANE] - 4;
@@ -83,14 +83,14 @@ function rollout(g, who, me, rules) {
     if (p > g.best[who]) {
       const left = g.hands[who].length;
       // Mit wenig in der Hand und vielen Karten vor sich lohnt es sich weiterzuspielen
-      if (!left || p >= 6 || left < 4 || g.koi[1 - who] || Math.random() < .55) {
-        const total = worth(p, rules, g.koi[1 - who]).total;
+      if (!left || p >= 6 || left < 4 || g.koi[1 - who] || (rules.once && g.koi[who]) || Math.random() < .55) {
+        const total = worth(p, rules, { own: g.koi[who], other: g.koi[1 - who], base: g.base }).total;
         g.ended = who;
         return who === me ? total : -total;
       }
-      g.koi[who] = 1;
+      g.koi[who]++;
       g.best[who] = p;
-    }
+    } else g.best[who] = p; // s. check() in koikoi-engine.js
     who = 1 - who;
     if (!g.hands[who].length) return rules.dealerPoint ? (g.dealer === me ? 1 : -1) : 0;
     const hand = g.hands[who], i = gut(hand, g.table, VALUE), c = hand[i];
@@ -104,7 +104,7 @@ function rollout(g, who, me, rules) {
 // Was die KI von der Partie weiß; unknown sind Handkarten des Gegners und Stapel, durcheinander
 export const view = (s, me) => ({
   me, rules: s.rules, dealer: s.dealer, hand: s.hands[me], field: s.field, drawn: s.drawn, taken: s.taken, theirs: s.hands[1 - me].length,
-  unknown: unknownTo(s, me), koi: s.koi, best: s.best,
+  unknown: unknownTo(s, me), koi: s.koi, best: s.best, base: s.base,
   lead: s.scores[me] - s.scores[1 - me], left: s.rounds - s.round,
 });
 
@@ -119,7 +119,7 @@ function start(v, cards) {
   const hands = [];
   hands[v.me] = [...v.hand];
   hands[1 - v.me] = cards.slice(0, v.theirs);
-  return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], dealer: v.dealer };
+  return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], base: v.base, dealer: v.dealer };
 }
 
 // Zähler eines Spielers so, wie fancy() sie braucht
@@ -145,7 +145,7 @@ const picking = (v) => (target, g) => {
   return rollout(g, v.me, v.me, v.rules);
 };
 const calling = (v, p) => (_, g) => {
-  g.koi[v.me] = 1;
+  g.koi[v.me]++;
   g.best[v.me] = p;
   const other = 1 - v.me, hand = g.hands[other];
   if (!hand.length) return 0;
@@ -174,12 +174,14 @@ export async function choosePick(v, level) {
   return best(options, await weigh(v, options, picking(v), level));
 }
 
+const worthNow = (v, p) => worth(p, v.rules, { own: v.koi[v.me], other: v.koi[1 - v.me], base: v.base }).total;
+
 // true: Koi-Koi
 export async function chooseKoi(v, level) {
   level = mood(level, v.lead);
   const p = sum(yakuOf(v.taken[v.me], v.rules));
   if (!level.games) return p < 6 && v.hand.length >= 3 && Math.random() < .35;
-  const lead = v.lead + worth(p, v.rules, v.koi[1 - v.me] > 0).total;
+  const lead = v.lead + worthNow(v, p);
   const always = habit(level, v.lead, !v.left && lead > 0);
   if (always !== undefined) return always;
   const stop = chance(lead, v.left) + liking(v, level, v.taken.map(tally));
@@ -199,5 +201,5 @@ export const studyPick = (s, me, options) => { const v = view(s, me); return loo
 // Weiterspielen; Aufhören bringt sichere Punkte
 export async function studyKoi(s, me) {
   const v = view(s, me), p = sum(yakuOf(v.taken[me], v.rules));
-  return { go: await look(v, [null], calling(v, p)), stop: worth(p, v.rules, v.koi[1 - me] > 0).total, offset: 0 };
+  return { go: await look(v, [null], calling(v, p)), stop: worthNow(v, p), offset: 0 };
 }

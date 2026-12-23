@@ -25,6 +25,8 @@ export const teach = {
   studyPlay, studyPick,
   decision: (s) => studyKoi(s, ME),
   yaku: yakuOf,
+  // Wem es geregnet hat, dem nützt eine Schau nichts mehr
+  open: (rules, id, taken) => !(rules.rain && id.endsWith("Viewing") && taken.some((c) => DECK[c].month === 10)),
   sets: (rules) => SETS.filter(({ id }) => rules.sake || !id.endsWith("Viewing")),
   counts: () => COUNTS,
   rivals: [1],

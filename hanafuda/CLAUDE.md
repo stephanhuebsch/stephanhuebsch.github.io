@@ -20,6 +20,9 @@ selben Commit angepasst.
   `level.<id>.note` und `say.<id>` in allen Sprachen. Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
   Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
+- **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
+  Kombinationen aus Tempogründen selbst (`points()` in `js/koikoi-ai.js`); eine neue Regel dort auch eintragen und beide mit
+  zufälligen Karten vergleichen. Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
@@ -129,6 +132,4 @@ und kein Deck ein Tablett berührt:
 
 Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
 
-- **Weitere Regelvarianten für Koi-Koi:** zum Beispiel verdirbt Regen die Kirschblütenschau, oder jedes „Koi-Koi“ erhöht den Faktor,
-  mit dem die Runde zählt. Beides bietet Board Game Arena an. Die genauen Regeln vorher nachlesen
 - **Mehr Erfolge:** Hier sind es 63 (Dezember 2026), Hanafuda Legends wirbt mit über 130
