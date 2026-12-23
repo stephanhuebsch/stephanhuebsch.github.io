@@ -391,6 +391,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-back]:not([hidden]) { margin-left: -12px; }
 [data-back] + h2 { flex: 1; }
 
+/* In den Einstellungen bleibt die Überschrift eines Abschnitts oben stehen, solange er zu sehen ist. Den Abstand oben
+   hat darum die Seite: Über einer klebenden Überschrift schiene sonst der Inhalt durch */
+#settingsDialog .sheet-body { padding-top: 0; scroll-padding-top: 3.2rem; }
+#settingsDialog .page { padding-top: 20px; }
+#settingsDialog h3 { position: sticky; z-index: 1; top: 0; margin: -10px -20px 0; padding: 10px 20px .6rem; background: var(--paper); }
+
 /* Übersicht der Einstellungen */
 .nav { display: grid; margin: -8px 0 16px; }
 .nav-item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; min-height: 68px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
