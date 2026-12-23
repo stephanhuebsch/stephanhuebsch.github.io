@@ -137,8 +137,49 @@ const key = (item) => `${item.kind}:${item.id}`;
 export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (TESTING && store.get("testOpen"));
 export const buy = (item) => store.spend(key(item), item.price);
 
+export const openDesigns = () => DESIGNS.filter(isOpen);
+
+// Eigene Decks: zu jeder Karte eines der Designs, die man hat. own unterscheidet sie von den fertigen. faces: Karte → Design,
+// Lücken fehlen darin, auch Karten aus einem Design, das man (nach dem Zurücksetzen) nicht mehr hat. Spielen kann man nur mit
+// einem vollständigen. Die Rückseite ist für alle Karten dieselbe, sonst verriete sie sie: die des häufigsten Designs
+let made = { list: [] };
+export function ownDecks() {
+  const saved = store.get("decks"), open = openDesigns().map((d) => d.id).join();
+  if (made.saved === saved && made.open === open) return made.list;
+  const same = made.open === open ? made.list : [];
+  // Unveränderte bleiben dasselbe Objekt; daran erkennt js/lights.js ihr Band
+  made = { saved, open, list: saved.map((deck) => same.find((d) => d.deck === deck) || ownDeck(deck)) };
+  return made.list;
+}
+function ownDeck(deck) {
+  const designs = openDesigns(), faces = new Map(), often = new Map();
+  for (const card of DECK) {
+    const design = designs.find((d) => d.id === deck.cards[card.id]);
+    if (!design) continue;
+    faces.set(card.id, design);
+    often.set(design, (often.get(design) || 0) + 1);
+  }
+  const back = [...often].reduce((a, b) => (b[1] > a[1] ? b : a), [DESIGNS[0], 0])[0];
+  return { id: deck.id, kind: "design", own: true, free: true, name: deck.name, deck, faces, back, edge: back.edge, complete: faces.size === DECK.length };
+}
+// Neues, noch leeres Deck; gespeichert wird es erst mit der ersten Karte
+export function newDeck() {
+  const n = Math.max(0, ...store.get("decks").map((d) => +d.id.slice(OWN.length) || 0)) + 1;
+  return { id: `${OWN}${n}`, name: t("ownDeck", n), cards: {} };
+}
+const OWN = "eigen-";
+export function saveDeck(deck) {
+  const decks = store.get("decks"), known = decks.some((d) => d.id === deck.id);
+  store.set("decks", known ? decks.map((d) => (d.id === deck.id ? deck : d)) : [...decks, deck]);
+}
+export function removeDeck(id) {
+  const own = ownDecks().find((d) => d.id === id);
+  if (store.get("design") === id) store.set("design", own.back.id); // spielt man gerade damit, geht es mit dem häufigsten Design darin weiter
+  store.set("decks", store.get("decks").filter((d) => d.id !== id));
+}
+
 const pick = (list, id) => list.find((i) => i.id === id && isOpen(i)) || list[0];
-export const currentDesign = () => pick(DESIGNS, store.get("design"));
+export const currentDesign = () => ownDecks().find((d) => d.id === store.get("design") && d.complete) || pick(DESIGNS, store.get("design"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
 export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
@@ -177,12 +218,14 @@ export function applyIcon() {
   }
 }
 
+// Das Design, das eine Karte in einem fertigen Design oder einem eigenen Deck zeigt; undefined in einer Lücke
+const faceOf = (card, design) => (design?.own ? design.faces.get(card.id) : design);
+const filesOf = (card, design) => (!design?.type ? [] : [card.id, ...(design.type === "svg" ? [] : [`klein/${card.id}`])].map((name) => deckFile(design, `${name}.${design.type}`)));
+
 // Lädt alle Karten eines Designs; der Service Worker behält sie für offline. Scheitert ohne Verbindung
 export async function loadDesign(design) {
-  if (!design.type) return;
-  const small = design.type === "svg" ? [] : DECK.map((card) => `klein/${card.id}.${design.type}`);
-  await Promise.all([...DECK.map((card) => `${card.id}.${design.type}`), ...small].map(async (name) => {
-    const res = await fetch(deckFile(design, name));
+  await Promise.all(DECK.flatMap((card) => filesOf(card, faceOf(card, design))).map(async (url) => {
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
   }));
 }
@@ -204,15 +247,17 @@ function refine(face, card) {
   if (finish) face.append(el("i", "rim"));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
-export const lookOfCards = () => JSON.stringify([currentDesign().id, DECK.map(finishOf)]);
+export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, DECK.map(finishOf)]);
 
-// Das Design, in dem eine Karte erscheint. Karten mit eigenem design zeigt die Großansicht nebeneinander, s. compare() dort
-export const designOf = (card) => card.design || currentDesign();
+// Das Design, in dem eine Karte erscheint. Karten mit eigenem design (null: noch keines) zeigt die Großansicht, s. compare()
+// und build() dort
+export const designOf = (card) => faceOf(card, card.design === undefined ? currentDesign() : card.design);
 
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). Ohne design: so, wie man mit ihr spielt,
 // samt Veredelung. big: das Bild in voller Größe
 export function renderFace(card, only, big = false) {
-  const design = only || designOf(card);
+  const design = only ? faceOf(card, only) : designOf(card);
+  if (!design) return el("div", "face front gap");
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
   face.classList.toggle("dunkel", !!design.dark);
@@ -228,6 +273,7 @@ export function renderFace(card, only, big = false) {
 // Rückseite, für alle Karten eines Designs gleich. Wie bei echten Karten: Das Papier der Rückseite ist
 // nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe.
 export function renderBack(design = currentDesign()) {
+  if (design.own) return renderBack(design.back);
   const back = el("div", `face back back-${design.id}`); // eigene Rückseiten: s. style.css
   back.style.setProperty("--edge", design.edge);
   return back;

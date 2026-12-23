@@ -2,7 +2,7 @@
 // zweiten Tipp wird ausgewertet. Jede Karte kommt einmal dran, eine falsch zugeordnete nach ein paar anderen noch einmal.
 // Die Karte selbst zeigt js/viewer.js, hier entsteht alles darunter.
 import { MONTHS, TYPES, kindLabel, monthName, plantName, shuffled, typeName } from "./cards.js";
-import { DESIGNS, currentDesign, icon, renderFace } from "./designs.js";
+import { DESIGNS, currentDesign, designOf, icon, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { play } from "./sound.js";
 
@@ -107,7 +107,7 @@ export function startQuiz({ box, count, cards, show, idle }) {
     play(right ? "nehmen" : "gehtnicht");
     const end = !round.pile.length;
     const mark = icon(right ? "check" : "x", `quiz-mark ${right ? "right" : "wrong"}`);
-    const sign = el("span", "quiz-sign", ...(currentDesign() === CLASSIC ? [] : [renderFace(card, CLASSIC)]), mark);
+    const sign = el("span", "quiz-sign", ...(designOf(card) === CLASSIC ? [] : [renderFace(card, CLASSIC)]), mark);
     const text = el("p", "quiz-text", el("span", "unseen", `${t(right ? "quizRight" : "quizWrong")}: `), ...(end
       ? [el("strong", "", t("quizDone", round.all)), el("small", "", t("quizFirstTry", round.all - round.missed.size))]
       : [el("strong", "", t("pair", monthName(card), plantName(card))), el("small", "", kindLabel(card))]));

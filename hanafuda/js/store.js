@@ -8,10 +8,11 @@ const KEY = "hanafuda";
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
+// decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, „gold“ oder „holo“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
+const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
 
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
 
@@ -24,6 +25,7 @@ const CHECKS = {
   cards: Array.isArray,
   coins: (v) => Number.isInteger(v) && v >= 0,
   owned: Array.isArray,
+  decks: (v) => Array.isArray(v) && v.every((d) => isObject(d) && typeof d.id === "string" && typeof d.name === "string" && isObject(d.cards)),
   finish: (v) => isObject(v) && Object.values(v).every((f) => typeof f === "string"),
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
@@ -114,7 +116,7 @@ export function recordGame(game, won, level) {
   count(game, `played.${level}`);
   if (won) count(game, `won.${level}`);
   mark("days", new Date().toDateString());
-  if (won) mark("designs", state.design);
+  if (won && !state.decks.some((d) => d.id === state.design)) mark("designs", state.design); // eigene Decks sind kein weiteres Design
   save();
 }
 

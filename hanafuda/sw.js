@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 108;
+const VERSION = 109;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -30,7 +30,7 @@ const APP_FILES = [
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
-  "icons/own/acht.svg", "icons/own/karten.svg",
+  "icons/own/acht.svg", "icons/own/karten.svg", "icons/own/plus.svg", "icons/own/stift.svg", "backgrounds/glitzer.webp",
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),

@@ -1,7 +1,7 @@
 // Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, onNight, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
@@ -19,9 +19,10 @@ const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "
 
 // Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
 function fill(group, buttons) {
-  const index = [...group.children].indexOf(document.activeElement);
+  const index = [...group.children].findIndex((e) => e.contains(document.activeElement));
   group.replaceChildren(...buttons);
-  group.children[index]?.focus();
+  const now = group.children[index];
+  (now?.matches("button") ? now : now?.querySelector("button"))?.focus();
 }
 
 // Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster.
@@ -60,6 +61,28 @@ function designChoice(design, active, ...handlers) {
   const box = lights(design);
   const b = choice(design, active, box, ...handlers);
   b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") wander(box); });
+  return b;
+}
+
+// Eigenes Deck: wie ein fertiges Design, dazu ein Knopf zum Bearbeiten. Hat es noch Lücken, öffnet es sich selbst zum Bearbeiten
+function ownChoice(design, active, onPick, onEdit) {
+  const box = document.createElement("div");
+  box.className = "own-choice";
+  const b = designChoice(design, active, design.complete ? onPick : () => onEdit(design));
+  if (!design.complete) b.querySelector(".choice-note").textContent = t("deckCount", design.faces.size, DECK.length);
+  const edit = element("button", { type: "button", className: "icon-btn", ariaLabel: t("deckEdit", design.name), title: t("deckEdit", design.name) }, icon("own/stift"));
+  edit.addEventListener("click", () => onEdit(design));
+  box.append(b, edit);
+  return box;
+}
+
+function addChoice(onAdd) {
+  const few = openDesigns().length < 2;
+  const b = element("button", { type: "button", className: "choice add", disabled: few },
+    element("span", { className: "choice-swatch" }, icon("own/plus")),
+    element("span", { className: "choice-name" }, t("deckNew")),
+    element("span", { className: "choice-note" }, t(few ? "deckNeedsDesigns" : "deckNewNote")));
+  b.addEventListener("click", onAdd);
   return b;
 }
 
@@ -184,7 +207,12 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   function renderDesign() {
     renderTheme();
     $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
-    fill($("designs"), DESIGNS.map((d) => designChoice(d, d.id === currentDesign().id, pickDesign, askBuy)));
+    const now = currentDesign().id;
+    fill($("designs"), [
+      ...DESIGNS.map((d) => designChoice(d, d.id === now, pickDesign, askBuy)),
+      ...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))),
+      addChoice(() => editDeck(newDeck())),
+    ]);
     for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
       const now = current().id;
       fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); renderDesign(); apply(); }, askBuy)));
@@ -193,6 +221,8 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     $("testBox").hidden = !TESTING;
     $("testOpen").checked = store.get("testOpen");
   }
+
+  const editDeck = (deck) => openViewer(DECK, { build: deck, onClose: () => $("settingsDialog").open && renderDesign() });
 
   // Kaufen: erst fragen, dann bezahlen und gleich verwenden
   let offered = null;

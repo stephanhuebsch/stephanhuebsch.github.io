@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
 import { DECK, cardLabel } from "./cards.js";
-import { applyIcon, applyTheme, currentAccessory, currentDesign, FINISHES, icon, lookOfCards, playsOf } from "./designs.js";
+import { applyIcon, applyTheme, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -188,4 +188,5 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs
   navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ fill: currentDesign().id }));
+  if (currentDesign().own) loadDesign(currentDesign()).catch(() => {}); // aus vielen Designs, die kennt der Worker nicht
 }

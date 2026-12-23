@@ -3,9 +3,10 @@
 // ein Quiz (js/quiz.js): Dort liegt statt des Streifens mit allen Karten nur die gefragte. Auf der vierten, der Spielwiese
 // (js/playground.js), greift und wirft man die Karten. Vom Cover-Flow aus lässt sich ein Motiv in allen Designs vergleichen,
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
+// Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, cardLabel, kindLabel, monthName, plantName } from "./cards.js";
-import { DESIGNS, FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, isOpen, playsOf, renderBack, renderFace } from "./designs.js";
+import { MONTHS, cardLabel, kindLabel, monthName, plantName, shuffled } from "./cards.js";
+import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
@@ -28,7 +29,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stop, grid, outer }
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, stop, grid, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -36,20 +37,22 @@ const tiltY = new Spring(0, 200, 20);
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
 // push: gibt ihr bei der Rückkehr Schwung, s. Table.push()
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
-export function openViewer(cards, { index = 0, from = null, push = null, browse = false } = {}) {
+// build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
+export function openViewer(cards, { index = 0, from = null, push = null, browse = false, build = null, onClose = null } = {}) {
   const viewer = $("viewer");
   if (viewer.open) return;
   const gallery = cards.length > 1;
   play("auf");
+  if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse, outer: null };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
   $("viewerDesigns").hidden = openDesigns().length < 2;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
   viewer.showModal();
-  setMode(browse ? "grid" : "flow", index);
+  setMode(view.grid ? "grid" : "flow", index);
 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
@@ -146,7 +149,8 @@ function setMode(mode, index) {
   const single = isQuiz() || isTable();
   // Zeile für die Veredelung: für alle Karten, sobald es bei einer etwas zu wählen gibt, sonst sprängen beim Blättern die Größen
   $("viewer").classList.toggle("as-designs", !!view.outer);
-  $("viewerModes").hidden = !view.grid || !!view.outer;
+  $("viewer").classList.toggle("as-build", !!view.build);
+  $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
   $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   view.cards = single ? [view.deck[index]] : view.deck;
@@ -156,8 +160,10 @@ function setMode(mode, index) {
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   const grid = $("viewerGrid");
   if (isGrid()) {
-    if (!grid.firstChild) grid.append(...(view.outer ? [variants()] : months()));
-    grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
+    if (!grid.firstChild) grid.append(...(view.outer ? [variants()] : [...(view.build ? [workbench()] : []), ...months()]));
+    if (view.build && !view.outer) showProgress();
+    if (index || !view.build) grid.querySelectorAll(".mini")[index].scrollIntoView({ block: "center" });
+    else grid.scrollTop = 0; // da steht das Schild mit dem Namen
   } else if (isQuiz()) {
     view.stop = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
   } else if (isTable()) {
@@ -206,28 +212,33 @@ function tile(card, label) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "mini";
-  b.setAttribute("aria-label", t("viewLarge", label));
+  const taken = !view.outer && view.build && !card.design; // eine Lücke im eigenen Deck
+  b.setAttribute("aria-label", taken ? t("fillGap", label) : view.build ? label : t("viewLarge", label));
+  b.classList.toggle("empty", !!taken);
   const leaf = document.createElement("span");
   leaf.className = "leaf";
   leaf.append(renderFace(card));
   b.append(leaf);
-  b.addEventListener("click", () => enlarge(b, view.deck.indexOf(card)));
+  b.addEventListener("click", () => {
+    const index = view.deck.indexOf(card);
+    if (!view.build) enlarge(b, index);
+    else if (view.outer) choose(b, card.design);
+    else { view.seen = index; compare(); }
+  });
   return b;
 }
 
 // ---------- Ein Motiv in allen Designs ----------
-const openDesigns = () => DESIGNS.filter(isOpen);
-
 // Legt statt des Decks dieselbe Karte in jedem Design auf, das man hat; back() führt zurück
 function compare() {
   if (!view || view.closing || view.outer) return;
   const card = view.deck[view.seen], grid = $("viewerGrid");
   const { deck, places, seen } = view;
-  view.outer = { deck, places, seen, grid: view.grid, months: [...grid.childNodes] };
+  view.outer = { deck, places, seen, grid: view.grid, months: [...grid.childNodes], top: grid.scrollTop };
   view.deck = openDesigns().map((design) => ({ ...card, design }));
   view.places = view.deck.map(place);
   view.grid = true;
-  view.seen = Math.max(0, view.deck.findIndex((c) => c.design === designOf(card)));
+  view.seen = Math.max(0, view.deck.findIndex((c) => c.design === (designOf(card) || view.build?.last)));
   grid.replaceChildren();
   setMode("grid", view.seen);
   play("wahl");
@@ -247,13 +258,117 @@ function spread() {
 }
 
 function leaveCompare() {
-  const { deck, places, seen, grid, months: tiles } = view.outer;
+  const { deck, places, seen, grid, months: tiles, top } = view.outer;
   land();
   Object.assign(view, { deck, places, seen, grid, outer: null, shown: -1 });
   $("viewerGrid").replaceChildren(...tiles);
+  if (view.build) {
+    setMode("grid", seen);
+    $("viewerGrid").scrollTop = top;
+    $("viewerGrid").querySelectorAll(".mini")[seen].focus({ preventScroll: true });
+    return;
+  }
   setMode("flow", seen);
   showMode();
   $("viewerDesigns").focus();
+}
+
+// ---------- Eigenes Deck zusammenstellen ----------
+// Eine Karte ist ausgesucht: Sie fliegt an ihren Platz im Deck
+function choose(mini, design) {
+  if (view.closing || !view.outer) return;
+  const from = mini.getBoundingClientRect(), { seen } = view.outer;
+  view.build.last = design;
+  leaveCompare();
+  setCards([[seen, design]]);
+  play("ablegen", { delay: calm.matches ? 0 : 200 });
+  if (!calm.matches) flyInto(seen, from);
+}
+
+// Setzt Karten ins Deck, speichert und zeichnet die Plätze neu: [[stelle, design], …]
+function setCards(changes) {
+  const { build } = view, minis = $("viewerGrid").querySelectorAll(".mini"), cards = { ...build.deck.cards };
+  for (const [i, design] of changes) {
+    const card = view.deck[i] = { ...view.deck[i], design };
+    cards[card.id] = design.id;
+    const fresh = tile(card, cardLabel(card)), focused = minis[i] === document.activeElement;
+    minis[i].replaceWith(fresh);
+    if (focused) fresh.focus({ preventScroll: true });
+  }
+  build.deck = { ...build.deck, cards };
+  saveDeck(build.deck);
+  showProgress();
+}
+
+const gaps = () => view.deck.flatMap((c, i) => (c.design ? [] : [i]));
+
+// Füllt alle Lücken auf einmal; die Karten drehen sich der Reihe nach um
+function fillGaps(designFor) {
+  const open = gaps();
+  if (!open.length) return;
+  setCards(open.map((i) => [i, designFor(i)]));
+  play("austeilen");
+  if (calm.matches) return;
+  const minis = $("viewerGrid").querySelectorAll(".mini");
+  open.forEach((i, n) => {
+    const back = renderBack(view.deck[i].design), leaf = minis[i].firstChild;
+    leaf.append(back);
+    leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 420, delay: n * 22, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" }).finished.catch(() => {}).then(() => back.remove());
+  });
+}
+
+// Schild über dem Deck: Name, wie viele Karten noch fehlen, Auffüllen, Löschen und am Ende „Mit diesem Deck spielen“
+function workbench() {
+  const make = (tag, className, ...content) => { const e = document.createElement(tag); e.className = className; e.append(...content); return e; };
+  const button = (id, className, onClick, ...content) => { const b = make("button", `btn ${className}`, ...content); b.type = "button"; b.id = id; b.addEventListener("click", onClick); return b; };
+  const { build } = view;
+  const name = make("input", "deck-name");
+  name.type = "text";
+  name.maxLength = 24;
+  name.value = build.deck.name;
+  name.autocomplete = "off";
+  name.enterKeyHint = "done";
+  name.setAttribute("aria-label", t("deckName"));
+  name.addEventListener("change", () => {
+    name.value = name.value.trim() || build.deck.name;
+    if (name.value === build.deck.name) return;
+    build.deck = { ...build.deck, name: name.value };
+    if (ownDecks().some((d) => d.id === build.deck.id)) saveDeck(build.deck);
+  });
+  name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
+  let sure = false;
+  const remove = button("deckDelete", "red", () => {
+    if (!sure) { sure = true; remove.lastChild.textContent = t("deckDeleteSure"); return; }
+    removeDeck(build.deck.id);
+    close();
+  }, make("span", "", t("deckDelete")));
+  return make("section", "workbench",
+    name,
+    make("p", "deck-count"),
+    make("div", "deck-buttons",
+      button("deckRandom", "", () => fillGaps(() => shuffled(openDesigns())[0]), icon("sparkles"), make("span", "", t("fillRandom"))),
+      button("deckRest", "", () => fillGaps(() => restDesign()), icon("palette"), make("span", "")),
+      button("deckUse", "primary", useDeck, make("span", "", t("deckUse"))),
+      remove));
+}
+const restDesign = () => view.build.last || designOf(view.deck.findLast((c) => c.design) || {}) || openDesigns()[0];
+
+function showProgress() {
+  const box = $("viewerGrid").querySelector(".workbench"), left = gaps().length, saved = ownDecks().some((d) => d.id === view.build.deck.id);
+  box.querySelector(".deck-count").textContent = left ? t("deckCount", view.deck.length - left, view.deck.length) : t("deckComplete");
+  box.querySelector("#deckRest span:last-child").textContent = t("fillRest", restDesign().name);
+  box.querySelector("#deckRandom").hidden = box.querySelector("#deckRest").hidden = !left;
+  box.querySelector("#deckUse").hidden = !!left;
+  box.querySelector("#deckDelete").hidden = !saved;
+}
+
+async function useDeck() {
+  const { id } = view.build.deck, deck = ownDecks().find((d) => d.id === id);
+  if (!deck?.complete || view.closing) return;
+  store.set("design", id);
+  play("kombination");
+  loadDesign(deck).catch(() => {}); // für offline
+  close();
 }
 
 function variants() {
@@ -267,6 +382,7 @@ function variants() {
   row.className = "viewer-row";
   row.append(...view.deck.map((c) => {
     const cell = document.createElement("div"), name = document.createElement("span");
+    cell.classList.toggle("chosen", !!view.build && designOf(view.outer.deck[view.outer.seen]) === c.design);
     name.className = "viewer-label";
     name.textContent = c.design.name;
     name.setAttribute("aria-hidden", "true");
@@ -295,7 +411,7 @@ function showFinish(card) {
       play(id ? "kombination" : "wahl");
       showFinish(card);
       box.querySelector('[aria-pressed="true"]').focus();
-      view.slides[view.shown].firstChild.replaceChildren(renderFace(card, undefined, true), renderBack());
+      view.slides[view.shown].firstChild.replaceChildren(renderFace(card, undefined, true), renderBack(card.design));
       const same = (c) => c.id === card.id;
       $("viewerGrid").querySelectorAll(".leaf").forEach((leaf, i) => { if (same(view.deck[i])) leaf.replaceChildren(renderFace(view.deck[i])); });
       if (view.outer) { // auch im Deck, zu dem es zurückgeht
@@ -336,11 +452,16 @@ function flyToGrid(vy = 0) {
   const turned = view.flips.get(view.shown)?.value || 0;
   setMode("grid", index);
   $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
+  flyInto(index, from, turned, vy);
+}
+
+// Eine Karte fliegt von from (Rechteck am Bildschirm) auf ihren Platz im Raster; turned: so weit ist sie umgedreht
+function flyInto(index, from, turned = 0, vy = 0) {
   const mini = $("viewerGrid").querySelectorAll(".mini")[index], leaf = mini.firstChild;
   const el = document.createElement("div");
   el.className = "big-card viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.deck[index], undefined, true), renderBack());
+  el.append(renderFace(view.deck[index], undefined, true), renderBack(designOf(view.deck[index])));
   $("viewer").append(el);
   const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
   leaf.style.opacity = 0;
@@ -505,7 +626,7 @@ function put(node, name, value) {
 
 // Nur die Karten in Sichtweite tragen ein Bild
 function paint() {
-  if (noBig()) return;
+  if (noBig() || !$("viewer").open) return; // gerade geschlossen, das Ereignis dazu kommt erst noch
   const track = $("viewerTrack");
   const pos = position();
   const reach = Math.ceil(track.clientWidth / view.slides[0].offsetWidth / 2) + 1;
@@ -514,7 +635,7 @@ function paint() {
     const big = slide.firstChild;
     const off = i - pos;
     if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
-    if (!big.firstChild) big.append(renderFace(view.cards[i], undefined, true), renderBack());
+    if (!big.firstChild) big.append(renderFace(view.cards[i], undefined, true), renderBack(view.outer ? view.cards[i].design : undefined));
     const side = clamp(off, 1.5);
     const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
     const flip = view.flips.get(i)?.value || 0;
@@ -733,8 +854,10 @@ export function setupViewer(onClose) {
     $("viewerInfo").style.opacity = "";
     $("viewerTrack").replaceChildren();
     for (const id of ["viewerGrid", "viewerQuiz", "quizCount", "viewerTable"]) $(id).replaceChildren();
+    const then = view.onClose;
     view = null;
     onClose();
+    then?.();
   });
   addEventListener("keydown", (e) => {
     if (!gallery() || isGrid() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -488,19 +488,23 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .rim, .foil { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .rim, .design-schrift:has(> .rim) {
   --at: calc((var(--shine-x, 50%) - 50%) * .7);
-  border-image: linear-gradient(128deg, #a87423, #f7e09a calc(14% + var(--at)), #c08a2c calc(30% + var(--at)), #fff6cf calc(46% + var(--at)), #cf9c3b calc(58% + var(--at)), #8f5f18 calc(74% + var(--at)), #f3d684 calc(88% + var(--at)), #a87423) 1;
+  --metal: linear-gradient(128deg, #a87423, #f7e09a calc(14% + var(--at)), #c08a2c calc(30% + var(--at)), #fff6cf calc(46% + var(--at)), #cf9c3b calc(58% + var(--at)), #8f5f18 calc(74% + var(--at)), #f3d684 calc(88% + var(--at)), #a87423);
 }
 .rim {
-  border: calc(var(--w) * .056) solid; box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .006)) rgb(70 42 4 / .75);
+  border-image: var(--metal) 1;
+  border-width: calc(var(--w) * .056); border-style: solid;
+  box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .006)) rgb(70 42 4 / .75);
 }
 .foil {
   --hx: calc(var(--shine-x, 50%) + var(--drift)); --hy: calc(var(--shine-y, 50%) + var(--drift) * .6);
   background:
     linear-gradient(115deg, transparent 36%, rgb(255 255 255 / .55) 47%, rgb(255 250 225 / .25) 53%, transparent 62%) var(--hx) var(--hy) / 300% 300%,
-    url("vendor/cards-gold/glitzer.svg") calc((var(--hx) - 50%) * -2) calc((var(--hy) - 50%) * -2) / calc(var(--w) * .8) auto,
+    url("backgrounds/glitzer.webp") calc((var(--hx) - 50%) * -2) calc((var(--hy) - 50%) * -2) / calc(var(--w) * .8) auto,
     repeating-linear-gradient(125deg, hsl(345 100% 62% / .3), hsl(35 100% 56% / .3) 6%, hsl(85 90% 52% / .3) 12%, hsl(175 95% 48% / .3) 18%, hsl(220 100% 62% / .3) 24%, hsl(285 95% 62% / .3) 30%, hsl(345 100% 62% / .3) 36%) calc(100% - var(--hx)) calc(100% - var(--hy)) / 300% 300%;
 }
-.design-schrift > .rim { border: 0; } /* hat schon einen Rand, der wird selbst golden */
+.design-schrift:has(> .rim) { border-color: transparent; background: linear-gradient(#fbf6ec, #fbf6ec) padding-box, var(--metal) border-box; }
+.design-schrift > .foil { border-radius: 0; }
+.design-schrift > .rim { border-width: 0; } /* hat schon einen Rand, der wird selbst golden */
 .near .big-card .foil { animation: holo-drift 9s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .near .big-card .foil { animation: none; } }
 .back-gold { background: url("vendor/cards-gold/rueckseite.svg") center / 100% 100%, var(--edge); }
@@ -622,6 +626,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    steht dafür statt einer Karte die Lücke zwischen den ersten beiden in der Mitte */
 @media (hover: hover) { @container (max-width: 150px) { .lights { left: calc(50% - 258px); } } }
 .lights .face { position: relative; inset: auto; flex: none; width: var(--w); height: 100%; margin: 0 2px; }
+/* Eigene Decks (s. ownDecks() in js/designs.js) */
+.own-choice { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.own-choice .icon-btn { position: absolute; right: 2px; bottom: 2px; width: 44px; height: 44px; font-size: 1rem; color: var(--ink-soft); }
+.own-choice .icon-btn .icon { width: 1.15em; height: 1.15em; }
+.own-choice :is(.choice-name, .choice-note) { padding-right: 34px; }
+.choice.add { border-style: dashed; border-color: var(--locked-line); }
+.choice.add .choice-swatch { display: grid; place-items: center; background: var(--sunken); color: var(--red); font-size: 2rem; }
+.choice.add:disabled { cursor: default; opacity: .65; }
+.gap { border: max(1px, calc(var(--w) * .02)) dashed var(--line); background: none; box-shadow: none; }
 .choice-name { overflow: hidden; font: 600 clamp(.88rem, 3.9vw, 1rem)/1.3 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
 .choice-note { display: flex; align-items: center; gap: .3em; font-size: .85rem; color: var(--ink-soft); }
 .choice-note:empty { display: none; }
@@ -831,7 +844,19 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-designs-all { grid-column: 1 / -1; }
 .viewer-designs-all h3 { margin-bottom: 12px; }
 .viewer-designs-all .viewer-row { --n: 3; --gap: 14px; --w: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); display: grid; grid-template-columns: repeat(var(--n), var(--w)); gap: 16px var(--gap); }
-.viewer-label { display: block; margin-top: 6px; font: 600 .85rem/1.25 var(--sans); text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .6); overflow-wrap: anywhere; }
+/* Eigenes Deck: Lücken gestrichelt mit einem Plus, darüber ein Schild */
+.viewer-row .empty .leaf { box-shadow: none; }
+.viewer-row .empty .face { border: 2px dashed rgb(255 246 230 / .6); background: rgb(0 0 0 / .2); box-shadow: none; }
+.viewer-row .empty .leaf::after { content: ""; position: absolute; inset: 0; margin: auto; width: 32%; aspect-ratio: 1; background: rgb(255 246 230 / .85); -webkit-mask: url("icons/own/plus.svg") center / contain no-repeat; mask: url("icons/own/plus.svg") center / contain no-repeat; }
+.as-build .mini { cursor: pointer; }
+.viewer-designs-all .chosen .mini { outline: 3px solid var(--gold); outline-offset: 3px; }
+.workbench { position: relative; z-index: 0; grid-column: 1 / -1; justify-self: center; display: grid; justify-items: center; gap: 6px; width: min(100%, 560px); padding: 16px 18px 18px; color: var(--ink); text-align: center; }
+.workbench::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/tafel-schmal.svg") 0 0 / 100% 100%; mask: url("stamps/tafel-schmal.svg") 0 0 / 100% 100%; }
+.deck-name { width: min(100%, 300px); padding: .25em .5em; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; color: inherit; font: 600 1.25rem/1.3 var(--sans); text-align: center; user-select: text; -webkit-user-select: text; }
+.deck-count { font-size: .95rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.deck-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.deck-buttons .btn { min-height: 44px; padding: .4em 1.1em; font-size: .98rem; }
+.viewer-label { display: block; margin-top: 6px; font: 600 .85rem/1.25 var(--sans); text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .6); overflow-wrap: anywhere; hyphens: auto; }
 @container (min-width: 480px) { .viewer-designs-all .viewer-row { --n: 5; } }
 @container (min-width: 700px) { .viewer-designs-all .viewer-row { --n: 6; --gap: 20px; } }
 @container (min-width: 1000px) { .viewer-designs-all .viewer-row { --n: 8; } }
