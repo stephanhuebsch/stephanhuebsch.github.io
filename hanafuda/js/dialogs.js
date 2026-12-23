@@ -54,9 +54,9 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
 
 export const row = (name, value, className = "") => el("div", className, el("dt", "", name), el("dd", "", value));
 
-// yaku: [{ id, points, cards }]
+// yaku: [{ id, points, extra, cards }]; mit extra steht da „1+1 Punkte“: der Grundwert und was zusätzliche Karten bringen
 export const yakuList = (game, yaku) => el("ul", "scored", ...yaku.map((y) => el("li", "",
-  el("strong", "", yakuName(game, y.id)), el("span", "points", t("points", y.points)), el("div", "minis", ...y.cards.map((c) => mini(c))))));
+  el("strong", "", yakuName(game, y.id)), el("span", "points", t("points", y.extra ? `${y.points - y.extra}+${y.extra}` : y.points)), el("div", "minis", ...y.cards.map((c) => mini(c))))));
 
 // text: wie die unterbrochene Partie steht. "resume": weiterspielen, "new": neue Partie, "abort": verwerfen, null: nichts davon
 export const askToResume = (text) => ask({

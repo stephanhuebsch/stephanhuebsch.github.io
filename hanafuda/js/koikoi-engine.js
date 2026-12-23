@@ -13,11 +13,11 @@ const INSTANT = 6; // Sofortpunkte
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane");
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);
 
-// Alle Kombinationen in den genommenen Karten: [{ id, points, cards }]; die id ist auch der Schlüssel für den Namen
-// in den Spielregeln (data-t)
+// Alle Kombinationen in den genommenen Karten: [{ id, points, extra, cards }]; die id ist auch der Schlüssel für den Namen
+// in den Spielregeln (data-t). extra: wie viele der points von zusätzlichen Karten kommen
 export function yakuOf(taken, rules) {
   const list = [];
-  const add = (id, points, cards) => list.push({ id, points, cards });
+  const add = (id, base, cards, extra = 0) => list.push({ id, points: base + extra, extra, cards });
   const kind = (type) => taken.filter((c) => DECK[c].type === type);
   const ribbons = kind("tanzaku"), tane = kind("tane"), brights = kind("hikari");
   const kasu = taken.filter((c) => DECK[c].type === "kasu" || c === SAKE); // die Sakeschale zählt als beides
@@ -34,19 +34,19 @@ export function yakuOf(taken, rules) {
   }
 
   const hunt = BOAR_DEER.every((c) => taken.includes(c));
-  if (hunt) add("boarDeer", rules.extra ? 5 + tane.length - 3 : 5, rules.extra ? tane : BOAR_DEER);
-  if (tane.length >= 5 && !(hunt && rules.extra)) add("fiveTane", tane.length - 4, tane);
+  if (hunt) add("boarDeer", 5, rules.extra ? tane : BOAR_DEER, rules.extra ? tane.length - 3 : 0);
+  if (tane.length >= 5 && !(hunt && rules.extra)) add("fiveTane", 1, tane, tane.length - 5);
 
   const poems = ribbons.filter((c) => DECK[c].ribbon === "poem"), blues = ribbons.filter((c) => DECK[c].ribbon === "blue");
   const red = poems.length === 3, blue = blues.length === 3;
-  if (red && blue && rules.extra) add("poetryBlue", 10 + ribbons.length - 6, ribbons);
+  if (red && blue && rules.extra) add("poetryBlue", 10, ribbons, ribbons.length - 6);
   else {
-    if (red) add("poetry", rules.extra ? 5 + ribbons.length - 3 : 5, rules.extra ? ribbons : poems);
-    if (blue) add("blues", rules.extra ? 5 + ribbons.length - 3 : 5, rules.extra ? ribbons : blues);
+    if (red) add("poetry", 5, rules.extra ? ribbons : poems, rules.extra ? ribbons.length - 3 : 0);
+    if (blue) add("blues", 5, rules.extra ? ribbons : blues, rules.extra ? ribbons.length - 3 : 0);
   }
-  if (ribbons.length >= 5 && !((red || blue) && rules.extra)) add("fiveRibbons", ribbons.length - 4, ribbons);
+  if (ribbons.length >= 5 && !((red || blue) && rules.extra)) add("fiveRibbons", 1, ribbons, ribbons.length - 5);
 
-  if (kasu.length >= 10) add("tenKasu", kasu.length - 9, kasu);
+  if (kasu.length >= 10) add("tenKasu", 1, kasu, kasu.length - 10);
   return list;
 }
 
