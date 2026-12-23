@@ -294,6 +294,9 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
       if (design.type) card.style.backgroundImage = `url("${designPreview(design)}")`;
       else card.replaceChildren(renderFace(CRANE, design));
     }
+    // Jeder Abschnitt der Quellen nach dem Alphabet der gewählten Sprache; die Reihenfolge in index.html zählt nicht
+    const { compare } = new Intl.Collator(currentLanguage().id), title = (item) => item.querySelector("strong").textContent;
+    for (const list of document.querySelectorAll("#settingsDialog .credits")) list.append(...[...list.children].sort((a, b) => compare(title(a), title(b))));
   }
 
   function renderSound() {
