@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 145;
+const VERSION = 146;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -20,7 +20,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/accessory.js", "js/ai.js", "js/achievements.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/playground.js", "js/quiz.js", "js/rules.js", "js/scene.js", "js/settings.js", "js/sheet.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js",
+    "js/app.js", "js/accessory.js", "js/ai.js", "js/achievements.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/designs.js", "js/dialogs.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/playground.js", "js/quiz.js", "js/rules.js", "js/scene.js", "js/settings.js", "js/sheet.js", "js/sound.js", "js/stats.js", "js/store.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js",
     "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -30,7 +30,7 @@ const APP_FILES = [
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
-  "icons/own/acht.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/hut.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/wuerfel.svg", "backgrounds/glitzer.webp",
+  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/wuerfel.svg", "backgrounds/glitzer.webp",
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),

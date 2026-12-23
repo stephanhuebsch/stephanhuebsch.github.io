@@ -286,6 +286,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
 .i-quiz { -webkit-mask-image: url("vendor/lucide/circle-question-mark.svg"); mask-image: url("vendor/lucide/circle-question-mark.svg"); }
 .i-cards { -webkit-mask-image: url("icons/own/karten.svg"); mask-image: url("icons/own/karten.svg"); }
+.i-export { -webkit-mask-image: url("icons/own/export.svg"); mask-image: url("icons/own/export.svg"); }
+.i-import { -webkit-mask-image: url("icons/own/import.svg"); mask-image: url("icons/own/import.svg"); }
 .i-turn { -webkit-mask-image: url("icons/own/umdrehen.svg"); mask-image: url("icons/own/umdrehen.svg"); }
 .i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
 .i-chevron-right { -webkit-mask-image: url("vendor/lucide/chevron-right.svg"); mask-image: url("vendor/lucide/chevron-right.svg"); }
@@ -615,6 +617,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .resets .confirm { justify-content: center; margin-top: 14px; text-align: center; }
 .resets #progress { margin: 0; }
 .resets .nav { margin: 8px 0 20px; }
+.backup { margin-bottom: 26px; }
+.backup .hint.below { text-align: center; }
 .sheet .btn { font-size: 1rem; }
 .btn-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 /* Am Handy bleiben beide in einer Zeile, dafür bricht ihr Text um */

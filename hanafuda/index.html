@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=145">
-  <link rel="icon" href="icons/gras/klein.svg?v=145" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=145" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=145">
+  <link rel="manifest" href="icons/gras/manifest.json?v=146">
+  <link rel="icon" href="icons/gras/klein.svg?v=146" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=146" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=146">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -32,64 +32,65 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=145">
+  <link rel="stylesheet" href="style.css?v=146">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=145",
-      "./js/accessory.js": "./js/accessory.js?v=145",
-      "./js/ai.js": "./js/ai.js?v=145",
-      "./js/capture.js": "./js/capture.js?v=145",
-      "./js/carry.js": "./js/carry.js?v=145",
-      "./js/cards.js": "./js/cards.js?v=145",
-      "./js/designs.js": "./js/designs.js?v=145",
-      "./js/dialogs.js": "./js/dialogs.js?v=145",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=145",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=145",
-      "./js/game-rules.js": "./js/game-rules.js?v=145",
-      "./js/game-table.js": "./js/game-table.js?v=145",
-      "./js/games.js": "./js/games.js?v=145",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=145",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=145",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=145",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=145",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=145",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=145",
-      "./js/home-hand.js": "./js/home-hand.js?v=145",
-      "./js/i18n.js": "./js/i18n.js?v=145",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=145",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=145",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=145",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=145",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=145",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=145",
-      "./js/koto.js": "./js/koto.js?v=145",
-      "./js/lang/de.js": "./js/lang/de.js?v=145",
-      "./js/lang/en.js": "./js/lang/en.js?v=145",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=145",
-      "./js/layout.js": "./js/layout.js?v=145",
-      "./js/lights.js": "./js/lights.js?v=145",
-      "./js/playground.js": "./js/playground.js?v=145",
-      "./js/quiz.js": "./js/quiz.js?v=145",
-      "./js/rules.js": "./js/rules.js?v=145",
-      "./js/scene.js": "./js/scene.js?v=145",
-      "./js/settings.js": "./js/settings.js?v=145",
-      "./js/sheet.js": "./js/sheet.js?v=145",
-      "./js/motion.js": "./js/motion.js?v=145",
-      "./js/music.js": "./js/music.js?v=145",
-      "./js/notice.js": "./js/notice.js?v=145",
-      "./js/sound.js": "./js/sound.js?v=145",
-      "./js/stats.js": "./js/stats.js?v=145",
-      "./js/store.js": "./js/store.js?v=145",
-      "./js/table.js": "./js/table.js?v=145",
-      "./js/teacher.js": "./js/teacher.js?v=145",
-      "./js/trays.js": "./js/trays.js?v=145",
-      "./js/viewer.js": "./js/viewer.js?v=145"
+      "./js/achievements.js": "./js/achievements.js?v=146",
+      "./js/accessory.js": "./js/accessory.js?v=146",
+      "./js/ai.js": "./js/ai.js?v=146",
+      "./js/backup.js": "./js/backup.js?v=146",
+      "./js/capture.js": "./js/capture.js?v=146",
+      "./js/carry.js": "./js/carry.js?v=146",
+      "./js/cards.js": "./js/cards.js?v=146",
+      "./js/designs.js": "./js/designs.js?v=146",
+      "./js/dialogs.js": "./js/dialogs.js?v=146",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=146",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=146",
+      "./js/game-rules.js": "./js/game-rules.js?v=146",
+      "./js/game-table.js": "./js/game-table.js?v=146",
+      "./js/games.js": "./js/games.js?v=146",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=146",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=146",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=146",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=146",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=146",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=146",
+      "./js/home-hand.js": "./js/home-hand.js?v=146",
+      "./js/i18n.js": "./js/i18n.js?v=146",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=146",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=146",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=146",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=146",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=146",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=146",
+      "./js/koto.js": "./js/koto.js?v=146",
+      "./js/lang/de.js": "./js/lang/de.js?v=146",
+      "./js/lang/en.js": "./js/lang/en.js?v=146",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=146",
+      "./js/layout.js": "./js/layout.js?v=146",
+      "./js/lights.js": "./js/lights.js?v=146",
+      "./js/playground.js": "./js/playground.js?v=146",
+      "./js/quiz.js": "./js/quiz.js?v=146",
+      "./js/rules.js": "./js/rules.js?v=146",
+      "./js/scene.js": "./js/scene.js?v=146",
+      "./js/settings.js": "./js/settings.js?v=146",
+      "./js/sheet.js": "./js/sheet.js?v=146",
+      "./js/motion.js": "./js/motion.js?v=146",
+      "./js/music.js": "./js/music.js?v=146",
+      "./js/notice.js": "./js/notice.js?v=146",
+      "./js/sound.js": "./js/sound.js?v=146",
+      "./js/stats.js": "./js/stats.js?v=146",
+      "./js/store.js": "./js/store.js?v=146",
+      "./js/table.js": "./js/table.js?v=146",
+      "./js/teacher.js": "./js/teacher.js?v=146",
+      "./js/trays.js": "./js/trays.js?v=146",
+      "./js/viewer.js": "./js/viewer.js?v=146"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=145"></script>
+  <script type="module" src="js/app.js?v=146"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -206,6 +207,21 @@
         <nav class="nav">
           <button class="nav-item" type="button" data-goto="statistik"><span class="icon i-chart-column"></span><span><strong data-t="statistics">Statistik</strong><span data-t="statisticsNote">Spiele, Karten und Kombinationen in Zahlen</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
+        <section class="backup">
+          <h3 data-t="backup">Sicherung</h3>
+          <p class="hint" data-t="backupNote">Speichert deinen ganzen Spielstand als Datei, zum Aufheben oder für ein anderes Gerät. Die Datei ist verschlüsselt und lässt sich nur in dieser App wieder laden.</p>
+          <div class="btn-row" id="backupRow">
+            <button class="btn" id="exportBtn" type="button"><span class="icon i-export"></span><span data-t="export">Exportieren</span></button>
+            <button class="btn" id="importBtn" type="button"><span class="icon i-import"></span><span data-t="import">Importieren</span></button>
+          </div>
+          <input type="file" id="importFile" data-t-label="import" aria-label="Importieren" hidden>
+          <div class="confirm" id="importConfirm" hidden>
+            <p id="importAsk"></p>
+            <button class="btn primary" data-yes type="button" data-t="importYes">Ersetzen</button>
+            <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
+          </div>
+          <p class="hint below" id="backupStatus" role="status"></p>
+        </section>
         <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Statistik zurücksetzen</span></button>
         <div class="confirm" id="resetWinsConfirm" hidden>
           <p data-t="resetWinsAsk">Deine Siege, die Statistik, deine Münzen, alles Gekaufte und die Veredelungen werden gelöscht. Erfolge bleiben.</p>

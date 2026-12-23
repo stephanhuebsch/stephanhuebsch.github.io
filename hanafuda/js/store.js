@@ -1,19 +1,20 @@
 // Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage). Bleibt über
 // Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
 const KEY = "hanafuda";
+export const REV = 2; // Fassung des Formats
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde; done: Erfolge, die
 // mit einem Mal geschafft sind, s. reach() ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
 // koikoi, hachihachi: Regeln und Stärke der Gegner je Spiel · matches: laufende Partie je Spiel ·
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz ·
-// language: null = nach dem Browser · rev: Fassung des Formats ·
+// language: null = nach dem Browser · rev: s. REV ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, „gold“ oder „holo“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 2 };
+const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: REV };
 
 const STREAK = 5; // Siege hintereinander für den Erfolg „Lauf“
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
@@ -65,29 +66,33 @@ function creditOld(saved) {
   saved.marks = { ...saved.marks, done, bought: saved.owned || [] };
 }
 
+// Prüft einen gespeicherten Stand, aus dem Browser oder aus einer Sicherung, und bringt ihn auf die heutige Fassung
+function read(saved) {
+  // Was nicht zum Format passt, weglassen: Ein beschädigter Stand soll die App nicht lahmlegen
+  for (const key of Object.keys(saved)) if (!valid(key, saved[key])) delete saved[key];
+  // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
+  if (!saved.rev && saved.background === "tatami") delete saved.background;
+  // Bis Version 40 gab es ein kleines Übungsspiel; seine Siege zählen nicht
+  const practice = saved.stats?.probe;
+  if (practice) {
+    if (saved.winsBefore > 0) saved.winsBefore = Math.max(0, saved.winsBefore - practice.won);
+    delete saved.stats.probe;
+  }
+  // Bis Version 51 gab es nur Koi-Koi und nur eine gespeicherte Partie
+  if (isObject(saved.match)) saved.matches = { koikoi: saved.match, ...saved.matches };
+  delete saved.match;
+  // Bis Version 57 ließen sich die Klänge zum Testen auswählen
+  delete saved.soundChoice;
+  delete saved.soundPicker;
+  withoutNightGarden(saved);
+  creditOld(saved);
+  return { ...DEFAULTS, ...saved, rev: REV };
+}
+
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY)) || { coins: WELCOME };
-    // Was nicht zum Format passt, weglassen: Ein beschädigter Stand soll die App nicht lahmlegen
-    for (const key of Object.keys(saved)) if (!valid(key, saved[key])) delete saved[key];
-    // Bis Version 15 war Tatami voreingestellt und wurde ungefragt mitgespeichert
-    if (!saved.rev && saved.background === "tatami") delete saved.background;
-    // Bis Version 40 gab es ein kleines Übungsspiel; seine Siege zählen nicht
-    const practice = saved.stats?.probe;
-    if (practice) {
-      if (saved.winsBefore > 0) saved.winsBefore = Math.max(0, saved.winsBefore - practice.won);
-      delete saved.stats.probe;
-    }
-    // Bis Version 51 gab es nur Koi-Koi und nur eine gespeicherte Partie
-    if (isObject(saved.match)) saved.matches = { koikoi: saved.match, ...saved.matches };
-    delete saved.match;
-    // Bis Version 57 ließen sich die Klänge zum Testen auswählen
-    delete saved.soundChoice;
-    delete saved.soundPicker;
     localStorage.removeItem("hanafuda-sounds");
-    withoutNightGarden(saved);
-    creditOld(saved);
-    return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
+    return read(JSON.parse(localStorage.getItem(KEY)) || { coins: WELCOME });
   } catch { return { ...DEFAULTS, coins: WELCOME }; }
 }
 
@@ -108,6 +113,10 @@ function save() {
 }
 
 export const get = (key) => state[key];
+
+// Für die Sicherung (js/backup.js). restore() schreibt den Stand nur in den Browser; wer es aufruft, lädt danach die Seite neu
+export const snapshot = () => structuredClone(state);
+export function restore(saved) { localStorage.setItem(KEY, JSON.stringify(read(saved))); }
 
 export function set(key, value) {
   state[key] = value;
@@ -196,8 +205,8 @@ export function recordCard(id, thrown) {
   save();
 }
 
-export function totals() {
-  return Object.values(state.stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won, time: t.time + (s.time || 0) }), { played: 0, won: 0, time: 0 });
+export function totals(stats = state.stats) {
+  return Object.values(stats).reduce((t, s) => ({ played: t.played + s.played, won: t.won + s.won, time: t.time + (s.time || 0) }), { played: 0, won: 0, time: 0 });
 }
 
 // Nur die Erfolge: Siege, Münzen und Gekauftes bleiben

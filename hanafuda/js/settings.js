@@ -1,5 +1,6 @@
 // Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
+import { pack, unpack } from "./backup.js";
 import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
@@ -15,6 +16,7 @@ import * as store from "./store.js";
 const $ = (id) => document.getElementById(id);
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const CRANE = cardById("01-hikari");
+const LOADED = "hanafuda-geladen"; // Merker über das Neuladen nach dem Import hinweg
 const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 
 // Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
@@ -166,7 +168,8 @@ function renderGame(g) {
 
 const buildGames = () => GAMES.forEach((g) => { buildGame(g); renderGame(g); });
 
-export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset }) {
+// onImport: Gleich wird der Spielstand ersetzt und die Seite neu geladen; bis dahin darf niemand mehr etwas speichern
+export function setupSettings({ version, onDesign, onAccessory, onLanguage, onReset, onImport }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
   async function pickDesign(design, note, active) {
@@ -274,7 +277,60 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     $("resetWins").hidden = !counted;
     $("resetEarned").hidden = !reached;
     for (const id of ["resetWins", "resetEarned"]) $(`${id}Confirm`).hidden = true;
+    renderBackup();
   }
+
+  // Sicherung: Datei schreiben, Datei lesen, nach Rückfrage ersetzen
+  let incoming = null; // gelesene Datei, die auf die Antwort wartet
+  function renderBackup(status = "") {
+    incoming = null;
+    $("backupRow").hidden = false;
+    $("importConfirm").hidden = true;
+    $("backupStatus").textContent = status;
+  }
+  $("exportBtn").addEventListener("click", async () => {
+    try {
+      const file = await pack();
+      // Die installierte App am iPhone kann nichts herunterladen, dort sichert man über das Teilen-Menü („In Dateien sichern“)
+      if (IOS && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+      else {
+        const link = element("a", { href: URL.createObjectURL(file), download: file.name });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      }
+      renderBackup(t("backupSaved", file.name));
+    } catch (e) {
+      renderBackup(e.name === "AbortError" ? "" : t("backupFailed")); // AbortError: im Teilen-Menü abgebrochen
+    }
+  });
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async () => {
+    const [file] = $("importFile").files;
+    $("importFile").value = ""; // dieselbe Datei noch einmal zu wählen soll auch zählen
+    if (!file) return;
+    renderBackup();
+    try {
+      const saved = await unpack(file), when = new Intl.DateTimeFormat(currentLanguage().id, { dateStyle: "long", timeStyle: "short" }).format(saved.at);
+      const sum = ({ stats, coins }) => [store.totals(stats).won, coins];
+      $("importAsk").textContent = t("importAsk", when, ...sum({ stats: {}, coins: 0, ...saved.state }), ...sum({ stats: store.get("stats"), coins: store.get("coins") }));
+      incoming = saved.state;
+    } catch (e) {
+      play("gehtnicht");
+      return renderBackup(t(/^backup/.test(e.message) ? e.message : "backupFailed"));
+    }
+    $("backupRow").hidden = true;
+    $("importConfirm").hidden = false;
+    $("importConfirm").querySelector("[data-no]").focus();
+  });
+  $("importConfirm").querySelector("[data-no]").addEventListener("click", () => { renderBackup(); $("importBtn").focus(); });
+  $("importConfirm").querySelector("[data-yes]").addEventListener("click", () => {
+    if (!incoming) return;
+    onImport();
+    try { store.restore(incoming); } catch { return renderBackup(t("backupFailed")); }
+    try { sessionStorage.setItem(LOADED, "1"); } catch { /* dann eben ohne Meldung */ }
+    history.replaceState(null, "", location.pathname + location.search); // zur Startseite, der Tisch gehört zum alten Stand
+    location.reload();
+  });
 
   function renderOverview() {
     $("sumGame").textContent = GAMES.map((g) => g.name).reduce((a, b) => t("pair", a, b));
@@ -344,6 +400,17 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
     onLanguage();
   });
+  // Nach dem Import und dem Neuladen geht es dort weiter, wo man war
+  let loaded = false;
+  try {
+    loaded = !!sessionStorage.getItem(LOADED);
+    sessionStorage.removeItem(LOADED);
+  } catch { /* kein Speicher */ }
+  if (loaded) {
+    go("fortschritt");
+    renderBackup(t("backupLoaded"));
+    addEventListener("load", () => openSheet($("settingsDialog"), { sound: null }), { once: true }); // route() in app.js schließt vorher alle Dialoge
+  }
   $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); applyAll(); onReset(); renderProgress(); });
