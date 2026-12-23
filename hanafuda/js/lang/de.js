@@ -29,6 +29,7 @@ export default {
   plainCard: "Kasu, einfache Karte",
   viewLarge: (card) => `${card}, groß ansehen`,
   countOf: (n, all) => `${n} von ${all}`,
+  faceDown: "Verdeckte Karte",
   quizMonth: "Monat",
   quizType: "Wert",
   quizAsk: "Welcher Monat, welcher Wert?",

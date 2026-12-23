@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
 :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid h3 { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-modes .icon-btn) { color: #2c2018; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-shuffle, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
@@ -283,6 +283,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
 .i-quiz { -webkit-mask-image: url("vendor/lucide/circle-question-mark.svg"); mask-image: url("vendor/lucide/circle-question-mark.svg"); }
+.i-cards { -webkit-mask-image: url("icons/own/karten.svg"); mask-image: url("icons/own/karten.svg"); }
 .i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
 .i-chevron-right { -webkit-mask-image: url("vendor/lucide/chevron-right.svg"); mask-image: url("vendor/lucide/chevron-right.svg"); }
 .i-x { -webkit-mask-image: url("vendor/lucide/x.svg"); mask-image: url("vendor/lucide/x.svg"); }
@@ -801,7 +802,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .as-quiz .viewer-track { container-type: size; margin: 10px 0 16px; }
 .as-quiz .slide { --w: min(100cqw - 48px, 100cqh / 1.63867, 460px); }
 .as-quiz .viewer-quiz { grid-row: 3; justify-self: center; display: grid; gap: 8px; width: min(100%, 480px); padding: 0 calc(var(--safe-r) + 12px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 12px); color: var(--ink); }
-.as-quiz .quiz-count { position: absolute; z-index: 1; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 158px); right: calc(var(--safe-r) + 58px); display: block; font: 500 .95rem/48px var(--sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.as-quiz .quiz-count { position: absolute; z-index: 1; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 208px); right: calc(var(--safe-r) + 58px); display: block; font: 500 .95rem/48px var(--sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
 .quiz-plate, .quiz-foot { position: relative; z-index: 0; padding: 14px 13px; }
 :is(.quiz-plate, .quiz-foot)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/tafel.svg") 0 0 / 100% 100%; mask: url("stamps/tafel.svg") 0 0 / 100% 100%; }
 .quiz-foot::before { -webkit-mask-image: url("stamps/tafel-schmal.svg"); mask-image: url("stamps/tafel-schmal.svg"); }
@@ -865,6 +866,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-quiz .quiz-months small { font-size: .55rem; }
 }
 
+/* Spielwiese: ein Tisch über den ganzen Bildschirm; die Polster halten die Karten von Leiste und Rändern fern, s. js/playground.js */
+.viewer-table, .viewer-shuffle { display: none; }
+.as-table :is(.viewer-track, .viewer-info) { display: none; }
+.as-table .viewer-table { --w: min(23vw, (100dvh - 60px) * .21, 170px); display: block; position: absolute; z-index: 0; inset: 0; overflow: hidden; padding: calc(var(--safe-t) + 60px) var(--safe-r) var(--safe-b) var(--safe-l); }
+.as-table .viewer-shuffle { display: inline-grid; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 58px); }
+
 /* --spill: Platz über und unter den Karten, sonst schneidet der Scrollbereich Schatten und geneigte Ecken ab. Unten reicht
    er bis zum Rand des Bildschirms (--foot), damit eine nach unten gewischte Karte nicht mittendrin abgeschnitten wird */
 .gallery .viewer-track { --spill: calc(var(--w) * .22); --below: max(var(--spill), var(--foot)); overflow-x: auto; overflow-y: hidden; margin-block: calc(var(--spill) * -1) calc(var(--below) * -1); padding: var(--spill) calc(50% - var(--w) / 2 - 12px) var(--below); scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
@@ -884,11 +891,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
-  .viewer :is(.viewer-close, .viewer-modes, .quiz-count) { top: calc(var(--safe-t) + 4px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 4px); }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
-  .viewer :is(.viewer-close, .viewer-modes, .quiz-count) { top: calc(var(--safe-t) + 20px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 20px); }
 }
