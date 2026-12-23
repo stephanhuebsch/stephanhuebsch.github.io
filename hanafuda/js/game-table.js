@@ -284,11 +284,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   }
 
   // ---------- Züge des Menschen ----------
+  // Wohin die gewählte Karte käme, wenn sie zu keiner passt
+  const placeFor = (c) => (c !== null && canPlay() && !matches(s.field, c).length ? freeCell() : null);
+
   function select(c) {
     if (selected === c) return;
     selected = c;
     if (c !== null) sound("greifen");
-    spot = c !== null && canPlay() && !matches(s.field, c).length ? freeCell() : null;
+    spot = placeFor(c);
     layout();
     status();
   }
@@ -433,6 +436,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
       }
       if (s.phase === "play") {
         busy = !mine;
+        if (selected !== null) spot = placeFor(selected); // schon während des Zugs der anderen gewählt
         refreshTurn(game.turn(who));
         if (!mine && await game.before?.(s, tools)) continue;
         if (mine) return focusHand();
