@@ -7,7 +7,7 @@ import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
 import * as turn from "./capture.js";
 import { DECK, shuffled } from "./cards.js";
 
-const HAND = 8;
+export const HAND = 8; // Karten für jeden, also auch Züge je Runde
 const INSTANT = 6; // Sofortpunkte
 
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane");

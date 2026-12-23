@@ -41,8 +41,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   const sprites = DECK.map((card) => new CardSprite(card));
   const number = (sprite) => sprites.indexOf(sprite);
   // cells: Platz im Feld → Karten darauf (drei gleiche vom Austeilen liegen übereinander) · over: gespielte Karten, die
-  // kurz auf der getroffenen liegen, [karte, getroffene] · tilt: wie schief eine Karte im Feld liegt
-  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, open: false };
+  // kurz auf der getroffenen liegen, [karte, getroffene] · tilt: wie schief eine Karte im Feld liegt ·
+  // move: der wievielte Zug des Spielers, der dran ist, 0 vor dem ersten
+  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false };
   const tilt = new Map();
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
@@ -267,10 +268,13 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
     root.classList.toggle("small-plates", Math.min(...everyone.map((who) => L.plate(who).h)) < 52);
   }
 
+  // Je Zug geht eine Karte aus der Hand; ist sie noch nicht gespielt, zählt der Zug schon mit
+  const moveOf = () => game.moves - s.hands[s.turn].length + (s.phase === "play" ? 1 : 0);
+
   function status(text = message) {
     message = text;
     const now = canPlay() && selected !== null ? [marked().length ? "takeMarked" : "putDown"] : message;
-    onStatus(now ? say(now) : "", game.round(s));
+    onStatus(now ? say(now) : "", game.round(s) + (shown.move ? ` · ${t("moveOf", shown.move, game.moves)}` : ""));
   }
 
   function refresh() {
@@ -423,7 +427,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
     for (;;) {
       if (gone) return;
       const who = s.turn, mine = who === ME;
-      if (s.phase !== "roundEnd") shown.turn = who;
+      if (s.phase !== "roundEnd") {
+        shown.turn = who;
+        shown.move = moveOf();
+      }
       if (s.phase === "play") {
         busy = !mine;
         refreshTurn(game.turn(who));
@@ -505,7 +512,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
   async function deal(again) {
     busy = true;
-    Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, open: false, still: false });
+    Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, still: false });
     const order = game.dealing(s);
     shown.deck = [...s.deck, ...order.toReversed()];
     message = game.starts(s.dealer);
@@ -550,7 +557,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom }) {
   function restore() {
     shown = {
       hands: s.hands.map((h) => [...h]), cells: spread(s.field), taken: s.taken.map((x) => [...x]), deck: [...s.deck], drawn: s.drawn, over: [],
-      scores: [...s.scores], turn: s.turn, open: s.phase === "roundEnd", still: true,
+      scores: [...s.scores], turn: s.turn, move: 0, open: s.phase === "roundEnd", still: true,
     };
     refresh();
     sprites.forEach((sp) => {

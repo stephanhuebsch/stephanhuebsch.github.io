@@ -3,7 +3,7 @@
 import { t } from "./i18n.js";
 import { chooseGiveUp, chooseOn, choosePick, choosePlay } from "./hachihachi-ai.js";
 import { askGiveUp, askOn, askResume, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
-import { PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
+import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
 import * as store from "./store.js";
@@ -15,6 +15,7 @@ const PER_COIN = { nintendo: 3, kan: 6 };
 export default {
   id: "hachihachi",
   players: 3,
+  moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, valid, showRound, askResume, countRound,
   create: () => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { level: hachihachi.level() }),

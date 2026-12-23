@@ -258,6 +258,7 @@ export default {
   you: "You",
   opponent: "Opponent",
   roundOf: (n, all) => `Round ${n} of ${all}`,
+  moveOf: (n, all) => `Turn ${n} of ${all}`,
   points: (n) => (n === 1 ? "1 point" : `${n} points`),
   plateLabel: (name, points, cards, badge) => `${name}: ${points === 1 ? "1 point" : `${points} points`}, ${cards} cards taken${badge ? `, ${badge}` : ""}. View combinations`,
   freePlace: "Put the card in this free space",

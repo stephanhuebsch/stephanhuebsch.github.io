@@ -11,7 +11,8 @@ import * as turn from "./capture.js";
 import { DECK, TYPES, shuffled } from "./cards.js";
 import { VALUES, over16, over168 } from "./hachihachi-rules.js";
 
-const PLAYERS = [0, 1, 2], HAND = 7, FIELD = 6;
+export const HAND = 7; // Karten für jeden, also auch Züge je Runde
+const PLAYERS = [0, 1, 2], FIELD = 6;
 export const PAR = 88; // ein Drittel aller 264 Kartenpunkte
 const WILLOW = 10, PAULOWNIA = 11; // die Weide zählt auf der Hand und bei 16 Kasu immer als Kasu
 const STANDING = [3, 4, 6]; // Glyzinie, Iris, Buschklee

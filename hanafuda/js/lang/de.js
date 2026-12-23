@@ -258,6 +258,7 @@ export default {
   you: "Du",
   opponent: "Gegner",
   roundOf: (n, all) => `Runde ${n} von ${all}`,
+  moveOf: (n, all) => `Zug ${n} von ${all}`,
   points: (n) => (n === 1 ? "1 Punkt" : `${n} Punkte`),
   plateLabel: (name, points, cards, badge) => `${name}: ${points === 1 ? "1 Punkt" : `${points} Punkte`}, ${cards} gewonnene Karten${badge ? `, ${badge}` : ""}. Kombinationen ansehen`,
   freePlace: "Karte auf diesen freien Platz legen",

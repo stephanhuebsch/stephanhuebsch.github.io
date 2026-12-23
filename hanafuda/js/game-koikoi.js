@@ -3,7 +3,7 @@ import { play } from "./capture.js";
 import { t } from "./i18n.js";
 import { chooseKoi, choosePick, choosePlay, view } from "./koikoi-ai.js";
 import { askKoi, askResume, showCombos, showRound } from "./koikoi-dialogs.js";
-import { decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-engine.js";
+import { HAND, decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-engine.js";
 import { measure } from "./koikoi-layout.js";
 import { koikoi } from "./koikoi-rules.js";
 import * as store from "./store.js";
@@ -13,6 +13,7 @@ const ME = 0;
 export default {
   id: "koikoi",
   players: 2,
+  moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, valid, showRound, askResume, countRound,
   create: () => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { level: koikoi.level() }),
