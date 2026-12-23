@@ -209,6 +209,7 @@ export default {
   games: "Spiele",
   gameNote: "Änderungen gelten ab der nächsten Partie.",
   level: (opponents) => (opponents === 1 ? "Stärke des Gegners" : "Stärke der Gegner"),
+  levelNote: "Ein Sieg bringt bei „Mittel“ doppelt und bei „Stark“ fünfmal so viele Münzen.",
   rounds: "Runden",
   rules: "Regeln",
   customNote: "Änderst du unten eine Regel, werden daraus deine eigenen.",

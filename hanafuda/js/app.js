@@ -5,6 +5,7 @@ import { applyBackground, applyIcon, currentAccessory, currentDesign, icon } fro
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
+import { WIN_FACTOR } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
@@ -62,7 +63,8 @@ function startGame(next = playing) {
 
 function showEnd(s) {
   clock(false);
-  const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best, coins = playing.coins(s);
+  const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
+  const coins = playing.coins(s) * (won ? WIN_FACTOR[s.level] : 1);
   store.recordGame(playing.id, won, s.level);
   store.earn(coins);
   if (won) {

@@ -106,7 +106,8 @@ function buildGame(g) {
   const { rules } = g;
   $("settingsDialog").querySelector(`[data-page="${gamePage(g)}"]`).replaceChildren(
     element("p", { className: "hint" }, t("gameNote")),
-    element("section", {}, ...group("levels", "segments", "h3", t("level", g.opponents))),
+    element("section", {}, ...group("levels", "segments", "h3", t("level", g.opponents)),
+      element("p", { className: "hint below" }, t("levelNote"))),
     element("section", {}, ...group("rounds", "segments", "h3", t("rounds"))),
     element("section", {},
       ...group("presets", "segments", "h3", t("rules")),

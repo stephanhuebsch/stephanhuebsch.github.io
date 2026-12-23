@@ -42,7 +42,7 @@ export default {
     },
   },
   outcome: ({ result }) => (result.draw ? null : result.winner === ME ? "won" : "lost"),
-  // Für das Endergebnis: jeder Punkt eine Münze
+  // Für das Endergebnis: jeder Punkt eine Münze, bei einem Sieg mal WIN_FACTOR (s. app.js)
   coins: (s) => s.scores[ME],
   finalText: ({ scores: [mine, theirs] }) => t("finalScore", mine, theirs),
   markWin(s) { if (!s.scores[1]) store.mark("koikoi", "weste"); },

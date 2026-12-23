@@ -4,6 +4,7 @@ import { localize } from "./i18n.js";
 import * as store from "./store.js";
 
 export const LEVELS = ["leicht", "mittel", "stark"];
+export const WIN_FACTOR = { leicht: 1, mittel: 2, stark: 5 }; // so viel mal mehr Münzen bringt ein Sieg
 export const ROUNDS = [3, 6, 12];
 
 // key: so heißen die Einstellungen in store.js, gespeichert als { rounds, rules, custom, level }; custom merkt sich die
