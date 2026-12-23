@@ -38,6 +38,7 @@
       const drawn = navigator.serviceWorker?.controller && JSON.parse(localStorage.getItem("hanafuda-bilder"))?.find((n) => n.startsWith(start));
       if (drawn) {
         show("--bild", `druck/${drawn}.jpg`);
+        window.earlyPicture = Object.assign(new Image(), { src: `backgrounds/druck/${drawn}.jpg` }); // daran sieht backdrop.js, ob es wirklich kam
         const [, w, h] = /-(\d+)x(\d+)@/.exec(drawn);
         style.setProperty("--ratio", w / h);
       }

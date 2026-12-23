@@ -104,22 +104,34 @@ function put(next, address) {
   listeners.forEach((fn) => fn());
 }
 
-async function update() {
+// Friert iOS die App ein, bleiben Antworten manchmal für immer aus: nie unbegrenzt warten
+const within = (ms, promise) => Promise.race([promise, new Promise((_, failed) => setTimeout(failed, ms, new Error("dauert zu lange")))]);
+const loads = (image) => within(5000, image.decode()).then(() => true, () => false);
+const TRIES = 4;
+// Ging etwas schief: ein wenig später noch einmal, wenn dann nicht schon etwas anderes läuft
+const again = (tries) => { if (tries < TRIES) setTimeout(() => { if (!work) update(tries + 1); }, 400 * 2 ** tries); };
+
+async function update(tries = 0) {
   const next = planned = wish.black ? null : plan();
   if (next) root.style.setProperty("--klein", `url("${wish.preview}")`);
   if (work && work.name === next?.name) return; // entsteht schon
   work?.stop?.();
   work = null;
-  if (!next) { if (wish.black) put(null); return; }
+  if (!next) { if (wish.black) put(null); else again(tries); return; }
   if (shown?.name === next.name) return;
   const me = work = { name: next.name };
-  let blob = await stored(next.name);
+  let blob = await within(3000, stored(next.name)).catch(() => undefined);
   if (work !== me) return;
-  if (blob && !shown && root.style.getPropertyValue("--bild").includes(address(next.name))) { // das Skript in index.html war schneller
-    work = null;
-    put(next, address(next.name));
-    keep(next.name);
-    return;
+  // Das Skript in index.html war schneller. Es gilt nur, wenn sein Bild auch angekommen ist: Nach langer Pause klappt das nicht immer
+  if (blob && !shown && root.style.getPropertyValue("--bild").includes(address(next.name)) && window.earlyPicture) {
+    const there = await loads(window.earlyPicture);
+    if (work !== me) return;
+    if (there) {
+      work = null;
+      put(next, address(next.name));
+      keep(next.name);
+      return;
+    }
   }
   const known = !!blob;
   if (!known) {
@@ -127,19 +139,36 @@ async function update() {
     const alike = shown && shown.id === next.id && shown.night === next.night && (shown.W > shown.H) === (next.W > next.H);
     if (!alike) put(null);
     try {
-      ({ blob } = await drawPrint(next, (worker) => { me.stop = () => worker.terminate(); }));
-    } catch { // dann bleibt die Vorschau
-      if (work === me) work = null;
+      ({ blob } = await within(20000, drawPrint(next, (worker) => { me.stop = () => worker.terminate(); })));
+    } catch { // bis es klappt, bleibt die Vorschau
+      if (work !== me) return;
+      me.stop?.();
+      work = null;
+      again(tries);
       return;
     }
   }
   const fresh = URL.createObjectURL(blob);
-  try { await Object.assign(new Image(), { src: fresh }).decode(); } catch { /* zeigt sich beim Zeichnen */ }
+  await loads(Object.assign(new Image(), { src: fresh })); // sonst zeigt es sich beim Zeichnen
   keep(next.name, known ? undefined : blob);
   if (work !== me) { URL.revokeObjectURL(fresh); return; }
   work = null;
   put(next, fresh);
 }
+
+// Zurück in der App: Was beim Weggehen noch in Arbeit war, kommt vielleicht nie an, also neu beginnen. Auch ein fertiges Bild kann
+// iOS inzwischen verworfen haben. Und wer unsichtbar gestartet ist, hat noch gar keins
+async function comeBack() {
+  if (document.hidden || !wish) return;
+  if (work?.left) { work.stop?.(); work = null; }
+  if (url && !work) {
+    const seen = url;
+    if (!(await loads(Object.assign(new Image(), { src: seen }))) && url === seen) shown = null;
+  }
+  update();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) comeBack(); else if (work) work.left = true; });
+addEventListener("pageshow", (e) => { if (e.persisted) comeBack(); });
 
 export function showBackdrop(next) {
   wish = next;
