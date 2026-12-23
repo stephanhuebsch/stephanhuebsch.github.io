@@ -6,6 +6,7 @@ export const REV = 2; // Fassung des Formats
 // marks: Listen mit Verschiedenem für die Erfolge, etwa Spieltage oder Designs, mit denen gewonnen wurde; done: Erfolge, die
 // mit einem Mal geschafft sind, s. reach() ·
 // plays: wie oft jede Karte gelegt wurde · thrown: wie viele davon geworfen; beides für die Statistik ·
+// lostTo: je Spiel die Gegner der letzten Partie, wenn sie verloren ging, für den Erfolg „Revanche“ ·
 // koikoi, hachihachi: Regeln und Gegner je Spiel · matches: laufende Partie je Spiel ·
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz · worn: abgenutzte Karten ·
 // hints: passende Karten hervorheben, in allen Spielen ·
@@ -15,7 +16,7 @@ export const REV = 2; // Fassung des Formats
 // finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, worn: false, hints: true, design: "mantia", sleeve: "keine", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: REV };
+const DEFAULTS = { theme: "hell", black: false, worn: false, hints: true, design: "mantia", sleeve: "keine", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
 
 const STREAK = 5; // Siege hintereinander für den Erfolg „Lauf“
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
@@ -38,6 +39,7 @@ const CHECKS = {
   koikoi: (v) => v === null || isObject(v),
   hachihachi: (v) => v === null || isObject(v),
   matches: isObject,
+  lostTo: isObject,
   theme: (v) => ["hell", "dunkel", "auto"].includes(v),
   black: (v) => typeof v === "boolean",
   worn: (v) => typeof v === "boolean",
@@ -54,6 +56,14 @@ function withoutNightGarden(saved) {
   if (!saved.owned?.includes("design:nachtgarten")) return;
   if (saved.owned.includes("design:lack")) saved.coins = (saved.coins || 0) + 200;
   saved.owned = [...new Set(saved.owned.map((item) => (item === "design:nachtgarten" ? "design:lack" : item)))];
+}
+
+// Bis Version 152 wurde nicht vermerkt, wer schon besiegt ist: Es steht in der Statistik. resetAchievements() lässt eine leere Liste
+// stehen, damit es danach nicht noch einmal zählt
+function creditBeaten(saved) {
+  if (saved.marks?.beaten || !isObject(saved.stats)) return;
+  const beaten = new Set(Object.values(saved.stats).flatMap((s) => Object.keys(s || {}).filter((k) => k.startsWith("won.") && s[k] > 0).map((k) => k.slice(4))));
+  saved.marks = { ...saved.marks, beaten: [...beaten] };
 }
 
 // Bis Version 136 gab es die Erfolge rund um Einkäufe, Gestaltung und starke Gegner noch nicht: Was sich aus dem Spielstand
@@ -89,6 +99,7 @@ function read(saved) {
   delete saved.soundPicker;
   withoutNightGarden(saved);
   creditOld(saved);
+  creditBeaten(saved);
   return { ...DEFAULTS, ...saved, rev: REV };
 }
 
@@ -150,14 +161,22 @@ export function best(game, name, value) {
 }
 
 // foes: die Gegner, s. opponents.js; je Gegner werden Spiele und Siege extra gezählt, als played.<id> und won.<id>
-export function recordGame(game, won, foes) {
+export function recordGame(game, won, foes, lost) {
   const s = gameStats(game);
   const streak = won ? (s.streak || 0) + 1 : 0;
   setStats(game, { played: s.played + 1, won: s.won + (won ? 1 : 0), streak, best: Math.max(streak, s.best || 0) });
   for (const id of new Set(foes)) {
     count(game, `played.${id}`);
-    if (won) count(game, `won.${id}`);
+    if (!won) continue;
+    count(game, `won.${id}`);
+    mark("beaten", id);
+    if (gameStats(game)[`won.${id}`] >= 10) reach("g-zehn");
   }
+  const them = [...foes].sort().join();
+  if (won && state.lostTo[game] === them) reach("g-revanche");
+  state.lostTo = { ...state.lostTo, [game]: lost ? them : null };
+  if (won && foes.includes("phoenix")) reach("g-phoenix");
+  if (won && foes.includes("schwalbe") && foes.includes("wildgans")) reach("g-voegel");
   const now = new Date();
   mark("days", now.toDateString());
   if (now.getHours() < 4) reach("nacht");
@@ -216,7 +235,7 @@ export function totals(stats = state.stats) {
 
 // Nur die Erfolge: Siege, Münzen und Gekauftes bleiben
 export function resetAchievements() {
-  Object.assign(state, { cards: [], throws: 0, marks: {}, winsBefore: totals().won });
+  Object.assign(state, { cards: [], throws: 0, marks: { beaten: [] }, lostTo: {}, winsBefore: totals().won });
   save();
 }
 

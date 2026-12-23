@@ -33,7 +33,7 @@ const APP_FILES = [
   ...["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"].map((id) => `backgrounds/huellen/${id}.svg`),
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "lettering/mond.svg",
-  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/riss.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/wuerfel.svg",
+  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/riss.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/schirm.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/wuerfel.svg",
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),

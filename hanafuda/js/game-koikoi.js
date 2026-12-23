@@ -52,7 +52,7 @@ export default {
 };
 
 // Statistik und Erfolge einer beendeten Runde. Gezählt werden nur Kombinationen, die auch Punkte gebracht haben
-function countRound({ result, koi }) {
+function countRound({ result, koi, hands, rules, base }) {
   store.count("koikoi", "rounds");
   if (koi[ME]) store.count("koikoi", "koi", koi[ME]);
   if (result.winner !== ME || result.draw) return;
@@ -63,6 +63,12 @@ function countRound({ result, koi }) {
     store.count("koikoi", "koiWon");
     store.mark("koikoi", "ruf");
   }
+  if (koi[1]) store.mark("koikoi", "konter");
+  if (!hands[ME].length) store.mark("koikoi", "letzte");
+  if (base > 1 && !result.instant) store.mark("koikoi", "tischlicht");
+  if (result.raise >= 3) store.mark("koikoi", "dreifach");
+  if (result.total >= 50) store.mark("koikoi", "punkte50");
+  if (store.gameStats("koikoi").roundsWon >= 100) store.mark("koikoi", "runden100");
   if (koi[ME] >= 2) store.mark("koikoi", "nochmal");
   if (result.instant) store.mark("koikoi", "sofort");
   const ids = result.yaku.map((y) => y.id);
@@ -72,6 +78,7 @@ function countRound({ result, koi }) {
   all.forEach((id) => store.mark("yaku", id));
   if (all.has("boarDeer")) store.mark("koikoi", "jagd");
   if (all.has("flowerViewing") && all.has("moonViewing")) store.mark("koikoi", "schau");
+  if (rules.sake && rules.rain && (all.has("flowerViewing") || all.has("moonViewing"))) store.mark("koikoi", "regen");
   if (all.has("poetry") && all.has("blues")) store.mark("koikoi", "schleifen");
   if (all.has("fiveBrights")) store.mark("koikoi", "lichter");
 }

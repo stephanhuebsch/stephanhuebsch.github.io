@@ -70,7 +70,7 @@ export default {
   outcome: ({ result }) => (result.winner === ME ? "won" : "lost"),
   coins: (s) => Math.max(0, Math.ceil(s.scores[ME] / PER_COIN[s.rules.values])),
   finalText: (s) => t("finalScoreThree", ...s.scores.map(minus), nameOf(1, s), nameOf(2, s)),
-  markWin() {},
+  markWin() { if (store.gameStats("hachihachi").won >= 10) store.mark("hachihachi", "siege10"); },
 };
 
 // Statistik und Erfolge einer beendeten Runde

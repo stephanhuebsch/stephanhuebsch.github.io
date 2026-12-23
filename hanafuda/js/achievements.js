@@ -4,6 +4,7 @@ import { DECK } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
 import { notify } from "./notice.js";
+import { FIGURES, OPPONENTS } from "./opponents.js";
 import { openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import * as store from "./store.js";
 
@@ -19,6 +20,7 @@ const marks = (list) => store.get("marks")[list] || [];
 // (Hachi-Hachi in der Liste hachihachiYaku)
 const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
+const beaten = (ids) => ids.filter((id) => marks("beaten").includes(id)).length; // in irgendeinem Spiel besiegt
 // Mit einem Mal geschafft; gemeldet wird es mit store.reach(id), wo es geschieht
 const once = (id, icon) => ({ id, icon, goal: 1, count: () => Number(marks("done").includes(id)) });
 
@@ -27,7 +29,9 @@ export const SECTIONS = [
     { id: "sieg", icon: "trophy", goal: 1, count: wins },
     { id: "siege10", icon: "medal", goal: 10, count: wins },
     { id: "siege50", icon: "crown", goal: 50, count: wins },
+    { id: "siege100", icon: "trophy", goal: 100, count: wins },
     { id: "tage", icon: "calendar-check", goal: 7, count: () => marks("days").length },
+    { id: "tage30", icon: "calendar-days", goal: 30, count: () => marks("days").length },
     { id: "designs", icon: "palette", goal: 3, count: () => marks("designs").length },
     { id: "wurf", icon: "wind", goal: 1, count: () => store.get("throws") },
     { id: "wurf50", icon: "feather", goal: 50, count: () => store.get("throws") },
@@ -36,6 +40,15 @@ export const SECTIONS = [
     once("lang", "own/sanduhr"),
     once("hausregeln", "sliders-horizontal"),
     once("nacht", "moon"),
+  ] },
+  { id: "gegner", list: [
+    { id: "g-figur", icon: "paw-print", goal: 1, count: () => beaten(FIGURES) },
+    once("g-revanche", "rotate-ccw"),
+    once("g-zehn", "trophy"),
+    once("g-phoenix", "flame"),
+    once("g-voegel", "bird"),
+    { id: "g-figuren", icon: "medal", goal: FIGURES.length, count: () => beaten(FIGURES) },
+    { id: "g-alle", icon: "crown", goal: OPPONENTS.length, count: () => beaten(OPPONENTS.map((o) => o.id)) },
   ] },
   { id: "karten", list: [
     { id: "saison", icon: "flower", goal: 1, count: () => marks("season").length },
@@ -86,6 +99,13 @@ export const SECTIONS = [
     { id: "kk-punkte", icon: "flame", goal: 1, count: koikoi("punkte") },
     { id: "kk-nochmal", icon: "own/nochmal", goal: 1, count: koikoi("nochmal") },
     { id: "kk-sofort", icon: "own/wuerfel", goal: 1, count: koikoi("sofort") },
+    { id: "kk-konter", icon: "wind", goal: 1, count: koikoi("konter") },
+    { id: "kk-letzte", icon: "own/sanduhr", goal: 1, count: koikoi("letzte") },
+    { id: "kk-tischlicht", icon: "sun", goal: 1, count: koikoi("tischlicht") },
+    { id: "kk-dreifach", icon: "chart-column", goal: 1, count: koikoi("dreifach") },
+    { id: "kk-regen", icon: "own/schirm", goal: 1, count: koikoi("regen") },
+    { id: "kk-punkte50", icon: "coins", goal: 1, count: koikoi("punkte50") },
+    { id: "kk-runden100", icon: "medal", goal: 1, count: koikoi("runden100") },
     { id: "kk-weste", icon: "shield", goal: 1, count: koikoi("weste") },
     { id: "kk-alle", icon: "list-checks", goal: 12, count: () => marks("yaku").length },
   ] },
@@ -99,6 +119,7 @@ export const SECTIONS = [
     { id: "hh-schleifen", icon: "ribbon", goal: 1, count: hachihachi("schleifen") },
     { id: "hh-lichter", icon: "sun", goal: 1, count: hachihachi("lichter") },
     { id: "hh-punkte", icon: "coins", goal: 1, count: hachihachi("punkte") },
+    { id: "hh-siege10", icon: "medal", goal: 1, count: hachihachi("siege10") },
     { id: "hh-besonders", icon: "sparkles", goal: 1, count: hachihachi("besonders") },
     { id: "hh-alle", icon: "list-checks", goal: 10, count: () => marks("hachihachiYaku").length },
   ] },

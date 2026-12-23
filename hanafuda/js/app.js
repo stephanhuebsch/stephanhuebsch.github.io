@@ -95,7 +95,7 @@ function showEnd(s) {
   const coins = Math.round(playing.coins(s) * (won ? factorOf(s.foes) : 1));
   const { rules } = GAMES.find((g) => g.id === playing.id);
   const beaten = won ? [...new Set(s.foes)].filter((id) => !store.gameStats(playing.id)[`won.${id}`]) : []; // zum ersten Mal
-  store.recordGame(playing.id, won, s.foes);
+  store.recordGame(playing.id, won, s.foes, mine < best);
   rules.setFoes(s.foes); // „Noch einmal“ ist eine Revanche
   store.earn(coins);
   if (won) {
