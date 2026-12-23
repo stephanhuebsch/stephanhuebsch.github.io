@@ -491,7 +491,6 @@ function showFinish(card) {
         view.outer.months.flatMap((n) => [...n.querySelectorAll(".leaf")])[i]?.replaceChildren(renderFace(view.outer.deck[i]));
         view.outer.places[i].firstChild.replaceChildren();
       }
-      if (!calm.matches && id) { tiltY.velocity = 330; tiltX.velocity = -120; wake(); } // schwenkt einmal durchs Licht
     });
     return b;
   }));
