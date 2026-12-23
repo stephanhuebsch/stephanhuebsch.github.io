@@ -847,12 +847,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Eigenes Deck: Lücken gestrichelt mit einem Plus, darüber ein Schild */
 .viewer-row .empty .leaf { box-shadow: none; }
 .viewer-row .empty .face { border: 2px dashed rgb(255 246 230 / .6); background: rgb(0 0 0 / .2); box-shadow: none; }
-.viewer-row .empty .leaf::after { content: ""; position: absolute; inset: 0; margin: auto; width: 32%; aspect-ratio: 1; background: rgb(255 246 230 / .85); -webkit-mask: url("icons/own/plus.svg") center / contain no-repeat; mask: url("icons/own/plus.svg") center / contain no-repeat; }
+/* Das Plus aus zwei Strichen; mit einer Maske blieben beim Skalieren Ränder stehen */
+.viewer-row .empty .leaf::after { --stroke: linear-gradient(#fff6e6, #fff6e6); content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: var(--stroke) center / 100% 2px no-repeat, var(--stroke) center / 2px 100% no-repeat; opacity: .85; }
 .as-build .mini { cursor: pointer; }
 .viewer-designs-all .chosen .mini { outline: 3px solid var(--gold); outline-offset: 3px; }
+.viewer-designs-all .chosen { position: relative; }
+/* Nimmt die gewählte Karte wieder heraus: rundes Kreuz an ihrer Ecke, zu treffen auf 44 px */
+.deck-remove { position: absolute; top: -20px; right: -20px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff6e6; font-size: 1rem; cursor: pointer; }
+.deck-remove::before { content: ""; position: absolute; inset: 7px; border: 2px solid #fff6e6; border-radius: 50%; background: #c02a1c; box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+.deck-remove .icon { position: relative; }
 .workbench { position: relative; z-index: 0; grid-column: 1 / -1; justify-self: center; display: grid; justify-items: center; gap: 6px; width: min(100%, 560px); padding: 16px 18px 18px; color: var(--ink); text-align: center; }
 .workbench::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/tafel-schmal.svg") 0 0 / 100% 100%; mask: url("stamps/tafel-schmal.svg") 0 0 / 100% 100%; }
-.deck-name { width: min(100%, 300px); padding: .25em .5em; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; color: inherit; font: 600 1.25rem/1.3 var(--sans); text-align: center; user-select: text; -webkit-user-select: text; }
+/* Name des Decks: ein Feld, das so breit ist wie sein Text, daneben ein Stift */
+.deck-title { display: inline-grid; grid-template-columns: minmax(3em, auto) auto; align-items: center; max-width: 100%; padding-left: 1.5em; border-bottom: 2px solid var(--line); font: 600 1.25rem/1.3 var(--sans); cursor: text; }
+.deck-title:focus-within { border-color: var(--red); }
+.deck-title .icon { width: 1em; height: 1em; margin-left: .5em; color: var(--red); }
+.deck-size, .deck-name { grid-area: 1 / 1; min-width: 0; padding: .25em 2px; font: inherit; }
+.deck-size { overflow: hidden; visibility: hidden; white-space: pre; }
+.deck-name { width: 0; min-width: 100%; border: 0; border-radius: 0; background: none; color: inherit; text-align: center; text-overflow: ellipsis; user-select: text; -webkit-user-select: text; }
+.deck-name:focus-visible { outline: none; } /* der Strich darunter wird rot */
 .deck-count { font-size: .95rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .deck-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
 .deck-buttons .btn { min-height: 44px; padding: .4em 1.1em; font-size: .98rem; }

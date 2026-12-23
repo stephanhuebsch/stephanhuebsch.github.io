@@ -80,6 +80,7 @@ export default {
   deckDelete: "デッキを削除",
   deckDeleteSure: "本当に削除しますか？",
   fillGap: (card) => `${card}、デザインを選ぶ`,
+  cardRemove: "この札を外す",
   fillRandom: "残りをランダムに",
   fillRest: (design) => `残り：${design}`,
   "theme.hell": "ライト",

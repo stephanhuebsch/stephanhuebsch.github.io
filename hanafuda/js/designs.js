@@ -179,7 +179,11 @@ export function removeDeck(id) {
 }
 
 const pick = (list, id) => list.find((i) => i.id === id && isOpen(i)) || list[0];
-export const currentDesign = () => ownDecks().find((d) => d.id === store.get("design") && d.complete) || pick(DESIGNS, store.get("design"));
+// Nimmt man aus dem eigenen Deck, mit dem man spielt, eine Karte heraus, gilt bis zum Auffüllen das häufigste Design darin
+export function currentDesign() {
+  const own = ownDecks().find((d) => d.id === store.get("design"));
+  return own ? (own.complete ? own : own.back) : pick(DESIGNS, store.get("design"));
+}
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
 export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));

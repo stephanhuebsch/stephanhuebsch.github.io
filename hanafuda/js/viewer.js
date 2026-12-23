@@ -63,6 +63,8 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
     view.slides[0].animate({ transform: [flight().css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     from.el.style.opacity = 0;
+  } else if (build) {
+    $("viewerGrid").animate({ opacity: [0, 1] }, fade);
   } else {
     showMode();
   }
@@ -285,12 +287,22 @@ function choose(mini, design) {
   if (!calm.matches) flyInto(seen, from);
 }
 
-// Setzt Karten ins Deck, speichert und zeichnet die Plätze neu: [[stelle, design], …]
+// Nimmt die Karte wieder aus dem Deck
+function unchoose() {
+  if (view.closing || !view.outer) return;
+  const { seen } = view.outer;
+  leaveCompare();
+  setCards([[seen, null]]);
+  play("wahl");
+}
+
+// Setzt Karten ins Deck, speichert und zeichnet die Plätze neu: [[stelle, design], …]; ohne design bleibt eine Lücke
 function setCards(changes) {
   const { build } = view, minis = $("viewerGrid").querySelectorAll(".mini"), cards = { ...build.deck.cards };
   for (const [i, design] of changes) {
     const card = view.deck[i] = { ...view.deck[i], design };
-    cards[card.id] = design.id;
+    if (design) cards[card.id] = design.id;
+    else delete cards[card.id];
     const fresh = tile(card, cardLabel(card)), focused = minis[i] === document.activeElement;
     minis[i].replaceWith(fresh);
     if (focused) fresh.focus({ preventScroll: true });
@@ -336,6 +348,10 @@ function workbench() {
     if (ownDecks().some((d) => d.id === build.deck.id)) saveDeck(build.deck);
   });
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
+  // Unsichtbar unter dem Feld: hält es so breit wie den Namen, damit der Stift gleich daneben steht
+  const size = make("span", "deck-size", name.value);
+  size.setAttribute("aria-hidden", "true");
+  for (const type of ["input", "change"]) name.addEventListener(type, () => { size.textContent = name.value; });
   let sure = false;
   const remove = button("deckDelete", "red", () => {
     if (!sure) { sure = true; remove.lastChild.textContent = t("deckDeleteSure"); return; }
@@ -343,7 +359,7 @@ function workbench() {
     close();
   }, make("span", "", t("deckDelete")));
   return make("section", "workbench",
-    name,
+    make("label", "deck-title", size, name, icon("own/stift")),
     make("p", "deck-count"),
     make("div", "deck-buttons",
       button("deckRandom", "", () => fillGaps(() => shuffled(openDesigns())[0]), icon("sparkles"), make("span", "", t("fillRandom"))),
@@ -382,11 +398,22 @@ function variants() {
   row.className = "viewer-row";
   row.append(...view.deck.map((c) => {
     const cell = document.createElement("div"), name = document.createElement("span");
-    cell.classList.toggle("chosen", !!view.build && designOf(view.outer.deck[view.outer.seen]) === c.design);
+    const chosen = !!view.build && designOf(view.outer.deck[view.outer.seen]) === c.design;
+    cell.classList.toggle("chosen", chosen);
     name.className = "viewer-label";
     name.textContent = c.design.name;
     name.setAttribute("aria-hidden", "true");
     cell.append(tile(c, c.design.name), name);
+    if (chosen) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "deck-remove";
+      remove.title = t("cardRemove");
+      remove.setAttribute("aria-label", t("cardRemove"));
+      remove.append(icon("x"));
+      remove.addEventListener("click", unchoose);
+      cell.append(remove);
+    }
     return cell;
   }));
   group.append(title, row);

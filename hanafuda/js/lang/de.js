@@ -79,6 +79,7 @@ export default {
   deckDelete: "Deck löschen",
   deckDeleteSure: "Wirklich löschen?",
   fillGap: (card) => `${card}, Design aussuchen`,
+  cardRemove: "Karte wieder entfernen",
   fillRandom: "Rest bunt mischen",
   fillRest: (design) => `Rest: ${design}`,
   "theme.hell": "Hell",
