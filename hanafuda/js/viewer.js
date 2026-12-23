@@ -4,11 +4,12 @@
 // (js/playground.js), greift und wirft man die Karten.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { MONTHS, cardLabel, kindLabel, monthName, plantName } from "./cards.js";
-import { currentBackground, currentDesign, renderBack, renderFace } from "./designs.js";
+import { FINISHES, currentBackground, currentDesign, finishOf, finishesOf, playsOf, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
 import { play } from "./sound.js";
+import * as store from "./store.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
@@ -145,6 +146,8 @@ function setMode(mode, index) {
   $("viewer").classList.toggle("as-quiz", isQuiz());
   $("viewer").classList.toggle("as-table", isTable());
   const single = isQuiz() || isTable();
+  // Zeile für die Veredelung: für alle Karten, sobald es bei einer etwas zu wählen gibt, sonst sprängen beim Blättern die Größen
+  $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   view.cards = single ? [view.deck[index]] : view.deck;
   view.slides = single ? [place()] : view.places;
@@ -208,6 +211,32 @@ function months() {
     group.append(title, row);
     return group;
   });
+}
+
+// Veredelung der gezeigten Karte: zu wählen, was freigeschaltet ist, sonst wie weit es noch ist
+function showFinish(card) {
+  const box = $("viewerFinish"), open = finishesOf(card), now = finishOf(card), next = FINISHES.find((f) => !open.includes(f));
+  const hint = document.createElement("span");
+  if (next) hint.textContent = t(`finishNext.${next.id}`, playsOf(card), next.from);
+  if (!open.length) return box.replaceChildren(hint);
+  box.replaceChildren(...[null, ...open.map((f) => f.id)].map((id) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "segment";
+    b.textContent = t(`finish.${id || "none"}`);
+    b.setAttribute("aria-pressed", String((now || null) === id));
+    b.addEventListener("click", () => {
+      if ((finishOf(card) || null) === id) return;
+      store.setFinish(card.id, id);
+      play(id ? "kombination" : "wahl");
+      showFinish(card);
+      box.querySelector('[aria-pressed="true"]').focus();
+      view.slides[view.shown].firstChild.replaceChildren(renderFace(card, undefined, true), renderBack());
+      $("viewerGrid").querySelectorAll(".leaf")[view.seen]?.replaceChildren(renderFace(card));
+      if (!calm.matches && id) { tiltY.velocity = 330; tiltX.velocity = -120; wake(); } // schwenkt einmal durchs Licht
+    });
+    return b;
+  }));
 }
 
 // Vom Raster in den Cover-Flow: Die Karte wächst von ihrem Platz aus
@@ -434,6 +463,7 @@ function paint() {
     $("viewerName").textContent = t("pair", plantName(c), monthName(c));
     $("viewerType").textContent = kindLabel(c);
     $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
+    if ($("viewer").classList.contains("with-finish")) showFinish(c);
   }
 }
 
@@ -540,7 +570,8 @@ function onWheel(e) {
   if (view.cards[goal]) scrollToCard(goal); // an den Enden ist Schluss, anders als bei den Pfeilen
 }
 
-export function setupViewer() {
+// onClose: Die Ansicht ist zu; Karten können jetzt anders aussehen
+export function setupViewer(onClose) {
   const viewer = $("viewer");
   const gallery = () => view?.cards.length > 1;
   $("viewerPrev").addEventListener("click", () => step(-1));
@@ -626,6 +657,7 @@ export function setupViewer() {
     $("viewerTrack").replaceChildren();
     for (const id of ["viewerGrid", "viewerQuiz", "quizCount", "viewerTable"]) $(id).replaceChildren();
     view = null;
+    onClose();
   });
   addEventListener("keydown", (e) => {
     if (!gallery() || isGrid() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;

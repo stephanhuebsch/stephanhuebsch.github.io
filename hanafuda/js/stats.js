@@ -1,6 +1,6 @@
 // Statistik unter Einstellungen, Fortschritt. Gezählt wird in store.js: store.count("koikoi", "koi") erhöht einen Zähler.
 import { cardById, cardLabel } from "./cards.js";
-import { renderFace } from "./designs.js";
+import { FINISHES, renderFace } from "./designs.js";
 import { LEVELS } from "./game-rules.js";
 import { t } from "./i18n.js";
 import { openViewer } from "./viewer.js";
@@ -106,7 +106,7 @@ export function renderStats() {
       [t("stat.laid"), laid],
       [t("stat.thrown"), store.get("thrown")],
       [t("stat.different"), t("countOf", Object.keys(plays).length, 48)],
-    ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays)] : [])),
+    ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays), element("p", "hint below", t("stat.finish", ...FINISHES.map((f) => f.from)))] : [])),
     ...SECTIONS.map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
   );

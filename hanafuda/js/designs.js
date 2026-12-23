@@ -192,8 +192,24 @@ export const designPreview = (design) => design.type && deckFile(design, "lichte
 // Dasselbe mit den neun Tane-Karten, für das Kauffenster; Mantia ist frei und hat darum keines
 export const designTane = (design) => deckFile(design, "tane.webp");
 
-// Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). big: das Bild in voller Größe
-export function renderFace(card, design = currentDesign(), big = false) {
+// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr einen Goldrand geben, später dazu Folienglanz.
+// Sie gilt für die Karte in jedem Design. Aussehen in style.css unter .rim und .foil
+export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }];
+export const playsOf = (card) => store.get("plays")[card.id] || 0;
+export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (TESTING && store.get("testOpen")));
+export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
+function refine(face, card) {
+  const finish = finishOf(card);
+  if (finish === "holo") face.append(el("i", "foil"));
+  if (finish) face.append(el("i", "rim"));
+}
+// Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
+export const lookOfCards = () => JSON.stringify([currentDesign().id, DECK.map(finishOf)]);
+
+// Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). Ohne design: so, wie man mit ihr spielt,
+// samt Veredelung. big: das Bild in voller Größe
+export function renderFace(card, only, big = false) {
+  const design = only || currentDesign();
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month].color);
   face.classList.toggle("dunkel", !!design.dark);
@@ -202,6 +218,7 @@ export function renderFace(card, design = currentDesign(), big = false) {
     face.style.setProperty("--edge", design.edge);
   }
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
+  if (!only) refine(face, card);
   return face;
 }
 

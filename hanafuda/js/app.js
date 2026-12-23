@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { earned, setupAchievements } from "./achievements.js";
-import { DECK } from "./cards.js";
-import { applyIcon, applyTheme, currentAccessory, currentDesign, icon } from "./designs.js";
+import { DECK, cardLabel } from "./cards.js";
+import { applyIcon, applyTheme, currentAccessory, currentDesign, FINISHES, icon, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -28,7 +28,8 @@ let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let homeHand = null;
 const look = (sprite, push) => openViewer([sprite.card], { from: sprite, push });
-let design = currentDesign().id; // zuletzt gezeichnetes Kartendesign
+let drawn = lookOfCards(); // zuletzt gezeichnetes Aussehen der Karten
+let refined = []; // Karten, die in dieser Partie eine Veredelung freigeschaltet haben: [karte, veredelung]
 let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
 let shownAccessory = currentAccessory().id;
 let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
@@ -47,6 +48,7 @@ function startGame(next = playing) {
   $("table").dataset.game = playing.id;
   clock(true);
   earnedBefore = earned().map((a) => a.id);
+  refined = [];
   game = startTable($("table"), playing, {
     onStatus(text, round) {
       $("statusText").textContent = text;
@@ -54,6 +56,8 @@ function startGame(next = playing) {
     },
     onCard(card, thrown) {
       store.recordCard(card.id, thrown);
+      const finish = FINISHES.find((f) => f.from === playsOf(card));
+      if (finish) refined.push([card, finish]);
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
     onEnd: showEnd,
@@ -76,6 +80,7 @@ function showEnd(s) {
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ icon: a.icon, label: t("newAchievement", a.name) })),
+    ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
   $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
   $("winText").textContent = playing.finalText(s);
@@ -125,20 +130,23 @@ function goHome() {
 addEventListener("keydown", (e) => { if (!e.key.startsWith("Arrow")) document.documentElement.dataset.keys = ""; }, true);
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 
+// Anderes Design oder andere Veredelung: Karten auf dem Tisch und auf der Startseite neu zeichnen
+function redrawCards() {
+  if (drawn === lookOfCards()) return;
+  drawn = lookOfCards();
+  game?.redraw();
+  const sheet = $("settingsDialog"); // verdeckt sie die Hand, fliegen die Karten erst nach dem Schließen ein
+  const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
+  homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
+}
+
 setupSound();
 applyLanguage();
 applyTheme();
 applyIcon();
 setupSettings({
   version: VERSION,
-  onDesign() {
-    if (design === currentDesign().id) return;
-    design = currentDesign().id;
-    game?.redraw();
-    const sheet = $("settingsDialog"); // verdeckt sie die Hand, fliegen die Karten erst nach dem Schließen ein
-    const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
-    homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
-  },
+  onDesign: redrawCards,
   async onAccessory() {
     const before = shownAccessory;
     shownAccessory = currentAccessory().id;
@@ -153,7 +161,7 @@ setupSettings({
 });
 setupAchievements();
 setupRules();
-setupViewer();
+setupViewer(redrawCards);
 setupGameDialogs();
 setupTrays();
 setupScene();

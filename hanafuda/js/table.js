@@ -67,13 +67,16 @@ export class CardSprite {
     this.shadow.className = "shadow";
     this.body = document.createElement("div");
     this.body.className = "body";
-    this.body.append(renderFace(card), renderBack());
+    this.redraw();
     this.el.append(this.shadow, this.body);
   }
 
   rename() { this.el.setAttribute("aria-label", cardLabel(this.card)); }
 
-  redraw() { this.body.replaceChildren(renderFace(this.card), renderBack()); }
+  redraw() {
+    this.body.replaceChildren(renderFace(this.card), renderBack());
+    this.foil = this.body.querySelector(".foil"); // veredelt: Der Folienglanz wandert mit dem Neigen
+  }
 
   moveTo({ x, y, angle = 0, z = this.z, size = 1 }) {
     this.home = { x, y, angle };
@@ -107,6 +110,10 @@ export class CardSprite {
     this.el.style.zIndex = this.drag ? 1000 : (this.flying || lift > .3 ? 500 : 0) + this.z;
     this.el.style.transform = `translate3d(${this.x.value.toFixed(2)}px, ${this.y.value.toFixed(2)}px, 0) scale(${this.size.value.toFixed(4)})`;
     this.body.style.transform = `perspective(700px) rotateZ(${angle.toFixed(2)}deg) rotateX(${this.tiltX.value.toFixed(2)}deg) rotateY(${(this.flip.value + this.tiltY.value).toFixed(2)}deg) scale(${(1 + lift * .1).toFixed(4)})`;
+    if (this.foil) {
+      this.foil.style.setProperty("--shine-x", `${(50 + this.tiltY.value * 1.6 + this.x.value * .05).toFixed(1)}%`);
+      this.foil.style.setProperty("--shine-y", `${(50 - this.tiltX.value * 1.6 + this.y.value * .05).toFixed(1)}%`);
+    }
     const flip = this.flip.value; // ganz auf- oder zugedeckt ist nur eine Seite zu zeichnen
     if (flip !== this.paintedFlip) {
       this.body.classList.toggle("up", flip === 0);

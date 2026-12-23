@@ -8,9 +8,10 @@ const KEY = "hanafuda";
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz ·
 // language: null = nach dem Browser · rev: Fassung des Formats ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
+// finish: Veredelung je Karte, „gold“ oder „holo“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
+const DEFAULTS = { theme: "hell", black: false, design: "mantia", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, language: null, rev: 1 };
 
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
 
@@ -23,6 +24,7 @@ const CHECKS = {
   cards: Array.isArray,
   coins: (v) => Number.isInteger(v) && v >= 0,
   owned: Array.isArray,
+  finish: (v) => isObject(v) && Object.values(v).every((f) => typeof f === "string"),
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
   marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
@@ -131,6 +133,13 @@ export function spend(item, price) {
   return true;
 }
 
+// Veredelt eine Karte; null nimmt es zurück
+export function setFinish(card, finish) {
+  const { [card]: _, ...rest } = state.finish;
+  state.finish = finish ? { ...rest, [card]: finish } : rest;
+  save();
+}
+
 // Merkt sich value in einer der Listen für die Erfolge, jedes nur einmal
 export function mark(list, value) {
   const old = state.marks[list] || [];
@@ -156,10 +165,10 @@ export function resetAchievements() {
   save();
 }
 
-// Siege, Statistik, Münzen und Gekauftes. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
+// Siege, Statistik, Münzen, Gekauftes und die Veredelungen, die am Zähler der Karten hängen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
 // negative Zahl erhält ihm die Siege, die er schon hatte
 export function resetWins() {
   const { design, background, icon, accessory, coins, owned } = DEFAULTS;
-  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, thrown: 0, design, background, icon, accessory, coins, owned });
+  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, finish: {}, thrown: 0, design, background, icon, accessory, coins, owned });
   save();
 }
