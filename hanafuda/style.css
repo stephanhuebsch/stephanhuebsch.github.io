@@ -452,6 +452,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .near .big-card .design-gold { animation: none; } }
 .back-gold { background: url("vendor/cards-gold/rueckseite.svg") center / 100% 100%, var(--edge); }
 .back-gold::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(255 240 190 / .35); }
+/* Dunkle Karten (tools/dunkel/dunkel.py): hinten dieselbe feine Linie wie vorn um das Bild */
+.back-schiefer { --rim: #5c6069; }
+.back-nachtblau { --rim: #b08f4e; background: url("backgrounds/kartenruecken.webp") center / cover, #18213c; background-blend-mode: screen; }
+.back-schwarz { --rim: #b92d20; background: #000; }
+:is(.back-schiefer, .back-nachtblau, .back-schwarz)::before { content: ""; position: absolute; inset: calc(var(--w) * .053); border: max(1px, calc(var(--w) * .008)) solid var(--rim); }
 
 /* In der Hand sieht man von einer Karte sicher nur links den oberen Teil: Rechts liegt die nächste
    darüber, unten endet der Bildschirm. Darum stehen Monat, Motiv und Art dort. */

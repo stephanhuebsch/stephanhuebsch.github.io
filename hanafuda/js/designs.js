@@ -70,6 +70,9 @@ export const DESIGNS = [
   { id: "neon", type: "svg", edge: "#0c0f22", dark: true },
   { id: "bauhaus", type: "svg", edge: "#161616" },
   { id: "gold", type: "svg", edge: "#c69a3e" },
+  { id: "schiefer", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
+  { id: "nachtblau", type: "svg", edge: "#0b1020", dark: true },
+  { id: "schwarz", type: "svg", edge: "#000000", dark: true },
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
@@ -205,7 +208,7 @@ export function renderFace(card, design = currentDesign(), big = false) {
 // Rückseite, für alle Karten eines Designs gleich. Wie bei echten Karten: Das Papier der Rückseite ist
 // nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe.
 export function renderBack(design = currentDesign()) {
-  const back = el("div", `face back back-${design.id}`); // eigene Rückseite: nur „Gold“, s. style.css
+  const back = el("div", `face back back-${design.id}`); // eigene Rückseiten: s. style.css
   back.style.setProperty("--edge", design.edge);
   return back;
 }
