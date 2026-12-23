@@ -395,7 +395,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
    hat darum die Seite: Über einer klebenden Überschrift schiene sonst der Inhalt durch */
 #settingsDialog .sheet-body { padding-top: 0; scroll-padding-top: 3.2rem; }
 #settingsDialog .page { padding-top: 20px; }
-#settingsDialog h3 { position: sticky; z-index: 1; top: 0; margin: -10px -20px 0; padding: 10px 20px .6rem; background: var(--paper); }
+#settingsDialog h3 { position: sticky; z-index: 1; top: 0; margin: -10px -20px 0; padding: 10px 20px .6rem; background: var(--paper); transition: box-shadow .15s; }
+#settingsDialog h3.stuck { box-shadow: 0 1px 0 var(--line), 0 7px 10px -4px rgb(0 0 0 / .28); } /* klebt gerade, s. settings.js */
+/* Zöge man hier eine Markierung auf, rollte Firefox zu der Stelle, an der die Überschrift im Text steht */
+#settingsDialog h3 { user-select: none; -webkit-user-select: none; }
 
 /* Übersicht der Einstellungen */
 .nav { display: grid; margin: -8px 0 16px; }

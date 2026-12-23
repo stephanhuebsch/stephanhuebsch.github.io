@@ -279,6 +279,12 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   // data-settings: Knopf in einem anderen Dialogblatt, der gleich diese Seite öffnet
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn"), ...document.querySelectorAll("[data-settings]")],
     ({ dataset: { settings } }) => go(settings || "", !!settings));
+  // Eine Überschrift, die oben klebt (s. style.css), wirft einen Schatten auf das, was darunter durchläuft
+  const body = $("settingsDialog").querySelector(".sheet-body");
+  body.addEventListener("scroll", () => {
+    const top = body.getBoundingClientRect().top;
+    for (const h of body.querySelectorAll(".page:not([hidden]) h3")) h.classList.toggle("stuck", body.scrollTop > 0 && h.getBoundingClientRect().top < top + 1);
+  }, { passive: true });
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();
