@@ -276,7 +276,9 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
   const render = { "": renderOverview, spiel: renderGames, ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => render[id]?.());
   buildGames();
-  setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn")], () => go(""));
+  // data-settings: Knopf in einem anderen Dialogblatt, der gleich diese Seite öffnet
+  setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn"), ...document.querySelectorAll("[data-settings]")],
+    ({ dataset: { settings } }) => go(settings || "", !!settings));
   // In einem anderen Fenster wurde etwas geändert
   addEventListener("storage", () => {
     applyLanguage();

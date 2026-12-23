@@ -47,6 +47,11 @@ export function setupRules() {
     applyRules(article);
     drawCards(article);
   });
+  // Die Einstellungen liegen über den Spielregeln, wenn sie von hier aus geöffnet wurden
+  addEventListener("rules", () => {
+    const article = dialog.querySelector("article:not([hidden])");
+    if (dialog.open && article) applyRules(article);
+  });
   // Neben jedem Spiel auf der Startseite ein Knopf, der gleich seine Regeln aufschlägt; zurück geht es zur Spielauswahl
   setupSheet(dialog, document.querySelectorAll("[data-rules]"), (button) => go(button.dataset.rules));
 }

@@ -507,6 +507,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .achievements + .hint { margin: 16px 0 12px; }
 .games { display: grid; gap: 10px; }
 .rules { line-height: 1.5; }
+.rules-note { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
+.rules-note .btn { padding: .5em 1em; }
+@media (max-width: 360px) { .rules-note .icon { display: none; } }
 /* Rot ist, was sich in den Einstellungen ändern lässt */
 .rules :is(.red, [data-rounds], [data-points], [data-rule], [data-rule] > :not(.minis)) { color: var(--red); }
 .rules section { margin-top: 1.6rem; }

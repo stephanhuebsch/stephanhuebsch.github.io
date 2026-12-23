@@ -49,14 +49,16 @@ export function setupConfirm(ask, box, onYes) {
 
 // Seiten in einem Dialogblatt: Knöpfe mit data-goto öffnen .page[data-page], data-back führt zurück zu
 // der Seite davor, am Ende zur Übersicht (data-page=""). Der Titel kommt aus data-title. onShow(id) füllt die Seite.
+// Liefert go(id, direct); direct: Die Seite wurde aus einem anderen Dialogblatt geöffnet, zurück führt wieder dorthin
 export function setupPages(dialog, onShow) {
   const pages = [...dialog.querySelectorAll(".page")];
   const back = dialog.querySelector("[data-back]");
   let current = "";
-  const trail = []; // Seiten auf dem Weg hierher
-  function go(id) {
+  const trail = []; // Seiten auf dem Weg hierher, null für ein anderes Dialogblatt
+  function go(id, direct = false) {
     current = id;
-    if (!id) trail.length = 0;
+    if (!id || direct) trail.length = 0;
+    if (direct) trail.push(null);
     for (const p of pages) p.hidden = p.dataset.page !== id;
     dialog.querySelector("h2").textContent = pages.find((p) => !p.hidden).dataset.title;
     back.hidden = !id;
@@ -67,6 +69,7 @@ export function setupPages(dialog, onShow) {
     const link = e.target.closest("[data-goto]");
     if (link) { trail.push(current); go(link.dataset.goto); back.focus(); }
     else if (e.target.closest("[data-back]")) {
+      if (trail.at(-1) === null) return closeSheet(dialog);
       const from = current;
       go(trail.pop() || "");
       dialog.querySelector(`.page:not([hidden]) [data-goto="${from}"]`).focus();

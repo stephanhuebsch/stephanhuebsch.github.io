@@ -13,7 +13,10 @@ export const ROUNDS = [3, 6, 12];
 export function gameRules(key, { presets, switches, choices }) {
   const base = presets[0].rules;
   const saved = () => store.get(key) || {};
-  const write = (change) => store.set(key, { ...saved(), ...change });
+  const write = (change) => {
+    store.set(key, { ...saved(), ...change });
+    dispatchEvent(new Event("rules")); // die aufgeschlagenen Spielregeln ziehen nach, s. rules.js
+  };
   const same = (a, b) => Object.keys(base).every((k) => a[k] === b[k]);
   const custom = localize({ id: "eigene" }, "preset");
   presets.forEach((p) => localize(p, "preset"));

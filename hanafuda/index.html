@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=88">
-  <link rel="icon" href="icons/gras/klein.svg?v=88" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=88" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=88">
+  <link rel="manifest" href="icons/gras/manifest.json?v=89">
+  <link rel="icon" href="icons/gras/klein.svg?v=89" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=89" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=89">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -28,53 +28,53 @@
       if (s?.icon && /^[a-z]+$/.test(s.icon)) for (const l of document.querySelectorAll('link[href*="icons/gras/"]')) l.setAttribute("href", l.getAttribute("href").replace("gras", s.icon));
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=88">
+  <link rel="stylesheet" href="style.css?v=89">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=88",
-      "./js/ai.js": "./js/ai.js?v=88",
-      "./js/capture.js": "./js/capture.js?v=88",
-      "./js/cards.js": "./js/cards.js?v=88",
-      "./js/designs.js": "./js/designs.js?v=88",
-      "./js/dialogs.js": "./js/dialogs.js?v=88",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=88",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=88",
-      "./js/game-rules.js": "./js/game-rules.js?v=88",
-      "./js/game-table.js": "./js/game-table.js?v=88",
-      "./js/games.js": "./js/games.js?v=88",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=88",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=88",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=88",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=88",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=88",
-      "./js/home-hand.js": "./js/home-hand.js?v=88",
-      "./js/i18n.js": "./js/i18n.js?v=88",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=88",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=88",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=88",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=88",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=88",
-      "./js/lang/de.js": "./js/lang/de.js?v=88",
-      "./js/lang/en.js": "./js/lang/en.js?v=88",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=88",
-      "./js/layout.js": "./js/layout.js?v=88",
-      "./js/lights.js": "./js/lights.js?v=88",
-      "./js/rules.js": "./js/rules.js?v=88",
-      "./js/settings.js": "./js/settings.js?v=88",
-      "./js/sheet.js": "./js/sheet.js?v=88",
-      "./js/music.js": "./js/music.js?v=88",
-      "./js/sound.js": "./js/sound.js?v=88",
-      "./js/stats.js": "./js/stats.js?v=88",
-      "./js/store.js": "./js/store.js?v=88",
-      "./js/table.js": "./js/table.js?v=88",
-      "./js/trays.js": "./js/trays.js?v=88",
-      "./js/viewer.js": "./js/viewer.js?v=88"
+      "./js/achievements.js": "./js/achievements.js?v=89",
+      "./js/ai.js": "./js/ai.js?v=89",
+      "./js/capture.js": "./js/capture.js?v=89",
+      "./js/cards.js": "./js/cards.js?v=89",
+      "./js/designs.js": "./js/designs.js?v=89",
+      "./js/dialogs.js": "./js/dialogs.js?v=89",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=89",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=89",
+      "./js/game-rules.js": "./js/game-rules.js?v=89",
+      "./js/game-table.js": "./js/game-table.js?v=89",
+      "./js/games.js": "./js/games.js?v=89",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=89",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=89",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=89",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=89",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=89",
+      "./js/home-hand.js": "./js/home-hand.js?v=89",
+      "./js/i18n.js": "./js/i18n.js?v=89",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=89",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=89",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=89",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=89",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=89",
+      "./js/lang/de.js": "./js/lang/de.js?v=89",
+      "./js/lang/en.js": "./js/lang/en.js?v=89",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=89",
+      "./js/layout.js": "./js/layout.js?v=89",
+      "./js/lights.js": "./js/lights.js?v=89",
+      "./js/rules.js": "./js/rules.js?v=89",
+      "./js/settings.js": "./js/settings.js?v=89",
+      "./js/sheet.js": "./js/sheet.js?v=89",
+      "./js/music.js": "./js/music.js?v=89",
+      "./js/sound.js": "./js/sound.js?v=89",
+      "./js/stats.js": "./js/stats.js?v=89",
+      "./js/store.js": "./js/store.js?v=89",
+      "./js/table.js": "./js/table.js?v=89",
+      "./js/trays.js": "./js/trays.js?v=89",
+      "./js/viewer.js": "./js/viewer.js?v=89"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=88"></script>
+  <script type="module" src="js/app.js?v=89"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -388,7 +388,10 @@
         <button class="btn" type="button" data-goto="hachi-hachi" data-t="hachihachi">Hachi-Hachi</button>
       </div>
       <article class="page rules" data-page="koi-koi" data-game="koikoi" data-t-title="koikoi" data-title="Koi-Koi" hidden>
-        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
+        <div class="rules-note">
+          <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen ändern.</p>
+          <button class="btn" type="button" data-settings="spiel-koikoi" aria-haspopup="dialog"><span class="icon i-sliders-horizontal"></span><span data-t="change">Ändern</span></button>
+        </div>
         <section>
           <h3 data-t="goal">Ziel</h3>
           <p data-t="goalText">Zwei Spieler sammeln Karten und bilden daraus Kombinationen. Gespielt werden <span data-rounds></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
@@ -506,7 +509,10 @@
         </section>
       </article>
       <article class="page rules" data-page="hachi-hachi" data-game="hachihachi" data-t-title="hachihachi" data-title="Hachi-Hachi" hidden>
-        <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen unter „Spiel“ ändern.</p>
+        <div class="rules-note">
+          <p class="hint" data-t="rulesNote">Eingestellt ist: <strong data-preset></strong>. Die <strong class="red">roten Regeln</strong> kannst du in den Einstellungen ändern.</p>
+          <button class="btn" type="button" data-settings="spiel-hachihachi" aria-haspopup="dialog"><span class="icon i-sliders-horizontal"></span><span data-t="change">Ändern</span></button>
+        </div>
         <section>
           <h3 data-t="goal">Ziel</h3>
           <p data-t="hhGoalText">Hachi-Hachi heißt „acht-acht“. Drei Spieler sammeln Karten, und jeder soll auf mehr als 88 Kartenpunkte kommen. Dazu gibt es Punkte für Kombinationen. Was einer gewinnt, zahlen die anderen; darum kann der Punktestand auch unter null fallen. Gespielt werden <span data-rounds></span> Runden. Wer danach die meisten Punkte hat, gewinnt.</p>
