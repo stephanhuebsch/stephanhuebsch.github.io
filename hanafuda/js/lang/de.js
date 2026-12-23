@@ -50,7 +50,6 @@ export default {
   "design.jahreszeiten.name": "Jahreszeiten",
   "design.holzschnitt.name": "Holzschnitt",
   "design.rot.name": "Roter Rand",
-  "design.nachtgarten.name": "Nachtgarten",
   "design.showa.name": "Shōwa",
   "design.hwatu-japan.name": "Hwatu Japan",
   "design.hwatu-schlicht.name": "Hwatu pur",

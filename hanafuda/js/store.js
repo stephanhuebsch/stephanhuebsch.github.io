@@ -39,6 +39,17 @@ const CHECKS = {
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
+// Bis Version 119 gab es das Design „Nachtgarten“ mit denselben Bildern wie „Lack“: Wer es hatte, hat jetzt Lack; wer beide
+// gekauft hatte, bekommt den Preis zurück. Die Siege damit (marks.designs) bleiben, sonst ginge ein Erfolg verloren
+function withoutNightGarden(saved) {
+  const now = (id) => (id === "nachtgarten" ? "lack" : id);
+  if (saved.design) saved.design = now(saved.design);
+  if (saved.decks) saved.decks = saved.decks.map((d) => ({ ...d, cards: Object.fromEntries(Object.entries(d.cards).map(([card, id]) => [card, now(id)])) }));
+  if (!saved.owned?.includes("design:nachtgarten")) return;
+  if (saved.owned.includes("design:lack")) saved.coins = (saved.coins || 0) + 200;
+  saved.owned = [...new Set(saved.owned.map((item) => (item === "design:nachtgarten" ? "design:lack" : item)))];
+}
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || { coins: WELCOME };
@@ -59,6 +70,7 @@ function load() {
     delete saved.soundChoice;
     delete saved.soundPicker;
     localStorage.removeItem("hanafuda-sounds");
+    withoutNightGarden(saved);
     return { ...DEFAULTS, ...saved, rev: DEFAULTS.rev };
   } catch { return { ...DEFAULTS, coins: WELCOME }; }
 }

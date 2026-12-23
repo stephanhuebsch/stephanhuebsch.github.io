@@ -28,7 +28,7 @@ selben Commit angepasst.
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
-  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 119“).
+  Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 120“).
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Hintergründe, Klänge
   und Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
@@ -42,6 +42,7 @@ selben Commit angepasst.
 - **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
+  Fällt ein Kartendesign weg, stellt `load()` dort Auswahl, Gekauftes und eigene Decks auf ein anderes um.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/scene.js` tun.
 - **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
 

@@ -64,7 +64,6 @@ export const DESIGNS = [
   { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25" },
   { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000" },
   { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true },
-  { id: "nachtgarten", group: "klassisch", type: "webp", edge: "#f40000", dark: true },
   { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
   { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true },
