@@ -23,7 +23,7 @@ export function gameRules(key, { presets, switches, choices }) {
     switches: switches.map((id) => localize({ id }, "rule", ["name", "note"])),
     rules: () => ({ ...base, ...saved().rules }),
     rounds: () => (ROUNDS.includes(saved().rounds) ? saved().rounds : 3),
-    level: () => (LEVELS.includes(saved().level) ? saved().level : "mittel"),
+    level: () => (LEVELS.includes(saved().level) ? saved().level : "leicht"),
     preset: () => presets.find((p) => same(p.rules, game.rules())) || custom,
     custom: () => saved().custom || null,
     setRounds: (rounds) => write({ rounds }),
