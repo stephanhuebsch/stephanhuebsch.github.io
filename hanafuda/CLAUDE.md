@@ -23,19 +23,23 @@ selben Commit angepasst.
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
-- **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
+- **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
   `js/scene.js` (lebendige Hintergründe), `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss aus `backgrounds/abgenutzt/`,
   gezeichnet von `tools/abgenutzt/`; den Rest macht `style.css` unter `[data-worn]`. Die Maske liegt auf `.face`: Was außerhalb der
   Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen
   liegt, sonst erkennt man verdeckte Karten daran
+- **Kartenhüllen** (`SLEEVES` in `js/designs.js`): hinten ein Bild aus `backgrounds/huellen/`, gezeichnet von `tools/huellen/`, vorn nur
+  ein feiner Rand. Wer `renderFace(card)` und `renderBack()` ohne Design aufruft, bekommt die Karte in der gewählten Hülle, mit
+  Design ohne (Vergleich, eigenes Deck zusammenstellen). Die Hülle liegt als `.sleeve` um die Karte und steht um `--over` über sie
+  hinaus. Zu jedem App-Icon gibt es eine. Neue: `SLEEVES`, `huellen.py`, Liste in `sw.js`, Name in allen Sprachen
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`)
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
-- **`tools/`:** Skripte, die Kartendesigns und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen und Nachthintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
 ## Bei jeder Änderung
 

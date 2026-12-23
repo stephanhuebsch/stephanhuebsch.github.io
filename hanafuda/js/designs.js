@@ -1,4 +1,4 @@
-// Kartendesigns, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
+// Kartendesigns, Kartenhüllen, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
 import { DECK, MONTHS, TYPES } from "./cards.js";
 import { localize, t } from "./i18n.js";
 import * as store from "./store.js";
@@ -41,7 +41,7 @@ function textFace(card) {
 // zusammen (3 Runden, die Voreinstellung, gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt).
 // Gegen mittlere und starke Gegner bringt der Sieg selbst ein Vielfaches (WIN_FACTOR in game-rules.js)
 const PER_WIN = 20;
-const PRICES = { design: 10 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
+const PRICES = { design: 10 * PER_WIN, sleeve: 3 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
 const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : item.price ?? PRICES[kind] }, kind);
 
 // free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
@@ -80,6 +80,22 @@ export const DESIGNS = [
   { id: "poker", group: "besonders", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
   { id: "pixel", group: "besonders", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
+
+// Kartenhüllen: hinten bedruckt, vorn durchsichtig, s. inSleeve() und renderBack(). Bilder in backgrounds/huellen/<id>.svg, gezeichnet
+// von tools/huellen/huellen.py; edge ist die Farbe des feinen Rands, den man von vorn sieht. Zu jedem App-Icon gibt es eine
+export const SLEEVES = [
+  { id: "keine", free: true },
+  { id: "gras", edge: "#c5301f" },
+  { id: "hang", edge: "#c5301f" },
+  { id: "karte", edge: "#43826a" },
+  { id: "grossmond", edge: "#c5301f" },
+  { id: "susuki", edge: "#c5301f" },
+  { id: "siegel", edge: "#fbf1dd" },
+  { id: "bluetenmond", edge: "#c5301f" },
+  { id: "wildgaense", edge: "#c5301f" },
+  { id: "pinsel", edge: "#fbf1dd" },
+  { id: "lack", edge: "#b27a22" },
+].map(offer("sleeve"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App
 export const BACKGROUNDS = [
@@ -190,6 +206,7 @@ export function currentDesign() {
   const own = ownDecks().find((d) => d.id === store.get("design"));
   return own ? (own.complete ? own : own.back) : pick(DESIGNS, store.get("design"));
 }
+export const currentSleeve = () => pick(SLEEVES, store.get("sleeve"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
 export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
@@ -257,7 +274,7 @@ function refine(face, card) {
   if (finish) face.append(el("i", "rim"));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
-export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, DECK.map(finishOf)]);
+export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);
 
 // Abgenutzte Karten: Vorder- und Rückseite bekommen einen ausgefransten Umriss und Spuren am Rand (tools/abgenutzt/abgenutzt.py),
 // zu sehen nur mit data-worn an <html>, s. style.css. Jede Karte hat vorn immer denselben Rand, sie bleibt ja dieselbe Karte.
@@ -285,8 +302,8 @@ export async function applyWorn() {
 export const designOf = (card) => faceOf(card, card.design === undefined ? currentDesign() : card.design);
 
 // Vorderseite einer Karte; ihre Größe kommt aus der CSS-Variable --w (Kartenbreite). Ohne design: so, wie man mit ihr spielt,
-// samt Veredelung. big: das Bild in voller Größe
-export function renderFace(card, only, big = false) {
+// samt Veredelung und Hülle. big: das Bild in voller Größe · sleeve: eine andere Hülle, für die Auswahl
+export function renderFace(card, only, big = false, sleeve = only || card.design !== undefined ? SLEEVES[0] : currentSleeve()) {
   const design = only ? faceOf(card, only) : designOf(card);
   if (!design) return el("div", "face front gap");
   const face = el("div", `face front design-${design.id}`);
@@ -299,12 +316,28 @@ export function renderFace(card, only, big = false) {
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
   if (!only) refine(face, card);
   fray(face, 1 + DECK.findIndex((c) => c.id === card.id) % WORN);
-  return face;
+  return sleeve.edge ? inSleeve(face, sleeve) : face;
+}
+
+// Von vorn ist die Hülle durchsichtig: Man sieht nur ringsum den feinen Rand, um den sie größer ist als die Karte
+function inSleeve(face, sleeve) {
+  const box = el("div", "sleeve");
+  box.style.setProperty("--edge", sleeve.edge);
+  box.append(face);
+  return box;
 }
 
 // Rückseite, für alle Karten eines Designs gleich. Wie bei echten Karten: Das Papier der Rückseite ist
-// nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe.
-export function renderBack(design = currentDesign()) {
+// nach vorn umgeschlagen und bildet dort den Rand, beide haben also dieselbe Farbe. Ohne design: so, wie man spielt, also mit
+// der gewählten Hülle darüber
+export function renderBack(design, sleeve = design ? SLEEVES[0] : currentSleeve()) {
+  if (sleeve.edge) {
+    const back = el("div", "back sleeve");
+    back.style.setProperty("--edge", sleeve.edge);
+    back.style.setProperty("--print", `url("${new URL(`../backgrounds/huellen/${sleeve.id}.svg`, import.meta.url).href}")`);
+    return back;
+  }
+  design ||= currentDesign();
   if (design.own) return renderBack(design.back);
   const back = el("div", `face back back-${design.id}`); // eigene Rückseiten: s. style.css
   back.style.setProperty("--edge", design.edge);

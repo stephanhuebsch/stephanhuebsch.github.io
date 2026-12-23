@@ -2,7 +2,7 @@
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { pack, unpack } from "./backup.js";
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, currentSleeve, designPreview, icon, isBlack, isDark, isOpen, loadDesign, newDeck, onNight, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { LEVELS, ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
@@ -56,6 +56,13 @@ function swatch(urls, className = "") {
   const s = document.createElement("span");
   s.className = `choice-swatch ${className}`;
   s.style.backgroundImage = urls.map((url) => `url("${url}")`).join();
+  return s;
+}
+
+// Karte in einer Hülle: vorn die Rückseite, dahinter schaut die Vorderseite hervor; beide im gewählten Design
+function sleeved(sleeve) {
+  const s = swatch([backgroundPreview(currentBackground())], "sleeves");
+  s.append(renderFace(CRANE, undefined, false, sleeve), renderBack(currentDesign(), sleeve));
   return s;
 }
 
@@ -188,6 +195,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
 
   // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
   const SECTIONS = {
+    sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
     backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([backgroundPreview(b)]), "background", applyBackground],
     accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
@@ -253,7 +261,7 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
     play("kaufen");
     closeSheet($("buyDialog"));
     renderDesign();
-    const group = { design: "designs", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
+    const group = { design: "designs", sleeve: "sleeves", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
     const button = $(group).querySelector(`[data-id="${item.id}"]`);
     button.click(); // gekauft heißt auch gleich gewählt
   });
@@ -337,7 +345,8 @@ export function setupSettings({ version, onDesign, onAccessory, onLanguage, onRe
 
   function renderOverview() {
     $("sumGame").textContent = GAMES.map((g) => g.name).reduce((a, b) => t("pair", a, b));
-    const accessory = currentAccessory(), look = [currentDesign(), currentBackground(), ...(accessory.id === "keines" ? [] : [accessory])];
+    const sleeve = currentSleeve(), accessory = currentAccessory();
+    const look = [currentDesign(), ...(sleeve.edge ? [sleeve] : []), currentBackground(), ...(accessory.id === "keines" ? [] : [accessory])];
     $("sumDesign").textContent = look.map((item) => item.name).reduce((a, b) => t("pair", a, b));
     $("sumSound").textContent = t("soundShort", store.get("music"), store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;

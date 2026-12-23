@@ -444,13 +444,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .card.placed { cursor: zoom-in; }
 .card.down { cursor: default; }
 .card.match { cursor: pointer; }
-.card.advised .body { box-shadow: 0 0 0 calc(var(--w) * .045) #35c46a, 0 0 0 calc(var(--w) * .085) rgb(53 196 106 / .4); }
-.card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045) var(--gold), 0 0 0 calc(var(--w) * .085) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
+.card.advised .body { box-shadow: 0 0 0 calc(var(--w) * .045 + var(--over, 0px)) #35c46a, 0 0 0 calc(var(--w) * .085 + var(--over, 0px)) rgb(53 196 106 / .4); }
+.card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045 + var(--over, 0px)) var(--gold), 0 0 0 calc(var(--w) * .085 + var(--over, 0px)) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
 .card.flat .shadow, .card.buried { visibility: hidden; }
 .body { position: absolute; inset: 0; border-radius: calc(var(--w) * .05); }
 .body { transform-style: preserve-3d; will-change: transform; }
 /* Die abgewandte Seite einer ruhenden Karte muss niemand zeichnen */
-.body.up .back, .body.under .front { visibility: hidden; }
+.body.up .back, .body.under :is(.front, .sleeve:not(.back)) { visibility: hidden; }
 /* Der weiche Schatten ist ein fertiges Bild, ringsum 15 % der Kartenbreite größer: Ein weichgezeichneter box-shadow
    wird bei jeder Bewegung neu gerechnet, und das bei allen Karten, über die die gezogene hinwegstreicht */
 .shadow { position: absolute; inset: calc(var(--w) * -.15); background: url("backgrounds/kartenschatten.webp") 0 0 / 100% 100%; }
@@ -547,6 +547,21 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-worn] .gap, [data-worn] :is(.lights, .credit-card) .face { overflow: hidden; -webkit-mask: none; mask: none; }
 [data-worn] .gap::after { content: none; }
 [data-worn] :is(.lights, .credit-card) .face::after { inset: 0; background: var(--dim, none); }
+
+/* Kartenhüllen (SLEEVES in js/designs.js): ringsum um --over größer als die Karte. Hinten ist das Bild (--print), vorn sieht man
+   nur diesen Rand in der Farbe der Hülle. Die Karte darin behält ihr Aussehen, auch abgenutzt; die Hülle selbst bleibt glatt */
+.sleeve, :is(.body, .big-card):has(> .sleeve) { --over: calc(var(--w) * .017); }
+.sleeve {
+  --soft-edge: 0 0 0 4px rgb(0 0 0 / .01), 0 0 0 .75px rgb(0 0 0 / .4);
+  position: absolute; inset: calc(var(--over) * -1); border-radius: calc(var(--w) * .055);
+  background: linear-gradient(var(--shade, transparent) 0 0), var(--print, none) center / 100% 100%, var(--edge);
+  box-shadow: inset 0 0 0 max(.5px, calc(var(--w) * .005)) rgb(255 255 255 / .3), var(--soft-edge);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.sleeve > .face { inset: var(--over); backface-visibility: visible; -webkit-backface-visibility: visible; }
+.back.sleeve::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(255 255 255 / .2); }
+.big-card:has(> .sleeve)::after { inset: calc(var(--over) * -1); }
+.mini > .sleeve { inset: calc(var(--over) * -1); background: none; box-shadow: none; } /* in Regeln und Listen: nur die Karte */
 
 /* In der Hand sieht man von einer Karte sicher nur links den oberen Teil: Rechts liegt die nächste
    darüber, unten endet der Bildschirm. Darum stehen Monat, Motiv und Art dort. */
@@ -652,6 +667,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-swatch { background: center / cover; }
 .choice-swatch.accessory { background-size: auto 88%, cover; background-repeat: no-repeat; }
 .choice-swatch.accessory:not([style*="tablett"]) { background-size: cover; }
+/* Kartenhüllen: links die Rückseite, dahinter die Vorderseite */
+.choice-swatch.sleeves { --w: 42px; position: relative; overflow: hidden; }
+.sleeves > * { inset: 50% auto auto 50%; width: calc(var(--w) + var(--over, 0px) * 2); height: calc(var(--w) * 1.63867 + var(--over, 0px) * 2); transform: translate(-2%, -50%) rotate(8deg); }
+.sleeves > .back { transform: translate(-94%, -50%) rotate(-4deg); }
 .purse { display: grid; gap: 2px; margin: 1.6rem 0 1.2rem; }
 #blackRow { margin-top: 6px; border-bottom: 0; }
 .purse strong, .price { display: flex; align-items: center; gap: .45em; font: 600 1.35rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
@@ -660,6 +679,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .price { justify-content: center; margin: 12px 0 2px; }
 #buyPicture .choice-cards, #buyPicture .choice-swatch:not(.app-icon) { display: block; height: 130px; margin: 10px 0 0; }
 #buyPicture .choice-cards { height: 84px; }
+#buyPicture .choice-swatch.sleeves { --w: 92px; height: 180px; }
 #buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
 .choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: var(--sunken); }
@@ -848,6 +868,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-theme="dark"] :is(#settingsDialog, #achievementsDialog) h3.stuck { box-shadow: 0 1px 0 var(--line), 0 8px 12px -3px rgb(0 0 0 / .7); }
 /* Helle Karten blendeten auf dunklem Tisch: Sie sind etwas gedämpft, auch in den kleinen Bildern der Einstellungen */
 [data-theme="dark"] .front:not(.dunkel) { --dim: rgb(10 8 14 / .13); }
+[data-theme="dark"] .sleeve { --shade: rgb(10 8 14 / .13); }
 [data-theme="dark"]:not([data-worn]) .front:not(.dunkel)::after { content: ""; position: absolute; inset: 0; background: var(--dim); } /* abgenutzt: s. [data-worn] */
 [data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card) { filter: brightness(.86); }
 [data-theme="dark"] .tray > :not(.fire) { filter: brightness(.62); }
