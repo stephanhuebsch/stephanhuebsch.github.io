@@ -29,8 +29,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
+// turned: Im Raster sieht man die Rückseiten, s. turnGrid()
 // runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, stepped, press, closing, runs, stop, grid, turned, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -46,11 +47,12 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
   $("viewerDesigns").hidden = openDesigns().length < 2;
+  $("viewerTurn").hidden = false;
   $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
   viewer.showModal();
   setMode(view.grid ? "grid" : "flow", index);
@@ -58,7 +60,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
   $("viewerBg").animate({ opacity: [0, 1] }, fade);
-  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerDesigns"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
     view.slides[0].animate({ transform: [flight().css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
@@ -109,33 +111,73 @@ function showMode() {
   const flips = [];
   for (const leaf of leaves) {
     if (leaf.getBoundingClientRect().bottom <= top) continue;
-    const back = renderBack();
-    leaf.append(back);
-    const flip = leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 480, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" });
+    const flip = turnLeaf(leaf, renderBack());
     flip.pause();
-    flip.onfinish = () => back.remove();
     flips.push([leaf.parentElement, flip]);
   }
   const wave = view.wave = {}, opened = performance.now();
   Promise.allSettled([...grid.querySelectorAll("img")].map((img) => img.decode())).then(() => {
     if (view?.wave !== wave) return; // inzwischen geschlossen oder neu begonnen
-    const area = grid.getBoundingClientRect();
     const rest = Math.max(0, 180 - (performance.now() - opened));
-    for (const [mini, flip] of flips) {
-      const box = mini.getBoundingClientRect(); // erst jetzt: Man kann inzwischen gescrollt haben
-      const way = Math.max(0, (box.left - area.left + box.top - area.top) / (area.width + area.height));
-      flip.effect.updateTiming({ delay: rest + way * WAVE });
+    const delays = waveDelays(flips.map(([mini]) => mini)); // erst jetzt: Man kann inzwischen gescrollt haben
+    flips.forEach(([, flip], i) => {
+      flip.effect.updateTiming({ delay: rest + delays[i] });
       flip.play();
-    }
+    });
   });
 }
 
-// Die Welle ist noch nicht durch, aber man verlässt das Raster schon: Beim Zurückkommen liegen alle offen da
+// Millisekunden, bis die Welle von links oben nach rechts unten bei jeder Karte ankommt
+function waveDelays(minis) {
+  const area = $("viewerGrid").getBoundingClientRect();
+  return minis.map((mini) => {
+    const box = mini.getBoundingClientRect();
+    return Math.max(0, (box.left - area.left + box.top - area.top) / (area.width + area.height)) * WAVE;
+  });
+}
+
+// Dreht eine Karte im Raster um 180° auf die Seite, die oben liegen soll. Jede Drehung zählt zu den noch laufenden dazu
+// (composite), darum darf die nächste schon beginnen: Die Karte dreht sich dann ohne Ruck in dieselbe Richtung weiter
+function turnLeaf(leaf, back, { duration = 480, delay = 0 } = {}) {
+  if (!leaf.querySelector(".back")) leaf.append(back);
+  leaf.style.transform = `perspective(700px) rotateY(${facedown() ? 180 : 0}deg)`;
+  const flip = leaf.animate({ transform: ["rotateY(-180deg)", "rotateY(0deg)"] }, { duration, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards", composite: "add" });
+  flip.onfinish = () => { if (view && !leaf.getAnimations().length) settle(leaf); };
+  return flip;
+}
+
+// Die Karte liegt still; zu zeichnen ist nur noch die Seite, die man sieht
+function settle(leaf) {
+  const back = leaf.querySelector(".back"), down = facedown() && !leaf.closest(".empty");
+  if (down && !back) leaf.append(gridBack());
+  if (!down) back?.remove();
+  leaf.style.transform = down ? "rotateY(180deg)" : "";
+}
+
+const facedown = () => view.turned && !view.outer; // beim Vergleichen liegen die Karten immer offen
+// Ein eigenes Deck hat eine gemeinsame Rückseite, auch wenn die Karten aus verschiedenen Designs kommen
+const gridBack = () => renderBack(view.build ? ownDecks().find((d) => d.id === view.build.deck.id)?.back : undefined);
+
+// Knopf im Raster: Alle Karten drehen sich um, als Welle wie beim Öffnen; beim nächsten Druck wieder zurück. Zwei kurz
+// hintereinander schicken zwei Wellen los, dazwischen sieht man die andere Seite
+function turnGrid() {
+  if (!isGrid() || view.outer || view.closing) return;
+  land();
+  view.turned = !view.turned;
+  $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
+  play("umdrehen");
+  const minis = [...$("viewerGrid").querySelectorAll(".mini:not(.empty)")];
+  if (calm.matches) return minis.forEach((mini) => settle(mini.firstChild));
+  const delays = waveDelays(minis);
+  minis.forEach((mini, i) => turnLeaf(mini.firstChild, gridBack(), { delay: delays[i] }));
+}
+
+// Die Welle ist noch nicht durch, aber man verlässt das Raster schon: Beim Zurückkommen liegen alle still
 function calmWave() {
   view.wave = null;
   for (const leaf of $("viewerGrid").querySelectorAll(".leaf")) {
-    leaf.querySelector(".back")?.remove();
     leaf.getAnimations().forEach((a) => a.cancel());
+    settle(leaf);
   }
 }
 
@@ -153,6 +195,7 @@ function setMode(mode, index) {
   // Zeile für die Veredelung: für alle Karten, sobald es bei einer etwas zu wählen gibt, sonst sprängen beim Blättern die Größen
   $("viewer").classList.toggle("as-designs", !!view.outer);
   $("viewer").classList.toggle("as-build", !!view.build);
+  $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
   $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
   $("viewer").classList.toggle("with-finish", mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
@@ -237,6 +280,7 @@ function compare() {
   if (!view || view.closing || view.outer) return;
   const card = view.deck[view.seen], grid = $("viewerGrid");
   const { deck, places, seen } = view;
+  if (view.build) view.turned = false; // die ausgesuchte Karte soll man danach im Deck sehen
   view.outer = { deck, places, seen, grid: view.grid, months: [...grid.childNodes], top: grid.scrollTop };
   view.deck = openDesigns().map((design) => ({ ...card, design }));
   view.places = view.deck.map(place);
@@ -319,14 +363,13 @@ const gaps = () => view.deck.flatMap((c, i) => (c.design ? [] : [i]));
 function fillGaps(designFor) {
   const open = gaps();
   if (!open.length) return;
+  if (view.turned) turnGrid();
   setCards(open.map((i) => [i, designFor(i)]));
   play("austeilen");
   if (calm.matches) return;
   const minis = $("viewerGrid").querySelectorAll(".mini");
   open.forEach((i, n) => {
-    const back = renderBack(view.deck[i].design), leaf = minis[i].firstChild;
-    leaf.append(back);
-    leaf.animate({ transform: ["perspective(700px) rotateY(-180deg)", "perspective(700px) rotateY(0deg)"] }, { duration: 420, delay: n * 22, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards" }).finished.catch(() => {}).then(() => back.remove());
+    turnLeaf(minis[i].firstChild, renderBack(view.deck[i].design), { duration: 420, delay: n * 22 });
   });
 }
 
@@ -377,6 +420,7 @@ function showProgress() {
   box.querySelector("#deckRandom").hidden = box.querySelector("#deckRest").hidden = !left;
   box.querySelector("#deckUse").hidden = !!left;
   box.querySelector("#deckDelete").hidden = !saved;
+  $("viewerTurn").hidden = left === view.deck.length; // noch keine Karte da
 }
 
 async function useDeck() {
@@ -453,11 +497,12 @@ function showFinish(card) {
   }));
 }
 
-// Vom Raster in den Cover-Flow: Die Karte wächst von ihrem Platz aus
+// Vom Raster in den Cover-Flow: Die Karte wächst von ihrem Platz aus und zeigt dieselbe Seite wie dort
 function enlarge(mini, index) {
   if (view.closing) return;
   const a = mini.getBoundingClientRect();
   setMode("flow", index);
+  if (facedown()) { view.flips.set(index, new Spring(180, 120, 17)); paint(); }
   const b = view.slides[index].getBoundingClientRect();
   const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2;
   const scale = a.width / view.slides[index].firstChild.offsetWidth;
@@ -468,7 +513,7 @@ function enlarge(mini, index) {
 }
 
 // Vom Cover-Flow oder Quiz zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
-// aufgedeckt da. vy: Schwung eines Wischens nach oben oder unten in Pixeln je Sekunde, mit dem sie losfliegt
+// fertig da. vy: Schwung eines Wischens nach oben oder unten in Pixeln je Sekunde, mit dem sie losfliegt
 function flyToGrid(vy = 0) {
   if (isTable()) { // dort gibt es keine große Karte
     setMode("grid", view.seen);
@@ -489,13 +534,14 @@ function flyInto(index, from, turned = 0, vy = 0) {
   const el = document.createElement("div");
   el.className = "big-card viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.deck[index], undefined, true), renderBack(designOf(view.deck[index])));
+  el.append(renderFace(view.deck[index], undefined, true), view.outer ? renderBack(view.deck[index].design) : gridBack());
   $("viewer").append(el);
   const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
   const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20);
   y.velocity = vy;
+  flip.to = !facedown() ? 0 : turned < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
   const fly = view.fly = { el, leaf };
   let last = performance.now();
   requestAnimationFrame(function step(now) {
@@ -506,7 +552,6 @@ function flyInto(index, from, turned = 0, vy = 0) {
     x.to = to.left + to.width / 2;
     y.to = to.top + to.height / 2;
     size.to = to.width / w;
-    flip.to = 0;
     const springs = [x, y, size, flip], steps = Math.ceil(dt / .004);
     for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
     el.style.transform = `translate(${(x.value - w / 2).toFixed(1)}px, ${(y.value - h / 2).toFixed(1)}px) perspective(1200px) rotateY(${flip.value.toFixed(2)}deg) scale(${size.value.toFixed(4)})`;
@@ -625,7 +670,7 @@ async function close(dir = 0) {
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
   const way = view.from && flight();
-  const runs = [$("viewerBg"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
@@ -806,6 +851,7 @@ export function setupViewer(onClose) {
   $("viewerNext").addEventListener("click", () => step(1));
   $("viewerTrack").addEventListener("scroll", () => { if (view) wake(); }, { passive: true });
   $("viewerDesigns").addEventListener("click", compare);
+  $("viewerTurn").addEventListener("click", turnGrid);
   $("viewerBack").addEventListener("click", () => back());
   for (const b of $("viewerModes").children) {
     b.addEventListener("click", () => {

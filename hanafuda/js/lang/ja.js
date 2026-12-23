@@ -685,6 +685,7 @@ export default {
     finish: "加工",
     inAllDesigns: "この札をすべてのデザインで見る",
     shuffleAgain: "切り直す",
+    turnAll: "すべての札を裏返す",
     theme: "外観",
     black: "真っ黒",
     blackNote: "画面も背景も完全な黒になります。有機ELの画面では電力を少し節約できます。",

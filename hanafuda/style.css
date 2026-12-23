@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
 :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid :is(h3, .viewer-label) { color: #2c2018; text-shadow: none; }
 @media not all and (hover: none) and (pointer: coarse) {
-  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
@@ -286,6 +286,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
 .i-quiz { -webkit-mask-image: url("vendor/lucide/circle-question-mark.svg"); mask-image: url("vendor/lucide/circle-question-mark.svg"); }
 .i-cards { -webkit-mask-image: url("icons/own/karten.svg"); mask-image: url("icons/own/karten.svg"); }
+.i-turn { -webkit-mask-image: url("icons/own/umdrehen.svg"); mask-image: url("icons/own/umdrehen.svg"); }
 .i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
 .i-chevron-right { -webkit-mask-image: url("vendor/lucide/chevron-right.svg"); mask-image: url("vendor/lucide/chevron-right.svg"); }
 .i-x { -webkit-mask-image: url("vendor/lucide/x.svg"); mask-image: url("vendor/lucide/x.svg"); }
@@ -873,6 +874,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-row .mini { transition: transform .15s; }
 @media (hover: hover) { .viewer-row .mini:hover { transform: scale(1.05); } }
 .as-grid .viewer-grid { display: grid; }
+/* Knopf, der alle Karten umdreht: nur im Raster eines Decks, nicht beim Vergleichen der Designs */
+.viewer-turn { display: none; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 58px); }
+.as-grid:not(.as-designs) .viewer-turn:not([hidden]) { display: grid; }
 /* Ein Motiv in allen Designs: der Knopf dazu oben rechts im Cover-Flow, zurück geht es oben links */
 .viewer-back, .viewer-designs { display: none; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); }
 .viewer-back { left: calc(var(--safe-l) + 8px); }
@@ -1022,12 +1026,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 4px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 4px); }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   [data-view="game"] { --y: var(--safe-t); } /* die Matte reicht hier bis unter die Leiste */
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
   .gallery .viewer-info { margin-top: 4px; }
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .quiz-count) { top: calc(var(--safe-t) + 20px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 20px); }
 }

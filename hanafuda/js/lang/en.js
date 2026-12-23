@@ -684,6 +684,7 @@ export default {
     finish: "Finish",
     inAllDesigns: "This card in every design",
     shuffleAgain: "Shuffle again",
+    turnAll: "Turn all cards over",
     theme: "Appearance",
     black: "Pure black",
     blackNote: "All surfaces and the background are completely black. This saves a little power on OLED screens.",
