@@ -506,6 +506,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .design-schrift:has(> .rim) { border-color: transparent; background: linear-gradient(var(--sheet), var(--sheet)) padding-box, var(--metal) border-box; }
 .design-schrift > .foil { border-radius: 0; }
 .design-schrift > .rim { border-width: 0; } /* hat schon einen Rand, der wird selbst golden */
+.design-pixel > .rim { border-width: calc(var(--w) * .0625); } /* zwei von 32 Pixeln, wie der Rand darunter */
 .design-poker > .rim { border-width: calc(var(--w) * .036); } /* die Zeichen in den Ecken brauchen den Platz */
 .near .big-card .foil { animation: holo-drift 9s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .near .big-card .foil { animation: none; } }

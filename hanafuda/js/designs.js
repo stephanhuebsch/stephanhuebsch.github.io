@@ -76,6 +76,7 @@ export const DESIGNS = [
   { id: "nachtblau", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", type: "svg", edge: "#000000", dark: true },
   { id: "schrift-schwarz", edge: "#000000", dark: true },
+  { id: "pixel", type: "webp", edge: "#000000" }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
 
 // Aussehen in style.css unter [data-bg="…"]; color färbt am Desktop die Titelleiste der installierten App

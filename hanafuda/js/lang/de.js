@@ -69,6 +69,7 @@ export default {
   "design.nachtblau.name": "Nachtblau",
   "design.schwarz.name": "Tiefschwarz",
   "design.schrift-schwarz.name": "Schrift Schwarz",
+  "design.pixel.name": "8-bit",
   ownDeck: (n) => `Mein Deck ${n}`,
   deckNew: "Eigenes Deck",
   deckNewNote: "Karten aus deinen Designs mischen",
