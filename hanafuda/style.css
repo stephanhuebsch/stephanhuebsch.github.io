@@ -613,6 +613,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 #designs h4:first-child { margin-top: 0; } /* die Überschrift „Karten“ steht gleich darüber */
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+/* Auf der Seite „Design“ zeichnet der Browser nur, was zu sehen ist: Das öffnet sie auf schwachen Geräten mehr als doppelt so schnell.
+   Jedes Kästchen einzeln, nicht der ganze Abschnitt, sonst ruckelte es beim Scrollen. 111 px: seine übliche Höhe ohne Polster und Rand */
+.page[data-page="design"] .choice { content-visibility: auto; contain-intrinsic-height: auto 111px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; cursor: pointer; }
 /* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */
 .choice[aria-haspopup] { border-style: dashed; border-color: var(--locked-line); background: var(--locked); }
