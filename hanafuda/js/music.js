@@ -1,17 +1,16 @@
 // Hintergrundmusik „Teehaus“, für diese App im Browser erzeugt, ohne Audiodateien: Koto-Muster in der Yo-Tonleiter, die
-// sich wiederholen und langsam verändern, dazu eine Bassstimme. Die Koto-Saiten werden als gezupfte Saite gerechnet
-// (Karplus-Strong), einmal je Ton und vorab in kleinen Portionen, damit das Spiel nicht ruckelt.
+// sich wiederholen und langsam verändern, dazu eine Bassstimme. Die Saiten und den Hall rechnet js/koto.js, einmal und vorab.
 
 const YO = [0, 2, 5, 7, 9]; // Halbtonschritte über dem Grundton D
 const MELODY = notes(62, 86);
 const BASS = [[50, 57], [50, 55], [47, 54], [45, 52]];
 const EIGHTH = 60 / 84 / 2; // Sekunden
 const AHEAD = .8; // so weit im Voraus wird geplant
-const REVERB = .36;
+const ROOM = 2; // Sekunden Hall. Er rechnet mit, solange Musik läuft: 3,4 Sekunden kosteten fast doppelt so viel
+const REVERB = .47;
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const chance = (p) => Math.random() < p;
-const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
 
 function notes(lo, hi) {
   const out = [];
@@ -19,61 +18,28 @@ function notes(lo, hi) {
   return out;
 }
 
-// Gezupfte Saite: ein gefilterter Rauschimpuls läuft durch eine Verzögerung mit Mittelwertfilter
-function pluck(ctx, midi, bright) {
-  const sr = ctx.sampleRate, freq = mtof(midi);
-  const t60 = Math.max(1.2, 4.2 - (midi - 48) * .07);
-  const n = Math.floor(sr * Math.min(t60 + .4, 5)), buf = ctx.createBuffer(1, n, sr), y = buf.getChannelData(0);
-  const P = sr / freq - .5, g = Math.pow(.001, 1 / (freq * t60));
-  const exLen = Math.round(sr / freq), ex = new Float32Array(exLen), a = .2 + .75 * bright;
-  let lp = 0;
-  for (let i = 0; i < exLen; i++) { lp += a * ((Math.random() * 2 - 1) - lp); ex[i] = lp; }
-  const pos = Math.max(1, Math.round(exLen * .12)); // nahe am Steg gezupft: heller, etwas hohl
-  let peak = 0;
-  for (let i = 0; i < n; i++) {
-    const x = i < exLen ? ex[i] - (i >= pos ? ex[i - pos] : 0) : 0;
-    let fb = 0;
-    const r = i - P;
-    if (r >= 2) {
-      const i0 = Math.floor(r), f = r - i0;
-      fb = g * .5 * (y[i0] + (y[i0 + 1] - y[i0]) * f + y[i0 - 1] + (y[i0] - y[i0 - 1]) * f);
-    }
-    y[i] = x + fb;
-    peak = Math.max(peak, Math.abs(y[i]));
-  }
-  const fade = Math.floor(sr * .08);
-  for (let i = 0; i < n; i++) y[i] = y[i] / peak * .8 * (i > n - fade ? (n - i) / fade : 1);
-  return buf;
-}
-
-function impulse(ctx, seconds) {
-  const sr = ctx.sampleRate, n = Math.floor(sr * seconds), buf = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * .02);
-  for (let c = 0; c < 2; c++) {
-    const d = buf.getChannelData(c);
-    let lp = 0;
-    for (let i = pre; i < n; i++) {
-      const t = (i - pre) / (n - pre);
-      lp += (.25 + .5 * (1 - t)) * ((Math.random() * 2 - 1) - lp); // wird mit der Zeit dunkler
-      d[i] = lp * (1 - t) ** 3;
-    }
-  }
-  return buf;
-}
-
-const idle = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 300 }) : setTimeout(done, 16)));
+const buffer = (ctx, ...channels) => {
+  const b = ctx.createBuffer(channels.length, channels[0].length, ctx.sampleRate);
+  channels.forEach((values, i) => b.copyToChannel(values, i));
+  return b;
+};
 
 // Was einmal gerechnet ist, bleibt für das nächste Einschalten
-let made = null; // { ctx, strings: Map "ton|hell" → Puffer, room }
-async function instruments(ctx) {
-  if (made?.ctx === ctx) return made;
-  const strings = new Map(), want = [...MELODY.map((m) => [m, .7]), ...BASS.flat().map((m) => [m, .3])];
-  for (const [m, bright] of want) {
-    await idle();
-    strings.set(`${m}|${bright}`, pluck(ctx, m, bright));
-  }
-  await idle();
-  made = { ctx, strings, room: impulse(ctx, 3.4) };
-  return made;
+const nameOf = (midi, bright) => `${midi}|${bright}`;
+let ready = null; // Versprechen auf { strings: Map nameOf() → Puffer, room }
+function instruments(ctx) {
+  ready ??= new Promise((done, failed) => {
+    const worker = new Worker(import.meta.resolve("./koto.js")); // resolve: samt ?v= aus der Import Map
+    worker.onmessage = ({ data }) => {
+      worker.terminate();
+      done({ strings: new Map(data.strings.map(([tone, values]) => [tone, buffer(ctx, values)])), room: buffer(ctx, ...data.room) });
+    };
+    worker.onerror = failed;
+    const tones = new Set([...MELODY.map((m) => nameOf(m, .7)), ...BASS.flat().map((m) => nameOf(m, .3))]);
+    worker.postMessage({ rate: ctx.sampleRate, tones: [...tones], room: ROOM });
+  });
+  ready.catch(() => { ready = null; }); // nicht geladen: beim nächsten Einschalten noch einmal
+  return ready;
 }
 
 // Spielt in destination, bis stop() es ausblendet
@@ -88,7 +54,7 @@ export function startMusic(ctx, destination) {
 
   function koto(time, midi, vel, bright) {
     const src = ctx.createBufferSource(), body = ctx.createBiquadFilter(), level = ctx.createGain(), pan = ctx.createStereoPanner();
-    src.buffer = strings.get(`${midi}|${bright}`);
+    src.buffer = strings.get(nameOf(midi, bright));
     body.type = "peaking";
     body.frequency.value = 420;
     body.gain.value = 4;
@@ -136,7 +102,7 @@ export function startMusic(ctx, destination) {
     out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2);
     schedule();
     timer = setInterval(schedule, 100);
-  });
+  }).catch(() => {}); // ohne die Töne bleibt es still
 
   return {
     stop(fade = 1.5) {
