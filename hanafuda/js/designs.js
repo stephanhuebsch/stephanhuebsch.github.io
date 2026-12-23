@@ -42,9 +42,9 @@ function textFace(card) {
 // Gegen mittlere und starke Gegner bringt der Sieg selbst ein Vielfaches (WIN_FACTOR in game-rules.js)
 const PER_WIN = 20;
 const PRICES = { design: 10 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
-const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : PRICES[kind] }, kind);
+const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : item.price ?? PRICES[kind] }, kind);
 
-// free: von Anfang an dabei, alles andere kostet Münzen (s. PRICES)
+// free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
@@ -69,7 +69,8 @@ export const DESIGNS = [
   { id: "scherenschnitt", type: "svg", edge: "#efe6d2" },
   { id: "neon", type: "svg", edge: "#0c0f22", dark: true },
   { id: "bauhaus", type: "svg", edge: "#161616" },
-  { id: "gold", type: "svg", edge: "#c69a3e" },
+  { id: "poker", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
+  { id: "gold", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
   { id: "schiefer", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
   { id: "nachtblau", type: "svg", edge: "#0b1020", dark: true },
   { id: "schwarz", type: "svg", edge: "#000000", dark: true },

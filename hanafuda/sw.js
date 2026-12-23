@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 111;
+const VERSION = 112;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -46,7 +46,7 @@ const CARDS = [
 ];
 // Weitere Kartendesigns: vorab nur die Vorschau und die Quellen. Die Karten lädt die App erst, wenn man das Design
 // wählt; dann bleiben sie im Speicher
-const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", rot: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp", edo: "webp", minimal: "webp", lack: "webp", pop: "webp", klar: "svg", mon: "svg", scherenschnitt: "svg", neon: "svg", bauhaus: "svg", gold: "svg", schiefer: "svg", nachtblau: "svg", schwarz: "svg" };
+const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", rot: "svg", nachtgarten: "webp", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp", edo: "webp", minimal: "webp", lack: "webp", pop: "webp", klar: "svg", mon: "svg", scherenschnitt: "svg", neon: "svg", bauhaus: "svg", poker: "svg", gold: "svg", schiefer: "svg", nachtblau: "svg", schwarz: "svg" };
 // Bild-Decks dazu in klein/ mit 400 px Breite für Tisch und Raster, s. imageFace() in js/designs.js
 const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]) : []);
 const ICONS = [
@@ -72,7 +72,7 @@ const VENDOR_FILES = [
   ...Object.keys(DECKS).map((id) => `vendor/cards-${id}/tane.webp`),
   ...CARDS.map((c) => `vendor/cards-mantia/${c}.svg`),
   "vendor/cards-nachtgarten/LICENSE.txt",
-  "vendor/cards-gold/glitzer.svg", "vendor/cards-gold/rueckseite.svg", // aus style.css
+  "vendor/cards-poker/rueckseite.webp", "vendor/cards-gold/glitzer.svg", "vendor/cards-gold/rueckseite.svg", // aus style.css
   "vendor/sounds/SOURCES.txt",
   ...SOUNDS.map((f) => `vendor/sounds/${f}`),
   ...ICONS.map((i) => `vendor/lucide/${i}.svg`),

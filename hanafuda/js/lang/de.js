@@ -63,6 +63,7 @@ export default {
   "design.scherenschnitt.name": "Scherenschnitt",
   "design.neon.name": "Neon",
   "design.bauhaus.name": "Bauhaus",
+  "design.poker.name": "Poker",
   "design.gold.name": "Gold",
   "design.schiefer.name": "Schiefer",
   "design.nachtblau.name": "Nachtblau",

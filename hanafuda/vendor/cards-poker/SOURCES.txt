@@ -1,0 +1,64 @@
+Kartendesign „Poker“: 48 SVG-Dateien aus den „Public Domain and CC0 Playing Cards“
+
+Urheber:  AustinGabriel (GitHub), nach gemeinfreien und CC0-Vorlagen
+Lizenz:   CC0 1.0 Universal (Public Domain Dedication)
+          https://creativecommons.org/publicdomain/zero/1.0/
+          Auch die Fassung für diese App steht unter CC0.
+Quelle:   https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards
+          Stand 3765067, abgerufen am 23.12.2026
+Änderung: erzeugt mit hanafuda/tools/poker/poker.py. Pokerkarten sind breiter als die Karten der App. Darum sind ihre Teile
+          neu angeordnet: Die Zeichen in den Ecken bleiben dort, die Farbzeichen rücken in der Höhe auseinander, das Bild
+          von Bube und Dame steht in der Mitte (4 % schmaler). Dazu weniger Nachkommastellen und kein gerundetes Papier.
+          rueckseite.webp ist „svg cards/card backs/card back red.svg“ mit längerem Gitter, die Rosette in der Mitte bleibt
+          rund. lichter.webp, tane.webp und rueckseite.webp sind im Browser aus den SVG-Dateien gerendert.
+
+Zuordnung: Ass bis Dame sind Januar bis Dezember, die Könige fehlen. Herz, Pik, Karo, Kreuz sind die vier Karten eines
+Monats vom Licht bis zum Kasu. Pfade unterhalb des Verzeichnisses der Quelle:
+01-hikari.svg      svg cards/card fronts/hearts/ace of hearts.svg
+01-tanzaku.svg     svg cards/card fronts/spades/ace of spades.svg
+01-kasu-1.svg      svg cards/card fronts/diamonds/ace of diamonds.svg
+01-kasu-2.svg      svg cards/card fronts/clubs/ace of clubs.svg
+02-tane.svg        svg cards/card fronts/hearts/2 of hearts.svg
+02-tanzaku.svg     svg cards/card fronts/spades/2 of spades.svg
+02-kasu-1.svg      svg cards/card fronts/diamonds/2 of diamonds.svg
+02-kasu-2.svg      svg cards/card fronts/clubs/2 of clubs.svg
+03-hikari.svg      svg cards/card fronts/hearts/3 of hearts.svg
+03-tanzaku.svg     svg cards/card fronts/spades/3 of spades.svg
+03-kasu-1.svg      svg cards/card fronts/diamonds/3 of diamonds.svg
+03-kasu-2.svg      svg cards/card fronts/clubs/3 of clubs.svg
+04-tane.svg        svg cards/card fronts/hearts/4 of hearts.svg
+04-tanzaku.svg     svg cards/card fronts/spades/4 of spades.svg
+04-kasu-1.svg      svg cards/card fronts/diamonds/4 of diamonds.svg
+04-kasu-2.svg      svg cards/card fronts/clubs/4 of clubs.svg
+05-tane.svg        svg cards/card fronts/hearts/5 of hearts.svg
+05-tanzaku.svg     svg cards/card fronts/spades/5 of spades.svg
+05-kasu-1.svg      svg cards/card fronts/diamonds/5 of diamonds.svg
+05-kasu-2.svg      svg cards/card fronts/clubs/5 of clubs.svg
+06-tane.svg        svg cards/card fronts/hearts/6 of hearts.svg
+06-tanzaku.svg     svg cards/card fronts/spades/6 of spades.svg
+06-kasu-1.svg      svg cards/card fronts/diamonds/6 of diamonds.svg
+06-kasu-2.svg      svg cards/card fronts/clubs/6 of clubs.svg
+07-tane.svg        svg cards/card fronts/hearts/7 of hearts.svg
+07-tanzaku.svg     svg cards/card fronts/spades/7 of spades.svg
+07-kasu-1.svg      svg cards/card fronts/diamonds/7 of diamonds.svg
+07-kasu-2.svg      svg cards/card fronts/clubs/7 of clubs.svg
+08-hikari.svg      svg cards/card fronts/hearts/8 of hearts.svg
+08-tane.svg        svg cards/card fronts/spades/8 of spades.svg
+08-kasu-1.svg      svg cards/card fronts/diamonds/8 of diamonds.svg
+08-kasu-2.svg      svg cards/card fronts/clubs/8 of clubs.svg
+09-tane.svg        svg cards/card fronts/hearts/9 of hearts.svg
+09-tanzaku.svg     svg cards/card fronts/spades/9 of spades.svg
+09-kasu-1.svg      svg cards/card fronts/diamonds/9 of diamonds.svg
+09-kasu-2.svg      svg cards/card fronts/clubs/9 of clubs.svg
+10-tane.svg        svg cards/card fronts/hearts/10 of hearts.svg
+10-tanzaku.svg     svg cards/card fronts/spades/10 of spades.svg
+10-kasu-1.svg      svg cards/card fronts/diamonds/10 of diamonds.svg
+10-kasu-2.svg      svg cards/card fronts/clubs/10 of clubs.svg
+11-hikari.svg      svg cards/card fronts/hearts/jack of hearts.svg
+11-tane.svg        svg cards/card fronts/spades/jack of spades.svg
+11-tanzaku.svg     svg cards/card fronts/diamonds/jack of diamonds.svg
+11-kasu.svg        svg cards/card fronts/clubs/jack of clubs.svg
+12-hikari.svg      svg cards/card fronts/hearts/queen of hearts.svg
+12-kasu-1.svg      svg cards/card fronts/spades/queen of spades.svg
+12-kasu-2.svg      svg cards/card fronts/diamonds/queen of diamonds.svg
+12-kasu-3.svg      svg cards/card fronts/clubs/queen of clubs.svg
