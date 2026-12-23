@@ -216,7 +216,7 @@ function enlarge(mini, index) {
 // aufgedeckt da. vy: Schwung eines Wischens nach oben oder unten in Pixeln je Sekunde, mit dem sie losfliegt
 function flyToGrid(vy = 0) {
   const index = view.seen, big = view.slides[Math.max(0, view.shown)].firstChild;
-  const from = big.getBoundingClientRect(), w = big.offsetWidth, h = big.offsetHeight;
+  const from = big.getBoundingClientRect();
   const turned = view.flips.get(view.shown)?.value || 0;
   setMode("grid", index);
   $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
@@ -226,6 +226,7 @@ function flyToGrid(vy = 0) {
   el.inert = true;
   el.append(renderFace(view.deck[index], undefined, true), renderBack());
   $("viewer").append(el);
+  const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
   const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20);
