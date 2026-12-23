@@ -43,8 +43,14 @@ export function startQuiz({ box, count, cards, show, idle }) {
     b.setAttribute("aria-pressed", "false");
     return b;
   });
+  const pen = document.createElement("canvas").getContext("2d"); // misst die Namen der Pflanzen, s. --long in style.css
+  pen.font = `450 100px ${getComputedStyle(box).fontFamily}`;
   const plants = MONTHS.map((_, month) => cards.find((c) => c.month === month));
-  const months = stamps("month", MONTHS.map((_, i) => i), (i) => [t("monthsShort")[i], el("small", "", plantName(plants[i]))]);
+  const months = stamps("month", MONTHS.map((_, i) => i), (i) => {
+    const name = plantName(plants[i]).replace("Chrysan", "Chrysan\u00ad"), small = el("small", "", name);
+    small.style.setProperty("--long", Math.max(...name.split(/[ \u00ad]/).map((part) => pen.measureText(part).width)) / 100);
+    return [t("monthsShort")[i], small];
+  });
   const types = stamps("type", KINDS, (type) => [kanji(TYPES[type].kanji), el("small", "", typeName({ type }))]);
   months.forEach((b, i) => b.setAttribute("aria-label", t("pair", monthName(plants[i]), plantName(plants[i]))));
   const group = (className, label, list) => {

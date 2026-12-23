@@ -946,6 +946,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-quiz .segment { display: grid; align-content: center; justify-items: center; min-height: 46px; padding: 3px 1px; font: 600 1rem/1.15 var(--sans); }
 .viewer-quiz .segment small { font-size: .67rem; font-weight: 450; letter-spacing: -.025em; white-space: nowrap; margin-inline: -8px; color: var(--ink-soft); }
 .viewer-quiz .segment[aria-pressed="true"] small { color: inherit; }
+/* Name der Pflanze: --long ist die Breite seines längsten Worts, bei einer Schrift von 1 px (js/quiz.js). Lange Namen brechen um
+   oder werden kleiner, damit auch „Chrysantheme“ nie aus ihrem Stempel ragt */
+.viewer-quiz .quiz-months .segment { container-type: inline-size; }
+.viewer-quiz .quiz-months small { margin-inline: 0; font-size: min(.67rem, 98cqi / var(--long)); line-height: 1; white-space: normal; }
+@media (max-width: 350px), (max-height: 500px) { /* hier sind die Stempel nur 40 px hoch: Auch zwei Zeilen haben darin Platz */
+  .viewer-quiz .quiz-months .segment { line-height: 1.05; }
+  .viewer-quiz .quiz-months small { font-size: min(.62rem, 98cqi / var(--long)); line-height: .95; }
+}
 .quiz-types .segment small { font-size: .78rem; letter-spacing: 0; }
 .quiz-kanji { font: 1.3rem/1.15 var(--brush); }
 .viewer-quiz .segment:disabled { color: inherit; opacity: 1; }
@@ -972,7 +980,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .quiz-foot .btn { flex: none; min-height: 46px; padding: .4em 1em; font-size: 1rem; }
 @media (max-width: 350px) {
   .viewer-quiz .quiz-months .segment { min-height: 40px; font-size: .92rem; }
-  .viewer-quiz .quiz-months small { font-size: .62rem; letter-spacing: -.04em; }
   .quiz-count span { display: none; }
   .quiz-foot { gap: 11px; padding-inline: 11px; }
   .quiz-foot .btn { padding-inline: .8em; }
@@ -989,7 +996,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .quiz-types { margin-top: 7px; padding-top: 7px; }
   .quiz-types .segment { grid-auto-flow: column; place-content: center; align-items: center; gap: 6px; }
   .quiz-types .segment small { margin: 0; }
-  .viewer-quiz .quiz-months small { font-size: .62rem; letter-spacing: -.04em; }
   .quiz-foot { height: 74px; }
   .as-quiz .viewer-track { margin-block: 0; }
 }
@@ -998,7 +1004,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .quiz-types .quiz-kanji { display: none; }
   :lang(ja) .quiz-types small { display: block; }
   .quiz-months { gap: 6px 4px; }
-  .viewer-quiz .quiz-months small { font-size: .55rem; }
 }
 
 /* Spielwiese: ein Tisch über den ganzen Bildschirm; die Polster halten die Karten von Leiste und Rändern fern, s. js/playground.js */
