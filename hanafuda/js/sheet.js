@@ -19,8 +19,8 @@ export function fill(group, buttons) {
 }
 
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
-// modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen
-export function openSheet(dialog, { modal = true, sound = "auf" } = {}) {
+// modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen · fade: false steht sofort da
+export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = true } = {}) {
   if (sound) play(sound);
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch
@@ -31,6 +31,7 @@ export function openSheet(dialog, { modal = true, sound = "auf" } = {}) {
   const fade = (still ? below : dialog).animate(still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ["scale(.95)", "none"] },
     { duration: calm.matches ? 0 : 200, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "backwards" });
   fades.set(dialog, fade);
+  if (!fading) return fade.finish(); // beim Schließen läuft sie trotzdem rückwärts
   // Das erste Zeichnen dauert auf schwachen Geräten länger als die ganze Bewegung: erst danach beginnen
   fade.pause();
   requestAnimationFrame(() => requestAnimationFrame(() => { if (fade.playState === "paused") fade.play(); }));

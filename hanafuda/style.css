@@ -584,10 +584,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #opponentDialog { --night: #17120f; --glow: #ffd98a; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; overflow: hidden; background: none; color: var(--light); }
 #opponentDialog[open] { display: block; }
 [data-theme="dark"][data-black] #opponentDialog { --night: #000; }
-.arena { position: absolute; inset: 0; container: arena / size; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); background: var(--night); }
+.arena { position: absolute; inset: 0; isolation: isolate; container: arena / size; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); background: var(--night); }
 #opponentDialog .icon-btn { position: absolute; z-index: 5; right: calc(10px + var(--safe-r)); top: calc(10px + var(--safe-t)); border-radius: 50%; background: rgb(23 18 15 / .6); color: var(--light); }
 #opponentDialog .portrait { box-shadow: none; filter: none; }
 #opponentHeroes { position: relative; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Die Shoji-Türen davor, s. js/doors.js: immer über den ganzen Bildschirm, auch wenn die Wahl ein Fenster ist */
+.doors { position: fixed; z-index: 3; inset: var(--y) 0 0; display: flex; overflow: hidden; }
+.door { position: relative; flex: 1; overflow: hidden; will-change: transform; }
+.door img { position: absolute; top: 0; left: 0; width: 200%; height: 100%; max-width: none; }
+.door + .door img { left: -100%; }
+#opponentDialog.behind, #opponentDialog.behind::backdrop { visibility: hidden; }
+#opponentDialog.behind .doors, #opponentDialog.behind::before { visibility: visible; }
+#opponentDialog.behind .arena { opacity: 0; } /* manche Bilder darin sind ausdrücklich sichtbar */
 .hero { position: absolute; inset: 0; container: hero / size; overflow: hidden; }
 .hero:not(.marked) { visibility: hidden; }
 .hero .art { position: absolute; inset: 0; overflow: hidden; }

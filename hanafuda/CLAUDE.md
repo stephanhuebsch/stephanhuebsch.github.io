@@ -14,7 +14,8 @@ selben Commit angepasst.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
   `-dialogs.js`, `-teacher.js`
 - **Gegner:** `js/opponents.js` (Liste für alle Spiele: Stärke, eigene Art, Münzen, Profilbild), gewählt vor jeder neuen Partie in
-  `js/opponent-picker.js`: am Handy den ganzen Bildschirm füllend, am Desktop als Fenster; bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
+  `js/opponent-picker.js`: am Handy den ganzen Bildschirm füllend, am Desktop als Fenster, davor gleiten Shoji-Türen auf (`js/doors.js`, gezeichnet
+  von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
   Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
   die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`. Neue Figur: Eintrag dort, dazu `level.<id>`,
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst
@@ -73,7 +74,7 @@ selben Commit angepasst.
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man kaufen und auswählen kann. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen nur echte Einstellungen (Erscheinungsbild, abgenutzte Karten)
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
-- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
 ## Bei jeder Änderung
 

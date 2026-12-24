@@ -5,6 +5,7 @@
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
+import { doorsReady, prepareDoors, slideDoors } from "./doors.js";
 import { t } from "./i18n.js";
 import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
 import { portrait } from "./portrait.js";
@@ -153,12 +154,25 @@ export function pickOpponents(game, last) {
   render();
   return new Promise((resolve) => {
     answer = resolve;
-    openSheet(dialog);
-    go.focus({ preventScroll: true });
+    const doors = doorsReady(), focus = () => go.focus({ preventScroll: true });
+    openSheet(dialog, { fade: !doors });
+    if (doors) slideDoors(dialog, () => { focus(); enter(heroes, tiles); });
+    else focus();
   });
 }
 
+// Während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen von der Mitte aus nach
+function enter(heroes, tiles) {
+  const middle = innerWidth / 2;
+  for (const hero of heroes) hero.querySelector(".portrait").animate({ scale: [1.18, 1] }, { duration: 1000, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  for (const b of tiles) {
+    const { left, width } = b.getBoundingClientRect(), off = Math.abs(left + width / 2 - middle) / middle;
+    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: 280, delay: 260 + off * 260, easing: "ease-out", fill: "backwards" });
+  }
+}
+
 export function setupOpponentPicker() {
+  prepareDoors();
   const dialog = $("opponentDialog");
   setupSheet(dialog, []);
   swipeDown(dialog, $("opponentHeroes"), dialog.querySelector(".arena"));
