@@ -2,7 +2,7 @@
 // Hochformat, von oben: nebeneinander die beiden Gegner (Tafel, Hand, darunter in zwei Reihen ihre gewonnenen Karten), das
 // Feld in drei Reihen, die eigenen gewonnenen Karten, die eigene Hand. Querformat: Die Gegner stehen links und rechts neben
 // dem Feld, die eigenen gewonnenen Karten neben der Hand. Genommen wird, was die größeren Karten ergibt.
-import { box, cardBox, fieldGrid, frame, handSpot, onScreen, pileSpots } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, onScreen, pileSpots } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, THEIRS = .5, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -44,7 +44,7 @@ export function measure(root) {
   const backStep = Math.min(field * BACKS * .62, (colW - SMALL - gap - field * BACKS) / (HAND_SIZE - 1));
 
   // Die eigenen gewonnenen Karten: hoch in einer Reihe über der Hand, quer links und rechts neben ihr
-  const step = Math.min(field * HAND * .62, ((wide ? field * HAND * 4.8 : w) - field * HAND * 1.12) / (HAND_SIZE - 1));
+  const step = Math.min(field * HAND * handApart(), ((wide ? handRoom(field * HAND, HAND_SIZE, w - 2 * (PLATE + gap + field * 2.8)) : w) - field * HAND * 1.12) / (HAND_SIZE - 1));
   const handW = field * HAND * 1.12 + step * (HAND_SIZE - 1);
   const mineH = Math.max(42, Math.min(66, high(TAKEN)));
   const mineY = below + (wide ? handH - high(TAKEN) / 2 : high(TAKEN) / 2 - Math.min(24, Math.max(0, below - fieldTop - fieldH - air)) * .5);
@@ -76,6 +76,7 @@ export function measure(root) {
       const every = Array.from({ length: HAND_SIZE }, (_, i) => i), rowH = Math.max(mineH, high(TAKEN));
       return [
         onScreen(root, box(fieldLeft - 4, fieldTop - 4, fieldW + 8 - (spared && grid.edge.length ? field * .9 + gap : 0), fieldH + 8)),
+        deckBox(root, grid.deck, field),
         onScreen(root, box(middle - strip / 2, mineY - rowH / 2, strip, rowH)),
         ...[1, 2].map((who) => onScreen(root, seats[who])),
         ...every.map((i) => cardBox(root, this.mine(i, HAND_SIZE), hand, hand * RATIO * .2)),

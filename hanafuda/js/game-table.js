@@ -16,7 +16,7 @@ import { DECK, cardLabel, monthName, shuffled } from "./cards.js";
 import { currentAccessory, currentAvatar } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
-import { nearest } from "./layout.js";
+import { messy, nearest } from "./layout.js";
 import { foesIn, opponentOf } from "./opponents.js";
 import { ownPortrait, portrait } from "./portrait.js";
 import { play as sound } from "./sound.js";
@@ -59,6 +59,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // best: Karte des Gebers, note: was unter der Kopfzeile steht, take: nimmt die Wahl des Menschen entgegen, solange er gefragt ist }, s. drawLots()
   let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false, hidden: 0, lots: null };
   const tilt = new Map();
+  // Wie unordentlich der Stapel liegt, von unten; jede Runde neu. Immer zwei Karten liegen gleich: Von ihnen ist nur die untere gezeichnet
+  // (s. buried), so springt keine Kante hervor, wenn die andere nach oben kommt. Es hängt am Platz, nicht an der Karte: Das verriete sie
+  let mess = [];
+  const untidy = (deep) => (mess[deep >> 1] ||= messy());
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
   let torn = false; // zur gewählten Karte passen zwei, und der Mensch hat noch nicht gesagt, welche er nimmt
@@ -221,7 +225,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   function layout() {
     if (!L) return;
     const marks = hints() ? marked() : [], put = (c, at) => sprites[c].moveTo(at);
-    shown.deck.forEach((c, i) => put(c, { x: L.deck.x, y: L.deck.y - i * L.field * .003, z: 100 + i, size: L.size.field }));
+    shown.deck.forEach((c, i) => {
+      const { x, y, angle } = untidy(i);
+      put(c, { x: L.deck.x + x * L.field, y: L.deck.y + (y - i * .003) * L.field, angle, z: 100 + i, size: L.size.field });
+    });
     others.forEach((who) => shown.hands[who].forEach((c, i) => put(c, L.theirs(who, i, shown.hands[who].length))));
     shown.hands[ME].forEach((c, i) => {
       const at = L.mine(i, shown.hands[ME].length);
@@ -267,9 +274,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       classList.toggle("advised", advised.includes(c));
       classList.toggle("placed", !inHand && up);
       classList.toggle("down", !up);
-      // Vom Stapel sind nur ein paar Kanten zu sehen; der Rest spart sich das Zeichnen
+      // Vom Stapel ist nur jede zweite Karte zu sehen; der Rest spart sich das Zeichnen
       classList.toggle("flat", deep > 0);
-      classList.toggle("buried", deep > 0 && deep < Math.min(shown.hidden, shown.deck.length - 2) && deep % 5 > 0);
+      classList.toggle("buried", deep > 0 && deep < Math.min(shown.hidden, shown.deck.length - 2) && deep % 2 > 0);
       const known = inHand || (up && !shown.taken.some((cards) => cards.includes(c)));
       sp.el.tabIndex = known || lot ? 0 : -1;
       sp.el.setAttribute("aria-hidden", String(!known && !lot));
@@ -733,6 +740,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
   async function deal(again) {
     busy = true;
+    mess = [];
     Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, hidden: again ? 0 : Infinity });
     const order = game.dealing(s);
     shown.deck = [...s.deck, ...order.toReversed()];

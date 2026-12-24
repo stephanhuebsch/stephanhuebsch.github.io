@@ -4,7 +4,7 @@
 //
 // Alle Maße hängen an field, der Breite einer Karte im Feld. --w am Tisch ist die Breite der Handkarten; die übrigen
 // Karten sind im Verhältnis dazu verkleinert (size).
-import { box, cardBox, fieldGrid, frame, handSpot, isPhone, onScreen, pileSpots } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, isPhone, onScreen, pileSpots } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -20,7 +20,7 @@ export function measure(root) {
   const { left, top, w, h, middle, bottom, seen, gap, air } = frame(root);
   const tuck = isPhone() ? TUCK : 0, up = isPhone() ? FRINGE : 0;
 
-  const handStep = (field, most) => Math.min(field * HAND * .62, (most - field * HAND * 1.12) / (HAND_SIZE - 1));
+  const handStep = (field, most) => Math.min(field * HAND * handApart(), (most - field * HAND * 1.12) / (HAND_SIZE - 1));
   const tall = Math.min(LARGEST, (w - gap * 4) / 5, (h + up - air * 4 - gap * 2) / (RATIO * (BACKS * (1 - tuck) + TAKEN * 2 + 3 + HAND * seen)));
   // Quer müssen neben der Hand auf jeder Seite zwei Stöße gewonnener Karten Platz haben
   const flat = Math.min(LARGEST, (w - gap * 7) / 7.3, (h - air * 2 - gap) / (RATIO * (TAKEN + 2 + HAND * seen)),
@@ -45,20 +45,22 @@ export function measure(root) {
   // Gewonnene Karten: Mitte ihrer Reihe, dazu die Abschnitte { left, width }, auf die sich die Stöße verteilen
   const rowY = [below + (wide ? handH - high(TAKEN) / 2 : high(TAKEN) / 2 - slack * .5), above - high(TAKEN) / 2 + (wide ? 0 : slack * .5)];
   const plateH = Math.max(42, Math.min(66, high(TAKEN)));
-  const step = handStep(field, wide ? field * HAND * 4.8 : w), handW = field * HAND * 1.12 + step * (HAND_SIZE - 1);
+  const step = handStep(field, wide ? handRoom(field * HAND, HAND_SIZE, w - PLATE - gap * 4 - field * (.25 + TAKEN * 3 * 2)) : w), handW = field * HAND * 1.12 + step * (HAND_SIZE - 1);
   const strip = Math.min(w, wide ? Math.max(fieldW, handW + 2 * (PLATE + gap + field * 3.4)) : Math.max(fieldW, 340));
+  // Links steht noch die Punktetafel. Am Desktop rücken die Hände darum etwas nach rechts: So haben beide Seiten gleich viel Platz
+  const centre = middle + (wide && !isPhone() ? PLATE / 2 + gap : 0);
   const start = middle - strip / 2 + PLATE + gap * 2, end = middle + strip / 2;
   const beside = (handW + (wide ? field * .25 : 0)) / 2 + gap;
-  const parts = wide ? [{ left: start, width: middle - beside - start }, { left: middle + beside, width: end - middle - beside }] : [{ left: start, width: end - start }];
+  const parts = wide ? [{ left: start, width: centre - beside - start }, { left: centre + beside, width: end - centre - beside }] : [{ left: start, width: end - start }];
 
   return {
     wide, field, hand, ...grid,
     size: { field: field / hand, taken: field * TAKEN / hand, backs: field * BACKS / hand },
     handTop: bottom - handH - field * .15, // ab hier gilt eine gezogene Karte als „über der Hand“
-    mine: (i, n) => handSpot(i, n, { most: HAND_SIZE, step, card: field * HAND, wider: field * HAND * .8, middle, y: bottom - handH + field * HAND * RATIO / 2 }),
+    mine: (i, n) => handSpot(i, n, { most: HAND_SIZE, step, card: field * HAND, wider: field * HAND * .8, middle: centre, y: bottom - handH + field * HAND * RATIO / 2 }),
     theirs(_, i, n) {
       const off = i - (n - 1) / 2;
-      return { x: middle + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
+      return { x: centre + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
     },
     plate: (who) => ({ x: middle - strip / 2, y: rowY[who] - plateH / 2, w: PLATE, h: plateH }),
     taken: (who, groups) => pileSpots(groups, parts.map((part, k) => ({ ...part, y: rowY[who], groups: wide ? [k * 2, k * 2 + 2] : [0, 4] })),
@@ -68,6 +70,7 @@ export function measure(root) {
       const every = Array.from({ length: HAND_SIZE }, (_, i) => i);
       return [
         onScreen(root, box(fieldLeft - 4, fieldTop - 4, fieldW + 8 - (spared && grid.edge.length ? field * .9 + gap : 0), fieldH + 8)),
+        deckBox(root, grid.deck, field),
         ...[0, 1].map((who) => onScreen(root, box(middle - strip / 2, rowY[who] - Math.max(plateH, high(TAKEN)) / 2, strip, Math.max(plateH, high(TAKEN))))),
         ...every.map((i) => cardBox(root, this.mine(i, HAND_SIZE), hand, hand * RATIO * .2)),
         ...every.map((i) => cardBox(root, this.theirs(1, i, HAND_SIZE), field * BACKS)),

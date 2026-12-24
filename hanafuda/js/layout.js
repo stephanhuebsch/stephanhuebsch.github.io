@@ -60,6 +60,17 @@ export const handSpot = (i, n, { most, step, card, wider, middle, y }) => {
   return { x: middle + off * apart, y: y + card * RATIO * off * off * .0085, angle: off * 2.7, z: 200 + i };
 };
 
+// So viel vom Abstand zweier Handkarten darf es höchstens sein, in Kartenbreiten: Am Desktop sieht man mehr von den Bildern
+export const handApart = () => (PHONE.matches ? .62 : .76);
+// Breite der Hand im Querformat: 4,8 Karten hat sie immer, am Desktop nimmt sie sich mehr, soweit most es zulässt.
+// Die Karten selbst werden dadurch nie kleiner. size: so viele sind es am Anfang
+export const handRoom = (card, size, most) => (PHONE.matches ? card * 4.8 : Math.max(card * 4.8, Math.min(card * (1.12 + handApart() * (size - 1)), most)));
+
+// Der Stapel liegt nicht ganz ordentlich: So weit ist eine Karte darin höchstens verschoben (in Kartenbreiten) und verdreht (in Grad)
+const MESS = { x: .04, y: .025, angle: 3 };
+export const messy = () => Object.fromEntries(Object.entries(MESS).map(([key, most]) => [key, (Math.random() * 2 - 1) * most]));
+export const deckBox = (root, deck, field) => cardBox(root, { ...deck, angle: MESS.angle }, field * (1 + MESS.x * 2)); // für js/trays.js
+
 // Lage der gewonnenen Karten eines Spielers. groups: vier Stöße (Lichter, Tane, Schleifen, Kasu) · rows: Abschnitte
 // { left, width, y, groups: [von, bis] } · card: Kartenbreite · size: dieselbe im Verhältnis zu --w · space: zwischen den Stößen
 export function pileSpots(groups, rows, { card, size, space }) {
