@@ -18,7 +18,7 @@ import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { setupShop } from "./shop.js";
-import { play, setupSound } from "./sound.js";
+import { musicFor, play, setupSound } from "./sound.js";
 import { createLesson } from "./teacher.js";
 import { leftViewer, openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
@@ -52,6 +52,7 @@ function startGame(next = playing, learn = !!lesson) {
   game?.destroy();
   if (next !== playing || learn) clock(false);
   playing = next;
+  musicFor("spiel");
   lesson = learn ? createLesson(playing.teach) : null;
   $("table").dataset.game = playing.id;
   clock(true);
@@ -154,6 +155,7 @@ function route() {
     clock(false);
     game?.destroy();
     game = null;
+    musicFor("menue");
     homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), look);
     showTrays(() => [document.querySelector(".logo"), document.querySelector(".menu")].map((e) => e.getBoundingClientRect()).concat(homeHand.boxes()));
   }
@@ -240,8 +242,8 @@ async function askMatch(id) {
   const match = savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
   if (answer === "new") {
-    const foes = await pickOpponents(id, rules.foes());
-    if (!foes) return null;
+    const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes());
+    if (!foes) { back(); return null; }
     rules.setFoes(foes);
   }
   if (answer === "new" || answer === "abort") store.setMatch(id, null);

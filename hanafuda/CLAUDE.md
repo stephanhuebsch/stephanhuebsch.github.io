@@ -66,7 +66,8 @@ selben Commit angepasst.
   ein feiner Rand. Wer `renderFace(card)` und `renderBack()` ohne Design aufruft, bekommt die Karte in der gewählten Hülle, mit
   Design ohne (Vergleich, eigenes Deck zusammenstellen). Die Hülle liegt als `.sleeve` um die Karte und steht um `--over` über sie
   hinaus. Zu jedem App-Icon gibt es eine. Neue: `SLEEVES`, `huellen.py`, Liste in `sw.js`, Name in allen Sprachen
-- **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`)
+- **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`).
+  Ein Stück fürs Menü, eins für die Gegnerwahl, drei fürs Spiel, von denen jede Partie eins bekommt (`PIECES` in `js/music.js`); wo man ist, sagt `musicFor()`
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`

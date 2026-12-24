@@ -1,6 +1,6 @@
 // Klänge und Hintergrundmusik. play(id) spielt den Klang einer Aktion; die Datei in vendor/sounds heißt wie die Aktion.
-// Die Musik (js/music.js) läuft, sobald der Browser Ton erlaubt und store.music an ist.
-import { startMusic } from "./music.js";
+// Die Musik (js/music.js) läuft, sobald der Browser Ton erlaubt und store.music an ist. Welches Stück, sagt musicFor().
+import { pieceFor, startMusic } from "./music.js";
 import * as store from "./store.js";
 
 const MP3 = new Set(["kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie", "erfolg"]); // die übrigen sind .wav
@@ -19,6 +19,7 @@ const MUSIC_LEVEL = .5; // leiser als die Klänge, gegenüber der Gesamtlautstä
 
 let ctx = null, out = null, sfx = null, bgm = null; // Ausgabe: Gesamtlautstärke, darunter Klänge und Musik
 let song = null; // laufende Musik, s. js/music.js
+let piece = pieceFor("menue"); // welches Stück gerade dran ist
 let touched = -Infinity; // letzte Berührung
 const last = new Map(); // Aktion → wann sie zuletzt zu hören war
 const buffers = new Map(); // Datei → Versprechen auf den fertigen Klang
@@ -75,8 +76,23 @@ export function applyVolume() {
 // Startet oder blendet die Musik aus, je nach Einstellung
 function syncMusic() {
   if (!ctx) return;
-  if (musicOn() && !song) song = startMusic(ctx, bgm);
+  if (musicOn() && !song) song = startMusic(ctx, bgm, piece);
   else if (!musicOn() && song) { song.stop(); song = null; }
+}
+
+// Wo man gerade ist: "menue", "wahl" (Gegnerwahl) oder "spiel". Wechselt das Stück, blendet eins ins andere über.
+// Liefert eine Funktion, die zum Stück davor zurückkehrt
+export function musicFor(place) {
+  const before = piece;
+  change(pieceFor(place));
+  return () => change(before);
+}
+function change(next) {
+  if (next === piece) return;
+  piece = next;
+  song?.stop();
+  song = null;
+  syncMusic();
 }
 
 async function start(id, { gain = 1, delay = 0 } = {}) {

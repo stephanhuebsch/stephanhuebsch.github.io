@@ -696,7 +696,7 @@ export default {
     shop: "ショップ",
     navSound: "サウンド",
     music: "BGM",
-    musicNote: "茶屋の箏、毎回少しずつ違う響き",
+    musicNote: "メニュー、相手選び、対戦中に流れます。毎回少しずつ違う響き",
     sounds: "効果音",
     soundsNote: "札、ボタン、結果の音",
     volume: "音量",

@@ -698,7 +698,7 @@ export default {
     shop: "Shop",
     navSound: 'Sound',
     music: 'Background music',
-    musicNote: 'Koto in the teahouse, a little different every time',
+    musicNote: "In the menu, while choosing opponents and in the game, a little different every time",
     sounds: 'Sounds',
     soundsNote: 'Cards, buttons and results',
     volume: 'Volume',
