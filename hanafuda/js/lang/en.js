@@ -712,6 +712,7 @@ export default {
     creditOculusText: 'Oculus VR, LLC. Source: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">Meta</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a>.',
     creditWooshesText: 'Ben Burnes. Source: <a href="https://gumroad.com/ben_burnes" target="_blank" rel="noopener">Gumroad</a>, licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener license">CC0 1.0</a>.',
     creditDoorsText: 'Sandwichbill (shoji doors) and Rudmer_Rotteveel. Source: <a href="https://freesound.org/people/Sandwichbill/sounds/843263/" target="_blank" rel="noopener">Freesound</a> and <a href="https://freesound.org/people/Rudmer_Rotteveel/sounds/364104/" target="_blank" rel="noopener">Freesound</a>, licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener license">CC0 1.0</a>.',
+    creditRiffleText: 'ailett. Source: <a href="https://freesound.org/people/ailett/sounds/445031/" target="_blank" rel="noopener">Freesound</a>, licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener license">CC0 1.0</a>.',
     creditSoundsNote: 'All sounds were shortened, levelled and partly mixed from several recordings. <a href="vendor/sounds/SOURCES.txt" target="_blank">All individual sources</a>',
     progress: "Progress",
     statistics: "Statistics",

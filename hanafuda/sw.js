@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 158;
+const VERSION = 159;
 const VENDOR = 2;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -65,6 +65,7 @@ const SOUNDS = [
   "knopf.wav", "auf.wav", "zu.wav", "wahl.wav", "gehtnicht.wav", "greifen.wav", "ablegen.wav", "nehmen.wav",
   "austeilen.wav", "umdrehen.wav", "zurueck.wav", "stapel.wav", "kombination.mp3", "koikoi.mp3",
   "rundegewonnen.mp3", "rundeverloren.mp3", "siegpartie.mp3", "niederlagepartie.mp3", "muenzen.wav", "kaufen.wav", "erfolg.mp3", "tuerzu.wav", "tuerauf.wav",
+  "blaettern-1.wav", "blaettern-2.wav", "blaettern-3.wav", "blaettern-4.wav",
 ];
 const VENDOR_FILES = [
   "vendor/fonts/yuji-syuku-subset.woff2",

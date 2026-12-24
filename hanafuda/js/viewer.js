@@ -23,6 +23,7 @@ const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbre
 const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte am Tisch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const AGAIN = WAVE / 2; // so schnell nach der ersten losgeschickt, sieht man zwei Wellen hintereinander: der Erfolg „Welle“
+const FLICK = 32; // Millisekunden: Dichter folgen die Klänge beim Blättern nicht aufeinander
 const $ = (id) => document.getElementById(id);
 const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
@@ -844,6 +845,17 @@ function put(node, name, value) {
   node.style.setProperty(name, value);
 }
 
+// Jede Karte, die in die Mitte kommt, schnippt einmal, wie beim Daumenkino. Rauschen viele vorbei, etwa mit dem Mausrad, werden die
+// Klänge leiser und nie zu dicht, und beim Auslaufen hört man sie wieder einzeln. Vier Aufnahmen, nie dieselbe zweimal nacheinander
+let flicked = 0, sample = 1;
+function flick() {
+  const now = performance.now(), since = now - flicked;
+  if (since < FLICK) return;
+  flicked = now;
+  sample = (sample + Math.floor(Math.random() * 3)) % 4 + 1;
+  play(`blaettern-${sample}`, { gain: .4 + .6 * Math.min(1, since / 250), each: true });
+}
+
 // Nur die Karten in Sichtweite tragen ein Bild
 function paint() {
   if (noBig() || !$("viewer").open) return; // gerade geschlossen, das Ereignis dazu kommt erst noch
@@ -869,6 +881,7 @@ function paint() {
     put(big, "--shine-y", `${(50 - rx * 3.2).toFixed(1)}%`);
   });
   if (near !== view.shown) {
+    if (view.shown >= 0) flick();
     view.shown = near;
     for (const [i, flip] of view.flips) if (i !== near) flip.to = 0; // weitergeblättert: wieder aufdecken
     view.slides.forEach((slide, i) => slide.classList.toggle("near", i === near));
