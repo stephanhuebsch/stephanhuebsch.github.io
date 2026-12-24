@@ -106,6 +106,12 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     root.append(n);
     return n;
   }));
+  const left = document.createElement("p"); // wie viele Karten noch im Stapel sind: solange die Maus darauf zeigt, nach einem Tap kurz
+  left.className = "deck-left";
+  left.setAttribute("role", "status");
+  left.hidden = true;
+  root.append(left);
+  let counting = false, tapped = 0;
   const log = document.createElement("p"); // Züge zum Vorlesen
   log.className = "unseen";
   log.setAttribute("role", "log");
@@ -148,6 +154,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     onLook(sp) {
       const c = number(sp);
       if (shown.lots) return shown.lots.fan.includes(c) ? shown.lots.take?.(c) : undefined;
+      if (shown.deck.includes(c)) {
+        const now = tapped = performance.now();
+        showLeft();
+        pause(2000).then(() => { if (tapped === now) { tapped = 0; showLeft(); } });
+      }
       if (choosing() && marked().includes(c)) return choose(c);
       if (choosing() && !hints() && cellOf(c) !== undefined) return sound("gehtnicht"); // daneben geraten
       if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
@@ -164,6 +175,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     },
     onAway(node) { if (node !== slot) select(null); },
     onHover(sp) {
+      const onDeck = !!sp && shown.deck.includes(number(sp));
+      if (onDeck !== counting) { counting = onDeck; showLeft(); }
       const c = sp && shown.hands[ME].includes(number(sp)) ? number(sp) : null;
       if (c === hovered) return;
       hovered = c;
@@ -222,6 +235,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   // ---------- Anzeigen ----------
+  function showLeft() {
+    const n = shown.deck.length;
+    left.hidden = !(counting || tapped) || !n || !!shown.lots || shown.drawn !== null; // die aufgedeckte läge darunter
+    if (left.hidden) return;
+    left.replaceChildren(Object.assign(document.createElement("strong"), { textContent: n }), t("deckLeft", n));
+    left.style.transform = `translate(${L.deck.x}px, ${L.deck.y - n * L.field * .003}px) translate(-50%, -50%)`;
+  }
+
   function layout() {
     if (!L) return;
     const marks = hints() ? marked() : [], put = (c, at) => sprites[c].moveTo(at);
@@ -284,6 +305,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       else sp.el.removeAttribute("aria-pressed");
     });
 
+    showLeft();
     slot.hidden = spot === null;
     if (spot !== null) {
       const { x, y } = L.cell(spot, crowded());

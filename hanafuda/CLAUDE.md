@@ -111,6 +111,8 @@ selben Commit angepasst.
 - Server aus dem Hauptordner starten (`.claude/launch.json`, Name `site`) und `/hanafuda/` öffnen. Über `file://` läuft die App nicht.
 - Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die
   alte: vor jedem Test Service Worker abmelden, Caches löschen und die Seite neu laden.
+- Liefert ein laufender Server den Arbeitsordner aus, während jemand testet: in einer Kopie arbeiten und nur Fertiges übertragen. Sonst lädt
+  der Browser halbe Zwischenstände, und etwa der Spieltisch startet nicht mehr.
 - Hoch und quer am Handy und am Desktop ansehen, hell und dunkel, bei Texten auch Englisch und Japanisch.
 
 ## Tabletts und Karten: bei jedem Spiel prüfen

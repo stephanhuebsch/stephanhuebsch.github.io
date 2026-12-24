@@ -515,6 +515,7 @@ export default {
   takeOrPut: "Take or put down?",
   twoMatch: "Two match, take one",
   logTakes: (who, card, taken) => `${who}: ${card}, takes ${taken}`,
+  deckLeft: (n) => (n === 1 ? "card" : "cards"),
   logPlaces: (who, card) => `${who}: ${card}, stays on the table`,
   koi: "Koi-Koi",
   youCall: "You play on",

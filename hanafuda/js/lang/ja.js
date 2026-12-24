@@ -513,6 +513,7 @@ export default {
   takeOrPut: "取りますか、置きますか？",
   twoMatch: "2枚合います。どちら？",
   logTakes: (who, card, taken) => `${who}：${card}で、${taken}を取りました`,
+  deckLeft: () => "枚",
   logPlaces: (who, card) => `${who}：${card}を場に置きました`,
   koi: "こいこい",
   youCall: "あなたは続行します",

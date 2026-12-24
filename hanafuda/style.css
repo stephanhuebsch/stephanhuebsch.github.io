@@ -298,6 +298,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .plate-badge { position: absolute; right: -7px; top: -11px; white-space: nowrap; padding: 3px 7px; border-radius: 9px; background: var(--gold); color: var(--dark); font: 700 .7rem/1 var(--sans); }
 /* Anzahl am Ende jedes Stoßes gewonnener Karten */
 .tally { position: absolute; z-index: 90; left: 0; top: 0; min-width: 18px; padding: 2px 4px; border-radius: 9px; background: var(--dark); color: var(--light); font: 600 .72rem/14px var(--sans); text-align: center; pointer-events: none; }
+.deck-left { position: absolute; z-index: 195; left: 0; top: 0; display: grid; justify-items: center; min-width: 48px; margin: 0; padding: 5px 7px 6px; border-radius: 10px; background: var(--dark); color: var(--light); font: 600 .72rem/1.1 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 1px 6px rgb(0 0 0 / .5); }
+.deck-left[hidden] { display: none; }
+.deck-left strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .shout { position: absolute; z-index: 900; display: grid; justify-items: center; padding: 20px 44px 22px; color: var(--light); translate: -50% -50%; pointer-events: none; animation: shout 1.5s both; }
 .shout::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-red); -webkit-mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; }
