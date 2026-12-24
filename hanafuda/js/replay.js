@@ -13,7 +13,7 @@ import { t } from "./i18n.js";
 import { positions } from "./record.js";
 import { closeSheet } from "./sheet.js";
 import { play as sound } from "./sound.js";
-import { GRADES, assess, because, consider, moveMinis } from "./teacher.js";
+import { EDITION, GRADES, assess, because, consider, moveMinis } from "./teacher.js";
 
 const ME = 0;
 const { FINE, INEXACT, MISTAKE } = GRADES;
@@ -22,11 +22,12 @@ const $ = (id) => document.getElementById(id);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export const mistakesIn = (record) => record.review.flat().filter((mark) => mark?.grade === MISTAKE).length;
-export const isReviewed = (record) => record.review.every(Boolean);
+export const isReviewed = (record) => record.edition === EDITION && record.review.every(Boolean);
 
 // options: { onStatus, onRoom } wie bei startTable(). Wirft, wenn sich die Partie nicht mehr nachspielen lässt
 export function startReplay(root, game, record, options) {
   const rounds = positions(game, record);
+  if (record.edition !== EDITION) Object.assign(record, { edition: EDITION, review: rounds.map(() => null) }); // noch gar nicht oder anders ausgewertet
   let k = 0, i = 0; // Runde und Stellung darin
   let mode = "look"; // look, learn (üben) oder trial (weiterspielen)
   let open = false; // Karten der Gegner offen
@@ -54,10 +55,10 @@ export function startReplay(root, game, record, options) {
     return b;
   };
   const draw = () => {
-    const focus = [...bar.querySelectorAll("button")].indexOf(document.activeElement);
+    const name = (b) => b.getAttribute("aria-label") || b.textContent, focus = bar.contains(document.activeElement) ? name(document.activeElement) : null;
     bar.replaceChildren(caption(), ...(mode === "look" ? [strip(), steps()] : []), actions());
     bar.dataset.mode = mode;
-    if (focus >= 0) bar.querySelectorAll("button")[focus]?.focus();
+    if (focus !== null) [...bar.querySelectorAll("button")].find((b) => name(b) === focus)?.focus(); // derselbe Knopf, auch wenn andere dazukommen
   };
 
   const played = (label, s, move, className = "") => el("div", `review-move ${className}`, el("strong", "", label), moveMinis(s, move));
@@ -115,7 +116,7 @@ export function startReplay(root, game, record, options) {
       else if (!isReviewed(record)) box.append(button(t("review.analyse"), analyse, { className: "primary" }));
       else if (n) box.append(button(t("review.learn", n), () => learn(), { className: "primary" }));
       else box.append(el("p", "review-progress", t("review.noMistakes")));
-      if (here().move !== null) box.append(button(t("review.playHere"), trial));
+      box.append(here().move !== null ? button(t("review.playHere"), trial) : button(t("review.result"), () => game.showRound({ ...here().s, trial: true })));
     }
     return box;
   }
@@ -128,28 +129,34 @@ export function startReplay(root, game, record, options) {
     turn++;
     moving = false;
     closeAsk();
+    lay(fresh);
+  }
+  function lay(fresh) {
     table.show(here().s, { open, fresh, light: mode === "look" && (open || mine(here())) ? lit(here()) : [] });
     draw();
   }
   function go(round, n) {
-    const fresh = round !== k || n === 0;
+    const fresh = round !== k || (n === 0 && i > 1);
     [k, i] = [round, n];
     show(fresh);
   }
-  const back = () => { if (i) go(k, i - 1); else if (k) go(k - 1, rounds[k - 1].length - 1); };
-  // Vorwärts wird der Zug vorgespielt; wer währenddessen weiterdrückt, überspringt den Rest davon
+  const back = () => {
+    if (moving) show(); // zurück an den Anfang des Zugs, der gerade läuft
+    else if (i) go(k, i - 1);
+    else if (k) go(k - 1, rounds[k - 1].length - 1);
+  };
+  // Vorwärts wird der Zug vorgespielt; so lange steht in der Leiste noch, was er war. Wer währenddessen weiterdrückt, überspringt den Rest
   async function next() {
-    if (moving) show();
+    if (moving) go(k, i + 1);
     if (atEnd()) return;
     if (here().move === null) return go(k + 1, 0);
     const { move } = here(), id = ++turn;
-    i++;
     moving = true;
-    draw();
     await table.act(move);
     if (gone || id !== turn) return;
     moving = false;
-    show();
+    i++;
+    lay(); // ohne ein Fenster zu schließen, das inzwischen offen ist
   }
 
   function explainMark() {
@@ -159,6 +166,15 @@ export function startReplay(root, game, record, options) {
 
   // ---------- Auswerten ----------
   async function analyse() {
+    try {
+      await assessAll();
+      if (gone) return;
+      sound("erfolg");
+    } catch (e) { console.warn(e); } // dann steht der Knopf wieder da
+    working = null;
+    if (!gone && mode === "look") draw();
+  }
+  async function assessAll() {
     const todo = rounds.map((list, r) => [r, list]).filter(([r]) => !record.review[r]);
     const all = todo.reduce((n, [, list]) => n + list.filter(mine).length, 0);
     let done = 0;
@@ -179,9 +195,6 @@ export function startReplay(root, game, record, options) {
       if (gone) return;
       if (r === k && mode === "look") draw();
     }
-    working = null;
-    sound("erfolg");
-    if (mode === "look") draw();
   }
   // In der Liste könnte die Partie inzwischen gemerkt worden sein
   const save = async () => { const now = await archive.get(record.id); if (now) await archive.put({ ...record, fav: now.fav }); };
@@ -224,6 +237,7 @@ export function startReplay(root, game, record, options) {
       if (right) {
         sound("rundegewonnen");
         solved = "review.solved";
+        table.show(s, { light: held(given) });
         draw();
         const best = same(given, mark.best);
         await ask({ title: t(best ? "review.right" : grade === FINE ? "review.rightToo" : "review.almost"), body: because(teach, s, given, move, than), note: true, buttons: [{ label: t("quizNext"), className: "primary" }] });
@@ -239,12 +253,13 @@ export function startReplay(root, game, record, options) {
   }
   // Bei nur einer passenden Karte steht sie einmal dabei und einmal nicht
   const normal = (s, move) => (Array.isArray(move) && matches(s.field, move[0]).length !== 2 ? [move[0]] : move);
+  const held = (move) => [move].flat().filter((c) => typeof c === "number"); // Karten eines Zugs
   function solution() {
     const { s, move } = here(), { best, than } = markAt(k, i);
     solved = "review.solutionTitle";
     turn++;
     closeAsk();
-    table.show(s, { light: Array.isArray(best) ? best : typeof best === "number" ? [best] : [] });
+    table.show(s, { light: held(best) });
     draw();
     ask({ title: t("review.solutionTitle"), body: because(teach, s, best, move, than, true), note: true, buttons: [{ label: t("quizNext"), className: "primary" }] });
   }

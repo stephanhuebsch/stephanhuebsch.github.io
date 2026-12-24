@@ -12,6 +12,7 @@ import * as store from "./store.js";
 
 const ME = 0;
 // Hier geht es um viel mehr Punkte als bei Koi-Koi; so bringt ein Sieg etwa gleich viele Münzen
+const call = (who, s) => [t("playOn"), t(who === ME ? "youCall" : "callsOn", nameOf(who, s))]; // Ausruf beim Weiterspielen
 const PER_COIN = { nintendo: 3, kan: 6 };
 
 export default {
@@ -38,14 +39,15 @@ export default {
     giveUp(s);
     return true;
   },
-  async before(s, { keep, levelOf }) {
-    if (!await chooseGiveUp(s, s.turn, levelOf(s.turn))) return false;
+  async before(s, { keep, levelOf, gone }) {
+    if (!await chooseGiveUp(s, s.turn, levelOf(s.turn)) || gone()) return false;
     note(s, "half");
     giveUp(s);
     keep();
     return true;
   },
   ask: (s) => askOn(s, yakuOf(s.taken[ME], s.rules)),
+  call,
   mayHalf: canGiveUp,
   askHalf: askGiveUp,
   phases: {
@@ -71,7 +73,7 @@ export default {
       note(s, on);
       decide(s, on);
       keep();
-      if (on) await shout(t("playOn"), t(mine ? "youCall" : "callsOn", nameOf(who, s)), who);
+      if (on) await shout(...call(who, s), who);
     },
   },
   outcome: ({ result }) => (result.winner === ME ? "won" : "lost"),

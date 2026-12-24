@@ -11,6 +11,7 @@ import { teach } from "./koikoi-teacher.js";
 import * as store from "./store.js";
 
 const ME = 0;
+const call = (who, s) => [`${t("koi")}!`, t(...(who === ME ? ["youCall"] : phrase(s, "theyCall", "callsOn")))]; // Ausruf beim Weiterspielen
 
 export default {
   id: "koikoi",
@@ -33,6 +34,7 @@ export default {
   badge: (s, who) => (s.koi[who] ? "Koi" : ""),
   plate: (s, who, taken) => showCombos(s, taken),
   ask: askKoi,
+  call,
   phases: {
     async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
       const mine = s.turn === ME;
@@ -44,7 +46,7 @@ export default {
       note(s, koi);
       decide(s, koi);
       keep();
-      if (koi) await shout(`${t("koi")}!`, t(...(mine ? ["youCall"] : phrase(s, "theyCall", "callsOn"))), mine ? ME : 1);
+      if (koi) await shout(...call(mine ? ME : 1, s), mine ? ME : 1);
     },
   },
   outcome: ({ result }) => (result.draw ? null : result.winner === ME ? "won" : "lost"),

@@ -8,6 +8,7 @@
 //   before?(partie, werkzeug): vor jedem Zug; true, wenn sie die Partie verändert hat · phases: { name: async (partie, werkzeug) }
 //   teach: was der Lehrmeister wissen muss, s. teacher.js
 //   ask(partie): fragt den Menschen in der Phase decide, true für weiter · askHalf?(partie): ob er mit der Hälfte aufhört
+//   call(wer, partie): [titel, text] des Ausrufs beim Weiterspielen
 //   outcome(partie): "won", "lost" oder null · showRound(partie) · countRound(partie): Statistik und Erfolge
 //
 // Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
@@ -944,7 +945,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       else {
         const who = s.turn, { phase } = s;
         decideBy(game, s, move);
-        if (phase === "decide" && move) await shout(game.badge(s, who), game.name(who, s), who);
+        if (phase === "decide" && move) await shout(...game.call(who, s), who);
       }
       while (s.phase === "draw") await drawCard();
     },

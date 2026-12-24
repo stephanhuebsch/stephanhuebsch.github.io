@@ -34,8 +34,8 @@ selben Commit angepasst.
   `js/record.js` hochzählen und beim Nachspielen unterscheiden. `kind` sagt, ob gegen die KI oder einen Menschen gespielt wurde; für einen Mehrspielermodus ist der
   Filter schon da, `recordOf()` schreibt bisher immer `"ai"`
 - **Partie ansehen** (`js/replay.js`, Adresse `#partie/<id>`): blättern, vom Lehrmeister auswerten lassen (`assess()` in `js/teacher.js`; er weiß nur, was man selbst
-  wusste), aus Fehlern lernen und ab jeder Stellung weiterspielen, ohne dass es zählt. Der Tisch ist derselbe (`scene` in `js/game-table.js`); wer dort etwas
-  ändert, prüft auch diese Ansicht. Ein neues Spiel braucht dafür `ask()`, `rules.decide` und, wenn man vorzeitig aufhören kann, `mayHalf` und `askHalf`
+  wusste; in der letzten Runde zählt, ob man die Partie gewinnt, sonst die Punkte der Runde), aus Fehlern lernen und ab jeder Stellung weiterspielen, ohne dass es zählt. Der Tisch ist derselbe (`scene` in `js/game-table.js`); wer dort etwas
+  ändert, prüft auch diese Ansicht. Rechnet `judge()` anders, `EDITION` dort hochzählen, sonst bleiben alte Urteile stehen. Ein neues Spiel braucht dafür `ask()`, `call()`, `rules.decide` und, wenn man vorzeitig aufhören kann, `mayHalf` und `askHalf`
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`

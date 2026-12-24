@@ -201,6 +201,7 @@ async function showMatch(id) {
   }
 }
 const openMatch = (id) => {
+  if (routed === REPLAY + id) return closeSheet($("settingsDialog")); // liegt schon am Tisch
   history.pushState({ fromHome: true, list: true }, "", REPLAY + id);
   route();
 };
