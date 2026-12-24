@@ -32,7 +32,7 @@ selben Commit angepasst.
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
 - **Passende Karten hervorheben** (Schalter unter Spiel, `hints` im Spielstand) gilt für alle Spiele. Ausgeschaltet darf auch sonst
   nichts verraten, was zusammenpasst: weder Kopfzeile noch freier Platz noch Tastaturfokus. Das regelt `js/game-table.js`
-- **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“) und im Shop, mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
+- **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Cover-Flow, Raster, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
   Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
   mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.
   Auf dem Schild unter der Karte öffnet „Geschichte“ den Hintergrund zur Karte; das Schild wächst dafür um `--more`, die Karte wird
@@ -72,9 +72,9 @@ selben Commit angepasst.
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
-- **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man kaufen und auswählen kann. Geöffnet auf der Startseite oder unter Einstellungen,
+- **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
-  echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat (`renderOwned()`). Ein neuer
+  echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
   Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei

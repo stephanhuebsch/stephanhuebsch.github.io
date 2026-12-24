@@ -1,5 +1,5 @@
-// Shop: Karten, Hüllen, Hintergründe, Zubehör, Profilbilder und App-Icons zum Ansehen, Kaufen und Auswählen. Geöffnet wird er auf der
-// Startseite und, auch mitten im Spiel, unter Einstellungen, Design. Dort lässt sich auch gleich wählen, was man schon hat, s. renderOwned().
+// Shop: Karten, Hüllen, Hintergründe, Zubehör, Profilbilder und App-Icons zum Kaufen. Er zeigt nur, was man noch nicht hat; was man hat,
+// steht unter Einstellungen, Design, zur Wahl, dazu die eigenen Decks, s. renderOwned(). Geöffnet wird er auf der Startseite und dort.
 // Was es gibt und was es kostet, steht in designs.js
 import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentAvatar, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
@@ -118,22 +118,22 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
   };
 
+  // Was es in einem Abschnitt noch zu kaufen gibt; nichts mehr: dann steht das da
+  const allBought = () => element("p", { className: "all-bought" }, icon("check"), t("allBought"));
+  const offers = (list, build) => list.filter((item) => !isOpen(item)).map(build);
+
   function render() {
     $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
-    const now = currentDesign().id;
-    for (const group of $("designs").querySelectorAll("[data-group]:not([data-group='eigene'])")) {
-      fill(group, DESIGNS.filter((d) => d.group === group.dataset.group).map((d) => designChoice(d, d.id === now, pickDesign, askBuy)));
+    for (const group of $("designs").querySelectorAll("[data-group]")) {
+      const left = offers(DESIGNS.filter((d) => d.group === group.dataset.group), (d) => designChoice(d, false, null, askBuy));
+      fill(group, left);
+      group.hidden = group.previousElementSibling.hidden = !left.length; // samt Überschrift
     }
-    fill($("designs").querySelector("[data-group='eigene']"), [
-      ...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))),
-      addChoice(() => editDeck(newDeck())),
-    ]);
-    for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
-      const now = current().id;
-      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); }, askBuy)));
+    $("designsBought").replaceChildren(...(DESIGNS.every(isOpen) ? [allBought()] : []));
+    for (const [id, [list, , picture]] of Object.entries(SECTIONS)) {
+      const left = offers(list, (item) => choice(item, false, picture(item), null, askBuy));
+      fill($(id), left.length ? left : [allBought()]);
     }
-    $("blackNote").hidden = !isBlack();
-    $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
     $("testBox").hidden = !TESTING;
     $("testOpen").checked = store.get("testOpen");
   }
@@ -141,18 +141,21 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   // Einstellungen, Design: je Abschnitt eine Reihe zum Wischen mit allem, was man hat. Gibt es nichts zu wählen, fehlt der Abschnitt
   function renderOwned() {
     const now = currentDesign().id, rows = {
-      designs: [...openDesigns(), ...ownDecks().filter((d) => d.complete)].map((d) => designChoice(d, d.id === now, pickDesign)),
+      designs: openDesigns().map((d) => designChoice(d, d.id === now, pickDesign)),
+      own: [...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))), addChoice(() => editDeck(newDeck()))],
     };
     for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
       const now = current().id;
       rows[id] = list.filter(isOpen).map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); }));
     }
     for (const row of document.querySelectorAll("[data-owned]")) {
-      const choices = rows[row.dataset.owned], few = choices.length < 2;
+      const { owned } = row.dataset, choices = rows[owned], few = choices.length < 2 && owned !== "own";
       fill(row, choices);
       row.hidden = few;
-      if (row.dataset.owned !== "designs") row.closest("section").hidden = few; // bei den Karten steht noch ein Schalter
+      if (SECTIONS[owned]) row.closest("section").hidden = few; // bei den Karten steht noch mehr
     }
+    $("blackNote").hidden = !isBlack();
+    $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
   }
   // Beim Öffnen der Seite: das Gewählte in Sicht rücken
   function showOwned() {
@@ -168,7 +171,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     if (ownedVisible()) renderOwned();
   }
 
-  const editDeck = (deck) => openViewer(DECK, { build: deck, onClose: () => $("shopDialog").open && render() });
+  const editDeck = (deck) => openViewer(DECK, { build: deck, onClose: refresh });
 
   // Kaufen: erst fragen, dann bezahlen und gleich verwenden
   let offered = null;
@@ -191,10 +194,15 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     offered = null;
     play("kaufen");
     closeSheet($("buyDialog"));
-    render();
-    const group = { design: "designs", sleeve: "sleeves", background: "backgrounds", accessory: "accessories", avatar: "avatars", icon: "icons" }[item.kind];
-    const button = $(group).querySelector(`[data-id="${item.id}"]`);
-    button.click(); // gekauft heißt auch gleich gewählt
+    $("shopNote").textContent = "";
+    if (item.kind === "design") pickDesign(item, $("shopNote")); // gekauft heißt auch gleich gewählt
+    else {
+      const [, , , key, apply] = Object.values(SECTIONS).find(([list]) => list.includes(item));
+      store.set(key, item.id);
+      apply();
+    }
+    refresh(); // im Shop steht es jetzt nicht mehr
+    $("shopDialog").querySelector("[data-close]").focus({ preventScroll: true });
   });
   $("buyCancel").addEventListener("click", () => closeSheet($("buyDialog")));
   $("buyDialog").addEventListener("click", (e) => { if (e.target === $("buyDialog")) closeSheet($("buyDialog")); });
@@ -211,9 +219,9 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   $("testOpen").addEventListener("change", () => { store.set("testOpen", $("testOpen").checked); render(); applyAll(); });
   $("testCoins").addEventListener("click", () => { store.earn(500); play("muenzen"); render(); });
 
-  setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], render);
+  setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], () => { $("shopNote").textContent = ""; render(); });
   document.querySelectorAll("[data-owned]").forEach(dragRow);
   stickyHeads($("shopDialog").querySelector(".sheet-body"), "h3");
-  for (const id of ["galleryBtn", "collectionBtn"]) $(id).addEventListener("click", () => openViewer(DECK, { browse: true })); // auch gleich auf der Startseite
+  $("collectionBtn").addEventListener("click", () => openViewer(DECK, { browse: true })); // auf der Startseite
   return { applyAll, refresh, showOwned };
 }

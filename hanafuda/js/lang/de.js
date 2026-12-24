@@ -76,6 +76,7 @@ export default {
   deckNew: "Eigenes Deck",
   deckNewNote: "Karten aus deinen Designs mischen",
   deckNeedsDesigns: "Dafür brauchst du zwei Designs",
+  allBought: "Alles gekauft!",
   deckEdit: (name) => `${name} bearbeiten`,
   deckName: "Name des Decks",
   deckCount: (n, all) => `${n} von ${all} Karten`,
