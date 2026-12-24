@@ -95,11 +95,11 @@ async function start(id, { gain = 1, delay = 0 } = {}) {
   source.start(ctx.currentTime + Math.max(0, delay - waited) / 1000);
 }
 
-// gain: Lautstärke, 1 = normal · delay: Millisekunden bis zum Einsatz
+// gain: Lautstärke, 1 = normal · delay: Millisekunden bis zum Einsatz · each: auch kurz hintereinander jedes Mal
 export function play(id, options) {
   if (pressed && !options && BUTTONS.includes(id)) { pressed.ids.push(id); return; }
   const now = performance.now();
-  if (now - (last.get(id) ?? -Infinity) < (id === "austeilen" ? 0 : NEAR)) return;
+  if (now - (last.get(id) ?? -Infinity) < (id === "austeilen" || options?.each ? 0 : NEAR)) return;
   last.set(id, now);
   start(id, options);
 }

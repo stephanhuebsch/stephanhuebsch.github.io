@@ -156,6 +156,7 @@ function showMode() {
     flips.forEach(([, flip], i) => {
       flip.effect.updateTiming({ delay: rest + delays[i] });
       flip.play();
+      rustle(flips[i][0], rest + delays[i]);
     });
   });
 }
@@ -167,6 +168,23 @@ function waveDelays(minis) {
     const box = mini.getBoundingClientRect();
     return Math.max(0, (box.left - area.left + box.top - area.top) / (area.width + area.height)) * WAVE;
   });
+}
+
+// Jede Karte, die sich im Raster umdreht, ist zu hören, aber nur, wenn man sie in dem Moment auch sieht. Als Zeitgeber und nicht über
+// die Tonausgabe geplant: So verstummt eine Welle sofort, wenn man das Raster verlässt, s. calmWave()
+let rustling = new Set();
+function rustle(mini, delay) {
+  const timer = setTimeout(() => {
+    rustling.delete(timer);
+    if (!isGrid() || view.closing) return;
+    const area = $("viewerGrid").getBoundingClientRect(), box = mini.getBoundingClientRect();
+    if (box.bottom > area.top && box.top < area.bottom) play("umdrehen", { gain: .4, each: true });
+  }, delay + 90); // da kommt die Drehung in Schwung
+  rustling.add(timer);
+}
+function hush() {
+  rustling.forEach(clearTimeout);
+  rustling = new Set();
 }
 
 // Dreht eine Karte im Raster um 180° auf die Seite, die oben liegen soll. Jede Drehung zählt zu den noch laufenden dazu
@@ -199,15 +217,21 @@ function turnGrid() {
   view.turned = !view.turned;
   store.reach("kehrseite");
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
-  play("umdrehen");
   const minis = [...$("viewerGrid").querySelectorAll(".mini:not(.empty)")];
-  if (calm.matches) return minis.forEach((mini) => settle(mini.firstChild));
+  if (calm.matches) {
+    play("umdrehen"); // alle auf einmal
+    return minis.forEach((mini) => settle(mini.firstChild));
+  }
   const delays = waveDelays(minis);
-  minis.forEach((mini, i) => turnLeaf(mini.firstChild, gridBack(), { delay: delays[i] }));
+  minis.forEach((mini, i) => {
+    turnLeaf(mini.firstChild, gridBack(), { delay: delays[i] });
+    rustle(mini, delays[i]);
+  });
 }
 
 // Die Welle ist noch nicht durch, aber man verlässt das Raster schon: Beim Zurückkommen liegen alle still
 function calmWave() {
+  hush();
   view.wave = null;
   for (const leaf of $("viewerGrid").querySelectorAll(".leaf")) {
     leaf.getAnimations().forEach((a) => a.cancel());
@@ -406,11 +430,11 @@ function fillGaps(designFor) {
   if (!open.length) return;
   if (view.turned) turnGrid();
   setCards(open.map((i) => [i, designFor(i)]));
-  play("austeilen");
-  if (calm.matches) return;
+  if (calm.matches) return play("austeilen");
   const minis = $("viewerGrid").querySelectorAll(".mini");
   open.forEach((i, n) => {
     turnLeaf(minis[i].firstChild, renderBack(view.deck[i].design), { duration: 420, delay: n * 22 });
+    rustle(minis[i], n * 22);
   });
 }
 
@@ -1077,6 +1101,7 @@ export function setupViewer(onClose) {
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); retreat(); }); // Esc, am Handy die Geste „Zurück“
   viewer.addEventListener("close", () => {
     forget();
+    hush();
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
     view.stop?.();
     view.runs?.forEach((r) => r.cancel()); // sonst bliebe alles unsichtbar
