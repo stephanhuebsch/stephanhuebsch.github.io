@@ -1,11 +1,15 @@
-// Shoji-Türen vor der Gegnerwahl: Sie schließen sich vor der Startseite, und wenn sie wieder aufgleiten, steht dahinter die Wahl.
-// Beide Türen sind ein Bild, jede zeigt ihre Hälfte davon. Gezeichnet hat sie tools/shoji/, hoch und quer, für Tag und Nacht.
+// Shoji-Türen vor der Gegnerwahl. Sie schließen sich vor dem, was zu sehen ist, und wenn sie wieder aufgleiten, steht dahinter das
+// andere: auf dem Hinweg die Wahl (enter), auf dem Rückweg das Hauptmenü (leave). Wischt man die Wahl nach unten weg, stehen sie schon
+// geschlossen dahinter (behind). Beide Türen sind ein Bild, jede zeigt ihre Hälfte davon. Gezeichnet hat sie tools/shoji/, hoch und
+// quer, für Tag und Nacht.
+import { play } from "./sound.js";
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const upright = matchMedia("(orientation: portrait)");
-const SHUT = 340, REST = 120, OPEN = 700; // Millisekunden
+const SHUT = 340, REST = 120, OPEN = 700; // Millisekunden. tuerzu.wav schlägt nach SHUT an
 
 const pictures = new Map(); // Bild → { stage, doors, ready }
-let running = null; // beendet den laufenden Auftritt sofort
+let running = null; // beendet, was gerade läuft, sofort
 
 function build() {
   const name = `${upright.matches ? "hoch" : "quer"}${document.documentElement.dataset.theme === "dark" ? "-nacht" : ""}`;
@@ -38,38 +42,80 @@ export function prepareDoors() {
 
 // Sind sie gezeichnet, und ist Bewegung erwünscht?
 export const doorsReady = () => !calm.matches && build().ready;
+export const doorsRunning = () => !!running;
+export const skipDoors = () => running?.();
 
-// Der Dialog ist schon offen, aber bis die Türen zu sind, nicht zu sehen (.behind). onShut(): Jetzt gleiten sie auf
-export async function slideDoors(dialog, onShut) {
+// Stellt die Türen in den Dialog, geschlossen, hinter oder vor seinen Inhalt. Solange er .behind trägt, ist vom Dialog nichts zu sehen.
+// shut() und open() liefern, ob sie bis zum Ende liefen; end() räumt auf und ruft atEnd(), drop() räumt nur auf
+function stand(dialog, atEnd, below = false) {
   running?.();
   const { stage, doors } = build();
   let moves = [], over = false;
-  const slide = (from, to, options) => {
+  async function slide(from, to, options) {
+    const before = moves;
     moves = doors.map((d, i) => d.animate({ transform: [from, to].map((x) => `translateX(${i ? x : -x}%)`) }, { fill: "both", ...options }));
-    return Promise.all(moves.map((m) => m.finished));
-  };
-  const show = () => { if (dialog.classList.contains("behind")) { dialog.classList.remove("behind"); if (dialog.open) onShut(); } };
-  const end = () => {
+    before.forEach((m) => m.cancel());
+    try { await Promise.all(moves.map((m) => m.finished)); } catch { return false; }
+    return !over;
+  }
+  function drop() {
     if (over) return;
     over = true;
     running = null;
-    dialog.removeEventListener("close", end);
-    show();
+    dialog.removeEventListener("close", drop);
     stage.remove();
     moves.forEach((m) => m.cancel());
-  };
-  running = end;
-  dialog.classList.add("behind");
-  dialog.append(stage);
-  dialog.addEventListener("close", end);
-  try {
-    await slide(104, 0, { duration: SHUT, easing: "cubic-bezier(.5, 0, .75, .6)" });
+  }
+  function end() {
     if (over) return;
-    show();
-    const before = moves;
-    const opening = slide(0, 104, { duration: OPEN, delay: REST, easing: "cubic-bezier(.6, 0, .2, 1)" });
-    before.forEach((m) => m.cancel());
-    await opening;
-    end();
-  } catch { /* abgebrochen, s. end() */ }
+    atEnd();
+    drop();
+    dialog.classList.remove("behind");
+  }
+  stage.classList.toggle("below", below);
+  dialog.append(stage);
+  dialog.addEventListener("close", below ? drop : end);
+  running = below ? drop : end;
+  return {
+    drop,
+    end,
+    shut() { play("tuerzu"); return slide(104, 0, { duration: SHUT, easing: "cubic-bezier(.5, 0, .75, .6)" }); },
+    open() { running = end; play("tuerauf", { delay: REST }); return slide(0, 104, { duration: OPEN, delay: REST, easing: "cubic-bezier(.6, 0, .2, 1)" }); },
+  };
+}
+
+// Der Dialog ist schon offen, aber bis die Türen zu sind, nicht zu sehen. onShut(): Jetzt gleiten sie auf
+export async function enter(dialog, onShut) {
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    dialog.classList.remove("behind");
+    if (dialog.open) onShut();
+  };
+  const doors = stand(dialog, show);
+  dialog.classList.add("behind");
+  if (!await doors.shut()) return;
+  show();
+  if (await doors.open()) doors.end();
+}
+
+// Türen zu, Dialog weg, Türen auf. Geschlossen wird er erst zum Schluss, denn die Türen stehen in ihm
+export async function leave(dialog) {
+  const doors = stand(dialog, () => { if (dialog.open) dialog.close(); });
+  if (!await doors.shut()) return;
+  dialog.classList.add("behind");
+  if (await doors.open()) doors.end();
+}
+
+// Geschlossen hinter dem Inhalt. drop(): doch nicht · open(): Der Inhalt ist weg, sie gleiten auf, und der Dialog schließt
+export function behind(dialog) {
+  const doors = stand(dialog, () => { if (dialog.open) dialog.close(); }, true);
+  return {
+    drop: doors.drop,
+    async open() {
+      dialog.classList.add("behind");
+      if (await doors.open()) doors.end();
+    },
+  };
 }

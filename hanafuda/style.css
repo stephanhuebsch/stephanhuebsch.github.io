@@ -590,6 +590,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #opponentHeroes { position: relative; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* Die Shoji-Türen davor, s. js/doors.js: immer über den ganzen Bildschirm, auch wenn die Wahl ein Fenster ist */
 .doors { position: fixed; z-index: 3; inset: var(--y) 0 0; display: flex; overflow: hidden; }
+.doors.below { z-index: -1; }
 .door { position: relative; flex: 1; overflow: hidden; will-change: transform; }
 .door img { position: absolute; top: 0; left: 0; width: 200%; height: 100%; max-width: none; }
 .door + .door img { left: -100%; }

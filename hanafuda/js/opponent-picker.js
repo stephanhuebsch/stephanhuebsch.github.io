@@ -1,11 +1,11 @@
-// Vor einer neuen Partie: gegen wen? Alle Gegner stehen als Kacheln da, der gewählte groß daneben (am Handy darüber), mit seiner Art
+// Vor einer neuen Partie: gegen wen? Alle Gegner stehen als Kacheln da, der gewählte groß daneben (im Hochformat darüber), mit seiner Art
 // und wie oft man schon gegen ihn gewonnen hat. Zeigt die Maus auf einen anderen, ist er schon groß zu sehen; ein Finger wählt im Ziehen,
-// und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl.
+// und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl. Hinein und wieder hinaus geht es durch Shoji-Türen (js/doors.js).
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
-import { doorsReady, prepareDoors, slideDoors } from "./doors.js";
+import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
 import { t } from "./i18n.js";
 import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
 import { portrait } from "./portrait.js";
@@ -155,14 +155,14 @@ export function pickOpponents(game, last) {
   return new Promise((resolve) => {
     answer = resolve;
     const doors = doorsReady(), focus = () => go.focus({ preventScroll: true });
-    openSheet(dialog, { fade: !doors });
-    if (doors) slideDoors(dialog, () => { focus(); enter(heroes, tiles); });
+    openSheet(dialog, doors ? { fade: false, sound: null } : {});
+    if (doors) enter(dialog, () => { focus(); arrive(heroes, tiles); });
     else focus();
   });
 }
 
 // Während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen von der Mitte aus nach
-function enter(heroes, tiles) {
+function arrive(heroes, tiles) {
   const middle = innerWidth / 2;
   for (const hero of heroes) hero.querySelector(".portrait").animate({ scale: [1.18, 1] }, { duration: 1000, easing: "cubic-bezier(.2, .8, .3, 1)" });
   for (const b of tiles) {
@@ -174,8 +174,9 @@ function enter(heroes, tiles) {
 export function setupOpponentPicker() {
   prepareDoors();
   const dialog = $("opponentDialog");
-  setupSheet(dialog, []);
-  swipeDown(dialog, $("opponentHeroes"), dialog.querySelector(".arena"));
+  // Ohne Wahl geht es durch die Türen zurück. Laufen sie schon, kürzt Escape sie ab
+  setupSheet(dialog, [], null, () => (doorsRunning() ? skipDoors() : doorsReady() ? leave(dialog) : closeSheet(dialog)));
+  swipeDown(dialog, $("opponentHeroes"), dialog.querySelector(".arena"), () => (doorsReady() ? behind(dialog) : null));
   dialog.addEventListener("keydown", (e) => onKey?.(e));
   dialog.addEventListener("close", () => { answer?.(null); answer = null; });
 }

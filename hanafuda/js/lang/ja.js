@@ -709,6 +709,7 @@ export default {
     creditVscoText: 'Versilian Studios。出典：<a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">GitHub</a>、ライセンス：<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja" target="_blank" rel="noopener license">CC0 1.0</a>。',
     creditOculusText: 'Oculus VR, LLC。出典：<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">Meta</a>、ライセンス：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener license">CC BY 4.0</a>。',
     creditWooshesText: 'Ben Burnes。出典：<a href="https://gumroad.com/ben_burnes" target="_blank" rel="noopener">Gumroad</a>、ライセンス：<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja" target="_blank" rel="noopener license">CC0 1.0</a>。',
+    creditDoorsText: 'Sandwichbill（障子）、Rudmer_Rotteveel。出典：<a href="https://freesound.org/people/Sandwichbill/sounds/843263/" target="_blank" rel="noopener">Freesound</a>、<a href="https://freesound.org/people/Rudmer_Rotteveel/sounds/364104/" target="_blank" rel="noopener">Freesound</a>、ライセンス：<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja" target="_blank" rel="noopener license">CC0 1.0</a>。',
     creditSoundsNote: 'すべての音は短くし、音量をそろえ、一部は複数の録音を合成しています。<a href="vendor/sounds/SOURCES.txt" target="_blank">個別の出典一覧</a>',
     progress: "記録",
     statistics: "統計",

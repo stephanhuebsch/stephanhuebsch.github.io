@@ -7,11 +7,11 @@ const MP3 = new Set(["kombination", "koikoi", "rundegewonnen", "rundeverloren", 
 const SOUNDS = [
   "knopf", "auf", "zu", "wahl", "gehtnicht", "greifen", "ablegen", "nehmen", "austeilen", "umdrehen",
   "zurueck", "stapel", "kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie",
-  "muenzen", "kaufen", "erfolg",
+  "muenzen", "kaufen", "erfolg", "tuerzu", "tuerauf",
 ];
 const VARIED = new Set(["greifen", "ablegen", "nehmen", "austeilen", "umdrehen", "zurueck", "stapel"]); // klingen jedes Mal ein wenig anders
 // Von den Klängen, die ein Druck auf einen Knopf auslöst, ist nur einer zu hören: der erste aus dieser Liste
-const BUTTONS = ["kaufen", "muenzen", "gehtnicht", "auf", "knopf", "zu", "wahl"];
+const BUTTONS = ["tuerzu", "kaufen", "muenzen", "gehtnicht", "auf", "knopf", "zu", "wahl"];
 const NEAR = 60; // Millisekunden: Derselbe Klang so kurz danach entfällt
 const LATE = 250; // so spät darf ein Klang kommen, der noch geladen werden musste
 

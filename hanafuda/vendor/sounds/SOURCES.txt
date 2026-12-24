@@ -23,7 +23,14 @@ vsco: Versilian Studios, VSCO 2 Community Edition
 lavender: Ben Burnes (Abstraction), Organic Wooshes
   https://gumroad.com/ben_burnes
   Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
-  Bezogen über GitHub: ismetcabbar9-oss/kenney-audio-assets (casino, rpg), Calinou/kenney-interface-sounds,
+shoji: Sandwichbill, SlidingDoors (Shoji-Türen)
+  https://freesound.org/people/Sandwichbill/sounds/843263/
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+schiebetuer: Rudmer_Rotteveel, Sliding_Wooden_Cabinet_Door_1 (of 2)
+  https://freesound.org/people/Rudmer_Rotteveel/sounds/364104/
+  Lizenz: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+  Die ersten sechs bezogen über GitHub: ismetcabbar9-oss/kenney-audio-assets (casino, rpg), Calinou/kenney-interface-sounds,
   facebookincubator/Meta-open-sound, Robj1925/free-sfx-library (lavender)
 
 "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
@@ -52,4 +59,6 @@ siegpartie.mp3: meta / MUSCStngr_VictoryPiano_OS_01
 niederlagepartie.mp3: meta / MUSCStngr_LossPiano_OS_01
 muenzen.wav: rpg / handleCoins
 kaufen.wav: meta / UIClick_WoodConfirm_OS_01, rpg / handleCoins2
+tuerzu.wav: shoji, schiebetuer (Anschlag am Ende)
+tuerauf.wav: shoji
 erfolg.mp3: vsco / KSHarp_B5_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_G5_mf, vsco / triangle3_hit_mp

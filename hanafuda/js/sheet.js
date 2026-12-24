@@ -54,8 +54,9 @@ export async function closeSheet(dialog) {
 }
 
 // Füllt das Blatt den Bildschirm, lässt es sich an grip nach unten wegwischen: moving folgt dem Finger, und was dahinter liegt, kommt zum
-// Vorschein. Weit genug oder schnell genug, dann schließt es, sonst federt es zurück
-export function swipeDown(dialog, grip, moving) {
+// Vorschein. Weit genug oder schnell genug, dann schließt es, sonst federt es zurück. backdrop() stellt beim ersten Zug etwas dahinter, oder null:
+// { drop(): federt zurück, open(): Das Blatt ist weg; schließt den Dialog }, s. behind() in js/doors.js
+export function swipeDown(dialog, grip, moving, backdrop) {
   let from = null; // { id, y, last, at, speed }
   const settle = (to, ms) => {
     const now = moving.style.translate || "0 0";
@@ -70,20 +71,23 @@ export function swipeDown(dialog, grip, moving) {
   grip.addEventListener("pointermove", (e) => {
     if (e.pointerId !== from?.id) return;
     const ms = e.timeStamp - from.at;
+    if (!from.back && e.clientY > from.y) from.back = backdrop?.() || null;
     if (ms > 0) from.speed = from.speed * .4 + (e.clientY - from.last) / ms * .6; // Pixel je Millisekunde
     Object.assign(from, { last: e.clientY, at: e.timeStamp });
     moving.style.translate = `0 ${Math.max(0, e.clientY - from.y)}px`;
   });
   const end = async (e) => {
     if (e.pointerId !== from?.id) return;
-    const way = from.last - from.y, speed = e.timeStamp - from.at > 90 ? 0 : from.speed; // zuletzt stillgehalten: kein Schwung
+    const { back } = from, way = from.last - from.y, speed = e.timeStamp - from.at > 90 ? 0 : from.speed; // zuletzt stillgehalten: kein Schwung
     from = null;
-    if (way <= 0) { moving.style.translate = ""; return; }
+    if (way <= 0) { moving.style.translate = ""; back?.drop(); return; }
     const away = e.type === "pointerup" && dialog.open && speed > -.2 && (way > Math.min(130, innerHeight * .25) || (way > 24 && speed > .5));
-    if (away) play("zu");
+    if (away && !back) play("zu");
     const slide = settle(away ? "0 100%" : "0 0", away ? 220 : 260);
     await slide.finished.catch(() => {});
-    if (away) dialog.close();
+    if (!away) back?.drop();
+    else if (back) await back.open();
+    if (away && dialog.open) dialog.close();
     slide.cancel();
   };
   for (const type of ["pointerup", "pointercancel"]) grip.addEventListener(type, end);
@@ -140,8 +144,8 @@ export function stickyHeads(body, heads) {
   }, { passive: true });
 }
 
-// Dialogblatt: öffnet per Knopf, schließt per X oder Klick daneben. render() füllt es beim Öffnen.
-export function setupSheet(dialog, openers, render) {
+// Dialogblatt: öffnet per Knopf, schließt per X oder Klick daneben. render() füllt es beim Öffnen, close() schließt es.
+export function setupSheet(dialog, openers, render, close = () => closeSheet(dialog)) {
   for (const button of openers) {
     button.addEventListener("click", () => {
       render(button);
@@ -150,7 +154,7 @@ export function setupSheet(dialog, openers, render) {
     });
   }
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.closest("[data-close]")) closeSheet(dialog);
+    if (e.target === dialog || e.target.closest("[data-close]")) close();
   });
-  dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(dialog); });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
 }
