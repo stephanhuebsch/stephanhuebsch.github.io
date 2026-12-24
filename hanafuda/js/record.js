@@ -3,11 +3,11 @@
 //
 // Solange die Partie läuft, liegt sie als log im gespeicherten Stand: { v, at, rounds: [{ start, moves }] }. Partien von vor
 // Version 171 haben keins und werden nicht aufgehoben. Danach kommt sie ins Archiv (archive.js):
-//   { v, id, game, kind: "ai" (gegen die KI) oder "human", at, foes, rules, rounds, scores, fav, played: [{ start, moves }], review }
+//   { v, id, game, kind: "ai" (gegen die KI) oder "human", at: Ende der Partie, foes, rules, rounds, scores, fav, played: [{ start, moves }], review, edition }
 // moves: je nach Phase, in der sie fielen: play → [karte, getroffene] oder "half" (mit der Hälfte aufhören) · pick → genommene ·
 //   decide → true für weiter
 // review: was der Lehrmeister zu den eigenen Entscheidungen sagt, je Runde eine Liste mit so vielen Einträgen wie moves oder null,
-//   solange sie nicht ausgewertet ist; s. judge() in teacher.js
+//   solange sie nicht ausgewertet ist; s. judge() in teacher.js; edition: mit welcher Fassung ausgewertet
 const ME = 0;
 const V = 1; // Fassung des Formats. Ändern sich die Regeln so, dass alte Züge anderes bewirken, hochzählen und hier unterscheiden
 const SHARED = ["log", "rules", "rounds", "round", "foes", "counted", "level"]; // steht schon in der Aufzeichnung selbst
@@ -26,7 +26,7 @@ export function recordOf(game, s) {
   const { log } = s;
   if (log?.rounds.length !== s.rounds) return null;
   return {
-    v: log.v, id: `${log.at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, game, kind: "ai", at: log.at, foes: [...s.foes],
+    v: log.v, id: `${log.at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, game, kind: "ai", at: Date.now(), foes: [...s.foes],
     rules: { ...s.rules }, rounds: s.rounds, scores: [...s.scores], fav: false, played: log.rounds, review: log.rounds.map(() => null),
   };
 }

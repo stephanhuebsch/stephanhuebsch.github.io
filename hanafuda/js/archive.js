@@ -15,14 +15,18 @@ const open = () => (opened ??= new Promise((done) => {
       wish.result.onclose = () => { opened = null; }; // iOS schließt sie manchmal von sich aus
       done(wish.result);
     };
-    wish.onerror = wish.onblocked = () => done(null);
-  } catch { done(null); }
+    wish.onerror = wish.onblocked = () => { opened = null; done(null); }; // beim nächsten Mal wieder versuchen
+  } catch { opened = null; done(null); }
 }));
 
-// work(ablage) in einer Transaktion; liefert das Ergebnis der Anfrage, die work zurückgibt
+// work(ablage) in einer Transaktion; liefert das Ergebnis der Anfrage, die work zurückgibt. Ist die Verbindung tot (iOS kappt sie im
+// Hintergrund und meldet das mit wechselnden Fehlern), einmal mit einer neuen
 async function run(mode, work, again = true) {
   const db = await open();
-  if (!db) throw new Error("keine Datenbank");
+  if (!db) {
+    if (again) return run(mode, work, false);
+    throw new Error("keine Datenbank");
+  }
   try {
     return await new Promise((done, fail) => {
       const change = db.transaction(STORE, mode), wish = work(change.objectStore(STORE));
@@ -30,19 +34,20 @@ async function run(mode, work, again = true) {
       change.onerror = change.onabort = () => fail(change.error);
     });
   } catch (e) {
-    if (!again || e?.name !== "InvalidStateError") throw e;
-    opened = null; // die Verbindung war schon zu
+    if (!again) throw e;
+    try { db.close(); } catch { /* schon zu */ }
+    opened = null;
     return run(mode, work, false);
   }
 }
 
-const valid = (r) => !!r && typeof r.id === "string" && typeof r.game === "string" && Number.isFinite(r.at) && Array.isArray(r.foes) && Array.isArray(r.scores) && Array.isArray(r.played);
+const valid = (r) => !!r && typeof r.id === "string" && typeof r.game === "string" && Number.isFinite(r.at) && Array.isArray(r.foes) && Array.isArray(r.scores) && Array.isArray(r.played) && Array.isArray(r.review);
 
 // Alle, die neueste zuerst
 export async function all() {
   let list;
   try { list = await run("readonly", (box) => box.getAll()); } catch { list = []; }
-  return [...list, ...memory.values()].filter(valid).sort((a, b) => b.at - a.at);
+  return [...list.filter((r) => !memory.has(r.id)), ...memory.values()].filter(valid).sort((a, b) => b.at - a.at);
 }
 export async function get(id) {
   if (memory.has(id)) return memory.get(id);
@@ -50,8 +55,9 @@ export async function get(id) {
 }
 export async function put(record) {
   try {
-    await run("readwrite", (box) => box.put(record));
-    memory.delete(record.id);
+    const waiting = [...memory.values()].filter((r) => r.id !== record.id); // was zuvor nicht ging, gleich mit
+    await run("readwrite", (box) => { [record, ...waiting].forEach((r) => box.put(r)); });
+    [record, ...waiting].forEach((r) => memory.delete(r.id));
   } catch { memory.set(record.id, record); }
 }
 export async function remove(ids) {

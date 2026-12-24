@@ -29,7 +29,7 @@ export function setupMatches(onOpen) {
       element("span", { className: "match-faces", ariaHidden: "true" }, ...foes.map((id) => portrait(id))),
       element("span", { className: "match-text" },
         element("strong", {}, `${t(["matches.lost", "matches.tied", "matches.won"][result + 1])} · ${GAMES.find((g) => g.id === game).name}`),
-        element("span", {}, t("matches.against", names, record.kind === "human")),
+        element("span", {}, t("matches.against", names, foes.length === 1)),
         element("span", {}, `${when} · ${t("matches.rounds", rounds)}${isReviewed(record) ? ` · ${t("matches.mistakes", mistakesIn(record))}` : ""}`)),
       element("span", { className: `match-score${result > 0 ? " won" : ""}` }, scores.map((n) => String(n).replace("-", "−")).join(" : ")));
     open.addEventListener("click", () => onOpen(record.id));
