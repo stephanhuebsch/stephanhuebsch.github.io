@@ -171,7 +171,7 @@ function arrive(heroes, tiles) {
   for (const b of tiles) {
     const row = rows.indexOf(b.offsetTop), col = tiles.filter((o) => o.offsetTop === b.offsetTop).indexOf(b);
     const { left, width } = b.getBoundingClientRect(), off = Math.abs(left + width / 2 - middle) / middle;
-    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: 280, delay: 260 + (isPhone() ? off * 260 : row * 120 + col * 40), easing: "ease-out", fill: "backwards" });
+    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: isPhone() ? 280 : 360, delay: 260 + (isPhone() ? off * 260 : row * 260 + col * 65), easing: "ease-out", fill: "backwards" });
   }
 }
 
