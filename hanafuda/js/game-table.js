@@ -106,12 +106,17 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     root.append(n);
     return n;
   }));
-  const left = document.createElement("p"); // wie viele Karten noch im Stapel sind: solange die Maus darauf zeigt, nach einem Tap kurz
-  left.className = "deck-left";
-  left.setAttribute("role", "status");
-  left.hidden = true;
-  root.append(left);
-  let counting = false, tapped = 0;
+  // Wie viele Karten im Stapel sind und in jeder Sammlung: zu sehen, solange die Maus darauf zeigt, nach einem Tap kurz. Jedes hat sein
+  // eigenes Schild, damit eins ausblenden kann, während das nächste schon einblendet. Schlüssel: "deck" oder spieler-sorte
+  const signs = new Map(["deck", ...everyone.flatMap((who) => TYPE_ORDER.map((type) => `${who}-${type}`))].map((key) => {
+    const sign = document.createElement("p");
+    sign.className = "pile-sign";
+    sign.setAttribute("aria-hidden", "true");
+    root.append(sign);
+    return [key, sign];
+  }));
+  const piles = new Map(); // Schlüssel → { x, y, n }: wo das Schild steht und wie viele Karten dort liegen, s. layout()
+  let pointed = null, tapped = null; // worauf die Maus zeigt und was zuletzt angetippt wurde
   const log = document.createElement("p"); // Züge zum Vorlesen
   log.className = "unseen";
   log.setAttribute("role", "log");
@@ -151,14 +156,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       select(c);
       if (byKeyboard && canPlay()) (spot === null ? sprites[reachable()[0]].el : slot).focus();
     },
-    onLook(sp) {
+    onLook(sp, byKeyboard) {
       const c = number(sp);
       if (shown.lots) return shown.lots.fan.includes(c) ? shown.lots.take?.(c) : undefined;
-      if (shown.deck.includes(c)) {
-        const now = tapped = performance.now();
-        showLeft();
-        pause(2000).then(() => { if (tapped === now) { tapped = 0; showLeft(); } });
-      }
+      const key = pileOf(c), seen = !!key && signs.get(key).classList.contains("on");
+      if (key === "deck") tapPile(key);
       if (choosing() && marked().includes(c)) return choose(c);
       if (choosing() && !hints() && cellOf(c) !== undefined) return sound("gehtnicht"); // daneben geraten
       if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
@@ -168,6 +170,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       }
       const pile = shown.taken.find((cards) => cards.includes(c));
       if (pile) {
+        if (!seen && !byKeyboard) return tapPile(key); // mit dem Finger zeigt erst der zweite Tap die Karten groß; unter der Maus steht das Schild schon
         const cards = groups(pile).flat();
         store.reach("nah");
         openViewer(cards.map((x) => DECK[x]), { index: cards.indexOf(c) });
@@ -175,8 +178,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     },
     onAway(node) { if (node !== slot) select(null); },
     onHover(sp) {
-      const onDeck = !!sp && shown.deck.includes(number(sp));
-      if (onDeck !== counting) { counting = onDeck; showLeft(); }
+      const key = sp && pileOf(number(sp));
+      if (key !== pointed) { pointed = key; showSigns(); }
       const c = sp && shown.hands[ME].includes(number(sp)) ? number(sp) : null;
       if (c === hovered) return;
       hovered = c;
@@ -224,28 +227,45 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   // Legt die Karten eines ganzen Felds aus: gleiche Monate nebeneinander, drei gleiche übereinander
   function spread(field) {
-    const piles = [];
+    const months = [];
     for (const c of [...field].sort((a, b) => a - b)) {
       const same = matches(field, c);
-      if (same.length === 3 && c !== same.toSorted((a, b) => a - b)[0]) piles.at(-1).unshift(c); // die wertvollste zuoberst
-      else piles.push([c]);
+      if (same.length === 3 && c !== same.toSorted((a, b) => a - b)[0]) months.at(-1).unshift(c); // die wertvollste zuoberst
+      else months.push([c]);
     }
-    const free = [...inner(), ...kept(), ...L.spare].slice(0, piles.length).sort((a, b) => a - b);
-    return new Map(piles.map((cards, i) => [free[i], cards]));
+    const free = [...inner(), ...kept(), ...L.spare].slice(0, months.length).sort((a, b) => a - b);
+    return new Map(months.map((cards, i) => [free[i], cards]));
   }
 
   // ---------- Anzeigen ----------
-  function showLeft() {
-    const n = shown.deck.length;
-    left.hidden = !(counting || tapped) || !n || !!shown.lots || shown.drawn !== null; // die aufgedeckte läge darunter
-    if (left.hidden) return;
-    left.replaceChildren(Object.assign(document.createElement("strong"), { textContent: n }), t("deckLeft", n));
-    left.style.transform = `translate(${L.deck.x}px, ${L.deck.y - n * L.field * .003}px) translate(-50%, -50%)`;
+  function pileOf(c) {
+    if (shown.deck.includes(c)) return "deck";
+    const who = shown.taken.findIndex((cards) => cards.includes(c));
+    return who < 0 ? null : `${who}-${DECK[c].type}`;
+  }
+  function tapPile(key) {
+    const tap = tapped = { key };
+    showSigns();
+    pause(2000).then(() => { if (tapped === tap) { tapped = null; showSigns(); } });
+  }
+  function showSigns() {
+    for (const [key, sign] of signs) {
+      const pile = piles.get(key), hidden = key === "deck" && (shown.lots || shown.drawn !== null); // die aufgedeckte läge darunter
+      const on = (pointed === key || tapped?.key === key) && !!pile && !hidden;
+      sign.classList.toggle("on", on);
+      if (!on) continue; // beim Ausblenden bleibt alles, wie es war
+      const { x, y, n } = pile, text = key === "deck" ? t("deckLeft", n) : t(`pile.${key.split("-")[1]}`, n);
+      sign.replaceChildren(Object.assign(document.createElement("strong"), { textContent: n }), text);
+      const half = sign.offsetWidth / 2 + 4; // am Rand des Tischs nicht hinaus
+      sign.style.transform = `translate(${Math.max(half, Math.min(root.clientWidth - half, x))}px, ${y}px) translate(-50%, -50%)`;
+    }
   }
 
   function layout() {
     if (!L) return;
     const marks = hints() ? marked() : [], put = (c, at) => sprites[c].moveTo(at);
+    piles.clear();
+    if (shown.deck.length) piles.set("deck", { x: L.deck.x, y: L.deck.y - shown.deck.length * L.field * .003, n: shown.deck.length });
     shown.deck.forEach((c, i) => {
       const { x, y, angle } = untidy(i);
       put(c, { x: L.deck.x + x * L.field, y: L.deck.y + (y - i * .003) * L.field, angle, z: 100 + i, size: L.size.field });
@@ -276,6 +296,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       sums.forEach((n) => { n.hidden = true; });
       for (const { card, last, group, ...at } of L.taken(who, groups(shown.taken[who]))) {
         put(card, at);
+        const key = `${who}-${TYPE_ORDER[group]}`, pile = piles.get(key) || { from: at.x, n: 0 };
+        piles.set(key, { ...pile, x: (pile.from + at.x) / 2, y: at.y, n: pile.n + 1 });
         if (!last) continue;
         const n = sums[group];
         n.hidden = false;
@@ -305,7 +327,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       else sp.el.removeAttribute("aria-pressed");
     });
 
-    showLeft();
+    showSigns();
     slot.hidden = spot === null;
     if (spot !== null) {
       const { x, y } = L.cell(spot, crowded());
@@ -735,6 +757,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   // ---------- Austeilen ----------
+  // Die Tabulatortaste geht durch die Hand, wie sie liegt: Sie folgt der Reihenfolge im Dokument
+  const inOrder = () => root.append(...s.hands[ME].map((c) => sprites[c].el));
+
   // Der Stapel kommt von oben auf den Tisch. Was darin nicht zu sehen ist, liegt schon dort, das spart Rechenzeit
   async function enter() {
     refresh();
@@ -765,6 +790,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     mess = [];
     Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, hidden: again ? 0 : Infinity });
     const order = game.dealing(s);
+    inOrder();
     shown.deck = [...s.deck, ...order.toReversed()];
     message = game.starts(s.dealer, s);
     if (again) {
@@ -797,6 +823,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   // Alles sofort so hinlegen, wie es im gespeicherten Stand steht
   function restore() {
+    inOrder();
     shown = {
       hands: s.hands.map((h) => [...h]), cells: spread(s.field), taken: s.taken.map((x) => [...x]), deck: [...s.deck], drawn: s.drawn, over: [],
       scores: [...s.scores], turn: s.turn, move: 0, open: s.phase === "roundEnd", hidden: Infinity,
