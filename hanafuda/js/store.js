@@ -11,12 +11,12 @@ export const REV = 2; // Fassung des Formats
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz · worn: abgenutzte Karten ·
 // hints: passende Karten hervorheben, in allen Spielen ·
 // language: null = nach dem Browser · rev: s. REV ·
-// coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · testOpen: zum Testen alles offen (s. js/designs.js) ·
+// coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, worn: false, hints: true, design: "mantia", sleeve: "keine", background: "spielmatte", icon: "gras", accessory: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
+const DEFAULTS = { theme: "hell", black: false, worn: false, hints: true, design: "mantia", sleeve: "keine", background: "spielmatte", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
 
 const STREAK = 5; // Siege hintereinander für den Erfolg „Lauf“
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
@@ -244,7 +244,7 @@ export function resetAchievements() {
 // Siege, Statistik, Münzen, Gekauftes und die Veredelungen, die am Zähler der Karten hängen. Der Erfolg „Erster Sieg“ rechnet Siege minus winsBefore; eine
 // negative Zahl erhält ihm die Siege, die er schon hatte
 export function resetWins() {
-  const { design, sleeve, background, icon, accessory, coins, owned } = DEFAULTS;
-  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, finish: {}, thrown: 0, design, sleeve, background, icon, accessory, coins, owned });
+  const { design, sleeve, background, icon, accessory, avatar, coins, owned } = DEFAULTS;
+  Object.assign(state, { winsBefore: state.winsBefore - totals().won, stats: {}, plays: {}, finish: {}, thrown: 0, design, sleeve, background, icon, accessory, avatar, coins, owned });
   save();
 }

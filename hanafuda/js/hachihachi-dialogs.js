@@ -6,7 +6,7 @@ import { SETS, cardPoints, decide, giveUp, kasuOf } from "./hachihachi-engine.js
 import { VALUES } from "./hachihachi-rules.js";
 import { t } from "./i18n.js";
 import { FIGURES } from "./opponents.js";
-import { portrait } from "./portrait.js";
+import { ownPortrait, portrait } from "./portrait.js";
 
 const PLAYERS = [0, 1, 2];
 // Figuren heißen bei ihrem Namen, die Stärken Aki und Haru: So sind auch zwei gleiche zu unterscheiden. Im Lernspiel fehlt s
@@ -70,11 +70,10 @@ function bill(items, s) {
     row(el("span", "", `${nameOf(to, s)}: ${name(id)}`, ...(from.length === 1 ? [el("small", "", t("paidBy", from[0], nameOf(from[0], s)))] : [])), `+${amount}`));
 }
 
-// In der Tabelle ist es eng: Figuren stehen dort mit ihrem Bild
+// In der Tabelle ist es eng: Wer ein Profilbild hat, steht dort damit
 function face(who, s) {
-  if (!isNamed(who, s)) return el("th", "", nameOf(who, s));
-  const name = el("span", "unseen", nameOf(who, s));
-  return el("th", "", portrait(s.foes[who - 1]), name);
+  const picture = isNamed(who, s) ? portrait(s.foes[who - 1]) : who ? null : ownPortrait();
+  return picture ? el("th", "", picture, el("span", "unseen", nameOf(who, s))) : el("th", "", nameOf(who, s));
 }
 
 export function showRound(s) {

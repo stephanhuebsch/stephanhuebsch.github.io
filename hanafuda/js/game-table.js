@@ -3,7 +3,7 @@
 //   id, players · create(lernspiel): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
 //   measure(root): Aufteilung, s. koikoi-layout.js · dealing(partie): Reihenfolge der ausgeteilten Karten, Tisch inbegriffen
 //   ai: { play, pick } → Promise · name(wer, partie) · turn, starts(wer, partie): Text als [schlüssel, …werte]
-//   portrait(wer, partie): id des Gegners, dessen Profilbild auf der Tafel steht, oder null
+//   portrait(wer, partie): id des Gegners, dessen Profilbild auf der Tafel steht, oder null; das eigene kommt aus designs.js
 //   round(partie): Text der Rundenanzeige · badge(partie, wer, amZug): Fähnchen an der Tafel oder "" · plate(partie, wer, taken): Tafel angetippt
 //   before?(partie, werkzeug): vor jedem Zug; true, wenn sie die Partie verändert hat · phases: { name: async (partie, werkzeug) }
 //   teach: was der Lehrmeister wissen muss, s. teacher.js
@@ -13,12 +13,12 @@
 // Schritt wird gespeichert, darum geht eine unterbrochene Partie später genau dort weiter.
 import { matches } from "./capture.js";
 import { DECK, cardLabel } from "./cards.js";
-import { currentAccessory } from "./designs.js";
+import { currentAccessory, currentAvatar } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
 import { nearest } from "./layout.js";
 import { foesIn, opponentOf } from "./opponents.js";
-import { portrait } from "./portrait.js";
+import { ownPortrait, portrait } from "./portrait.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
@@ -287,8 +287,13 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       b.style.cssText = `transform: translate(${x}px, ${y}px); width: ${w}px; height: ${h}px`;
       const [name, score, badge] = b.querySelectorAll("[class^=plate-]");
       name.textContent = game.name(who, s);
-      const foe = game.portrait(who, s);
-      if (foe && !b.querySelector(".portrait")) b.prepend(portrait(foe));
+      const face = (who === ME ? currentAvatar().id : game.portrait(who, s)) || "";
+      if (b.dataset.face !== face) {
+        b.dataset.face = face;
+        b.querySelector(".portrait")?.remove();
+        const picture = who === ME ? ownPortrait() : face && portrait(face);
+        if (picture) b.prepend(picture);
+      }
       score.textContent = String(shown.scores[who]).replace("-", "−");
       badge.textContent = shown.turn === null ? "" : game.badge(s, who, who === ME && canPlay());
       badge.hidden = !badge.textContent;
@@ -603,7 +608,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const box = document.createElement("div");
     box.className = "shout";
     box.append(Object.assign(document.createElement("strong"), { textContent: title }), Object.assign(document.createElement("span"), { textContent: text }));
-    if (who !== ME) box.prepend(portrait(s.foes[who - 1]));
+    const picture = who === ME ? ownPortrait() : portrait(s.foes[who - 1]);
+    if (picture) box.prepend(picture);
     box.setAttribute("role", "status");
     root.append(box);
     sound(id);
@@ -708,6 +714,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
     accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
     hints() { spot = placeFor(selected); refresh(); }, // Hervorheben ein- oder ausgeschaltet
+    avatar: drawPlates, // eigenes Profilbild gewechselt
     redraw() { sprites.forEach((sp) => sp.redraw()); },
     rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
     destroy() {

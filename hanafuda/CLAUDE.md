@@ -38,8 +38,11 @@ selben Commit angepasst.
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
   Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
   wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
-- **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, App-Icons, Münzpreise, Veredelung),
+- **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, Profilbilder, App-Icons, Münzpreise, Veredelung),
   `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+- **Eigenes Profilbild** (`AVATARS` in `js/designs.js`, im Spielstand `avatar`): Ausschnitt aus `vendor/cards-mantia/` wie bei den Gegnern, aber nie
+  dasselbe Motiv wie bei einem von ihnen. `ownPortrait()` in `js/portrait.js` liefert es oder null; wo ein Gegner am Tisch sein Bild zeigt, steht
+  auch das eigene. Neues: Eintrag dort, Name in allen Sprachen
 - **Hintergründe** sollen aussehen wie von Hand gemacht: `js/prints.js` druckt sie im Browser mit Holzstock, Schablone, Pinsel,
   Nadel und Blattmetall, als Worker ohne `import`, genau in Bildschirmgröße und in zwei Fassungen, für Tag und Nacht.
   `js/backdrop.js` gibt die Aufträge, zeigt das Bild und speichert die letzten zwölf im Cache `hanafuda-bilder`, den `sw.js` bei

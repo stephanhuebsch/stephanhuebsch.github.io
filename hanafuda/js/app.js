@@ -209,6 +209,7 @@ const shop = setupShop({
     if ((before === "keines") !== (shownAccessory === "keines")) game?.accessory();
     await applyAccessory();
   },
+  onAvatar() { game?.avatar(); },
 });
 setupSettings({
   version: VERSION,

@@ -1,4 +1,4 @@
-// Kartendesigns, Kartenhüllen, Hintergründe, Zubehör und App-Icons, samt Kauf mit Münzen.
+// Kartendesigns, Kartenhüllen, Hintergründe, Zubehör, Profilbilder und App-Icons, samt Kauf mit Münzen.
 import { showBackdrop } from "./backdrop.js";
 import { DECK, MONTHS, TYPES } from "./cards.js";
 import { canFoil, foil } from "./foil.js";
@@ -44,7 +44,7 @@ function textFace(card) {
 // zusammen (3 Runden, die Voreinstellung, gegen einen gleich starken Gegner, Punkte aus Niederlagen dazwischen mitgezählt).
 // Gegen bessere Gegner bringt der Sieg selbst ein Vielfaches (factorOf in opponents.js)
 const PER_WIN = 20;
-const PRICES = { design: 10 * PER_WIN, sleeve: 3 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, icon: 3 * PER_WIN };
+const PRICES = { design: 10 * PER_WIN, sleeve: 3 * PER_WIN, background: 3 * PER_WIN, accessory: 5 * PER_WIN, avatar: 3 * PER_WIN, icon: 3 * PER_WIN };
 const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0 : item.price ?? PRICES[kind] }, kind);
 
 // free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
@@ -165,6 +165,25 @@ export const ACCESSORIES = [
   { id: "temari", whole: true },
 ].map(offer("accessory"));
 
+// Eigenes Profilbild, im Spiel dort zu sehen, wo die Gegner ihres haben. face: Ausschnitt wie bei ihnen, s. js/opponents.js; kein
+// Motiv, das dort schon vorkommt, sonst sähen sich am Tisch zwei gleich
+export const AVATARS = [
+  { id: "keines", free: true },
+  { id: "kiefer", free: true, face: ["01-kasu-1", 402, 1090, 280, "#d8e6cf"] },
+  { id: "pflaume", face: ["02-kasu-1", 224, 1233, 170, "#f6e3e0"] },
+  { id: "vorhang", face: ["03-hikari", 488, 950, 330, "#f7e6ea"] },
+  { id: "glyzinie", face: ["04-kasu-1", 477, 746, 300, "#e2dcf1"] },
+  { id: "iris", face: ["05-tane", 425, 631, 260, "#dbe8d3"] },
+  { id: "schmetterling", face: ["06-tane", 690, 505, 200, "#d9ebee"] },
+  { id: "buschklee", face: ["07-kasu-1", 402, 556, 290, "#f3ead0"] },
+  { id: "mond", face: ["08-hikari", 413, 660, 360, "#fff3cf"] },
+  { id: "sake", face: ["09-tane", 665, 1044, 255, "#f5e9c6"] },
+  { id: "ahorn", face: ["10-kasu-1", 344, 986, 240, "#f8e1c8"] },
+  { id: "blitz", face: ["11-kasu", 585, 327, 270, "#f2dcc9"] },
+  { id: "paulownie", face: ["12-kasu-1", 465, 642, 260, "#e6e0f2"] },
+  { id: "schleife", face: ["01-tanzaku", 373, 500, 230, "#e4ecd6"] },
+].map(offer("avatar"));
+
 // Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
 export const TESTING = true;
 const key = (item) => `${item.kind}:${item.id}`;
@@ -221,6 +240,7 @@ export function currentDesign() {
 export const currentSleeve = () => pick(SLEEVES, store.get("sleeve"));
 export const currentBackground = () => pick(BACKGROUNDS, store.get("background"));
 export const currentAccessory = () => pick(ACCESSORIES, store.get("accessory"));
+export const currentAvatar = () => pick(AVATARS, store.get("avatar"));
 export const currentIcon = () => pick(APP_ICONS, store.get("icon"));
 
 // Erscheinungsbild: Farben in style.css unter [data-theme="dark"]. index.html setzt es schon vor dem ersten Zeichnen

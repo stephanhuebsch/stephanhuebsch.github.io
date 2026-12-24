@@ -287,7 +287,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .plate-name { font: 500 .74rem/1.1 var(--sans); }
 .plate-score { font: 650 1.6rem/1.05 var(--sans); font-variant-numeric: tabular-nums; }
 .small-plates .plate-score { font-size: 1.25rem; }
-/* Statt des Namens das Profilbild; auf niedrigen Tafeln steht es links am Rand */
+/* Statt des Namens das Profilbild, auch das eigene, wenn man eines gewählt hat; auf niedrigen Tafeln steht es links am Rand */
 .plate .portrait { --p: 28px; margin-top: -2px; }
 .plate:has(.portrait) .plate-name { display: none; }
 .plate:has(.portrait) .plate-score { font-size: 1.35rem; }
@@ -488,6 +488,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-swatch.sleeves { --w: 42px; position: relative; overflow: hidden; }
 .sleeves > * { inset: 50% auto auto 50%; width: calc(var(--w) + var(--over, 0px) * 2); height: calc(var(--w) * 1.63867 + var(--over, 0px) * 2); transform: translate(-2%, -50%) rotate(8deg); }
 .sleeves > .back { transform: translate(-94%, -50%) rotate(-4deg); }
+/* Profilbilder, groß auf dem gewählten Hintergrund */
+.choice-swatch.avatar { --p: 64px; display: grid; place-items: center; }
+.nobody { padding: 4px 12px; border-radius: 6px; background: rgb(34 29 25 / .82); color: var(--light); font: 500 .9rem/1.4 var(--sans); }
 .purse { display: grid; gap: 2px; margin: 20px 0 1.2rem; }
 #blackRow { margin-top: 6px; border-bottom: 0; }
 .purse strong, .price { display: flex; align-items: center; gap: .45em; font: 600 1.35rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
@@ -498,6 +501,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #buyPicture .choice-cards { height: 84px; }
 #buyPicture .choice-swatch.sleeves { --w: 92px; height: 180px; }
 #buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
+#buyPicture .choice-swatch.avatar { --p: 104px; display: grid; }
 .choice-swatch.app-icon { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 17px; }
 .choice-cards { --w: 39px; container-type: inline-size; position: relative; overflow: hidden; background: var(--sunken); }
 /* Kauffenster: Lichter und Tane, 14 Karten im Abstand von 43 px, zweimal hintereinander */

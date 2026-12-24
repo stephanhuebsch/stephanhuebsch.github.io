@@ -1,9 +1,10 @@
-// Shop: Karten, Hüllen, Hintergründe, Zubehör und App-Icons zum Ansehen, Kaufen und Auswählen. Geöffnet wird er auf der
+// Shop: Karten, Hüllen, Hintergründe, Zubehör, Profilbilder und App-Icons zum Ansehen, Kaufen und Auswählen. Geöffnet wird er auf der
 // Startseite und, auch mitten im Spiel, unter Einstellungen, Design. Was es gibt und was es kostet, steht in designs.js
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentAvatar, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
 import { lights, wander, wideLights } from "./lights.js";
+import { picture } from "./portrait.js";
 import { IOS, closeSheet, element, fill, openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import { play } from "./sound.js";
 import { openViewer } from "./viewer.js";
@@ -52,6 +53,13 @@ function sleeved(sleeve) {
   return s;
 }
 
+// Profilbild auf dem gewählten Hintergrund; ohne eines steht am Tisch nur „Du“
+function faced(avatar) {
+  const s = swatch([backgroundPreview(currentBackground())], "avatar");
+  s.append(avatar.face ? picture(avatar.face) : element("span", { className: "nobody" }, t("you")));
+  return s;
+}
+
 function designChoice(design, active, ...handlers) {
   const box = lights(design);
   const b = choice(design, active, box, ...handlers);
@@ -82,7 +90,7 @@ function addChoice(onAdd) {
 }
 
 // Liefert applyAll(): alles Gewählte anwenden, nachdem sich der Spielstand geändert hat
-export function setupShop({ onDesign, onAccessory }) {
+export function setupShop({ onDesign, onAccessory, onAvatar }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
   async function pickDesign(design, note, active) {
@@ -104,6 +112,7 @@ export function setupShop({ onDesign, onAccessory }) {
     sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
     backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([backgroundPreview(b)]), "background", applyBackground],
     accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
+    avatars: [AVATARS, currentAvatar, faced, "avatar", onAvatar],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
   };
 
@@ -151,7 +160,7 @@ export function setupShop({ onDesign, onAccessory }) {
     play("kaufen");
     closeSheet($("buyDialog"));
     render();
-    const group = { design: "designs", sleeve: "sleeves", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
+    const group = { design: "designs", sleeve: "sleeves", background: "backgrounds", accessory: "accessories", avatar: "avatars", icon: "icons" }[item.kind];
     const button = $(group).querySelector(`[data-id="${item.id}"]`);
     button.click(); // gekauft heißt auch gleich gewählt
   });
@@ -164,6 +173,7 @@ export function setupShop({ onDesign, onAccessory }) {
     applyWorn();
     applyIcon();
     onAccessory();
+    onAvatar();
     onDesign();
   }
   $("testOpen").addEventListener("change", () => { store.set("testOpen", $("testOpen").checked); render(); applyAll(); });
