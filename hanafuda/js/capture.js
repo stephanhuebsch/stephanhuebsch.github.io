@@ -3,7 +3,7 @@
 // in DECK, und Spieler 0 ist der Mensch. Gebraucht werden deck, field, hands, taken, drawn, turn und phase:
 // play (Handkarte spielen) → draw (aufdecken) → pick (nur wenn zwei Karten passen: eine wählen) → das Weitere
 // entscheidet das Spiel, dafür übergibt es after.
-import { DECK } from "./cards.js";
+import { DECK, TYPES } from "./cards.js";
 
 export const at = (id) => DECK.findIndex((c) => c.id === id);
 export const monthOf = (c) => DECK[c].month;
@@ -11,6 +11,17 @@ export const matches = (field, card) => field.filter((c) => monthOf(c) === month
 export const sum = (yaku) => yaku.reduce((n, y) => n + y.points, 0);
 // Vier gleiche auf dem Tisch könnte niemand nehmen
 export const stuck = (field) => field.some((c) => matches(field, c).length === 4);
+
+// Wer gibt zu Beginn einer Partie? Jeder deckt eine Karte auf, der früheste Monat wird Geber und beginnt. So steht es für Koi-Koi und
+// für Hachi-Hachi bei Nintendo (howtoplay/koikoi und howtoplay/88), ebenso in ja.wikipedia.org/wiki/こいこい und /wiki/八八. Bei
+// gleichem Monat gilt die Karte mit mehr Punkten (Wikipedia, zu Koi-Koi). Sind auch die gleich, sagen die Quellen nichts: Hier ziehen
+// dann alle noch einmal. Gelesen im Dezember 2026.
+// cards: je Spieler seine Karte. Liefert den Geber, bei Gleichstand null
+export function firstDealer(cards) {
+  const rank = (c) => monthOf(c) * 100 - TYPES[DECK[c].type].points; // je kleiner, desto früher
+  const best = Math.min(...cards.map(rank)), first = cards.flatMap((c, who) => (rank(c) === best ? [who] : []));
+  return first.length === 1 ? first[0] : null;
+}
 
 export function expect(s, phase) { if (s.phase !== phase) throw new Error(`${phase} geht nicht in ${s.phase}`); }
 

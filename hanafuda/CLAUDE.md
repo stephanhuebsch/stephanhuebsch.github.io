@@ -21,6 +21,8 @@ selben Commit angepasst.
   ein Erfolg für den Sieg über sie dazu (`versus()` in `js/achievements.js`). Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
   Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
+- **Wer gibt die erste Runde?** Vor jeder Partie ziehen alle eine verdeckte Karte (`drawLots()` in `js/game-table.js`, für alle Spiele gleich; die Regel
+  samt Quellen steht bei `firstDealer()` in `js/capture.js`). Die Partie entsteht erst danach und wird erst dann gespeichert. Das Lernspiel lässt es aus
 - **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
   Kombinationen aus Tempogründen selbst (`points()` in `js/koikoi-ai.js`); eine neue Regel dort auch eintragen und beide mit
   zufälligen Karten vergleichen. Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus

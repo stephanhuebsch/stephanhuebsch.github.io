@@ -17,7 +17,7 @@ export default {
   moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
-  create: (lesson) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds()), { foes: lesson ? ["leicht"] : koikoi.foes() }),
+  create: (lesson, dealer) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds(), dealer), { foes: lesson ? ["leicht"] : koikoi.foes() }),
   // In Vierern: der andere, der Tisch, der Geber
   dealing: (s) => [0, 4].flatMap((k) => [...s.hands[1 - s.dealer].slice(k, k + 4), ...s.field.slice(k, k + 4), ...s.hands[s.dealer].slice(k, k + 4)]),
   ai: {

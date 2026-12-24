@@ -1,6 +1,6 @@
 // Der Spieltisch für alle Sammelspiele: zeigt eine Partie, nimmt die Züge des Menschen an und lässt die KI ziehen.
 // Was ein Spiel ausmacht, bringt es selbst mit (s. game-koikoi.js und game-hachihachi.js):
-//   id, players · create(lernspiel): neue Partie · valid(partie) · rules mit play, draw, pick, nextRound
+//   id, players · create(lernspiel, geber): neue Partie, ohne geber gibt irgendwer · valid(partie) · rules mit play, draw, pick, nextRound
 //   measure(root): Aufteilung, s. koikoi-layout.js · dealing(partie): Reihenfolge der ausgeteilten Karten, Tisch inbegriffen
 //   ai: { play, pick } → Promise · name(wer, partie) · turn, starts(wer, partie): Text als [schlüssel, …werte]
 //   portrait(wer, partie): id des Gegners, dessen Profilbild auf der Tafel steht, oder null; das eigene kommt aus designs.js
@@ -11,8 +11,8 @@
 //
 // Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
 // Schritt wird gespeichert, darum geht eine unterbrochene Partie später genau dort weiter.
-import { matches } from "./capture.js";
-import { DECK, cardLabel } from "./cards.js";
+import { firstDealer, matches } from "./capture.js";
+import { DECK, cardLabel, monthName, shuffled } from "./cards.js";
 import { currentAccessory, currentAvatar } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
@@ -26,6 +26,7 @@ import * as store from "./store.js";
 
 const TYPE_ORDER = ["hikari", "tane", "tanzaku", "kasu"];
 const ME = 0;
+const SPREAD = 7; // so viele verdeckte Karten liegen da, wenn gezogen wird, wer gibt
 
 // Gespeicherte Partie, falls sie sich fortsetzen lässt
 export function savedMatch(game) {
@@ -53,8 +54,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // cells: Platz im Feld → Karten darauf (drei gleiche vom Austeilen liegen übereinander) · over: gespielte Karten, die
   // kurz auf der getroffenen liegen, [karte, getroffene] · tilt: wie schief eine Karte im Feld liegt ·
   // move: der wievielte Zug des Spielers, der dran ist, 0 vor dem ersten · hidden: So viele Karten unten im Stapel bleiben
-  // unsichtbar, bis auf ein paar Kanten; die obersten zwei sind immer zu sehen
-  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false, hidden: 0 };
+  // unsichtbar, bis auf ein paar Kanten; die obersten zwei sind immer zu sehen ·
+  // lots: Vor der ersten Runde wird gezogen, wer gibt: { fan: verdeckte Karten zur Wahl, cards: je Spieler seine, up: aufgedeckte,
+  // best: Karte des Gebers, note: was unter der Kopfzeile steht, take: nimmt die Wahl des Menschen entgegen, solange er gefragt ist }, s. drawLots()
+  let shown = { hands: lists(), cells: new Map(), taken: lists(), deck: [], drawn: null, over: [], scores: everyone.map(() => 0), turn: null, move: 0, open: false, hidden: 0, lots: null };
   const tilt = new Map();
   let L = null; // Aufteilung, s. koikoi-layout.js
   let selected = null, hovered = null, dragged = null, spot = null; // spot: freier Platz, auf dem die Karte landen würde
@@ -140,6 +143,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     },
     onLook(sp) {
       const c = number(sp);
+      if (shown.lots) return shown.lots.fan.includes(c) ? shown.lots.take?.(c) : undefined;
       if (choosing() && marked().includes(c)) return choose(c);
       if (choosing() && !hints() && cellOf(c) !== undefined) return sound("gehtnicht"); // daneben geraten
       if (selected !== null && canPlay() && marked().includes(c)) return human(selected, c);
@@ -166,7 +170,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   const canPlay = () => !busy && s.phase === "play" && s.turn === ME;
   const choosing = () => !busy && s.phase === "pick" && s.turn === ME;
-  const faceUp = (c) => !shown.deck.includes(c) && (shown.open || !others.some((who) => shown.hands[who].includes(c)));
+  const faceUp = (c) => (shown.lots?.up.includes(c) || !shown.lots?.cards.concat(shown.lots.fan).includes(c)) && !shown.deck.includes(c) && (shown.open || !others.some((who) => shown.hands[who].includes(c)));
   const groups = (cards) => TYPE_ORDER.map((type) => cards.filter((c) => DECK[c].type === type));
   const cellOf = (c) => [...shown.cells].find(([, cards]) => cards.includes(c))?.[0];
 
@@ -237,6 +241,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       put(c, { x: x + L.field * .14, y: y + L.field * .3, angle: (tilt.get(c) || 0) + 3, z: 60, size: L.size.field });
     }
     if (shown.drawn !== null) put(shown.drawn, { x: L.deck.x, y: L.deck.y - L.field * .12, z: 190, size: L.size.field });
+    if (shown.lots) layLots(put);
     if (waiting) put(waiting.c, { x: waiting.x, y: waiting.y, z: 300 });
     for (const who of everyone) {
       const sums = tallies[who];
@@ -254,9 +259,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     sprites.forEach((sp, c) => {
       const inHand = shown.hands[ME].includes(c), up = faceUp(c), deep = shown.deck.indexOf(c);
       sp.flip.to = up ? 0 : 180;
-      if (sp !== table.held) sp.lift.to = c === shown.drawn ? .8 : marks.includes(c) || advised.includes(c) ? .25 : 0;
+      if (sp !== table.held) sp.lift.to = c === shown.drawn ? .8 : marks.includes(c) || advised.includes(c) || c === shown.lots?.best ? .25 : 0;
       const { classList } = sp.el;
-      classList.toggle("match", marks.includes(c));
+      const lot = !!shown.lots?.take && shown.lots.fan.includes(c); // eine davon soll der Mensch ziehen
+      classList.toggle("match", marks.includes(c) || c === shown.lots?.best);
+      classList.toggle("lot", lot);
       classList.toggle("advised", advised.includes(c));
       classList.toggle("placed", !inHand && up);
       classList.toggle("down", !up);
@@ -264,8 +271,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       classList.toggle("flat", deep > 0);
       classList.toggle("buried", deep > 0 && deep < Math.min(shown.hidden, shown.deck.length - 2) && deep % 5 > 0);
       const known = inHand || (up && !shown.taken.some((cards) => cards.includes(c)));
-      sp.el.tabIndex = known ? 0 : -1;
-      sp.el.setAttribute("aria-hidden", String(!known));
+      sp.el.tabIndex = known || lot ? 0 : -1;
+      sp.el.setAttribute("aria-hidden", String(!known && !lot));
       if (inHand) sp.el.setAttribute("aria-pressed", String(c === selected));
       else sp.el.removeAttribute("aria-pressed");
     });
@@ -311,6 +318,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     message = text;
     const task = () => (hints() ? (marked().length ? "takeMarked" : "putDown") : torn ? "twoMatch" : "takeOrPut");
     const now = canPlay() && selected !== null ? [task()] : message;
+    if (shown.lots) return onStatus(now ? say(now) : "", say(shown.lots.note)); // die Runde ist noch gar nicht gegeben
     onStatus(now ? say(now) : "", game.round(s) + (shown.move ? ` · ${t("moveOf", shown.move, game.moves)}` : ""));
   }
 
@@ -603,24 +611,125 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     sprites[choosing() ? reachable()[0] : shown.hands[ME][0]]?.el.focus();
   }
 
-  // Kurzer Ausruf quer über dem Feld
-  async function shout(title, text, who = ME, id = "koikoi") {
+  // Kurzer Ausruf quer über dem Feld. small: klein und ohne Bild, damit die gezogenen Karten (s. layLots()) zu sehen bleiben: hoch
+  // steht er zwischen ihnen, quer daneben
+  async function shout(title, text, who = ME, id = "koikoi", small = false) {
     const box = document.createElement("div");
-    box.className = "shout";
+    box.className = `shout${small ? " small" : ""}`;
     box.append(Object.assign(document.createElement("strong"), { textContent: title }), Object.assign(document.createElement("span"), { textContent: text }));
-    const picture = who === ME ? ownPortrait() : portrait(s.foes[who - 1]);
+    const picture = small ? null : who === ME ? ownPortrait() : portrait(s.foes[who - 1]);
     if (picture) box.prepend(picture);
     box.setAttribute("role", "status");
     root.append(box);
     sound(id);
-    box.style.left = `${(L.area.left + L.area.right) / 2}px`;
+    box.style.left = `${(L.area.left + L.area.right) / 2 + (small && L.wide ? L.field * 2.1 + 110 : 0)}px`;
     box.style.top = `${(L.area.top + L.area.bottom) / 2}px`;
     drawPlates();
     await pause(1500);
     box.remove();
   }
 
+  // ---------- Wer gibt? ----------
+  // Zu Beginn einer Partie zieht jeder eine verdeckte Karte, der Mensch zuerst; der früheste Monat gibt und beginnt, s. firstDealer().
+  // Bei Gleichstand ziehen alle noch einmal. Gespeichert wird davon nichts: Wer mittendrin geht, hat noch keine Partie begonnen
+  async function drawLots() {
+    for (;;) {
+      const fan = shown.deck.slice(-SPREAD), lots = shown.lots = { fan, cards: [], up: [], best: null, note: ["lotsRule"], take: null };
+      shown.deck = shown.deck.slice(0, -SPREAD);
+      fan.forEach((c) => { send(c); sprites[c].el.setAttribute("aria-label", t("faceDown")); }); // sonst verriete der Name die Karte
+      refreshTurn(["drawCard"]);
+      sound("austeilen");
+      const mine = await new Promise((done) => {
+        lots.take = done;
+        layout();
+        if (document.documentElement.dataset.keys !== undefined) sprites[fan[0]].el.focus();
+      });
+      lots.take = null;
+      for (const who of everyone) {
+        const c = who === ME ? mine : lots.fan[Math.floor(Math.random() * lots.fan.length)];
+        lots.fan = without(lots.fan, c);
+        lots.cards = [...lots.cards, c];
+        send(c);
+        if (who === ME) refreshTurn(null);
+        else refreshTurn(["drawsCard", game.name(who, s)]);
+        sound("nehmen");
+        await pause(330);
+        lots.up = [...lots.up, c];
+        layout();
+        sprites[c].rename();
+        sound("umdrehen", { delay: 60 });
+        log.textContent = `${game.name(who, s)}: ${cardLabel(DECK[c])}`;
+        await pause(650);
+      }
+      // Die übrigen zurück in den Stapel; in ihm sind jetzt alle zu sehen, sonst verschwänden sie im Flug
+      lots.fan.forEach(send);
+      shown.deck = [...shown.deck, ...lots.fan];
+      lots.fan = [];
+      shown.hidden = 0;
+      const dealer = firstDealer(lots.cards), months = lots.cards.map((c) => DECK[c].month);
+      if (dealer !== null) {
+        lots.best = lots.cards[dealer];
+        shown.turn = dealer;
+        const card = DECK[lots.best], month = monthName(card);
+        if (months.filter((m) => m === card.month).length > 1) lots.note = ["lotsValue", month];
+        refreshTurn(game.starts(dealer, s));
+        await pause(450);
+        await shout(month, say(message), dealer, "kombination", true);
+      } else {
+        await pause(450);
+        await shout(t("lotsTie"), t("lotsAgain"), ME, "zurueck", true);
+      }
+      sprites.forEach((sp) => sp.rename());
+      lots.cards.forEach(send);
+      shown.deck = shuffled([...lots.cards, ...shown.deck]);
+      shown.lots = null;
+      shown.turn = null;
+      if (dealer !== null) return dealer;
+      refresh();
+      await pause(400);
+    }
+  }
+
+  // Zur Wahl liegen sie als Reihe in der Mitte des Felds; gezogene liegen bei dem, der sie gezogen hat: die eigene unten, die der anderen oben
+  function layLots(put) {
+    const { fan, cards, best } = shown.lots, places = inner().map((i) => L.cell(i)), xs = places.map((p) => p.x), ys = places.map((p) => p.y);
+    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys), middle = (left + right) / 2;
+    const from = Math.max(left, L.deck.x + L.field * 1.15), step = Math.min(L.field * .75, (right - from) / (SPREAD - 1)); // rechts vom Stapel
+    fan.forEach((c, i) => {
+      const off = i - (fan.length - 1) / 2;
+      put(c, { x: (from + right) / 2 + off * step, y: (top + bottom) / 2 + off * off * L.field * .012, angle: off * 2, z: 120 + i, size: L.size.field });
+    });
+    cards.forEach((c, who) => {
+      const side = who === ME || others.length < 2 ? 0 : who === 1 ? 1 : -1; // Spieler 1 sitzt rechts, 2 links
+      put(c, { x: middle + side * L.field * 1.3, y: who === ME ? bottom : top, angle: side * 3, z: 200 + who + (c === best ? 20 : 0), size: L.size.field });
+    });
+  }
+
   // ---------- Austeilen ----------
+  // Der Stapel kommt von oben auf den Tisch. Was darin nicht zu sehen ist, liegt schon dort, das spart Rechenzeit
+  async function enter() {
+    refresh();
+    sprites.forEach((sp) => {
+      sp.placeAt({ x: L.deck.x, y: sp.el.classList.contains("buried") ? sp.home.y : -L.field * 2.5, size: L.size.field });
+      sp.flip.jump(180);
+      sp.paint();
+    });
+    layout();
+    // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
+    await Promise.all([pause(500), painted(root, 1500)]);
+  }
+
+  // Neue Partie: ziehen, wer gibt, und dann erst geben. Im Lernspiel, das nur eine Runde hat, geht es gleich los
+  async function begin() {
+    if (lesson) return deal(false);
+    Object.assign(shown, { deck: shuffled(DECK.map((_, c) => c)), hidden: Infinity });
+    message = ["drawCard"];
+    await enter();
+    s = game.create(false, await drawLots());
+    keep();
+    await deal(true);
+  }
+
   // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
   async function deal(again) {
     busy = true;
@@ -632,17 +741,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       sprites.forEach((sp) => { sp.flying = true; });
       refresh();
       await pause(620);
-    } else {
-      refresh();
-      sprites.forEach((sp) => { // der Stapel kommt von oben auf den Tisch. Was darin nicht zu sehen ist, liegt schon dort, das spart Rechenzeit
-        sp.placeAt({ x: L.deck.x, y: sp.el.classList.contains("buried") ? sp.home.y : -L.field * 2.5, size: L.size.field });
-        sp.flip.jump(180);
-        sp.paint();
-      });
-      layout();
-      // Ohne fertige Bilder drehten sich leere Karten um; nach anderthalb Sekunden dann eben doch
-      await Promise.all([pause(500), painted(root, 1500)]);
-    }
+    } else await enter();
     plan = spread(s.field);
     shown.hidden = s.deck.length; // die auszuteilenden zeigt er schon jetzt, damit jede rechtzeitig gezeichnet ist
     for (const c of order) {
@@ -703,12 +802,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const observer = new ResizeObserver(resize);
   if (resumed) restore();
   else {
-    keep();
     drawPlates();
     onRound();
   }
   observer.observe(root);
-  (resumed ? Promise.resolve() : deal(false)).then(run);
+  (resumed ? Promise.resolve() : begin()).then(run);
 
   return {
     boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),

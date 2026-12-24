@@ -268,7 +268,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .card.held { cursor: grabbing; }
 .card.placed { cursor: zoom-in; }
 .card.down { cursor: default; }
-.card.match { cursor: pointer; }
+.card:is(.match, .lot) { cursor: pointer; }
+@media (hover: hover) { .card.lot:hover .body { box-shadow: 0 0 0 calc(var(--w) * .045 + var(--over, 0px)) var(--gold); } } /* zieht man, wer gibt */
 .card.advised .body { box-shadow: 0 0 0 calc(var(--w) * .045 + var(--over, 0px)) #35c46a, 0 0 0 calc(var(--w) * .085 + var(--over, 0px)) rgb(53 196 106 / .4); }
 .card.match .body { box-shadow: 0 0 0 calc(var(--w) * .045 + var(--over, 0px)) var(--gold), 0 0 0 calc(var(--w) * .085 + var(--over, 0px)) rgb(255 201 77 / .4); } /* ohne Weichzeichnen, das kostet auf schwachen Geräten viel */
 .card.flat .shadow, .card.buried { visibility: hidden; }
@@ -301,6 +302,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .shout { position: absolute; z-index: 900; display: grid; justify-items: center; padding: 20px 44px 22px; color: var(--light); translate: -50% -50%; pointer-events: none; animation: shout 1.5s both; }
 .shout::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp-red); -webkit-mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("stamps/breit-1.svg") 0 0 / 100% 100%; }
 .shout strong { font: 700 min(3rem, 12vw)/1.1 var(--sans); white-space: nowrap; }
+.shout.small { padding: 12px 26px 14px; }
+.shout.small strong { font-size: 1.7rem; }
+.shout.small span { font-size: .95rem; white-space: nowrap; }
 @keyframes shout { 0% { opacity: 0; transform: scale(1.7) rotate(-9deg); } 14%, 82% { opacity: 1; transform: rotate(-3deg); } 100% { opacity: 0; transform: rotate(-3deg) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .shout { animation: none; } }
 

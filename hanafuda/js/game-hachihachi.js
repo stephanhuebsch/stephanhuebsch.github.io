@@ -19,7 +19,7 @@ export default {
   moves: HAND,
   rules: { play, draw, pick, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
-  create: (lesson) => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds()), { foes: lesson ? ["leicht", "leicht"] : hachihachi.foes() }),
+  create: (lesson, dealer) => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds(), dealer), { foes: lesson ? ["leicht", "leicht"] : hachihachi.foes() }),
   // Reihum vier Karten für jeden und drei für den Tisch, dann noch einmal drei
   dealing: (s) => [[0, 4], [4, 7]].flatMap(([from, to], k) => [...[1, 2, 3].flatMap((i) => s.hands[(s.dealer + i) % 3].slice(from, to)), ...s.field.slice(k * 3, k * 3 + 3)]),
   ai: { play: choosePlay, pick: choosePick },
