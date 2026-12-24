@@ -171,6 +171,6 @@ export function setupShop({ onDesign, onAccessory }) {
 
   setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], render);
   stickyHeads($("shopDialog").querySelector(".sheet-body"), "h3");
-  $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
+  for (const id of ["galleryBtn", "collectionBtn"]) $(id).addEventListener("click", () => openViewer(DECK, { browse: true })); // auch gleich auf der Startseite
   return { applyAll, refresh() { if ($("shopDialog").open) render(); } };
 }

@@ -671,6 +671,7 @@ export default {
     settings: "設定",
     navGame: "ゲーム",
     navDesign: "デザイン",
+    collection: "札のコレクション",
     shop: "ショップ",
     navSound: "サウンド",
     music: "BGM",

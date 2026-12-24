@@ -673,6 +673,7 @@ export default {
     settings: "Settings",
     navGame: "Game",
     navDesign: "Design",
+    collection: "Card collection",
     shop: "Shop",
     navSound: 'Sound',
     music: 'Background music',
