@@ -93,6 +93,54 @@ export function swipeDown(dialog, grip, moving, backdrop) {
   for (const type of ["pointerup", "pointercancel"]) grip.addEventListener(type, end);
 }
 
+// Reihe zum Wischen auch mit der Maus greifen und ziehen; losgelassen läuft sie mit dem Schwung aus. Finger kann der Browser selbst
+export function dragRow(row) {
+  let from = null; // { id, x, left, last, at, speed, moved }
+  let frame = 0, dragged = false;
+  row.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(frame);
+    dragged = false;
+    const { bottom } = row.getBoundingClientRect(), bar = row.offsetHeight - row.clientHeight; // unten der Rollbalken
+    if (e.pointerType !== "mouse" || e.button || row.scrollWidth <= row.clientWidth || e.clientY > bottom - bar) return;
+    from = { id: e.pointerId, x: e.clientX, left: row.scrollLeft, last: e.clientX, at: e.timeStamp, speed: 0, moved: false };
+  });
+  row.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== from?.id) return;
+    if (!e.buttons) return end(e); // außerhalb losgelassen
+    if (!from.moved) {
+      if (Math.abs(e.clientX - from.x) < 5) return; // noch ein Klick
+      from.moved = true;
+      row.setPointerCapture(e.pointerId);
+      row.classList.add("dragging");
+    }
+    const ms = e.timeStamp - from.at;
+    if (ms > 0) from.speed = from.speed * .4 + (from.last - e.clientX) / ms * .6; // Pixel je Millisekunde
+    Object.assign(from, { last: e.clientX, at: e.timeStamp });
+    row.scrollLeft = from.left + from.x - e.clientX;
+  });
+  function end(e) {
+    if (e.pointerId !== from?.id) return;
+    let speed = e.timeStamp - from.at > 90 || calm.matches ? 0 : from.speed; // zuletzt stillgehalten: kein Schwung
+    dragged = from.moved;
+    from = null;
+    row.classList.remove("dragging");
+    if (!dragged) return;
+    let last = performance.now(), at = row.scrollLeft;
+    frame = requestAnimationFrame(function roll(now) {
+      const ms = Math.min(50, Math.max(0, now - last));
+      last = now;
+      at += speed * ms;
+      speed *= Math.exp(-ms / 260);
+      row.scrollLeft = at;
+      if (Math.abs(speed) > .02) frame = requestAnimationFrame(roll);
+    });
+  }
+  for (const type of ["pointerup", "pointercancel"]) row.addEventListener(type, end);
+  row.addEventListener("wheel", () => cancelAnimationFrame(frame), { passive: true });
+  // Nach dem Ziehen ist das Loslassen keine Wahl
+  row.addEventListener("click", (e) => { if (dragged && e.detail) { e.stopPropagation(); e.preventDefault(); } dragged = false; }, true);
+}
+
 // Zurücksetzen mit Rückfrage: ask ist der Knopf, box die Rückfrage mit [data-yes] und [data-no]
 export function setupConfirm(ask, box, onYes) {
   const show = (asking) => { ask.hidden = asking; box.hidden = !asking; };

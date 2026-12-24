@@ -482,6 +482,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Unter Einstellungen, Design: eine Reihe zum Wischen; die nächste Kachel schaut immer halb herein */
 .owned { display: flex; gap: 10px; margin-inline: -20px; padding: 4px 20px 8px; overflow-x: auto; scroll-padding-inline: 20px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .owned[hidden] { display: none; }
+.owned.dragging, .owned.dragging * { cursor: grabbing; }
+.owned { user-select: none; -webkit-user-select: none; }
 .owned .choice { flex: 0 0 132px; content-visibility: auto; contain-intrinsic-size: 132px 122px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; cursor: pointer; }
 /* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */

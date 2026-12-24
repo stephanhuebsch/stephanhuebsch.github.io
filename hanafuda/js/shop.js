@@ -6,7 +6,7 @@ import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING
 import { t } from "./i18n.js";
 import { lights, wander, wideLights } from "./lights.js";
 import { picture } from "./portrait.js";
-import { IOS, closeSheet, element, fill, openSheet, setupSheet, stickyHeads } from "./sheet.js";
+import { IOS, closeSheet, dragRow, element, fill, openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import { play } from "./sound.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
@@ -212,6 +212,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   $("testCoins").addEventListener("click", () => { store.earn(500); play("muenzen"); render(); });
 
   setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], render);
+  document.querySelectorAll("[data-owned]").forEach(dragRow);
   stickyHeads($("shopDialog").querySelector(".sheet-body"), "h3");
   for (const id of ["galleryBtn", "collectionBtn"]) $(id).addEventListener("click", () => openViewer(DECK, { browse: true })); // auch gleich auf der Startseite
   return { applyAll, refresh, showOwned };
