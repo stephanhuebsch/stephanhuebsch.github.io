@@ -454,6 +454,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Seite „Spiel“: der Schalter für alle Spiele steht in einer Reihe mit den Einträgen darunter */
 #games .switch { padding-inline: 4px; }
 :is(.switch, section) + .nav { margin-top: 0; }
+.page section + .nav { margin-top: 1.4rem; border-top: 1px solid var(--line); }
 .switch strong { display: block; font: 600 1rem/1.3 var(--sans); }
 .switch span span { display: block; margin-top: 2px; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
 .switch input { appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: var(--off); cursor: pointer; transition: background .15s; }
@@ -478,6 +479,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Im Shop zeichnet der Browser nur, was zu sehen ist: Das öffnet ihn auf schwachen Geräten mehr als doppelt so schnell.
    Jedes Kästchen einzeln, nicht der ganze Abschnitt, sonst ruckelte es beim Scrollen. 111 px: seine übliche Höhe ohne Polster und Rand */
 .shop .choice { content-visibility: auto; contain-intrinsic-height: auto 111px; }
+/* Unter Einstellungen, Design: eine Reihe zum Wischen; die nächste Kachel schaut immer halb herein */
+.owned { display: flex; gap: 10px; margin-inline: -20px; padding: 4px 20px 8px; overflow-x: auto; scroll-padding-inline: 20px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.owned[hidden] { display: none; }
+.owned .choice { flex: 0 0 132px; content-visibility: auto; contain-intrinsic-size: 132px 122px; }
 .choice { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; cursor: pointer; }
 /* Noch nicht gekauft: leicht ausgegraut, der Preis bleibt kräftig */
 .choice[aria-haspopup] { border-style: dashed; border-color: var(--locked-line); background: var(--locked); }

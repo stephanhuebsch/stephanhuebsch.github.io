@@ -1,8 +1,8 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { pack, unpack } from "./backup.js";
 import { cardById } from "./cards.js";
-import { DESIGNS, applyTheme, applyWorn, currentAccessory, currentBackground, currentDesign, currentSleeve, designPreview, icon, isDark, onNight, renderFace } from "./designs.js";
+import { DESIGNS, applyTheme, applyWorn, designPreview, icon, isDark, onNight, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
@@ -107,12 +107,10 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   function renderDesign() {
     renderTheme();
     $("worn").checked = store.get("worn");
-    const sleeve = currentSleeve(), accessory = currentAccessory();
-    const look = [currentDesign(), ...(sleeve.edge ? [sleeve] : []), currentBackground(), ...(accessory.id === "keines" ? [] : [accessory])];
-    $("sumShop").textContent = look.map((item) => item.name).reduce((a, b) => t("pair", a, b));
+    $("sumShop").textContent = t("coins", store.get("coins"));
   }
 
-  $("shopDialog").addEventListener("close", renderDesign); // was dort gewählt ist, steht am Knopf zum Shop
+  $("shopDialog").addEventListener("close", () => { renderDesign(); shop.refresh(); }); // dort gekauft und gewählt
 
   function renderProgress() {
     const { won, played } = store.totals();
@@ -224,7 +222,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     }));
   }
 
-  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: renderDesign, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen

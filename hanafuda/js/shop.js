@@ -1,5 +1,6 @@
 // Shop: Karten, Hüllen, Hintergründe, Zubehör, Profilbilder und App-Icons zum Ansehen, Kaufen und Auswählen. Geöffnet wird er auf der
-// Startseite und, auch mitten im Spiel, unter Einstellungen, Design. Was es gibt und was es kostet, steht in designs.js
+// Startseite und, auch mitten im Spiel, unter Einstellungen, Design. Dort lässt sich auch gleich wählen, was man schon hat, s. renderOwned().
+// Was es gibt und was es kostet, steht in designs.js
 import { DECK, cardById } from "./cards.js";
 import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentAvatar, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
 import { t } from "./i18n.js";
@@ -89,7 +90,8 @@ function addChoice(onAdd) {
   return b;
 }
 
-// Liefert applyAll(): alles Gewählte anwenden, nachdem sich der Spielstand geändert hat
+// Liefert applyAll(): alles Gewählte anwenden, nachdem sich der Spielstand geändert hat · refresh(): neu zeichnen, was davon offen ist ·
+// showOwned(): die Reihen unter Einstellungen, Design
 export function setupShop({ onDesign, onAccessory, onAvatar }) {
   let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
 
@@ -103,7 +105,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     } finally { clearTimeout(patience); }
     if (wanted !== design) { note.textContent = ""; return; }
     store.set("design", design.id);
-    render();
+    refresh();
     onDesign();
   }
 
@@ -128,12 +130,42 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     ]);
     for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
       const now = current().id;
-      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); render(); apply(); }, askBuy)));
+      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); }, askBuy)));
     }
     $("blackNote").hidden = !isBlack();
     $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
     $("testBox").hidden = !TESTING;
     $("testOpen").checked = store.get("testOpen");
+  }
+
+  // Einstellungen, Design: je Abschnitt eine Reihe zum Wischen mit allem, was man hat. Gibt es nichts zu wählen, fehlt der Abschnitt
+  function renderOwned() {
+    const now = currentDesign().id, rows = {
+      designs: [...openDesigns(), ...ownDecks().filter((d) => d.complete)].map((d) => designChoice(d, d.id === now, pickDesign)),
+    };
+    for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
+      const now = current().id;
+      rows[id] = list.filter(isOpen).map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); }));
+    }
+    for (const row of document.querySelectorAll("[data-owned]")) {
+      const choices = rows[row.dataset.owned], few = choices.length < 2;
+      fill(row, choices);
+      row.hidden = few;
+      if (row.dataset.owned !== "designs") row.closest("section").hidden = few; // bei den Karten steht noch ein Schalter
+    }
+  }
+  // Beim Öffnen der Seite: das Gewählte in Sicht rücken
+  function showOwned() {
+    renderOwned();
+    for (const row of document.querySelectorAll("[data-owned]")) {
+      const on = row.querySelector("[aria-pressed='true']");
+      if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    }
+  }
+  const ownedVisible = () => !!document.querySelector("#settingsDialog[open] [data-page='design']:not([hidden])");
+  function refresh() {
+    if ($("shopDialog").open) render();
+    if (ownedVisible()) renderOwned();
   }
 
   const editDeck = (deck) => openViewer(DECK, { build: deck, onClose: () => $("shopDialog").open && render() });
@@ -182,5 +214,5 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], render);
   stickyHeads($("shopDialog").querySelector(".sheet-body"), "h3");
   for (const id of ["galleryBtn", "collectionBtn"]) $(id).addEventListener("click", () => openViewer(DECK, { browse: true })); // auch gleich auf der Startseite
-  return { applyAll, refresh() { if ($("shopDialog").open) render(); } };
+  return { applyAll, refresh, showOwned };
 }

@@ -73,7 +73,9 @@ selben Commit angepasst.
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man kaufen und auswählen kann. Geöffnet auf der Startseite oder unter Einstellungen,
-  Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen nur echte Einstellungen (Erscheinungsbild, abgenutzte Karten)
+  Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
+  echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat (`renderOwned()`). Ein neuer
+  Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
