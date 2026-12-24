@@ -47,10 +47,12 @@ export function measure(root) {
   const plateH = Math.max(42, Math.min(66, high(TAKEN)));
   const step = handStep(field, wide ? handRoom(field * HAND, HAND_SIZE, w - PLATE - gap * 4 - field * (.25 + TAKEN * 3 * 2)) : w), handW = field * HAND * 1.12 + step * (HAND_SIZE - 1);
   const strip = Math.min(w, wide ? Math.max(fieldW, handW + 2 * (PLATE + gap + field * 3.4)) : Math.max(fieldW, 340));
-  // Links steht noch die Punktetafel. Am Desktop rücken die Hände darum etwas nach rechts: So haben beide Seiten gleich viel Platz
-  const centre = middle + (wide && !isPhone() ? PLATE / 2 + gap : 0);
   const start = middle - strip / 2 + PLATE + gap * 2, end = middle + strip / 2;
   const beside = (handW + (wide ? field * .25 : 0)) / 2 + gap;
+  // Links steht noch die Punktetafel. Wird es dort am Desktop für die gewonnenen Karten eng, rückt die eigene Hand nach rechts, höchstens
+  // bis beide Seiten gleich viel Platz haben. Die Hand des Gegners bleibt in der Mitte, unter dem Text der Kopfzeile
+  const lacking = field * TAKEN * 3 - (middle - beside - start);
+  const centre = middle + (wide && !isPhone() ? Math.max(0, Math.min(PLATE / 2 + gap, lacking)) : 0);
   const parts = wide ? [{ left: start, width: centre - beside - start }, { left: centre + beside, width: end - centre - beside }] : [{ left: start, width: end - start }];
 
   return {
@@ -60,7 +62,7 @@ export function measure(root) {
     mine: (i, n) => handSpot(i, n, { most: HAND_SIZE, step, card: field * HAND, wider: field * HAND * .8, middle: centre, y: bottom - handH + field * HAND * RATIO / 2 }),
     theirs(_, i, n) {
       const off = i - (n - 1) / 2;
-      return { x: centre + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
+      return { x: middle + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
     },
     plate: (who) => ({ x: middle - strip / 2, y: rowY[who] - plateH / 2, w: PLATE, h: plateH }),
     taken: (who, groups) => pileSpots(groups, parts.map((part, k) => ({ ...part, y: rowY[who], groups: wide ? [k * 2, k * 2 + 2] : [0, 4] })),
