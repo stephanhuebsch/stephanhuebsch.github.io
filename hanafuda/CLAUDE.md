@@ -81,6 +81,8 @@ selben Commit angepasst.
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
   Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 121“).
+  Wird schon vor dem Push am Handy getestet (Server im Heimnetz), nach jeder Runde von Änderungen erhöhen: Safari mischt sonst alte und
+  neue Module, und fehlt einem davon ein Export, startet `js/app.js` gar nicht; die Startseite steht da, aber kein Knopf tut etwas
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
   Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
