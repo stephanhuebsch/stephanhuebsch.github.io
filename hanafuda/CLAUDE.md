@@ -27,6 +27,15 @@ selben Commit angepasst.
 - **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
   Kombinationen aus Tempogründen selbst (`points()` in `js/koikoi-ai.js`); eine neue Regel dort auch eintragen und beide mit
   zufälligen Karten vergleichen. Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus
+- **Frühere Spiele** (Einstellungen, Fortschritt; `js/matches.js`): Jede zu Ende gespielte Partie wird aufgehoben, die letzten 200 und alle mit Stern, in
+  einer eigenen Datenbank (IndexedDB, `js/archive.js`), nicht im Spielstand. Aufgezeichnet werden je Runde der Stand nach dem Austeilen und die
+  Entscheidungen (`js/record.js`); den Rest rechnen die Regeln wieder aus. Darum gilt: Jede Entscheidung am Tisch meldet sich vorher mit `note()`, auch in einem
+  neuen Spiel und in neuen Phasen, und die Regeln dürfen nur beim Austeilen und beim Geber würfeln. Ändert sich an ihnen etwas, das alte Züge anders ausgehen ließe, `V` in
+  `js/record.js` hochzählen und beim Nachspielen unterscheiden. `kind` sagt, ob gegen die KI oder einen Menschen gespielt wurde; für einen Mehrspielermodus ist der
+  Filter schon da, `recordOf()` schreibt bisher immer `"ai"`
+- **Partie ansehen** (`js/replay.js`, Adresse `#partie/<id>`): blättern, vom Lehrmeister auswerten lassen (`assess()` in `js/teacher.js`; er weiß nur, was man selbst
+  wusste), aus Fehlern lernen und ab jeder Stellung weiterspielen, ohne dass es zählt. Der Tisch ist derselbe (`scene` in `js/game-table.js`); wer dort etwas
+  ändert, prüft auch diese Ansicht. Ein neues Spiel braucht dafür `ask()`, `rules.decide` und, wenn man vorzeitig aufhören kann, `mayHalf` und `askHalf`
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
   andere Karte zu sehen, gilt die. Welche gemeint ist, sagt `spriteAt()`, nicht `e.target`
@@ -69,7 +78,7 @@ selben Commit angepasst.
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`).
   Ein Stück fürs Menü, eins für die Gegnerwahl, drei fürs Spiel, von denen jede Partie eins bekommt (`PIECES` in `js/music.js`); wo man ist, sagt `musicFor()`
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
-  `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte
+  `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn samt den früheren Spielen als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,

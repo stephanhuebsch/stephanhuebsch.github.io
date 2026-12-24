@@ -12,7 +12,7 @@ export const teach = {
   // Eine Runde bringt hier viel mehr Punkte als bei Koi-Koi, mit den klassischen Werten noch einmal doppelt so viele
   limits: ({ rules }) => (rules.values === "kan" ? { fine: 4, bad: 10 } : { fine: 2, bad: 5 }),
   studyPlay, studyPick,
-  decision: (s) => studyOn(s, ME),
+  decision: (s, ms) => studyOn(s, ME, ms),
   half: (s) => halfNow(s, ME),
   factor: (s) => s.factor,
   yaku: yakuOf,

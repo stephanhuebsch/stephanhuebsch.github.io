@@ -192,14 +192,14 @@ export async function chooseKoi(v, level) {
 // ---------- Für den Lehrmeister ----------
 // Hier zählen die Punkte der Runde, nicht der Stand der Partie; ein Lernspiel hat nur eine Runde
 const STUDIES = 4000;
-const look = (v, options, run) => study(v.unknown, options, (o, cards) => {
+const look = (v, options, run, ms) => study(v.unknown, options, (o, cards) => {
   const g = start(v, cards), points = run(o, g);
   return [points, g.ended === undefined ? 0 : g.ended === v.me ? 1 : -1];
-}, STUDIES);
-export const studyPlay = (s, me, options) => { const v = view(s, me); return look(v, options, playing(v)); };
-export const studyPick = (s, me, options) => { const v = view(s, me); return look(v, options, picking(v)); };
+}, STUDIES, ms);
+export const studyPlay = (s, me, options, ms) => { const v = view(s, me); return look(v, options, playing(v), ms); };
+export const studyPick = (s, me, options, ms) => { const v = view(s, me); return look(v, options, picking(v), ms); };
 // Weiterspielen; Aufhören bringt sichere Punkte
-export async function studyKoi(s, me) {
+export async function studyKoi(s, me, ms) {
   const v = view(s, me), p = sum(yakuOf(v.taken[me], v.rules));
-  return { go: await look(v, [null], calling(v, p)), stop: worthNow(v, p), offset: 0 };
+  return { go: await look(v, [null], calling(v, p), ms), stop: worthNow(v, p), offset: 0 };
 }

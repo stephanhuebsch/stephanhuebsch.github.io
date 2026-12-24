@@ -23,7 +23,7 @@ const COUNTS = [
 export const teach = {
   limits: () => ({ fine: .3, bad: 1 }),
   studyPlay, studyPick,
-  decision: (s) => studyKoi(s, ME),
+  decision: (s, ms) => studyKoi(s, ME, ms),
   yaku: yakuOf,
   // Wem es geregnet hat, dem nützt eine Schau nichts mehr
   open: (rules, id, taken) => !(rules.rain && id.endsWith("Viewing") && taken.some((c) => DECK[c].month === 10)),

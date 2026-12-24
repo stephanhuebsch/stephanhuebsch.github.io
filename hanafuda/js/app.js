@@ -15,6 +15,9 @@ import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
 import { FIGURES, factorOf } from "./opponents.js";
 import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
+import * as archive from "./archive.js";
+import { recordOf } from "./record.js";
+import { startReplay } from "./replay.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { setupShop } from "./shop.js";
@@ -34,7 +37,10 @@ let playing = null; // das Spiel daran
 let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
 const look = (sprite, push, more) => openViewer([sprite.card], { from: sprite, push, ...more });
-let routed; // das Spiel, das route() zuletzt gezeigt hat; undefined ist die Startseite
+let routed; // die Adresse, die route() zuletzt gezeigt hat; "" ist die Startseite
+let reviewing = false; // am Tisch liegt eine gespielte Partie
+let fromList = false; // sie kam aus der Liste in den Einstellungen: Zurück führt wieder dorthin
+let lastMatch = null; // die gerade beendete im Archiv, solange ihr Ergebnis dasteht
 let drawn = lookOfCards(); // zuletzt gezeichnetes Aussehen der Karten
 let refined = []; // Karten, die in dieser Partie eine Veredelung freigeschaltet haben: [karte, veredelung]
 let since = null; // läuft die Spielzeit, der Zeitpunkt, bis zu dem sie schon gezählt ist
@@ -45,7 +51,7 @@ let earnedBefore = []; // Erfolge zu Beginn des Spiels, um die neuen zu erkennen
 function clock(on) {
   const now = performance.now();
   if (since !== null) store.count(playing.id, "time", Math.round((now - since) / 1000));
-  since = on && !lesson && !document.hidden ? now : null;
+  since = on && !lesson && !reviewing && !document.hidden ? now : null;
 }
 
 function startGame(next = playing, learn = !!lesson) {
@@ -87,12 +93,16 @@ function showLesson() {
   $("winUnlocks").replaceChildren();
   $("winSpeech").replaceChildren();
   $("realBtn").hidden = false;
+  $("reviewBtn").hidden = true;
   openSheet($("winDialog"));
 }
 
 function showEnd(s) {
   clock(false);
   $("realBtn").hidden = true;
+  const record = recordOf(playing.id, s);
+  lastMatch = record && archive.add(record).then(() => record.id);
+  $("reviewBtn").hidden = !record;
   const mine = s.scores[0], best = Math.max(...s.scores.slice(1)), won = mine > best;
   const coins = Math.round(playing.coins(s) * (won ? factorOf(s.foes) : 1));
   const { rules } = GAMES.find((g) => g.id === playing.id);
@@ -139,18 +149,23 @@ function lastWord(s, won, lost) {
 }
 
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
+const REPLAY = "#partie/";
+const place = () => (GAMES.some((g) => g.hash === location.hash) || location.hash.startsWith(REPLAY) ? location.hash : "");
 function route() {
-  const next = GAMES.find((g) => g.hash === location.hash);
-  routed = next;
+  const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), table = !!next || past;
+  routed = place();
+  reviewing = past;
+  fromList = past && !!history.state?.list;
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
-  document.documentElement.dataset.view = next ? "game" : "home";
-  $("home").hidden = !!next;
-  $("table").hidden = !next;
-  $("backBtn").hidden = !next;
+  document.documentElement.dataset.view = table ? "game" : "home";
+  document.documentElement.toggleAttribute("data-review", past);
+  $("home").hidden = table;
+  $("table").hidden = $("backBtn").hidden = !table;
   $("statusText").textContent = $("statusRound").textContent = "";
   homeHand?.destroy();
   homeHand = null;
   if (next) startGame(PLAY[next.id], !!history.state?.lesson);
+  else if (past) showMatch(location.hash.slice(REPLAY.length));
   else {
     clock(false);
     game?.destroy();
@@ -160,6 +175,35 @@ function route() {
     showTrays(() => [document.querySelector(".logo"), document.querySelector(".menu")].map((e) => e.getBoundingClientRect()).concat(homeHand.boxes()));
   }
 }
+
+// Eine gespielte Partie aus dem Archiv
+async function showMatch(id) {
+  clock(false);
+  game?.destroy();
+  game = lesson = null;
+  const here = routed, record = await archive.get(id);
+  if (routed !== here || game) return; // inzwischen woanders
+  musicFor("menue");
+  try {
+    $("table").dataset.game = record.game;
+    game = startReplay($("table"), PLAY[record.game], record, {
+      onStatus(text, round) {
+        $("statusText").textContent = text;
+        $("statusRound").textContent = round;
+      },
+      onRoom: () => game && showTrays(game.boxes),
+    });
+    showTrays(game.boxes);
+  } catch (e) {
+    console.warn(e);
+    $("table").replaceChildren();
+    $("statusText").textContent = t("review.broken");
+  }
+}
+const openMatch = (id) => {
+  history.pushState({ fromHome: true, list: true }, "", REPLAY + id);
+  route();
+};
 
 function goHome() {
   if (history.state?.fromHome) history.back();
@@ -213,7 +257,8 @@ const shop = setupShop({
   },
   onAvatar() { game?.avatar(); },
 });
-setupSettings({
+const settings = setupSettings({
+  onMatch: openMatch,
   version: VERSION,
   shop,
   onHints() { game?.hints(); },
@@ -273,11 +318,21 @@ $("realBtn").addEventListener("click", async () => {
 });
 $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
+$("reviewBtn").addEventListener("click", async () => {
+  const id = await lastMatch;
+  history.replaceState({ ...history.state, lesson: false }, "", REPLAY + id);
+  route();
+});
 $("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
 // Meldet der Browser „Zurück“, ohne dass sich die Ansicht ändert, bleibt alles offen, wie es ist
-window.addEventListener("popstate", () => { if (GAMES.find((g) => g.hash === location.hash) !== routed) route(); });
+window.addEventListener("popstate", () => {
+  if (place() === routed) return;
+  const again = fromList;
+  route();
+  if (again) settings.show("spiele");
+});
 route();
 reopenViewer();
 

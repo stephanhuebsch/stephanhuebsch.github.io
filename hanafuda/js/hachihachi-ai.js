@@ -252,12 +252,12 @@ export async function chooseGiveUp(s, me, level) {
 // ---------- Für den Lehrmeister ----------
 // Hier zählen die Punkte der Runde, ohne Feldfaktor und ohne die Kombinationen auf der Hand, denn die ändert kein Zug
 const STUDIES = 6000;
-const look = (s, me, options, run) => study(unknownTo(s, me), options, (o, cards) => {
+const look = (s, me, options, run, ms) => study(unknownTo(s, me), options, (o, cards) => {
   const g = start(s, me, cards), points = run(o, g)[me];
   return [points, g.ended === undefined ? 0 : g.ended === me ? 1 : -1];
-}, STUDIES);
-export const studyPlay = (s, me, options) => look(s, me, options, playOut(s, me));
-export const studyPick = (s, me, options) => look(s, me, options, picking(s, me));
+}, STUDIES, ms);
+export const studyPlay = (s, me, options, ms) => look(s, me, options, playOut(s, me), ms);
+export const studyPick = (s, me, options, ms) => look(s, me, options, picking(s, me), ms);
 // Was end(kopie) sofort einbringt: stop zählt wie die Proberunden; mal Feldfaktor plus offset sind es die echten Punkte
 function now(s, me, end) {
   const real = structuredClone(s), plain = { ...structuredClone(s), handYaku: [[], [], []] };
@@ -267,5 +267,5 @@ function now(s, me, end) {
   return { stop: points / s.factor, offset: real.result.delta[me] - points };
 }
 export const halfNow = (s, me) => (canGiveUp(s) ? now(s, me, giveUp) : null);
-export const studyOn = async (s, me) =>
-  ({ go: await look(s, me, [null], goingOn(s, me, sum(yakuOf(s.taken[me], s.rules)))), ...now(s, me, (copy) => decide(copy, false)) });
+export const studyOn = async (s, me, ms) =>
+  ({ go: await look(s, me, [null], goingOn(s, me, sum(yakuOf(s.taken[me], s.rules))), ms), ...now(s, me, (copy) => decide(copy, false)) });

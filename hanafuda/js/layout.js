@@ -35,6 +35,10 @@ export function frame(root) {
   };
 }
 
+// Quer oder hoch: was die größeren Karten erlaubt (flat und tall sind ihre Breiten). Ein hohes schmales Handy bleibt hoch, auch wenn die
+// Leiste einer gespielten Partie (js/replay.js) den Tisch fast quadratisch macht: Quer fehlt an den Seiten der Platz für die Tafeln
+export const sideways = (root, flat, tall) => flat > tall && !(root.clientWidth < 500 && innerHeight > innerWidth);
+
 // Die Plätze im Feld: rows Reihen, cols Spalten, bei Bedarf extra weitere, dann rücken alle zusammen. area ist der Kasten
 // des Felds, field die Kartenbreite. Der Stapel hat links quer (wide) die erste Spalte samt aside für sich, hoch nur ihre Mitte
 export function fieldGrid(root, { rows, cols, extra }, { wide, area, field, gap, aside, middle }) {

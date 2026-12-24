@@ -238,3 +238,78 @@ function decisionReasons(kit, s, go) {
   }
   return strongest(list).slice(0, 1);
 }
+
+// ---------- Eine gespielte Partie ----------
+// Züge stehen hier so da wie in record.js: [karte, getroffene] oder "half", beim Aufdecken die genommene, bei der Frage true oder false
+const FINE = 0, INEXACT = 1, MISTAKE = 2;
+export const GRADES = { FINE, INEXACT, MISTAKE };
+const QUICK = 450; // Millisekunden je Entscheidung beim ersten Durchgang
+const asMove = (s, move) => (s.phase === "pick" ? { card: s.drawn, target: move } : { card: move[0], target: move[1] ?? null });
+const brief = (x) => Math.round(x * 1000) / 1000;
+
+// Rechnet eine Entscheidung des Menschen durch. null: Es gab nichts zu wählen. Sonst { best, loss(zug), grade(zug), compare(zug, anderer) };
+// compare: die Zahlen, aus denen because() seine Begründung nimmt
+async function judge(kit, s, ms) {
+  const { fine, bad } = kit.limits(s);
+  const rate = (loss) => (loss >= bad ? MISTAKE : loss >= fine ? INEXACT : FINE);
+  if (s.phase === "decide") {
+    const { go, stop, offset } = await kit.decision(s, ms), [average] = go.value, best = average > stop;
+    const loss = (on) => (on === best ? 0 : Math.abs(average - stop));
+    return { best, loss, grade: (on) => rate(loss(on)), compare: () => ({ go: average, stop, offset, theirs: go.theirs[0] }) };
+  }
+  const pick = s.phase === "pick", half = pick ? null : kit.half?.(s);
+  const options = pick ? matches(s.field, s.drawn).map((target) => ({ card: s.drawn, target })) : moves(s.hands[ME], s.field);
+  if (options.length < 2 && !half) return null;
+  const study = pick ? await kit.studyPick(s, ME, options.map((o) => o.target), ms) : await kit.studyPlay(s, ME, options, ms);
+  const { value, mine, theirs, top } = study, stopping = !!half && half.stop > value[top];
+  const index = (move) => {
+    const { card, target } = asMove(s, move), two = matches(s.field, card).length === 2;
+    return options.findIndex((o) => o.card === card && (!two || o.target === target));
+  };
+  const loss = (move) => (move === "half" ? Math.max(0, value[top] - half.stop) : Math.max(study.gap(top, index(move)), stopping ? half.stop - value[index(move)] : 0));
+  const { card, target } = options[top];
+  return {
+    best: stopping ? "half" : pick ? target : target === null ? [card] : [card, target], loss, grade: (move) => rate(loss(move)),
+    compare(move, other) {
+      if (move === "half" || other === "half") return { go: value[top], stop: half.stop, offset: half.offset, theirs: theirs[top] };
+      const both = [index(move), index(other)], of = (list) => both.map((i) => brief(list[i]));
+      return { value: of(value), mine: of(mine), theirs: of(theirs) };
+    },
+  };
+}
+
+// Urteil über den gespielten Zug, so wie es im Archiv steht: { grade }, ist etwas daran auszusetzen, dazu best und than (Zahlen zum
+// Vergleich). null: Es gab nichts zu wählen. Was nach einem Fehler aussieht, wird noch einmal genauer gerechnet
+export async function assess(kit, s, move) {
+  let verdict = await judge(kit, s, QUICK);
+  if (!verdict) return null;
+  if (verdict.loss(move) >= kit.limits(s).bad * .7) verdict = await judge(kit, s);
+  const grade = verdict.grade(move);
+  return grade === FINE ? { grade } : { grade, best: verdict.best, than: verdict.compare(verdict.best, move) };
+}
+export const consider = (kit, s) => judge(kit, s);
+
+const onTable = (move) => Array.isArray(move) || typeof move === "number";
+// Warum move besser ist als other: Zeilen für ein Fenster. Mit advice steht zuerst da, was besser war und was gegen other spricht
+export function because(kit, s, move, other, than, advice = false) {
+  if ("go" in than) {
+    const real = (points) => number(points * (kit.factor?.(s) ?? 1) + than.offset);
+    return [
+      ...(advice ? [el("p", "", el("strong", "", t(move === true || onTable(move) ? "review.goOnBetter" : "review.stopBetter")))] : []),
+      el("p", "", t("decide.numbers", real(than.stop), real(than.go))), el("p", "", t("decide.risk", share(than.theirs), kit.rivals.length)),
+      ...decisionReasons(kit, s, move === true || onTable(move)).map((r) => line(r)),
+    ];
+  }
+  const good = asMove(s, move), weak = asMove(s, other), light = [good.card, ...taken(s, good)], fits = backed(than, 0, 1);
+  const pro = strongest(reasonsFor(kit, s, good).filter(fits)), con = advice ? strongest(reasonsAgainst(kit, s, weak, good).filter(fits)).slice(0, 1) : [];
+  return [
+    ...con.map((r) => line(r, [weak.card])), ...(advice ? [moveLine(t("betterMove"), s, good)] : []), ...pro.map((r) => line(r, light)),
+    ...(than.value[0] > than.value[1] ? [hint(numbers(than, 0, 1, kit.factor?.(s) ?? 1))] : []),
+  ];
+}
+// Die Karten eines Zugs als kleine Bilder, oder was er sonst war
+export function moveMinis(s, move) {
+  if (move === "half" || typeof move === "boolean") return el("span", "review-word", t(move === "half" ? "review.half" : move ? "review.on" : "review.stopped"));
+  const { card, target } = asMove(s, move), got = taken(s, { card, target });
+  return el("span", "minis", mini(card), el("span", "arrow", got.length ? "→" : t("layDown")), ...got.map((c) => mini(c)));
+}

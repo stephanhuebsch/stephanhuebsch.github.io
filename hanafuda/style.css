@@ -104,6 +104,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
 .i-coins { -webkit-mask-image: url("vendor/lucide/coins.svg"); mask-image: url("vendor/lucide/coins.svg"); }
+.i-history { -webkit-mask-image: url("vendor/lucide/history.svg"); mask-image: url("vendor/lucide/history.svg"); }
 .i-chart-column { -webkit-mask-image: url("vendor/lucide/chart-column.svg"); mask-image: url("vendor/lucide/chart-column.svg"); }
 .i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
 .i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
@@ -440,6 +441,88 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :is(#settingsDialog, #shopDialog, #achievementsDialog) h3.stuck { box-shadow: 0 1px 0 var(--line), 0 7px 10px -4px rgb(0 0 0 / .28); } /* klebt gerade, s. stickyHeads() in sheet.js */
 /* Zöge man hier eine Markierung auf, rollte Firefox zu der Stelle, an der die Überschrift im Text steht */
 :is(#settingsDialog, #shopDialog, #achievementsDialog) h3 { user-select: none; -webkit-user-select: none; }
+
+/* ---------- Frühere Spiele: die Liste (js/matches.js) ---------- */
+#matchKinds + .segments { margin-top: 8px; }
+.matches { margin: 14px 0; list-style: none; }
+.matches li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.match { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 10px 4px; border: 0; background: none; text-align: left; cursor: pointer; }
+.match-faces { display: flex; }
+.match-faces .portrait { --p: 40px; }
+.match-faces .portrait + .portrait { margin-left: -16px; }
+.match-text > * { display: block; }
+.match-text strong { font: 600 1rem/1.3 var(--sans); }
+.match-text span { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }
+.match-score { font: 600 1rem/1.2 var(--sans); white-space: nowrap; }
+.match-score.won { color: var(--red); }
+.match-star { flex: none; color: var(--ink-soft); }
+.match-star[aria-pressed="true"] { color: var(--red); }
+@media (hover: hover) { .match:hover { background: rgb(128 128 128 / .1); } }
+@media (max-width: 479px) {
+  .match { gap: 4px 10px; }
+  .match-faces .portrait { --p: 34px; }
+  .match-score { grid-column: 2; grid-row: 2; }
+  .match-faces { grid-row: 1 / 3; }
+}
+
+/* ---------- Eine gespielte Partie (js/replay.js) ---------- */
+/* Hoch steht die Leiste unter dem Tisch, quer rechts daneben. Ihre Höhe ist fest, sonst rückte der Tisch bei jedem Schritt */
+:root { --review-h: calc(212px + var(--safe-b)); --review-w: 0px; }
+[data-review] .table { inset: var(--bar-h) var(--review-w) var(--review-h) 0; padding-bottom: 10px; }
+.review { position: fixed; z-index: 3; inset: auto 0 0; display: flex; flex-direction: column; gap: 6px; height: var(--review-h); padding: 8px calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l)); background: var(--paper); color: var(--ink); box-shadow: 0 -4px 14px rgb(0 0 0 / .3); }
+.review-caption { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px 14px; min-height: 0; line-height: 1.3; text-align: center; }
+.review-move { display: grid; justify-items: center; gap: 3px; font-size: .85rem; }
+.review-move .minis { --w: 28px; flex-wrap: nowrap; align-items: center; gap: 3px; }
+.review-move .mini { cursor: default; }
+.review-word { padding: 10px 0; font-weight: 600; }
+.review [class*="grade-2"] > strong { color: var(--red); }
+.review p.grade-0 { color: var(--right); font-weight: 600; }
+[data-theme="dark"] .review p.grade-0 { color: #7fc79b; }
+.review .btn { min-height: 44px; padding: .4em .8em; font-size: .98rem; }
+.review .btn.small { font-size: .9rem; }
+.review-strip { display: flex; justify-content: center; gap: 4px; }
+.review-dot { flex: 0 1 36px; min-width: 0; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--ink); font: 600 .85rem/1 var(--sans); cursor: pointer; }
+.review-dot.grade-0 { border-color: var(--right); box-shadow: inset 0 -3px var(--right); }
+.review-dot.grade-1 { border-color: var(--gold); box-shadow: inset 0 -3px var(--gold); }
+.review-dot.grade-2 { border-color: var(--fill); background: var(--fill); color: var(--light); }
+.review-dot[aria-current] { outline: 2px solid currentColor; outline-offset: 1px; }
+.review-dot.grade-2[aria-current] { outline-color: var(--ink); }
+.review-steps { display: flex; justify-content: center; gap: 6px; }
+.review-steps .icon-btn { height: 44px; }
+.review-steps .icon-btn:disabled { opacity: .3; cursor: default; }
+.review-steps .icon-btn[aria-pressed="true"] { background: var(--fill); color: var(--light); }
+.review-actions { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.review-progress { font-size: .92rem; font-weight: 600; }
+[data-review] .foot { display: none; }
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  :root { --review-h: calc(166px + var(--safe-b)); }
+  .review { gap: 4px; padding-block: 6px calc(6px + var(--safe-b)); }
+  .review-move .minis { --w: 21px; }
+  .review-move { gap: 1px; font-size: .78rem; }
+  .review-dot { height: 24px; }
+  .review-steps .icon-btn { height: 36px; }
+  .review-actions, .review .btn { min-height: 38px; }
+}
+@media (max-width: 359px) { .review .btn { padding-inline: .5em; font-size: .88rem; } }
+@media (min-aspect-ratio: 1/1) {
+  :root { --review-h: 0px; --review-w: calc(clamp(210px, 26vw, 330px) + var(--safe-r)); }
+  .review { inset: var(--bar-h) 0 0 auto; justify-content: center; gap: min(14px, 2vh); width: var(--review-w); height: auto; padding-left: 12px; box-shadow: -4px 0 14px rgb(0 0 0 / .3); }
+  .review-caption { flex: 0 1 230px; flex-wrap: wrap; align-content: center; }
+  .review-actions { flex-wrap: wrap; }
+  .review-steps { gap: 0; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  :root { --review-w: calc(236px + var(--safe-r)); }
+  .review { gap: 5px; padding: 6px calc(8px + var(--safe-r)) calc(6px + var(--safe-b)) 8px; }
+  .review-caption { flex: 1 1 0; gap: 2px 10px; }
+  .review-move { gap: 1px; font-size: .78rem; }
+  .review-move .minis { --w: 23px; }
+  .review-dot { height: 28px; }
+  .review-steps .icon-btn { height: 40px; }
+  .review-actions { gap: 4px; }
+  .review .btn { min-height: 38px; font-size: .88rem; }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) { .review-move .minis { --w: 40px; } .review-move { font-size: .95rem; } }
 
 /* Übersicht der Einstellungen */
 .nav { display: grid; margin: -8px 0 16px; }

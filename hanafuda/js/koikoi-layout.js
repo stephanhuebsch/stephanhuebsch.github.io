@@ -4,7 +4,7 @@
 //
 // Alle Maße hängen an field, der Breite einer Karte im Feld. --w am Tisch ist die Breite der Handkarten; die übrigen
 // Karten sind im Verhältnis dazu verkleinert (size).
-import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, isPhone, onScreen, pileSpots } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, isPhone, onScreen, pileSpots, sideways } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -25,7 +25,7 @@ export function measure(root) {
   // Quer müssen neben der Hand auf jeder Seite zwei Stöße gewonnener Karten Platz haben
   const flat = Math.min(LARGEST, (w - gap * 7) / 7.3, (h - air * 2 - gap) / (RATIO * (TAKEN + 2 + HAND * seen)),
     (w - 2 * PLATE - 8 * gap) / (HAND * 4.8 + TAKEN * 3 * 2));
-  const wide = flat > tall;
+  const wide = sideways(root, flat, tall);
   const { rows, cols } = wide ? LANDSCAPE : PORTRAIT;
   const field = Math.max(30, Math.floor(wide ? flat : tall)), hand = Math.round(field * HAND);
   const high = (share) => field * share * RATIO;

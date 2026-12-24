@@ -49,10 +49,10 @@ export async function judge(unknown, options, run, games) {
 // [punkte, wer die Runde beendet hat: 1 = der Mensch, −1 = ein anderer, 0 = niemand]. Liefert je Möglichkeit value (Punkte
 // im Schnitt), mine und theirs (Anteil der Runden, die der Mensch oder ein anderer beendet) und gap(i, j): so viel bringt
 // i mehr als j, abzüglich dessen, was noch Zufall sein kann
-const STUDY = 2500; // Millisekunden
-export async function study(unknown, options, run, games) {
+const STUDY = 2500; // Millisekunden, wenn nichts anderes verlangt ist
+export async function study(unknown, options, run, games, ms = STUDY) {
   const all = options.map(() => new Float32Array(games)), mine = options.map(() => 0), theirs = options.map(() => 0);
-  const stop = performance.now() + STUDY;
+  const stop = performance.now() + ms;
   let pause = performance.now() + SLICE;
   let n = 0;
   while (n < games) {

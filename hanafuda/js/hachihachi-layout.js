@@ -2,7 +2,7 @@
 // Hochformat, von oben: nebeneinander die beiden Gegner (Tafel, Hand, darunter in zwei Reihen ihre gewonnenen Karten), das
 // Feld in drei Reihen, die eigenen gewonnenen Karten, die eigene Hand. Querformat: Die Gegner stehen links und rechts neben
 // dem Feld, die eigenen gewonnenen Karten neben der Hand. Genommen wird, was die größeren Karten ergibt.
-import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, onScreen, pileSpots } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, onScreen, pileSpots, sideways } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, THEIRS = .5, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -19,7 +19,7 @@ export function measure(root) {
   const head = Math.max(40, Math.min(60, h * .065)); // Höhe der Tafeln der Gegner
   const tall = Math.min(LARGEST, (full - gap * 4) / 5, (h - head - air * 4 - gap * 4) / (RATIO * (THEIRS * 2 + 3 + TAKEN + HAND * seen)));
   const flat = Math.min(LARGEST, (full - inset * 2 - gap * 11) / (7.3 + COLUMN * 2), (h - air * 2 - gap) / (RATIO * (2 + HAND * seen)));
-  const wide = flat > tall;
+  const wide = sideways(root, flat, tall);
   const left = wide ? edge + inset : edge, w = wide ? full - inset * 2 : full;
   const { rows, cols } = wide ? LANDSCAPE : PORTRAIT;
   const field = Math.max(28, Math.floor(wide ? flat : tall)), hand = Math.round(field * HAND);

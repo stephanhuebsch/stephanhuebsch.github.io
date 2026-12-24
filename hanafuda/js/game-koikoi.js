@@ -5,6 +5,7 @@ import { chooseKoi, choosePick, choosePlay, view } from "./koikoi-ai.js";
 import { askKoi, askResume, nameOf, phrase, showCombos, showRound } from "./koikoi-dialogs.js";
 import { HAND, decide, draw, newMatch, nextRound, pick, valid } from "./koikoi-engine.js";
 import { measure } from "./koikoi-layout.js";
+import { note } from "./record.js";
 import { koikoi } from "./koikoi-rules.js";
 import { teach } from "./koikoi-teacher.js";
 import * as store from "./store.js";
@@ -15,7 +16,7 @@ export default {
   id: "koikoi",
   players: 2,
   moves: HAND,
-  rules: { play, draw, pick, nextRound },
+  rules: { play, draw, pick, decide, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
   create: (lesson, dealer) => Object.assign(newMatch(koikoi.rules(), koikoi.rounds(), dealer), { foes: lesson ? ["leicht"] : koikoi.foes() }),
   // In Vierern: der andere, der Tisch, der Geber
@@ -31,6 +32,7 @@ export default {
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.base > 1 ? ` · ${t("factorShort", s.base)}` : ""),
   badge: (s, who) => (s.koi[who] ? "Koi" : ""),
   plate: (s, who, taken) => showCombos(s, taken),
+  ask: askKoi,
   phases: {
     async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
       const mine = s.turn === ME;
@@ -39,6 +41,7 @@ export default {
       await pause(250);
       const koi = mine ? await consult(() => askKoi(s)) : await settle(700, chooseKoi(view(s, s.turn), levelOf(s.turn)));
       if (gone()) return;
+      note(s, koi);
       decide(s, koi);
       keep();
       if (koi) await shout(`${t("koi")}!`, t(...(mine ? ["youCall"] : phrase(s, "theyCall", "callsOn"))), mine ? ME : 1);

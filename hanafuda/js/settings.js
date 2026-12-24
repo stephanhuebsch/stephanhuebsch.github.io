@@ -1,11 +1,13 @@
 // Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App).
 import { ACHIEVEMENTS, earned } from "./achievements.js";
+import { replaceAll } from "./archive.js";
 import { pack, unpack } from "./backup.js";
 import { cardById } from "./cards.js";
 import { DESIGNS, applyTheme, applyWorn, designPreview, icon, isDark, onNight, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
+import { setupMatches } from "./matches.js";
 import { IOS, element, fill, openSheet, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
@@ -88,7 +90,7 @@ function renderGame(g) {
 const buildGames = () => GAMES.forEach((g) => { buildGame(g); renderGame(g); });
 
 // shop: s. setupShop() · onImport: Gleich wird der Spielstand ersetzt und die Seite neu geladen; bis dahin darf niemand mehr etwas speichern
-export function setupSettings({ version, shop, onHints, onLanguage, onReset, onImport }) {
+export function setupSettings({ version, shop, onHints, onLanguage, onReset, onImport, onMatch }) {
   function renderTheme() {
     fill($("themes"), ["hell", "dunkel", "auto"].map((id) => segment(t(`theme.${id}`), id === store.get("theme"), () => setTheme("theme", id))));
     $("blackRow").hidden = !isDark();
@@ -157,7 +159,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
       const saved = await unpack(file), when = new Intl.DateTimeFormat(currentLanguage().id, { dateStyle: "long", timeStyle: "short" }).format(saved.at);
       const sum = ({ stats, coins }) => [store.totals(stats).won, coins];
       $("importAsk").textContent = t("importAsk", when, ...sum({ stats: {}, coins: 0, ...saved.state }), ...sum({ stats: store.get("stats"), coins: store.get("coins") }));
-      incoming = saved.state;
+      incoming = saved;
     } catch (e) {
       play("gehtnicht");
       return renderBackup(t(/^backup/.test(e.message) ? e.message : "backupFailed"));
@@ -167,10 +169,13 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     $("importConfirm").querySelector("[data-no]").focus();
   });
   $("importConfirm").querySelector("[data-no]").addEventListener("click", () => { renderBackup(); $("importBtn").focus(); });
-  $("importConfirm").querySelector("[data-yes]").addEventListener("click", () => {
+  $("importConfirm").querySelector("[data-yes]").addEventListener("click", async () => {
     if (!incoming) return;
+    const { state, matches } = incoming;
+    incoming = null;
     onImport();
-    try { store.restore(incoming); } catch { return renderBackup(t("backupFailed")); }
+    try { store.restore(state); } catch { return renderBackup(t("backupFailed")); }
+    if (matches) await replaceAll(matches); // ältere Sicherungen wissen davon nichts, dann bleiben die hiesigen
     try { sessionStorage.setItem(LOADED, "1"); } catch { /* dann eben ohne Meldung */ }
     history.replaceState(null, "", location.pathname + location.search); // zur Startseite, der Tisch gehört zum alten Stand
     location.reload();
@@ -223,7 +228,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     }));
   }
 
-  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, ueber: renderAbout };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), ueber: renderAbout };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen
@@ -250,6 +255,12 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     loaded = !!sessionStorage.getItem(LOADED);
     sessionStorage.removeItem(LOADED);
   } catch { /* kein Speicher */ }
+  // Öffnet eine Seite unter „Fortschritt“, als wäre man selbst dorthin gegangen: So führt auch der Pfeil denselben Weg zurück
+  const show = (id) => {
+    for (const page of ["", "fortschritt"]) go(page);
+    $("settingsDialog").querySelector(`[data-page="fortschritt"] [data-goto="${id}"]`).click();
+    if (!$("settingsDialog").open) openSheet($("settingsDialog"), { sound: null });
+  };
   if (loaded) {
     go("fortschritt");
     renderBackup(t("backupLoaded"));
@@ -258,4 +269,5 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); shop.applyAll(); onReset(); renderProgress(); });
   }
+  return { show };
 }

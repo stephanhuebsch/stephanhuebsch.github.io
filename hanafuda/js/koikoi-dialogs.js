@@ -47,7 +47,7 @@ export function showRound(s) {
   return ask({
     title: t(...(draw ? ["roundNone"] : winner ? phrase(s, "roundThem", "roundTheirs") : ["roundYou"])),
     body,
-    buttons: [{ label: s.lesson ? t("quizNext") : s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
+    buttons: [{ label: s.lesson || s.trial ? t("quizNext") : s.round === s.rounds ? t("toResult") : t("nextRound", s.round + 1, s.rounds), className: "primary" }],
   });
 }
 

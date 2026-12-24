@@ -7,6 +7,7 @@ import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound,
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
 import { teach } from "./hachihachi-teacher.js";
+import { note } from "./record.js";
 import * as store from "./store.js";
 
 const ME = 0;
@@ -17,7 +18,7 @@ export default {
   id: "hachihachi",
   players: 3,
   moves: HAND,
-  rules: { play, draw, pick, nextRound },
+  rules: { play, draw, pick, begin, decide, giveUp, nextRound },
   measure, teach, valid, showRound, askResume, countRound,
   create: (lesson, dealer) => Object.assign(newMatch(hachihachi.rules(), hachihachi.rounds(), dealer), { foes: lesson ? ["leicht", "leicht"] : hachihachi.foes() }),
   // Reihum vier Karten für jeden und drei für den Tisch, dann noch einmal drei
@@ -33,15 +34,20 @@ export default {
   async plate(s, who, taken, acting, lesson) {
     if (who !== ME || !acting || !canGiveUp(s)) { showCombos(s, taken); return false; }
     if (!await askGiveUp(s) || (lesson && !await lesson.giveUp(s))) return false;
+    note(s, "half");
     giveUp(s);
     return true;
   },
   async before(s, { keep, levelOf }) {
     if (!await chooseGiveUp(s, s.turn, levelOf(s.turn))) return false;
+    note(s, "half");
     giveUp(s);
     keep();
     return true;
   },
+  ask: (s) => askOn(s, yakuOf(s.taken[ME], s.rules)),
+  mayHalf: canGiveUp,
+  askHalf: askGiveUp,
   phases: {
     async hands(s, { pause, keep, shout, refreshTurn, gone, sound }) {
       refreshTurn(["handsStatus"]);
@@ -62,6 +68,7 @@ export default {
       await pause(250);
       const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, chooseOn(s, who, levelOf(who)));
       if (gone()) return;
+      note(s, on);
       decide(s, on);
       keep();
       if (on) await shout(t("playOn"), t(mine ? "youCall" : "callsOn", nameOf(who, s)), who);

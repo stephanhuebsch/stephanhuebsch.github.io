@@ -7,6 +7,7 @@
 //   round(partie): Text der Rundenanzeige · badge(partie, wer, amZug): Fähnchen an der Tafel oder "" · plate(partie, wer, taken): Tafel angetippt
 //   before?(partie, werkzeug): vor jedem Zug; true, wenn sie die Partie verändert hat · phases: { name: async (partie, werkzeug) }
 //   teach: was der Lehrmeister wissen muss, s. teacher.js
+//   ask(partie): fragt den Menschen in der Phase decide, true für weiter · askHalf?(partie): ob er mit der Hälfte aufhört
 //   outcome(partie): "won", "lost" oder null · showRound(partie) · countRound(partie): Statistik und Erfolge
 //
 // Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
@@ -19,6 +20,7 @@ import { t } from "./i18n.js";
 import { messy, nearest } from "./layout.js";
 import { foesIn, opponentOf } from "./opponents.js";
 import { ownPortrait, portrait } from "./portrait.js";
+import { decideBy, nextLog, note, startLog } from "./record.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
@@ -36,9 +38,10 @@ export function savedMatch(game) {
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
+// scene: eine Stellung aus einer gespielten Partie (js/replay.js). Dann läuft nichts von selbst: Was geschieht, sagen show(), act(), quiz() und play()
 // lesson: der Lehrmeister (createLesson in teacher.js). Dann ist es ein Lernspiel: eine Runde, die nirgends gespeichert oder gezählt wird
-export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound, lesson = null }) {
-  let s = lesson ? null : savedMatch(game);
+export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound, lesson = null, scene = null }) {
+  let s = scene || (lesson ? null : savedMatch(game));
   const resumed = !!s;
   s = s ? structuredClone(s) : game.create(!!lesson);
   if (lesson) {
@@ -72,10 +75,12 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   let advised = []; // Karten des Zugs, den er vorschlägt
   let message = null; // was in der Kopfzeile steht: [schlüssel, …werte]
   const say = (text) => t(...text);
+  let quiz = null; // nimmt in einer gespielten Partie den Zug entgegen, nach dem dort gefragt ist
 
   // ---------- Zeit ----------
   const timers = new Set();
   let gone = false;
+  let runs = 0; // der wievielte Ablauf gerade gilt, s. run()
   // Nach destroy() läuft keine Pause mehr ab, und der Ablauf dahinter endet einfach
   const pause = (ms) => new Promise((done) => {
     const id = setTimeout(() => { timers.delete(id); done(); }, ms);
@@ -448,6 +453,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   async function human(c, target, cell = null, thrown = false) {
     if (!canPlay()) return;
+    if (quiz) return answer(target === null ? [c] : [c, target]);
     const { cells } = shown;
     const said = lesson && await advice(c, target);
     if (said === "again") return;
@@ -461,10 +467,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   async function choose(target) {
+    if (quiz) return answer(target);
     const said = lesson && await advice(shown.drawn, target);
     if (said === "again") return;
     busy = true;
-    await takeDrawn(game.rules.pick(s, target), target);
+    await takePicked(target);
     await said?.show();
     run();
   }
@@ -498,7 +505,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // ---------- Ablauf ----------
   // Nach jedem Schritt der Regeln: Rundenende zählen und speichern
   function keep() {
-    if (lesson) return;
+    if (lesson || scene) return;
     if (s.phase === "roundEnd" && s.counted !== s.round) {
       s.counted = s.round;
       game.countRound(s);
@@ -546,6 +553,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   async function playCard(c, target, cell) {
     busy = true;
+    note(s, target === null ? [c] : [c, target]);
     const who = s.turn, got = game.rules.play(s, c, target);
     keep();
     shown.hands[who] = without(shown.hands[who], c);
@@ -566,8 +574,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     await land(who, c, got);
   }
 
-  async function takeDrawn(got, target) {
-    const who = shown.turn, c = shown.drawn;
+  async function takePicked(target) {
+    note(s, target);
+    const got = game.rules.pick(s, target), who = shown.turn, c = shown.drawn;
     keep();
     shown.drawn = null;
     await land(who, c, got, target);
@@ -575,15 +584,16 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   const settle = (min, answer) => Promise.all([answer, pause(min)]).then(([a]) => a);
 
-  // Was ein Spiel für seine eigenen Phasen braucht
-  const tools = { pause, settle, keep, shout, refreshTurn, levelOf, sound, redraw: refresh, gone: () => gone,
+  // Was ein Spiel für seine eigenen Phasen braucht. over(): Der Ablauf, zu dem es gehört, ist abgebrochen
+  const toolsFor = (over) => ({ pause, settle, keep, shout, refreshTurn, levelOf, sound, redraw: refresh, gone: over,
     // Eine Entscheidung des Menschen: question() fragt ihn; im Lernspiel spricht der Lehrmeister mit
-    consult: (question) => (lesson ? lesson.decide(s, question) : question()) };
+    consult: (question) => (lesson ? lesson.decide(s, question) : question()) });
 
   // Führt die Partie bis zu dem Punkt, an dem der Mensch gefragt ist
   async function run() {
+    const id = ++runs, over = () => gone || id !== runs, tools = toolsFor(over);
     for (;;) {
-      if (gone) return;
+      if (over()) return;
       const who = s.turn, mine = who === ME;
       if (s.phase !== "roundEnd") {
         shown.turn = who;
@@ -599,7 +609,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           return focusHand();
         }
         const { card, target } = await settle(750, game.ai.play(s, who, levelOf(who)));
-        if (gone) return;
+        if (over()) return;
         await playCard(card, target);
       } else if (s.phase === "draw") await drawCard();
       else if (s.phase === "pick") {
@@ -610,8 +620,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           return focusHand();
         }
         const target = await settle(450, game.ai.pick(s, who, levelOf(who)));
-        if (gone) return;
-        await takeDrawn(game.rules.pick(s, target), target);
+        if (over()) return;
+        await takePicked(target);
       } else if (s.phase === "roundEnd") {
         busy = true;
         shown.turn = null;
@@ -622,12 +632,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         const outcome = game.outcome(s);
         if (outcome) sound(outcome === "won" ? "rundegewonnen" : "rundeverloren");
         await game.showRound(s);
-        if (gone) return;
+        if (over()) return;
+        if (scene) return onEnd(s);
         game.rules.nextRound(s);
         if (s.phase === "matchEnd") {
           if (!lesson) store.setMatch(game.id, null);
           return onEnd(s);
         }
+        nextLog(s);
         keep();
         onRound();
         await deal(true);
@@ -641,6 +653,10 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Tafeln zeigen die Kombinationen; ein Spiel kann der eigenen zeitweise eine andere Aufgabe geben
   async function tapPlate(who) {
     const acting = who === ME && canPlay();
+    if (quiz && acting && game.mayHalf?.(s)) {
+      if (await game.askHalf(s)) answer("half");
+      return;
+    }
     if (acting) busy = true; // sonst ginge noch ein Zug, während der Lehrmeister überlegt
     const changed = await game.plate(s, who, shown.taken, acting, lesson);
     if (gone) return;
@@ -780,6 +796,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     message = ["drawCard"];
     await enter();
     s = game.create(false, await drawLots());
+    startLog(s);
     keep();
     await deal(true);
   }
@@ -863,9 +880,96 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     onRound();
   }
   observer.observe(root);
-  (resumed ? Promise.resolve() : begin()).then(run);
+  if (!scene) (resumed ? Promise.resolve() : begin()).then(run);
+
+  // ---------- Eine gespielte Partie ansehen ----------
+  // Bricht ab, was gerade läuft. Pausen, die nicht mehr ablaufen, beenden auch den Ablauf dahinter
+  function halt() {
+    runs++;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    root.querySelectorAll(".shout").forEach((box) => box.remove());
+    busy = true;
+    quiz = waiting = plan = tapped = selected = hovered = dragged = spot = null;
+    torn = false;
+  }
+
+  function answer(move) {
+    const tell = quiz;
+    quiz = null;
+    busy = true;
+    selected = hovered = spot = dragged = null;
+    refresh();
+    tell(move);
+  }
+
+  // Wer liegen bleibt, behält seinen Platz; ist es eine andere Runde (fresh), wird das Feld neu ausgelegt
+  function cellsFor(field, fresh) {
+    if (fresh) return spread(field);
+    const kept = new Map([...shown.cells].map(([i, cards]) => [i, cards.filter((c) => field.includes(c))]).filter(([, cards]) => cards.length));
+    shown.cells = kept;
+    for (const c of field.filter((x) => ![...kept.values()].flat().includes(x))) {
+      const same = matches(field, c), i = same.length === 3 ? same.map(cellOf).find((x) => x !== undefined) : undefined;
+      if (i === undefined) kept.set(freeCell(), [c]);
+      else kept.set(i, [...kept.get(i), c]);
+    }
+    return kept;
+  }
+
+  // Zeigt eine Stellung; die Karten gleiten dorthin, wo sie dann liegen. light: hervorgehobene Karten
+  function show(state, { open = false, fresh = false, light = [] } = {}) {
+    halt();
+    const before = new Map(sprites.map((_, c) => [c, whereIs(c)]));
+    s = structuredClone(state);
+    const ended = s.phase === "roundEnd";
+    Object.assign(shown, {
+      hands: s.hands.map((h) => [...h]), cells: cellsFor(s.field, fresh), taken: s.taken.map((x) => [...x]), deck: [...s.deck], drawn: s.drawn, over: [],
+      scores: [...s.scores], turn: ended ? null : s.turn, move: ended ? 0 : moveOf(), open: open || ended, hidden: Infinity, lots: null,
+    });
+    advised = light;
+    sprites.forEach((_, c) => { if (before.get(c) !== whereIs(c)) send(c); });
+    inOrder();
+    refreshTurn(ended ? null : game.turn(s.turn, s));
+  }
+  const whereIs = (c) => pileOf(c) ?? (c === shown.drawn ? "drawn" : cellOf(c) ?? `hand${shown.hands.findIndex((h) => h.includes(c))}`);
+
+  const review = {
+    show,
+    // Spielt den Zug vor, samt dem, was danach ohne Entscheidung kommt
+    async act(move) {
+      halt();
+      advised = [];
+      if (s.phase === "play" && move !== "half") await playCard(move[0], move[1] ?? null);
+      else if (s.phase === "pick") await takePicked(move);
+      else {
+        const who = s.turn, { phase } = s;
+        decideBy(game, s, move);
+        if (phase === "decide" && move) await shout(game.badge(s, who), game.name(who, s), who);
+      }
+      while (s.phase === "draw") await drawCard();
+    },
+    // Fragt den Menschen nach einem Zug. In der Phase decide fragt stattdessen das Spiel selbst (ask)
+    quiz() {
+      halt();
+      advised = [];
+      busy = false;
+      const said = new Promise((done) => { quiz = done; });
+      refresh();
+      focusHand();
+      return said;
+    },
+    // Von hier an wirklich weiterspielen, bis zum Ende der Runde (onEnd)
+    play() {
+      halt();
+      advised = [];
+      shown.open = false;
+      s.trial = true;
+      run();
+    },
+  };
 
   return {
+    ...review,
     boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
     accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
     hints() { spot = placeFor(selected); refresh(); }, // Hervorheben ein- oder ausgeschaltet
