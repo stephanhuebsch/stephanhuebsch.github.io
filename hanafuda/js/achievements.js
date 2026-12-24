@@ -71,6 +71,7 @@ export const SECTIONS = [
     once("offen", "images"),
     once("ruck", "own/ruck"),
     once("kehrseite", "own/umdrehen"),
+    once("welle", "own/welle"),
     once("vergleich", "palette"),
     once("nah", "own/lupe"),
     once("hand", "own/tausch"),

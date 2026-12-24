@@ -22,6 +22,7 @@ const BACK = 260; // Millisekunden für den Rückflug …
 const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbremst: Mit dem restlichen Schwung …
 const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte am Tisch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
+const AGAIN = WAVE / 2; // so schnell nach der ersten losgeschickt, sieht man zwei Wellen hintereinander: der Erfolg „Welle“
 const $ = (id) => document.getElementById(id);
 const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
@@ -30,9 +31,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
-// turned: Im Raster sieht man die Rückseiten, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
+// turned: Im Raster sieht man die Rückseiten, sent: wann die letzte Welle losging, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
 // glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, story, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, sent, story, outer, build, onClose }
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -49,7 +50,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   if (!instant) play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, story, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   $("viewerBg").dataset.bg = currentBackground().id;
@@ -216,6 +217,9 @@ function turnGrid() {
   land();
   view.turned = !view.turned;
   store.reach("kehrseite");
+  const now = performance.now();
+  if (now - view.sent < AGAIN) store.reach("welle");
+  view.sent = now;
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
   const minis = [...$("viewerGrid").querySelectorAll(".mini:not(.empty)")];
   if (calm.matches) {

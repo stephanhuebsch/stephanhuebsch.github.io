@@ -280,6 +280,8 @@ export default {
   "achievement.ruck.text": "「自由に遊ぶ」で、重なった札の下から1枚を勢いよく引き抜く。",
   "achievement.kehrseite.name": "裏の顔",
   "achievement.kehrseite.text": "一覧ですべての札を一度に裏返す。",
+  "achievement.welle.name": "波",
+  "achievement.welle.text": "一覧ですべての札を素早く2回続けて裏返し、波を起こす。",
   "achievement.vergleich.name": "見比べ",
   "achievement.vergleich.text": "1枚の札を、持っているすべての絵柄で見る。",
   "achievement.nah.name": "間近で",

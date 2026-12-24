@@ -282,6 +282,8 @@ export default {
   "achievement.ruck.text": "Jerk a card out from under others in the playground.",
   "achievement.kehrseite.name": "The other side",
   "achievement.kehrseite.text": "Turn over all cards at once in the grid.",
+  "achievement.welle.name": "The wave",
+  "achievement.welle.text": "Turn over all cards in the grid twice in quick succession, so that a wave runs through the deck.",
   "achievement.vergleich.name": "Side by side",
   "achievement.vergleich.text": "Look at one card in all of your designs.",
   "achievement.nah.name": "Up close",

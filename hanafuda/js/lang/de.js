@@ -282,6 +282,8 @@ export default {
   "achievement.ruck.text": "Ziehe auf der Spielwiese eine Karte mit einem Ruck unter anderen hervor.",
   "achievement.kehrseite.name": "Kehrseite",
   "achievement.kehrseite.text": "Drehe im Raster alle Karten auf einmal um.",
+  "achievement.welle.name": "Welle",
+  "achievement.welle.text": "Drehe im Raster zweimal schnell hintereinander alle Karten um, sodass eine Welle durch das Deck läuft.",
   "achievement.vergleich.name": "Im Vergleich",
   "achievement.vergleich.text": "Sieh dir ein Motiv in allen deinen Designs an.",
   "achievement.nah.name": "Ganz nah",
