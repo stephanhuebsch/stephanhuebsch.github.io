@@ -39,7 +39,7 @@ export function askKoi(s) {
 export function showRound(s) {
   const { winner, draw, instant, yaku, total } = s.result;
   const body = [];
-  if (instant) body.push(el("p", "", t(`instant.${instant}`)), el("div", "minis hand", ...s.hands[winner].map((c) => mini(c))));
+  if (instant) body.push(el("p", "", t(`instant.${instant}`)), el("div", "minis hand", ...s.hands[winner].toSorted((a, b) => a - b).map((c) => mini(c))));
   else if (draw) body.push(el("p", "", t(winner === null ? "noneStopped" : winner ? "dealerPointThem" : "dealerPointYou")));
   else body.push(yakuList("koikoi", yaku));
   if (!draw) body.push(calculation(instant ? { total } : s.result, t("result")));

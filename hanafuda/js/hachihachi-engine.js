@@ -95,13 +95,13 @@ const factorOf = (c) => (DECK[c].type !== "hikari" ? 1 : monthOf(c) >= WILLOW ? 
 function deal(s) {
   do {
     s.deck = shuffled(DECK.map((_, i) => i));
-    s.hands = PLAYERS.map(() => s.deck.splice(0, HAND).sort((a, b) => a - b));
+    s.hands = PLAYERS.map(() => s.deck.splice(0, HAND)); // unsortiert, wie sie in die Hand kommen
     s.field = s.deck.splice(0, FIELD);
   } while (stuck(s.field));
   const factors = [...s.carry, ...s.field.map(factorOf).filter((f) => f > 1)].sort((a, b) => b - a);
   Object.assign(s, {
     turn: s.dealer, phase: "hands", taken: [[], [], []], drawn: null, result: null, factor: factors[0] ?? 1, carry: factors.slice(1),
-    handYaku: s.hands.map((hand) => handYaku(hand, s.rules)),
+    handYaku: s.hands.map((hand) => handYaku(hand.toSorted((a, b) => a - b), s.rules)), // sortiert, damit man sie im Fenster erkennt
     goneOn: [0, 0, 0], // so viel waren die Kombinationen wert, mit denen jemand weitergespielt hat
     firstOn: null, // wer zuerst weitergespielt hat
     fed: {}, // abgelegte Karte → { by, helps }: Wem sie eine Kombination vollenden könnte, s. feed()

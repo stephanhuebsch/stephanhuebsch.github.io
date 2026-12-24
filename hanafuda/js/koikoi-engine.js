@@ -72,7 +72,7 @@ function deal(s) {
   let instant;
   do {
     s.deck = shuffled(DECK.map((_, i) => i));
-    s.hands = [0, 1].map(() => s.deck.splice(0, HAND).sort((a, b) => a - b));
+    s.hands = [0, 1].map(() => s.deck.splice(0, HAND)); // unsortiert, wie sie in die Hand kommen
     s.field = s.deck.splice(0, 8);
     instant = s.hands.map((h) => s.rules.instant && instantHand(h));
     // Haben beide Sofortpunkte, hat keiner einen Vorteil
