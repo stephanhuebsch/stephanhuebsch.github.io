@@ -7,6 +7,7 @@ import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
 import { t } from "./i18n.js";
+import { isPhone } from "./layout.js";
 import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
 import { portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
@@ -161,13 +162,15 @@ export function pickOpponents(game, last) {
   });
 }
 
-// Während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen von der Mitte aus nach
+// Während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen nach. Am Handy von der Mitte aus, wie die
+// Türen; am Desktop stehen sie nur auf einer Seite, dort kommt eine Zeile knapp nach der anderen
 function arrive(heroes, tiles) {
   const middle = innerWidth / 2;
   for (const hero of heroes) hero.querySelector(".portrait").animate({ scale: [1.18, 1] }, { duration: 1000, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  const rows = [...new Set(tiles.map((b) => b.offsetTop))].sort((a, b) => a - b);
   for (const b of tiles) {
     const { left, width } = b.getBoundingClientRect(), off = Math.abs(left + width / 2 - middle) / middle;
-    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: 280, delay: 260 + off * 260, easing: "ease-out", fill: "backwards" });
+    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: 280, delay: 260 + (isPhone() ? off * 260 : rows.indexOf(b.offsetTop) * 90), easing: "ease-out", fill: "backwards" });
   }
 }
 
