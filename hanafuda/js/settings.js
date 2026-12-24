@@ -134,7 +134,8 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   }
   $("exportBtn").addEventListener("click", async () => {
     try {
-            // Die installierte App am iPhone kann nichts herunterladen, dort sichert man über das Teilen-Menü („In Dateien sichern“)
+      const file = await pack();
+      // Die installierte App am iPhone kann nichts herunterladen, dort sichert man über das Teilen-Menü („In Dateien sichern“)
       if (IOS && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else {
         const link = element("a", { href: URL.createObjectURL(file), download: file.name });
