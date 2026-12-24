@@ -17,6 +17,7 @@ import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet } from "./sheet.js";
+import { setupShop } from "./shop.js";
 import { play, setupSound } from "./sound.js";
 import { createLesson } from "./teacher.js";
 import { leftViewer, openViewer, setupViewer } from "./viewer.js";
@@ -190,9 +191,9 @@ function redrawCards() {
   if (drawn === lookOfCards()) return;
   drawn = lookOfCards();
   game?.redraw();
-  const sheet = $("settingsDialog"); // verdeckt sie die Hand, fliegen die Karten erst nach dem Schließen ein
-  const covered = sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom);
-  homeHand?.redraw(covered ? new Promise((done) => sheet.addEventListener("close", done, { once: true })) : undefined);
+  // Verdecken Shop oder Einstellungen die Hand, fliegen die Karten erst nach dem Schließen ein
+  const covering = [$("shopDialog"), $("settingsDialog")].filter((sheet) => sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom));
+  homeHand?.redraw(covering.length ? Promise.all(covering.map((sheet) => new Promise((done) => sheet.addEventListener("close", done, { once: true })))) : undefined);
 }
 
 setupSound();
@@ -200,9 +201,7 @@ applyLanguage();
 applyTheme();
 applyWorn();
 applyIcon();
-setupSettings({
-  version: VERSION,
-  onHints() { game?.hints(); },
+const shop = setupShop({
   onDesign: redrawCards,
   async onAccessory() {
     const before = shownAccessory;
@@ -210,6 +209,11 @@ setupSettings({
     if ((before === "keines") !== (shownAccessory === "keines")) game?.accessory();
     await applyAccessory();
   },
+});
+setupSettings({
+  version: VERSION,
+  shop,
+  onHints() { game?.hints(); },
   onLanguage() { (game || homeHand)?.rename(); },
   onImport() {
     clock(false);

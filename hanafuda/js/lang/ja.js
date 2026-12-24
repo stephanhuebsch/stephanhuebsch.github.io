@@ -382,7 +382,7 @@ export default {
   roundsWord: { 3: "3", 6: "6", 12: "12" },
 
   winsInGames: (won, played) => `${played}戦${won}勝。`,
-  noGames: "まだ最後まで遊んだ対戦がありません。得点はコインになり、札、スリーブ、背景、小物、アイコンの購入に使えます。",
+  noGames: "まだ最後まで遊んだ対戦がありません。得点はコインになり、ショップで札、スリーブ、背景、小物、アイコンの購入に使えます。",
   earned: (n, all) => `${all}個中${n}個の実績を達成しました。`,
   soundShort: (music, sound, volume) => (music || sound ? `${music && sound ? "音楽と効果音" : music ? "音楽" : "効果音"}、${volume}%` : "オフ"),
   progressShort: (won, n, all) => `${won}勝、実績 ${n}/${all}`,
@@ -671,6 +671,7 @@ export default {
     settings: "設定",
     navGame: "ゲーム",
     navDesign: "デザイン",
+    shop: "ショップ",
     navSound: "サウンド",
     music: "BGM",
     musicNote: "茶屋の箏、毎回少しずつ違う響き",

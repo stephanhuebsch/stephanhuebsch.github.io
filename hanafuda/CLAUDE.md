@@ -65,7 +65,9 @@ selben Commit angepasst.
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
-- **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js`, `js/rules.js`
+- **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man kaufen und auswählen kann. Geöffnet auf der Startseite oder unter Einstellungen,
+  Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen nur echte Einstellungen (Erscheinungsbild, abgenutzte Karten)
+- **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
 
 ## Bei jeder Änderung
@@ -77,7 +79,7 @@ selben Commit angepasst.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
-- **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt in den Einstellungen: klassisch, modern oder
+- **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern oder
   besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
   `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz unter „Über die App“ in `index.html`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
@@ -91,7 +93,7 @@ selben Commit angepasst.
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.
-- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich in den Einstellungen alles freischalten.
+- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich am Ende des Shops alles freischalten.
 
 ## Testen
 
@@ -102,7 +104,7 @@ selben Commit angepasst.
 
 ## Tabletts und Karten: bei jedem Spiel prüfen
 
-Wer unter Einstellungen, Design ein Zubehör wählt, sieht auf jedem Hintergrund links und rechts am Bildschirmrand oder
+Wer im Shop ein Zubehör wählt, sieht auf jedem Hintergrund links und rechts am Bildschirmrand oder
 in den Ecken zwei Tabletts mit Matcha (`js/trays.js`). Für **jedes Spiel**, also Koi-Koi, Hachi-Hachi und alle, die noch kommen, gilt:
 
 - Keine Karte darf „auf“ einem Tablett abgelegt werden. Die Tabletts stehen immer so weit am Rand, dass sich alle Karten

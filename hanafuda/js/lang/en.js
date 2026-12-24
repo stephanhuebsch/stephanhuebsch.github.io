@@ -384,7 +384,7 @@ export default {
   roundsWord: { 3: "three", 6: "six", 12: "twelve" },
 
   winsInGames: (won, played) => `${won === 1 ? "1 win" : `${won} wins`} in ${played === 1 ? "one game" : `${played} games`}.`,
-  noGames: "No game finished yet. Your points earn you coins to buy cards, card sleeves, backgrounds, accessories and icons.",
+  noGames: "No game finished yet. Your points earn you coins, which buy you cards, card sleeves, backgrounds, accessories and icons in the shop.",
   earned: (n, all) => `${n} of ${all} achievements earned.`,
   soundShort: (music, sound, volume) => (music || sound ? `${music && sound ? "Music and sounds" : music ? "Music" : "Sounds"}, ${volume}%` : "Off"),
   progressShort: (won, n, all) => `${won === 1 ? "1 win" : `${won} wins`}, ${n} of ${all} achievements`,
@@ -673,6 +673,7 @@ export default {
     settings: "Settings",
     navGame: "Game",
     navDesign: "Design",
+    shop: "Shop",
     navSound: 'Sound',
     music: 'Background music',
     musicNote: 'Koto in the teahouse, a little different every time',

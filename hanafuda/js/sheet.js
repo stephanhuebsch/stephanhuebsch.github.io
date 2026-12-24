@@ -1,7 +1,22 @@
 import { play } from "./sound.js";
 
+export const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const fades = new WeakMap(); // Dialogblatt → seine Animation
+
+export const element = (tag, props, ...content) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...content);
+  return e;
+};
+
+// Baut eine Gruppe neu auf und lässt den Fokus auf dem gedrückten Knopf
+export function fill(group, buttons) {
+  const index = [...group.children].findIndex((e) => e.contains(document.activeElement));
+  group.replaceChildren(...buttons);
+  const now = group.children[index];
+  (now?.matches("button") ? now : now?.querySelector("button"))?.focus();
+}
 
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
 // modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen

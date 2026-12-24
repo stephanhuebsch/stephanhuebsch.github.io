@@ -55,7 +55,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // inset: So weit innen beginnt das Bild, wenn der Rahmen breiter ist als rim · glow: Dunkle Schrift und Linien leuchten vor der
 // Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
-// group: Abschnitt in den Einstellungen (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
+// group: Abschnitt im Shop (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
 // das erste Design ist die Vorgabe.
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
@@ -129,7 +129,7 @@ export const BACKGROUNDS = [
   { id: "weide", color: "#303f3e" },
 ].map(offer("background"));
 
-// Bilder in icons/<id>/: hell (randvoll, für die Einstellungen), klein (vereinfacht, für den Tab), PNGs und Manifest
+// Bilder in icons/<id>/: hell (randvoll, für den Shop), klein (vereinfacht, für den Tab), PNGs und Manifest
 export const APP_ICONS = [
   { id: "gras", free: true },
   { id: "hang" },
@@ -165,7 +165,7 @@ export const ACCESSORIES = [
   { id: "temari", whole: true },
 ].map(offer("accessory"));
 
-// Nur zum Testen: blendet unter Einstellungen, Design einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
+// Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
 export const TESTING = true;
 const key = (item) => `${item.kind}:${item.id}`;
 export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (TESTING && store.get("testOpen"));
@@ -245,7 +245,7 @@ export function applyBackground() {
   document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? BAR() : dimmed(b.color);
   showBackdrop({ id: b.id, night: isDark(), black: isBlack(), preview: backgroundPreview(b) });
 }
-// Kleines Bild für die Einstellungen, im dunklen Erscheinungsbild die Nachtfassung
+// Kleines Bild für den Shop, im dunklen Erscheinungsbild die Nachtfassung
 export const backgroundPreview = (b) => new URL(`../backgrounds/klein/${isDark() ? "nacht/" : ""}${b.id}.webp`, import.meta.url);
 
 // Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch, ob es gekauft ist

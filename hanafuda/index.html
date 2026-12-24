@@ -96,6 +96,7 @@
       "./js/rules.js": "./js/rules.js?v=155",
       "./js/settings.js": "./js/settings.js?v=155",
       "./js/sheet.js": "./js/sheet.js?v=155",
+      "./js/shop.js": "./js/shop.js?v=155",
       "./js/motion.js": "./js/motion.js?v=155",
       "./js/music.js": "./js/music.js?v=155",
       "./js/notice.js": "./js/notice.js?v=155",
@@ -134,13 +135,70 @@
         <button class="btn primary big" id="hachihachiBtn" type="button" data-t="hachihachi">Hachi-Hachi</button>
         <button class="btn quiet" type="button" data-rules="hachi-hachi" data-t-label="rulesHachihachi" aria-label="Spielregeln Hachi-Hachi" title="Spielregeln Hachi-Hachi" aria-haspopup="dialog"><span class="icon i-book-open-text"></span></button>
       </div>
-      <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
-      <button class="btn quiet" id="achievementsBtn" type="button" data-t-label="achievements" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-trophy"></span></button>
+      <div class="tools-row">
+        <button class="btn quiet" id="shopBtn" type="button" data-t-label="shop" aria-label="Shop" title="Shop" aria-haspopup="dialog"><span class="icon i-bag"></span></button>
+        <button class="btn quiet" id="achievementsBtn" type="button" data-t-label="achievements" aria-label="Erfolge" title="Erfolge" aria-haspopup="dialog"><span class="icon i-trophy"></span></button>
+        <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
+      </div>
     </div>
     <div class="home-hand" id="homeHand" aria-hidden="true"></div>
   </main>
 
   <main class="table" id="table" data-t-label="gameTable" aria-label="Spieltisch" hidden></main>
+
+  <dialog class="sheet" id="shopDialog" aria-labelledby="shopTitle">
+    <div class="sheet-head">
+      <h2 id="shopTitle" data-t="shop">Shop</h2>
+      <button class="icon-btn" type="button" data-close data-t-label="close" aria-label="Schließen"><span class="icon i-x"></span></button>
+    </div>
+    <div class="sheet-body shop">
+      <div class="purse">
+        <strong id="purse"></strong>
+        <span data-t="purseNote">Jeder Punkt, den du in einer beendeten Partie erreichst, bringt eine Münze. Ein Sieg bringt je nach Gegner bis zu fünfmal so viele.</span>
+      </div>
+      <section>
+        <h3 id="designsLabel" data-t="cards">Karten</h3>
+        <div id="designs" role="group" aria-labelledby="designsLabel">
+          <h4 id="designsClassicLabel" data-t="designsClassic">Klassisch</h4>
+          <div class="choices" data-group="klassisch" role="group" aria-labelledby="designsClassicLabel"></div>
+          <h4 id="designsModernLabel" data-t="designsModern">Modern</h4>
+          <div class="choices" data-group="modern" role="group" aria-labelledby="designsModernLabel"></div>
+          <h4 id="designsUnusualLabel" data-t="designsUnusual">Außergewöhnlich</h4>
+          <div class="choices" data-group="besonders" role="group" aria-labelledby="designsUnusualLabel"></div>
+          <h4 id="designsOwnLabel" data-t="designsOwn">Eigene Decks</h4>
+          <div class="choices" data-group="eigene" role="group" aria-labelledby="designsOwnLabel"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span><span data-t="allCards">Alle 48 Karten ansehen</span></button>
+          <button class="btn" type="button" data-settings="ueber" aria-haspopup="dialog"><span class="icon i-info"></span><span data-t="sourcesShort">Quellen &amp; Lizenzen</span></button>
+        </div>
+      </section>
+      <section>
+        <h3 id="sleevesLabel" data-t="sleeves">Kartenhüllen</h3>
+        <div class="choices" id="sleeves" role="group" aria-labelledby="sleevesLabel"></div>
+        <p class="hint below" data-t="sleevesNote">Die Hülle ist hinten bedruckt und vorn durchsichtig: Von vorn siehst du nur ihren feinen Rand.</p>
+      </section>
+      <section>
+        <h3 id="backgroundsLabel" data-t="background">Hintergrund</h3>
+        <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
+        <p class="hint below" id="blackNote" data-t="blackHides">Solange „Reines Schwarz“ eingeschaltet ist, siehst du statt des gewählten Hintergrunds Schwarz.</p>
+      </section>
+      <section>
+        <h3 id="accessoriesLabel" data-t="accessories">Zubehör</h3>
+        <div class="choices" id="accessories" role="group" aria-labelledby="accessoriesLabel"></div>
+      </section>
+      <section>
+        <h3 id="iconsLabel" data-t="appIcon">App-Icon</h3>
+        <div class="choices" id="icons" role="group" aria-labelledby="iconsLabel"></div>
+        <p class="hint below" id="iconNote"></p>
+      </section>
+      <section id="testBox">
+        <h3 data-t="testing">Nur zum Testen</h3>
+        <label class="switch"><span><strong data-t="testOpen">Alles freigeschaltet</strong><span data-t="testOpenNote">Ausschalten, um das Kaufen auszuprobieren.</span></span><input type="checkbox" role="switch" id="testOpen"></label>
+        <div class="btn-row"><button class="btn" id="testCoins" type="button"><span class="icon i-coins"></span><span data-t="testCoins">500 Münzen</span></button></div>
+      </section>
+    </div>
+  </dialog>
 
   <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
     <div class="sheet-head">
@@ -170,52 +228,13 @@
           <div class="segments" id="themes" role="group" aria-labelledby="themesLabel"></div>
           <label class="switch" id="blackRow"><span><strong data-t="black">Reines Schwarz</strong><span data-t="blackNote">Alle Flächen und der Hintergrund sind ganz schwarz. Das spart auf OLED-Bildschirmen etwas Strom.</span></span><input type="checkbox" role="switch" id="black"></label>
         </section>
-        <div class="purse">
-          <strong id="purse"></strong>
-          <span data-t="purseNote">Jeder Punkt, den du in einer beendeten Partie erreichst, bringt eine Münze. Ein Sieg bringt je nach Gegner bis zu fünfmal so viele.</span>
-        </div>
         <section>
-          <h3 id="designsLabel" data-t="cards">Karten</h3>
-          <div id="designs" role="group" aria-labelledby="designsLabel">
-            <h4 id="designsClassicLabel" data-t="designsClassic">Klassisch</h4>
-            <div class="choices" data-group="klassisch" role="group" aria-labelledby="designsClassicLabel"></div>
-            <h4 id="designsModernLabel" data-t="designsModern">Modern</h4>
-            <div class="choices" data-group="modern" role="group" aria-labelledby="designsModernLabel"></div>
-            <h4 id="designsUnusualLabel" data-t="designsUnusual">Außergewöhnlich</h4>
-            <div class="choices" data-group="besonders" role="group" aria-labelledby="designsUnusualLabel"></div>
-            <h4 id="designsOwnLabel" data-t="designsOwn">Eigene Decks</h4>
-            <div class="choices" data-group="eigene" role="group" aria-labelledby="designsOwnLabel"></div>
-          </div>
-          <div class="btn-row">
-            <button class="btn" id="galleryBtn" type="button" aria-haspopup="dialog"><span class="icon i-images"></span><span data-t="allCards">Alle 48 Karten ansehen</span></button>
-            <button class="btn" type="button" data-goto="ueber"><span class="icon i-info"></span><span data-t="sourcesShort">Quellen &amp; Lizenzen</span></button>
-          </div>
+          <h3 data-t="cards">Karten</h3>
           <label class="switch"><span><strong data-t="worn">Abgenutzte Karten</strong><span data-t="wornNote">Ausgefranste Ränder, als hättet ihr am Stammtisch schon jahrelang damit gespielt.</span></span><input type="checkbox" role="switch" id="worn"></label>
         </section>
-        <section>
-          <h3 id="sleevesLabel" data-t="sleeves">Kartenhüllen</h3>
-          <div class="choices" id="sleeves" role="group" aria-labelledby="sleevesLabel"></div>
-          <p class="hint below" data-t="sleevesNote">Die Hülle ist hinten bedruckt und vorn durchsichtig: Von vorn siehst du nur ihren feinen Rand.</p>
-        </section>
-        <section>
-          <h3 id="backgroundsLabel" data-t="background">Hintergrund</h3>
-          <div class="choices" id="backgrounds" role="group" aria-labelledby="backgroundsLabel"></div>
-          <p class="hint below" id="blackNote" data-t="blackHides">Solange „Reines Schwarz“ eingeschaltet ist, siehst du statt des gewählten Hintergrunds Schwarz.</p>
-        </section>
-        <section>
-          <h3 id="accessoriesLabel" data-t="accessories">Zubehör</h3>
-          <div class="choices" id="accessories" role="group" aria-labelledby="accessoriesLabel"></div>
-        </section>
-        <section>
-          <h3 id="iconsLabel" data-t="appIcon">App-Icon</h3>
-          <div class="choices" id="icons" role="group" aria-labelledby="iconsLabel"></div>
-          <p class="hint below" id="iconNote"></p>
-        </section>
-        <section id="testBox">
-          <h3 data-t="testing">Nur zum Testen</h3>
-          <label class="switch"><span><strong data-t="testOpen">Alles freigeschaltet</strong><span data-t="testOpenNote">Ausschalten, um das Kaufen auszuprobieren.</span></span><input type="checkbox" role="switch" id="testOpen"></label>
-          <div class="btn-row"><button class="btn" id="testCoins" type="button"><span class="icon i-coins"></span><span data-t="testCoins">500 Münzen</span></button></div>
-        </section>
+        <nav class="nav">
+          <button class="nav-item" type="button" data-shop aria-haspopup="dialog"><span class="icon i-bag"></span><span><strong data-t="shop">Shop</strong><span id="sumShop"></span></span><span class="icon i-chevron-right"></span></button>
+        </nav>
       </div>
       <div class="page" data-page="ton" data-t-title="navSound" data-title="Ton" hidden>
         <label class="switch"><span><strong data-t="music">Hintergrundmusik</strong><span data-t="musicNote">Koto im Teehaus, klingt jedes Mal etwas anders</span></span><input type="checkbox" role="switch" id="music"></label>

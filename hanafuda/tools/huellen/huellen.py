@@ -1,4 +1,4 @@
-# Zeichnet die Kartenhüllen (Einstellungen, Design): je App-Icon eine, sein Motiv auf das hohe Format einer Karte erweitert.
+# Zeichnet die Kartenhüllen (im Shop): je App-Icon eine, sein Motiv auf das hohe Format einer Karte erweitert.
 #
 #   python tools/huellen/huellen.py            schreibt backgrounds/huellen
 #

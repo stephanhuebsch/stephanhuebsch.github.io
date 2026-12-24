@@ -1,0 +1,176 @@
+// Shop: Karten, Hüllen, Hintergründe, Zubehör und App-Icons zum Ansehen, Kaufen und Auswählen. Geöffnet wird er auf der
+// Startseite und, auch mitten im Spiel, unter Einstellungen, Design. Was es gibt und was es kostet, steht in designs.js
+import { DECK, cardById } from "./cards.js";
+import { ACCESSORIES, APP_ICONS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
+import { t } from "./i18n.js";
+import { lights, wander, wideLights } from "./lights.js";
+import { IOS, closeSheet, element, fill, openSheet, setupSheet, stickyHeads } from "./sheet.js";
+import { play } from "./sound.js";
+import { openViewer } from "./viewer.js";
+import * as store from "./store.js";
+
+const $ = (id) => document.getElementById(id);
+const file = (path) => new URL(`../${path}`, import.meta.url);
+const CRANE = cardById("01-hikari");
+
+// Knopf für ein Design; ein noch nicht gekauftes zeigt den Preis und öffnet das Kauffenster.
+// onPick bekommt active mit: Das schon Gewählte noch einmal anzutippen lädt nichts und baut nichts neu auf
+function choice(item, active, preview, onPick, onBuy) {
+  const open = isOpen(item);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "choice";
+  b.dataset.id = item.id;
+  if (open) b.setAttribute("aria-pressed", String(active));
+  else b.setAttribute("aria-haspopup", "dialog");
+  const name = document.createElement("span");
+  name.className = "choice-name";
+  name.textContent = item.name;
+  const note = document.createElement("span");
+  note.className = "choice-note";
+  if (!open) {
+    note.classList.toggle("ready", store.get("coins") >= item.price);
+    note.append(icon("coins"), t("coins", item.price));
+  }
+  b.append(preview, name, note);
+  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note, active); else onBuy(item, preview); });
+  return b;
+}
+
+// Bild über einem Eintrag der Auswahl; mehrere liegen übereinander, das erste zuoberst
+function swatch(urls, className = "") {
+  const s = document.createElement("span");
+  s.className = `choice-swatch ${className}`;
+  s.style.backgroundImage = urls.map((url) => `url("${url}")`).join();
+  return s;
+}
+
+// Karte in einer Hülle: vorn die Rückseite, dahinter schaut die Vorderseite hervor; beide im gewählten Design
+function sleeved(sleeve) {
+  const s = swatch([backgroundPreview(currentBackground())], "sleeves");
+  s.append(renderFace(CRANE, undefined, false, sleeve), renderBack(currentDesign(), sleeve));
+  return s;
+}
+
+function designChoice(design, active, ...handlers) {
+  const box = lights(design);
+  const b = choice(design, active, box, ...handlers);
+  b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") wander(box); });
+  return b;
+}
+
+// Eigenes Deck: wie ein fertiges Design, dazu ein Knopf zum Bearbeiten. Hat es noch Lücken, öffnet es sich selbst zum Bearbeiten
+function ownChoice(design, active, onPick, onEdit) {
+  const box = document.createElement("div");
+  box.className = "own-choice";
+  const b = designChoice(design, active, design.complete ? onPick : () => onEdit(design));
+  if (!design.complete) b.querySelector(".choice-note").textContent = t("deckCount", design.faces.size, DECK.length);
+  const edit = element("button", { type: "button", className: "icon-btn", ariaLabel: t("deckEdit", design.name), title: t("deckEdit", design.name) }, icon("own/stift"));
+  edit.addEventListener("click", () => onEdit(design));
+  box.append(b, edit);
+  return box;
+}
+
+function addChoice(onAdd) {
+  const few = openDesigns().length < 2;
+  const b = element("button", { type: "button", className: "choice add", disabled: few },
+    element("span", { className: "choice-swatch" }, icon("own/plus")),
+    element("span", { className: "choice-name" }, t("deckNew")),
+    element("span", { className: "choice-note" }, t(few ? "deckNeedsDesigns" : "deckNewNote")));
+  b.addEventListener("click", onAdd);
+  return b;
+}
+
+// Liefert applyAll(): alles Gewählte anwenden, nachdem sich der Spielstand geändert hat
+export function setupShop({ onDesign, onAccessory }) {
+  let wanted = null; // zuletzt angetipptes Design; nur dieses gilt, wenn mehrere noch laden
+
+  async function pickDesign(design, note, active) {
+    wanted = design;
+    if (active) return; // hebt nur ein noch ladendes anderes auf
+    const patience = setTimeout(() => { note.textContent = t("loading"); }, 250);
+    try { await loadDesign(design); } catch {
+      note.textContent = t("needsNetwork");
+      return;
+    } finally { clearTimeout(patience); }
+    if (wanted !== design) { note.textContent = ""; return; }
+    store.set("design", design.id);
+    render();
+    onDesign();
+  }
+
+  // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
+  const SECTIONS = {
+    sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
+    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([backgroundPreview(b)]), "background", applyBackground],
+    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
+    icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
+  };
+
+  function render() {
+    $("purse").replaceChildren(icon("coins"), t("coins", store.get("coins")));
+    const now = currentDesign().id;
+    for (const group of $("designs").querySelectorAll("[data-group]:not([data-group='eigene'])")) {
+      fill(group, DESIGNS.filter((d) => d.group === group.dataset.group).map((d) => designChoice(d, d.id === now, pickDesign, askBuy)));
+    }
+    fill($("designs").querySelector("[data-group='eigene']"), [
+      ...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))),
+      addChoice(() => editDeck(newDeck())),
+    ]);
+    for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
+      const now = current().id;
+      fill($(id), list.map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); render(); apply(); }, askBuy)));
+    }
+    $("blackNote").hidden = !isBlack();
+    $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
+    $("testBox").hidden = !TESTING;
+    $("testOpen").checked = store.get("testOpen");
+  }
+
+  const editDeck = (deck) => openViewer(DECK, { build: deck, onClose: () => $("shopDialog").open && render() });
+
+  // Kaufen: erst fragen, dann bezahlen und gleich verwenden
+  let offered = null;
+  function askBuy(item, preview) {
+    offered = item;
+    const coins = store.get("coins"), missing = item.price - coins;
+    $("buyTitle").textContent = item.name;
+    const picture = item.kind === "design" ? wideLights(item) : preview.cloneNode(true);
+    $("buyPicture").replaceChildren(picture);
+    $("buyPrice").replaceChildren(icon("coins"), t("coins", item.price));
+    $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);
+    $("buyBtn").hidden = missing > 0;
+    $("buyCancel").textContent = t(missing > 0 ? "close" : "cancel");
+    openSheet($("buyDialog"), { sound: missing > 0 ? "gehtnicht" : "auf" });
+    if (item.kind === "design") wander(picture, () => picture.isConnected && $("buyDialog").open);
+  }
+  $("buyBtn").addEventListener("click", () => {
+    const item = offered;
+    if (!item || !buy(item)) return; // ein zweiter Druck, während sich das Fenster schließt, kauft nichts mehr
+    offered = null;
+    play("kaufen");
+    closeSheet($("buyDialog"));
+    render();
+    const group = { design: "designs", sleeve: "sleeves", background: "backgrounds", accessory: "accessories", icon: "icons" }[item.kind];
+    const button = $(group).querySelector(`[data-id="${item.id}"]`);
+    button.click(); // gekauft heißt auch gleich gewählt
+  });
+  $("buyCancel").addEventListener("click", () => closeSheet($("buyDialog")));
+  $("buyDialog").addEventListener("click", (e) => { if (e.target === $("buyDialog")) closeSheet($("buyDialog")); });
+  $("buyDialog").addEventListener("cancel", (e) => { e.preventDefault(); closeSheet($("buyDialog")); });
+
+  function applyAll() {
+    applyTheme();
+    applyWorn();
+    applyIcon();
+    onAccessory();
+    onDesign();
+  }
+  $("testOpen").addEventListener("change", () => { store.set("testOpen", $("testOpen").checked); render(); applyAll(); });
+  $("testCoins").addEventListener("click", () => { store.earn(500); play("muenzen"); render(); });
+
+  setupSheet($("shopDialog"), [$("shopBtn"), ...document.querySelectorAll("[data-shop]")], render);
+  stickyHeads($("shopDialog").querySelector(".sheet-body"), "h3");
+  $("galleryBtn").addEventListener("click", () => openViewer(DECK, { browse: true }));
+  return { applyAll, refresh() { if ($("shopDialog").open) render(); } };
+}
