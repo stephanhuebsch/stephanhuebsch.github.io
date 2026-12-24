@@ -123,6 +123,7 @@ const strongest = (list) => {
 
 // Was die Proberunden sagen, in einem Satz
 function numbers(study, i, j, factor) {
+  if (matters(study)) return t("trial.match", share(study.match[i]), share(study.match[j]));
   const more = share(study.mine[i]) - share(study.mine[j]), less = share(study.theirs[j]) - share(study.theirs[i]);
   if (more >= 3 && more >= less) return t("trial.win", share(study.mine[i]), share(study.mine[j]));
   if (less >= 3) return t("trial.lose", share(study.theirs[i]), share(study.theirs[j]));
@@ -247,48 +248,64 @@ const QUICK = 450; // Millisekunden je Entscheidung beim ersten Durchgang
 const asMove = (s, move) => (s.phase === "pick" ? { card: s.drawn, target: move } : { card: move[0], target: move[1] ?? null });
 const brief = (x) => Math.round(x * 1000) / 1000;
 
-// Rechnet eine Entscheidung des Menschen durch. null: Es gab nichts zu wählen. Sonst { best, loss(zug), grade(zug), compare(zug, anderer) };
-// compare: die Zahlen, aus denen because() seine Begründung nimmt
+// Rechnet eine Entscheidung des Menschen durch. null: Es gab nichts zu wählen. Sonst { best, grade(zug), close(zug), compare(zug, anderer) };
+// close: sieht nach einem Fehler aus, oder beinahe · compare: die Zahlen, aus denen because() seine Begründung nimmt
+//
+// Sonst zählen die Punkte der Runde. In der letzten entscheidet, ob man die Partie damit gewinnt: Ein Punkt, der den Sieg sichert, ist mehr
+// wert als die Aussicht auf sechs. Ist sie schon so gut wie entschieden, zählen doch wieder die Punkte, aber ein Fehler ist dann keiner mehr
+const DECIDED = .03, BY_WIN = { fine: .03, bad: .1 }, SMALL = .002; // Aussicht auf die Partie; so viel davon zählt dabei der Bruchteil bad an Punkten
 async function judge(kit, s, ms) {
-  const { fine, bad } = kit.limits(s);
-  const rate = (loss) => (loss >= bad ? MISTAKE : loss >= fine ? INEXACT : FINE);
+  const points = kit.limits(s), last = s.round === s.rounds;
+  const spread = (list) => Math.max(...list) - Math.min(...list);
+  const rate = (loss, { fine, bad }, worst) => Math.min(worst, loss >= bad ? MISTAKE : loss >= fine ? INEXACT : FINE);
   if (s.phase === "decide") {
-    const { go, stop, offset } = await kit.decision(s, ms), [average] = go.value, best = average > stop;
-    const loss = (on) => (on === best ? 0 : Math.abs(average - stop));
-    return { best, loss, grade: (on) => rate(loss(on)), compare: () => ({ go: average, stop, offset, theirs: go.theirs[0] }) };
+    const { go, stop, offset, win } = await kit.decision(s, ms), [average] = go.value, [chance] = go.win;
+    const open = last && spread([chance, win]) >= DECIDED, sure = last && !open && win === 1;
+    const gain = open ? chance - win : average - stop, best = gain > 0 && !sure, limits = open ? BY_WIN : points;
+    const loss = (on) => (on === best || sure ? 0 : Math.abs(gain));
+    return {
+      best, grade: (on) => rate(loss(on), limits, last && !open ? INEXACT : MISTAKE), close: (on) => loss(on) >= limits.bad * .7,
+      compare: () => ({ go: average, stop, offset, theirs: go.theirs[0], ...(last ? { match: [chance, win].map(brief) } : {}) }),
+    };
   }
   const pick = s.phase === "pick", half = pick ? null : kit.half?.(s);
   const options = pick ? matches(s.field, s.drawn).map((target) => ({ card: s.drawn, target })) : moves(s.hands[ME], s.field);
   if (options.length < 2 && !half) return null;
   const study = pick ? await kit.studyPick(s, ME, options.map((o) => o.target), ms) : await kit.studyPlay(s, ME, options, ms);
-  const { value, mine, theirs, top } = study, stopping = !!half && half.stop > value[top];
+  const open = last && spread([...study.win, ...(half ? [half.win] : [])]) >= DECIDED, limits = open ? BY_WIN : points;
+  const perPoint = SMALL / points.bad, { value, top, gap } = open ? study.byWin(perPoint) : study;
+  const stop = half && (open ? half.win + perPoint * half.stop : half.stop);
+  const stopping = !!half && stop - value[top] >= limits.fine; // nur wenn es sich merklich lohnt, sonst geht es um die Karte
   const index = (move) => {
     const { card, target } = asMove(s, move), two = matches(s.field, card).length === 2;
     return options.findIndex((o) => o.card === card && (!two || o.target === target));
   };
-  const loss = (move) => (move === "half" ? Math.max(0, value[top] - half.stop) : Math.max(study.gap(top, index(move)), stopping ? half.stop - value[index(move)] : 0));
+  const loss = (move) => (move === "half" ? Math.max(0, value[top] - stop) : Math.max(gap(top, index(move)), stopping ? stop - value[index(move)] : 0));
   const { card, target } = options[top];
   return {
-    best: stopping ? "half" : pick ? target : target === null ? [card] : [card, target], loss, grade: (move) => rate(loss(move)),
+    best: stopping ? "half" : pick ? target : target === null ? [card] : [card, target],
+    grade: (move) => rate(loss(move), limits, last && !open ? INEXACT : MISTAKE), close: (move) => loss(move) >= limits.bad * .7,
     compare(move, other) {
-      if (move === "half" || other === "half") return { go: value[top], stop: half.stop, offset: half.offset, theirs: theirs[top] };
+      if (move === "half" || other === "half") return { go: study.value[top], stop: half.stop, offset: half.offset, theirs: study.theirs[top], ...(last ? { match: [study.win[top], half.win].map(brief) } : {}) };
       const both = [index(move), index(other)], of = (list) => both.map((i) => brief(list[i]));
-      return { value: of(value), mine: of(mine), theirs: of(theirs) };
+      return { value: of(study.value), mine: of(study.mine), theirs: of(study.theirs), ...(last ? { match: of(study.win) } : {}) };
     },
   };
 }
 
 // Urteil über den gespielten Zug, so wie es im Archiv steht: { grade }, ist etwas daran auszusetzen, dazu best und than (Zahlen zum
 // Vergleich). null: Es gab nichts zu wählen. Was nach einem Fehler aussieht, wird noch einmal genauer gerechnet
+export const EDITION = 2; // Fassung der Urteile: Rechnet judge() anders, hochzählen, dann wertet replay.js alte Partien neu aus
 export async function assess(kit, s, move) {
   let verdict = await judge(kit, s, QUICK);
   if (!verdict) return null;
-  if (verdict.loss(move) >= kit.limits(s).bad * .7) verdict = await judge(kit, s);
+  if (verdict.close(move)) verdict = await judge(kit, s);
   const grade = verdict.grade(move);
   return grade === FINE ? { grade } : { grade, best: verdict.best, than: verdict.compare(verdict.best, move) };
 }
 export const consider = (kit, s) => judge(kit, s);
 
+const matters = ({ match }) => !!match && share(match[0]) - share(match[1]) >= 3; // die Partie hängt daran; im Lernspiel gibt es das nicht
 const onTable = (move) => Array.isArray(move) || typeof move === "number";
 // Warum move besser ist als other: Zeilen für ein Fenster. Mit advice steht zuerst da, was besser war und was gegen other spricht
 export function because(kit, s, move, other, than, advice = false) {
@@ -296,6 +313,7 @@ export function because(kit, s, move, other, than, advice = false) {
     const real = (points) => number(points * (kit.factor?.(s) ?? 1) + than.offset);
     return [
       ...(advice ? [el("p", "", el("strong", "", t(move === true || onTable(move) ? "review.goOnBetter" : "review.stopBetter")))] : []),
+      ...(than.match ? [el("p", "", t("decide.match", share(than.match[1]), share(than.match[0])))] : []),
       el("p", "", t("decide.numbers", real(than.stop), real(than.go))), el("p", "", t("decide.risk", share(than.theirs), kit.rivals.length)),
       ...decisionReasons(kit, s, move === true || onTable(move)).map((r) => line(r)),
     ];
@@ -304,7 +322,7 @@ export function because(kit, s, move, other, than, advice = false) {
   const pro = strongest(reasonsFor(kit, s, good).filter(fits)), con = advice ? strongest(reasonsAgainst(kit, s, weak, good).filter(fits)).slice(0, 1) : [];
   return [
     ...con.map((r) => line(r, [weak.card])), ...(advice ? [moveLine(t("betterMove"), s, good)] : []), ...pro.map((r) => line(r, light)),
-    ...(than.value[0] > than.value[1] ? [hint(numbers(than, 0, 1, kit.factor?.(s) ?? 1))] : []),
+    ...(than.value[0] > than.value[1] || matters(than) ? [hint(numbers(than, 0, 1, kit.factor?.(s) ?? 1))] : []),
   ];
 }
 // Die Karten eines Zugs als kleine Bilder, oder was er sonst war

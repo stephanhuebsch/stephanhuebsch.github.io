@@ -46,20 +46,22 @@ export async function judge(unknown, options, run, games) {
 }
 
 // Für den Lehrmeister (teacher.js): wie judge, nur mit viel mehr Verläufen und genauerem Ergebnis. run(option, karten) →
-// [punkte, wer die Runde beendet hat: 1 = der Mensch, −1 = ein anderer, 0 = niemand]. Liefert je Möglichkeit value (Punkte
+// [punkte, wer die Runde beendet hat: 1 = der Mensch, −1 = ein anderer, 0 = niemand, aussicht: damit die Partie zu gewinnen, 0 bis 1]. Liefert je Möglichkeit value (Punkte
 // im Schnitt), mine und theirs (Anteil der Runden, die der Mensch oder ein anderer beendet) und gap(i, j): so viel bringt
-// i mehr als j, abzüglich dessen, was noch Zufall sein kann
+// i mehr als j, abzüglich dessen, was noch Zufall sein kann. win: die Aussicht im Schnitt · byWin(k): dasselbe wie value, top und gap,
+// nur gemessen an der Aussicht; ein Punkt zählt dabei so viel wie k davon
 const STUDY = 2500; // Millisekunden, wenn nichts anderes verlangt ist
 export async function study(unknown, options, run, games, ms = STUDY) {
-  const all = options.map(() => new Float32Array(games)), mine = options.map(() => 0), theirs = options.map(() => 0);
+  const all = options.map(() => new Float32Array(games)), won = options.map(() => new Float32Array(games)), mine = options.map(() => 0), theirs = options.map(() => 0);
   const stop = performance.now() + ms;
   let pause = performance.now() + SLICE;
   let n = 0;
   while (n < games) {
     const cards = shuffled(unknown);
     options.forEach((o, i) => {
-      const [points, ended] = run(o, cards);
+      const [points, ended, chance] = run(o, cards);
       all[i][n] = points;
+      won[i][n] = chance;
       if (ended > 0) mine[i]++;
       else if (ended < 0) theirs[i]++;
     });
@@ -72,13 +74,19 @@ export async function study(unknown, options, run, games, ms = STUDY) {
     }
   }
   const mean = (of) => { let x = 0; for (let k = 0; k < n; k++) x += of(k); return x / n; };
-  const value = all.map((points) => mean((k) => points[k]));
+  const measured = (of) => { // of(i, k): was Möglichkeit i im Verlauf k gebracht hat
+    const value = options.map((_, i) => mean((k) => of(i, k)));
+    return {
+      value, top: value.indexOf(Math.max(...value)),
+      gap(i, j) {
+        const diff = value[i] - value[j], spread = mean((k) => (of(i, k) - of(j, k) - diff) ** 2);
+        return Math.max(0, diff - Math.sqrt(spread / n));
+      },
+    };
+  };
   return {
-    value, mine: mine.map((x) => x / n), theirs: theirs.map((x) => x / n), top: value.indexOf(Math.max(...value)),
-    gap(i, j) {
-      const diff = value[i] - value[j], spread = mean((k) => (all[i][k] - all[j][k] - diff) ** 2);
-      return Math.max(0, diff - Math.sqrt(spread / n));
-    },
+    ...measured((i, k) => all[i][k]), mine: mine.map((x) => x / n), theirs: theirs.map((x) => x / n), win: won.map((list) => mean((k) => list[k])),
+    byWin: (share) => measured((i, k) => won[i][k] + share * all[i][k]),
   };
 }
 export const best = (options, value) => options[value.indexOf(Math.max(...value))];
