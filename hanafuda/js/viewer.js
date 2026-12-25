@@ -985,6 +985,7 @@ function paint() {
     const rx = tiltX.value * share, ry = tiltY.value * share;
     const flip = view.flips.get(i)?.value || 0;
     put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26 + flip).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
+    big.classList.toggle("turning", Math.abs(flip) > .01); // umgedreht oder gerade dabei
     const foil = big.querySelector(".foil");
     if (foil) lean(foil, ry - side * 26, rx);
     if (i === near) enliven(foil);
