@@ -7,6 +7,7 @@ import { portrait } from "./portrait.js";
 import { resultOf } from "./record.js";
 import { isReviewed, mistakesIn } from "./replay.js";
 import { element, fill, setupConfirm } from "./sheet.js";
+import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const STEP = 30; // so viele stehen auf einmal da
@@ -38,6 +39,7 @@ export function setupMatches(onOpen) {
     star.setAttribute("aria-pressed", String(fav));
     star.addEventListener("click", async () => {
       await archive.put({ ...(await archive.get(record.id) || record), fav: !fav });
+      if (!fav) store.reach("r-stern");
       render();
     });
     return element("li", {}, open, star);

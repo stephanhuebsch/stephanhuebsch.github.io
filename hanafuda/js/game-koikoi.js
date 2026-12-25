@@ -53,7 +53,10 @@ export default {
   // Für das Endergebnis: jeder Punkt eine Münze, bei einem Sieg mal factor des Gegners (opponents.js)
   coins: (s) => s.scores[ME],
   finalText: ({ scores: [mine, theirs] }) => t("finalScore", mine, theirs),
-  markWin(s) { if (!s.scores[1]) store.mark("koikoi", "weste"); },
+  markWin({ scores: [mine, theirs], result }) {
+    if (!theirs) store.mark("koikoi", "weste");
+    if (result.winner === ME && mine - result.total < theirs) store.mark("koikoi", "aufholen");
+  },
 };
 
 // Statistik und Erfolge einer beendeten Runde. Gezählt werden nur Kombinationen, die auch Punkte gebracht haben

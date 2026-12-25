@@ -65,10 +65,15 @@ export const DECK = SPECIAL.flatMap((special, i) => {
 
 // Geschichte zur Karte: Texte in js/lang/ unter „story.…“, bei Kasu eine Liste mit der Pflanze jedes Monats
 export function storyOf(c) {
-  if (c.type === "kasu") return t("story.kasu")[c.month];
-  if (!c.ribbon) return t(`story.${c.motif}`);
-  if (c.ribbon === "poem") return t(c.month === 2 ? "story.miyoshino" : "story.akayoroshi");
-  return t(c.month === 10 ? "story.weidenschleife" : c.ribbon === "blue" ? "story.blau" : "story.rot");
+  const id = storyId(c);
+  return c.type === "kasu" ? t("story.kasu")[c.month] : t(`story.${id}`);
+}
+// Manche Karten teilen sich eine Geschichte
+export function storyId(c) {
+  if (c.type === "kasu") return `kasu-${c.month}`;
+  if (!c.ribbon) return c.motif;
+  if (c.ribbon === "poem") return c.month === 2 ? "miyoshino" : "akayoroshi";
+  return c.month === 10 ? "weidenschleife" : c.ribbon === "blue" ? "blau" : "rot";
 }
 
 export const cardById = (id) => DECK.find((c) => c.id === id);

@@ -1,6 +1,6 @@
 // Erfolge in Abschnitten: erst die, die in jedem Spiel zählen, dann die rund ums Spiel, dann je Spiel ein eigener Abschnitt.
 // Alle ergeben sich allein aus dem gespeicherten Fortschritt. Ein neuer erscheint sofort als Einblendung (js/notice.js).
-import { DECK } from "./cards.js";
+import { DECK, storyId } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
 import { notify } from "./notice.js";
@@ -24,6 +24,10 @@ const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
 const beaten = (ids) => ids.filter((id) => marks("beaten").includes(id)).length; // in irgendeinem Spiel besiegt
 // Je Spiel ein Abschnitt mit allen Gegnern, jeder mit seinem Profilbild (foe) statt eines Symbols
 const versus = (game) => ({ id: `${game}-gegner`, list: OPPONENTS.map(({ id: foe }) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
+// Gekauft, wie store.spend() es vermerkt: „art:id“. Zurückgesetztes zählt nicht mehr, auch wenn man es noch hat
+const bought = (kind) => marks("bought").filter((item) => item.startsWith(`${kind}:`)).length;
+const KINDS = ["design", "sleeve", "background", "accessory", "avatar", "icon"]; // wie offer() in js/designs.js
+const STORIES = new Set(DECK.map(storyId)).size;
 // Mit einem Mal geschafft; gemeldet wird es mit store.reach(id), wo es geschieht
 const once = (id, icon) => ({ id, icon, goal: 1, count: () => Number(marks("done").includes(id)) });
 
@@ -33,11 +37,13 @@ export const SECTIONS = [
     { id: "siege10", icon: "medal", goal: 10, count: wins },
     { id: "siege50", icon: "crown", goal: 50, count: wins },
     { id: "siege100", icon: "trophy", goal: 100, count: wins },
+    { id: "siege250", icon: "crown", goal: 250, count: wins },
     { id: "tage", icon: "calendar-check", goal: 7, count: () => marks("days").length },
     { id: "tage30", icon: "calendar-days", goal: 30, count: () => marks("days").length },
-    { id: "designs", icon: "palette", goal: 3, count: () => marks("designs").length },
+    { id: "tage100", icon: "star", goal: 100, count: () => marks("days").length },
     { id: "wurf", icon: "wind", goal: 1, count: () => store.get("throws") },
     { id: "wurf50", icon: "feather", goal: 50, count: () => store.get("throws") },
+    { id: "wurf250", icon: "own/hantel", goal: 250, count: () => store.get("throws") },
     once("stark", "own/hantel"),
     once("lauf", "own/lauf"),
     once("lang", "own/sanduhr"),
@@ -54,6 +60,7 @@ export const SECTIONS = [
   ] },
   { id: "karten", list: [
     { id: "saison", icon: "flower", goal: 1, count: () => marks("season").length },
+    { id: "saison12", icon: "calendar-check", goal: 12, count: () => new Set(marks("season").map((id) => id.slice(0, 2))).size },
     { id: "lichter", icon: "sun", goal: 5, count: () => cards("hikari") },
     { id: "tane", icon: "bird", goal: 9, count: () => cards("tane") },
     { id: "schleifen", icon: "ribbon", goal: 10, count: () => cards("tanzaku") },
@@ -75,6 +82,19 @@ export const SECTIONS = [
     once("vergleich", "palette"),
     once("nah", "own/lupe"),
     once("hand", "own/tausch"),
+    once("licht", "sun"),
+    { id: "tierleben", icon: "paw-print", goal: 9, count: () => marks("alive").length },
+    { id: "geschichte", icon: "book-open-text", goal: 5, count: () => marks("stories").length },
+    { id: "geschichten", icon: "scroll-text", goal: STORIES, count: () => marks("stories").length },
+  ] },
+  { id: "rueckblick", list: [
+    once("r-ansehen", "history"),
+    once("r-stern", "own/stern"),
+    once("r-urteil", "eye"),
+    once("r-fehler", "own/lupe"),
+    once("r-alle", "list-checks"),
+    once("r-sauber", "medal"),
+    once("r-anders", "skip-forward"),
   ] },
   { id: "tisch", list: [
     once("kies", "own/rechen"),
@@ -83,14 +103,33 @@ export const SECTIONS = [
     once("asche", "flame"),
     { id: "zubehoer", icon: "own/tablett", goal: 5, count: () => marks("accessories").length },
   ] },
-  { id: "gestalten", list: [
+  { id: "sammlung", list: [
     { id: "kauf", icon: "own/tasche", goal: 1, count: () => marks("bought").length },
     { id: "kauf10", icon: "coins", goal: 10, count: () => marks("bought").length },
+    { id: "kauf50", icon: "crown", goal: 50, count: () => marks("bought").length },
+    { id: "k-designs3", icon: "palette", goal: 3, count: () => bought("design") },
+    { id: "k-designs10", icon: "layers", goal: 10, count: () => bought("design") },
+    { id: "k-designs20", icon: "trophy", goal: 20, count: () => bought("design") },
+    { id: "k-huellen", icon: "shield", goal: 5, count: () => bought("sleeve") },
+    { id: "k-hintergruende", icon: "images", goal: 5, count: () => bought("background") },
+    { id: "k-zubehoer", icon: "own/schale", goal: 5, count: () => bought("accessory") },
+    { id: "k-gesicht", icon: "paw-print", goal: 1, count: () => bought("avatar") },
+    { id: "k-symbol", icon: "star", goal: 1, count: () => bought("icon") },
+    { id: "k-quer", icon: "layout-grid", goal: KINDS.length, count: () => KINDS.filter(bought).length },
+    once("muenzen1000", "coins"),
+  ] },
+  { id: "gestalten", list: [
+    { id: "designs", icon: "palette", goal: 3, count: () => marks("designs").length },
+    { id: "designs10", icon: "gallery-horizontal", goal: 10, count: () => marks("designs").length },
+    { id: "orte", icon: "images", goal: 5, count: () => marks("grounds").length },
+    once("duell", "own/karten"),
+    once("stil", "own/hut"),
     once("deck-eigen", "own/stift"),
     once("sieg-eigen", "own/haus"),
     once("gold", "own/rahmen"),
     once("holo", "sparkles"),
     once("kintsugi", "own/riss"),
+    { id: "veredelt10", icon: "own/rahmen", goal: 10, count: () => marks("finished").length },
   ] },
   { id: "koikoi", list: [
     { id: "kk-sieg", icon: "fish", goal: 1, count: koikoi("sieg") },
@@ -109,6 +148,7 @@ export const SECTIONS = [
     { id: "kk-regen", icon: "own/schirm", goal: 1, count: koikoi("regen") },
     { id: "kk-punkte50", icon: "coins", goal: 1, count: koikoi("punkte50") },
     { id: "kk-runden100", icon: "medal", goal: 1, count: koikoi("runden100") },
+    { id: "kk-aufholen", icon: "rotate-ccw", goal: 1, count: koikoi("aufholen") },
     { id: "kk-weste", icon: "shield", goal: 1, count: koikoi("weste") },
     { id: "kk-alle", icon: "list-checks", goal: 12, count: () => marks("yaku").length },
   ] },
@@ -124,6 +164,7 @@ export const SECTIONS = [
     { id: "hh-lichter", icon: "sun", goal: 1, count: hachihachi("lichter") },
     { id: "hh-punkte", icon: "coins", goal: 1, count: hachihachi("punkte") },
     { id: "hh-siege10", icon: "medal", goal: 1, count: hachihachi("siege10") },
+    { id: "hh-aufholen", icon: "rotate-ccw", goal: 1, count: hachihachi("aufholen") },
     { id: "hh-besonders", icon: "sparkles", goal: 1, count: hachihachi("besonders") },
     { id: "hh-alle", icon: "list-checks", goal: 10, count: () => marks("hachihachiYaku").length },
   ] },

@@ -5,7 +5,7 @@
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
-import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyOf } from "./cards.js";
+import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyId, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { t } from "./i18n.js";
@@ -53,7 +53,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   if (!instant) play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   if (store.get("sway") && canSway()) unsway = followSway(sway, () => store.set("sway", false));
@@ -547,6 +547,20 @@ function markStory() {
   $("viewerMore").setAttribute("aria-expanded", String(reading()));
 }
 
+// Für die Erfolge: gelesene Geschichten, und Tiere, die sich im animierten Design bewegt haben
+// Beim schnellen Durchblättern zählt nichts
+const SEEN = 1200; // Millisekunden
+let seeing = 0;
+function markSeen() {
+  clearTimeout(seeing);
+  const card = view?.cards[view.shown];
+  seeing = setTimeout(() => { if (card && !document.hidden && view?.cards[view.shown] === card && !noBig()) sawCard(card); }, SEEN);
+}
+function sawCard(card) {
+  if (reading()) store.mark("stories", storyId(card));
+  if (card.type === "tane" && designOf(card)?.alive && !calm.matches) store.mark("alive", card.id);
+}
+
 function showStory(card) {
   // Japanische Schrift im deutschen oder englischen Text: Ohne lang nähme der Browser womöglich chinesische Zeichen
   const parts = storyOf(card).split(/([\u3040-\u30ff\u4e00-\u9fff]+)/).map((part, i) => {
@@ -572,6 +586,7 @@ function toggleStory() {
   const a = measure();
   view.story = !view.story;
   markStory();
+  markSeen();
   park(at);
   play("wahl");
   if (calm.matches) return;
@@ -879,6 +894,10 @@ function paint() {
     const foil = big.querySelector(".foil");
     if (foil) lean(foil, ry - side * 26, rx);
     if (i === near) enliven(foil);
+    if (share > .9 && Math.min(Math.abs(rx), Math.abs(ry)) > TILT * .45) { // in alle vier Richtungen schräg gehalten
+      view.corners.add(`${rx > 0}${ry > 0}`);
+      if (view.corners.size === 4) store.reach("licht");
+    }
     put(big, "--shine", Math.min(1, Math.hypot(rx, ry) / TILT).toFixed(2));
     if (!rx && !ry) return; // ohne Neigung ist der Glanz unsichtbar
     put(big, "--shine-x", `${(50 + ry * 3.2).toFixed(1)}%`);
@@ -900,6 +919,7 @@ function paint() {
     $("viewerSource").hidden = !source;
     if (source) $("viewerSource").href = source.href;
     showStory(c);
+    markSeen();
     if ($("viewer").classList.contains("with-finish")) showFinish(c);
   }
 }

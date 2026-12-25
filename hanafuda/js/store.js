@@ -82,6 +82,11 @@ function creditOld(saved) {
   saved.marks = { ...saved.marks, done, bought: saved.owned || [] };
 }
 
+// Bis Version 181 wurde nicht vermerkt, welche Karten veredelt sind. Auch hier lässt resetAchievements() eine leere Liste stehen
+function creditFinished(saved) {
+  if (isObject(saved.finish) && !saved.marks?.finished) saved.marks = { ...saved.marks, finished: Object.keys(saved.finish) };
+}
+
 // Prüft einen gespeicherten Stand, aus dem Browser oder aus einer Sicherung, und bringt ihn auf die heutige Fassung
 function read(saved) {
   // Was nicht zum Format passt, weglassen: Ein beschädigter Stand soll die App nicht lahmlegen
@@ -103,6 +108,7 @@ function read(saved) {
   withoutNightGarden(saved);
   creditOld(saved);
   creditBeaten(saved);
+  creditFinished(saved);
   return { ...DEFAULTS, ...saved, rev: REV };
 }
 
@@ -191,6 +197,7 @@ export function recordGame(game, won, foes, lost) {
 
 export function earn(coins) {
   state.coins += coins;
+  if (state.coins >= 1000) reach("muenzen1000");
   save();
 }
 
@@ -209,7 +216,7 @@ export function spend(item, price) {
 export function setFinish(card, finish) {
   const { [card]: _, ...rest } = state.finish;
   state.finish = finish ? { ...rest, [card]: finish } : rest;
-  if (finish) reach("gold");
+  if (finish) { reach("gold"); mark("finished", card); }
   if (finish && finish !== "gold") reach(finish);
   save();
 }
@@ -239,7 +246,7 @@ export function totals(stats = state.stats) {
 // Nur die Erfolge: Siege, Münzen und Gekauftes bleiben
 export function resetAchievements() {
   const beaten = Object.fromEntries(["beaten", ...Object.keys(state.stats).map((game) => `beaten-${game}`)].map((list) => [list, []]));
-  Object.assign(state, { cards: [], throws: 0, marks: beaten, lostTo: {}, winsBefore: totals().won });
+  Object.assign(state, { cards: [], throws: 0, marks: { ...beaten, finished: [] }, lostTo: {}, winsBefore: totals().won });
   save();
 }
 

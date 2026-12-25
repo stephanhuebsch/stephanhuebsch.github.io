@@ -12,6 +12,7 @@ import { startTable } from "./game-table.js";
 import { t } from "./i18n.js";
 import { positions } from "./record.js";
 import { closeSheet } from "./sheet.js";
+import * as store from "./store.js";
 import { play as sound } from "./sound.js";
 import { EDITION, GRADES, assess, because, consider, moveMinis } from "./teacher.js";
 
@@ -35,6 +36,7 @@ export function startReplay(root, game, record, options) {
   let working = null; // Fortschritt der Auswertung, 0 bis 1
   let lessons = [], at = 0; // die Fehler zum Üben, [runde, stelle], und bei welchem wir sind
   let solved = null; // beim Üben: der Schlüssel für das, was nach der Antwort dasteht
+  const found = new Set(), peeked = new Set(); // für die Erfolge: Fehler, zu denen man selbst einen besseren Zug fand, und solche, deren Lösung man sah
   const table = startTable(root, game, { ...options, scene: rounds[0][0].s, onCard() {}, onRound() {}, onEnd: () => leaveTrial() });
   const { teach } = game;
 
@@ -170,6 +172,8 @@ export function startReplay(root, game, record, options) {
       await assessAll();
       if (gone) return;
       sound("erfolg");
+      store.reach("r-urteil");
+      if (!mistakesIn(record)) store.reach("r-sauber");
     } catch (e) { console.warn(e); } // dann steht der Knopf wieder da
     working = null;
     if (!gone && mode === "look") draw();
@@ -237,6 +241,11 @@ export function startReplay(root, game, record, options) {
       if (right) {
         sound("rundegewonnen");
         solved = "review.solved";
+        if (!peeked.has(at)) {
+          found.add(at);
+          store.reach("r-fehler");
+          if (lessons.length >= 3 && found.size === lessons.length) store.reach("r-alle");
+        }
         table.show(s, { light: held(given) });
         draw();
         const best = same(given, mark.best);
@@ -257,6 +266,7 @@ export function startReplay(root, game, record, options) {
   function solution() {
     const { s, move } = here(), { best, than } = markAt(k, i);
     solved = "review.solutionTitle";
+    peeked.add(at);
     turn++;
     closeAsk();
     table.show(s, { light: held(best) });
@@ -267,6 +277,7 @@ export function startReplay(root, game, record, options) {
   // ---------- Von hier weiterspielen ----------
   function trial() {
     mode = "trial";
+    store.reach("r-anders");
     show();
     table.play();
   }
@@ -285,6 +296,7 @@ export function startReplay(root, game, record, options) {
   }, { signal: keys.signal });
 
   bar.hidden = false;
+  store.reach("r-ansehen");
   show(true);
   return {
     ...table,

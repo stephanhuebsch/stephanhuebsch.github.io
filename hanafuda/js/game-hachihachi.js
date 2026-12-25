@@ -79,7 +79,11 @@ export default {
   outcome: ({ result }) => (result.winner === ME ? "won" : "lost"),
   coins: (s) => Math.max(0, Math.ceil(s.scores[ME] / PER_COIN[s.rules.values])),
   finalText: (s) => t("finalScoreThree", ...s.scores.map(minus), nameOf(1, s), nameOf(2, s)),
-  markWin() { if (store.gameStats("hachihachi").won >= 10) store.mark("hachihachi", "siege10"); },
+  markWin({ scores, result }) {
+    if (store.gameStats("hachihachi").won >= 10) store.mark("hachihachi", "siege10");
+    const before = scores.map((n, who) => n - result.delta[who]);
+    if (before[ME] < Math.max(...before)) store.mark("hachihachi", "aufholen");
+  },
 };
 
 // Statistik und Erfolge einer beendeten Runde

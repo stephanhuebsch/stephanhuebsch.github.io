@@ -1,7 +1,7 @@
 // Start, Ansichten und Service Worker.
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
-import { applyIcon, applyTheme, applyWorn, currentAccessory, currentDesign, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
+import { applyIcon, applyTheme, applyWorn, currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -114,6 +114,9 @@ function showEnd(s) {
     playing.markWin(s);
     if (s.rounds === ROUNDS.at(-1)) store.reach("lang");
     if (currentDesign().own) store.reach("sieg-eigen");
+    store.mark("grounds", currentBackground().id);
+    if (currentBackground().zones) store.reach("duell");
+    if (![currentDesign(), currentSleeve(), currentBackground(), currentAccessory(), currentAvatar()].some((item) => item.free && !item.own)) store.reach("stil");
   }
   if (rules.isCustom(s.rules)) store.reach("hausregeln");
   const fresh = [
