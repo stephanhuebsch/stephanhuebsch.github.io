@@ -1,0 +1,7 @@
+Kartendesign „Origami“: 48 WebP-Dateien (dazu klein/), gefaltetes Papier auf Washi
+
+Urheber:  für diese App gezeichnet; Motive, Anordnung und die Schrift auf Schleifen und Becher nach Louie Mantia, bearbeitet von すけじょ (Fassungen "Alt")
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), wie die Vorlage
+          https://creativecommons.org/licenses/by-sa/4.0/
+Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/origami.py

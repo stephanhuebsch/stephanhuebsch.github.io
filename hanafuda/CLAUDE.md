@@ -110,8 +110,9 @@ selben Commit angepasst.
   melden sich von selbst; wer wie die Kartensammlung eigene Ebenen hat, ruft bei jedem Wechsel `opened(name, ebenen)` und beim Schließen `left(name)` auf. Zurück tut dasselbe wie
   Escape. Gehört ein Fenster zur Ansicht selbst (Ergebnis einer Partie), bekommt es `data-no-back`. Vor eigenem `history.pushState()` oder `replaceState()` auf `settled()` warten
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Figuren für „Zwölf Monate“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
-  Klar, Scherenschnitt, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
-  als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle fünf gleich aus.
+  Klar, Scherenschnitt, Origami, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
+  als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
+  Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien
 
 ## Bei jeder Änderung

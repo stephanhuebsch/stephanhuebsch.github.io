@@ -64,6 +64,7 @@ export default {
   "design.klar.name": "Klar",
   "design.mon.name": "Mon",
   "design.scherenschnitt.name": "Scherenschnitt",
+  "design.origami.name": "Origami",
   "design.neon.name": "Neon",
   "design.bauhaus.name": "Bauhaus",
   "design.poker.name": "Poker",

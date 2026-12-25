@@ -80,6 +80,7 @@ export const DESIGNS = [
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
   { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true },
+  { id: "origami", group: "modern", type: "webp", edge: "#2b2530" },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
