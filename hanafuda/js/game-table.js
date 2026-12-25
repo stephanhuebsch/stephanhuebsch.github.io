@@ -40,7 +40,7 @@ export function savedMatch(game) {
 }
 
 // onStatus(text, runde) · onCard(karte, geworfen): der Mensch hat eine Karte gelegt · onEnd(partie): zu Ende gespielt
-// scene: eine Stellung aus einer gespielten Partie (js/replay.js). Dann läuft nichts von selbst: Was geschieht, sagen show(), act(), quiz() und play()
+// scene: eine Stellung aus einer gespielten Partie (js/replay.js). Dann läuft nichts von selbst: Was geschieht, sagen show(), act(), quiz(), take() und play()
 // lesson: der Lehrmeister (createLesson in teacher.js). Dann ist es ein Lernspiel: eine Runde, die nirgends gespeichert oder gezählt wird
 export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound, lesson = null, scene = null }) {
   let s = scene || (lesson ? null : savedMatch(game));
@@ -73,10 +73,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   let torn = false; // zur gewählten Karte passen zwei, und der Mensch hat noch nicht gesagt, welche er nimmt
   let busy = true; // etwas läuft gerade, der Mensch kann nicht ziehen
   let plan = null; // während des Austeilens: Platz → Karten, wie das ganze Feld am Ende liegt
-  let waiting = null; // { c, x, y }: Karte, zu der der Lehrmeister noch überlegt; sie bleibt, wo sie losgelassen wurde
+  let waiting = null; // { c, x, y }: Karte, zu der der Lehrmeister noch überlegt, auch beim Üben; sie bleibt, wo sie losgelassen wurde
   let advised = []; // Karten des Zugs, den er vorschlägt
   let message = null; // was in der Kopfzeile steht: [schlüssel, …werte]
   const say = (text) => t(...text);
+  let offered = null; // der Platz im Feld, auf den die Karte dabei gelegt wurde
   let quiz = null; // nimmt in einer gespielten Partie den Zug entgegen, nach dem dort gefragt ist
 
   // ---------- Zeit ----------
@@ -463,7 +464,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   async function human(c, target, cell = null, thrown = false) {
     if (!canPlay()) return;
-    if (quiz) return answer(target === null ? [c] : [c, target]);
+    if (quiz) return answer(target === null ? [c] : [c, target], c, cell);
     const { cells } = shown;
     const said = lesson && await advice(c, target);
     if (said === "again") return;
@@ -477,7 +478,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   async function choose(target) {
-    if (quiz) return answer(target);
+    if (quiz) return answer(target, shown.drawn);
     const said = lesson && await advice(shown.drawn, target);
     if (said === "again") return;
     busy = true;
@@ -900,13 +901,17 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     timers.clear();
     root.querySelectorAll(".shout").forEach((box) => box.remove());
     busy = true;
-    quiz = waiting = plan = tapped = selected = hovered = dragged = spot = null;
+    if (waiting) send(waiting.c);
+    quiz = offered = waiting = plan = tapped = selected = hovered = dragged = spot = null;
     torn = false;
   }
 
-  function answer(move) {
+  // c: die Karte dazu. Sie bleibt liegen, bis das Urteil da ist: Danach spielt take() sie aus, oder quiz() und show() holen sie zurück
+  function answer(move, c = null, cell = null) {
     const tell = quiz;
     quiz = null;
+    offered = cell;
+    if (c !== null) waiting = { c, x: sprites[c].x.value, y: sprites[c].y.value };
     busy = true;
     selected = hovered = spot = dragged = null;
     refresh();
@@ -967,6 +972,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       refresh();
       focusHand();
       return said;
+    },
+    // Spielt den Zug aus, den quiz() gerade geliefert hat: nur diese eine Karte, der Stapel bleibt zu
+    async take(move) {
+      const cell = offered !== null && !shown.cells.has(offered) ? offered : null;
+      halt();
+      advised = [];
+      if (s.phase === "play") await playCard(move[0], move[1] ?? null, cell);
+      else await takePicked(move);
     },
     // Von hier an wirklich weiterspielen, bis zum Ende der Runde (onEnd)
     play() {

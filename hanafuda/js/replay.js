@@ -3,7 +3,7 @@
 //   ansehen: Bei jeder eigenen Entscheidung steht, was gespielt wurde und wie gut es war
 //   üben: die Fehler der Reihe nach; er zeigt die Stellung, und der Mensch sucht selbst den besseren Zug
 //   weiterspielen: ab jeder Stellung bis zum Ende der Runde, ohne dass es zählt
-// Die Stellungen rechnet positions() in record.js aus, den Tisch bewegt show(), act(), quiz() und play() in game-table.js.
+// Die Stellungen rechnet positions() in record.js aus, den Tisch bewegt show(), act(), quiz(), take() und play() in game-table.js.
 import * as archive from "./archive.js";
 import { matches } from "./capture.js";
 import { ask, el } from "./dialogs.js";
@@ -246,8 +246,10 @@ export function startReplay(root, game, record, options) {
           store.reach("r-fehler");
           if (lessons.length >= 3 && found.size === lessons.length) store.reach("r-alle");
         }
-        table.show(s, { light: held(given) });
         draw();
+        if (held(given).length) await table.take(tried);
+        else table.show(s);
+        if (stale()) return;
         const best = same(given, mark.best);
         await ask({ title: t(best ? "review.right" : grade === FINE ? "review.rightToo" : "review.almost"), body: because(teach, s, given, move, than), note: true, buttons: [{ label: t("quizNext"), className: "primary" }] });
         return;
