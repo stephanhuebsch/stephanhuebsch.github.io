@@ -1,6 +1,8 @@
 // Spielwiese in der Großansicht: Links liegt der gemischte Stapel, verdeckt. Man zieht Karten herunter, wirft sie über den
 // Tisch und dreht sie mit einem Tipp um. Nichts wird gezählt, jede Karte bleibt liegen, wo sie landet.
 // Zieht man eine Karte unter anderen hervor, nimmt sie mit, was auf ihr liegt, s. js/carry.js.
+// Ist der Stapel weg und sind nur noch wenige Karten verdeckt, sagt ein Knopf, wie viele, und holt sie nach oben: Ganz unter anderen
+// begraben fände man sie sonst nicht, und für den Erfolg „Alles offen“ zählt jede.
 import { cardLabel, shuffled } from "./cards.js";
 import { Carry } from "./carry.js";
 import { t } from "./i18n.js";
@@ -10,11 +12,12 @@ import { CardSprite, RATIO, Table } from "./table.js";
 
 const FAR = 2; // hier fliegen geworfene Karten weiter als im Spiel, dort sollen sie ihren Platz treffen
 const THICK = .0011; // Dicke einer Karte im Stapel, als Anteil ihrer Breite
+const FEW = 16; // ab so wenigen verdeckten Karten meldet sich der Knopf dafür
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const crooked = (max) => (Math.random() * 2 - 1) * max; // Grad
 
-// root: der Tisch · shuffle: Knopf zum Einsammeln und Mischen. Liefert stop()
-export function startPlayground({ root, shuffle, cards }) {
+// root: der Tisch · shuffle: Knopf zum Einsammeln und Mischen · rest: Knopf für die letzten verdeckten. Liefert stop()
+export function startPlayground({ root, shuffle, rest, cards }) {
   let pile = shuffled(cards).map((card) => new CardSprite(card)); // zuoberst die letzte
   let order = [...pile]; // alle Karten von unten nach oben
   let area = null; // hier darf die Mitte einer Karte liegen
@@ -86,6 +89,15 @@ export function startPlayground({ root, shuffle, cards }) {
       s.el.setAttribute("aria-label", up ? cardLabel(s.card) : t("faceDown"));
     });
     table.refresh();
+    const left = covered().length;
+    rest.hidden = pile.length > 0 || !left || left > FEW;
+    if (!rest.hidden) rest.textContent = t("stillFaceDown", left);
+  }
+  const covered = () => order.filter((s) => s.flip.to);
+  function raise() {
+    order = [...order.filter((s) => !s.flip.to), ...covered()];
+    play("umdrehen");
+    refresh();
   }
 
   function measure() {
@@ -154,10 +166,13 @@ export function startPlayground({ root, shuffle, cards }) {
   observer.observe(root);
   root.addEventListener("keydown", onKey);
   shuffle.addEventListener("click", collect);
+  rest.addEventListener("click", raise);
   return () => {
     observer.disconnect();
     root.removeEventListener("keydown", onKey);
     shuffle.removeEventListener("click", collect);
+    rest.removeEventListener("click", raise);
+    rest.hidden = true;
     table.destroy();
   };
 }

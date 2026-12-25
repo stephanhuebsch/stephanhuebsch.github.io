@@ -335,7 +335,7 @@ function setMode(mode, index) {
   } else if (isTable()) {
     view.shown = -1;
     level();
-    view.stop = startPlayground({ root: $("viewerTable"), shuffle: $("viewerShuffle"), cards: view.deck });
+    view.stop = startPlayground({ root: $("viewerTable"), shuffle: $("viewerShuffle"), rest: $("viewerRest"), cards: view.deck });
   } else {
     view.flips.clear();
     view.shown = -1;

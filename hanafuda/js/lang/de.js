@@ -33,6 +33,7 @@ export default {
   viewLarge: (card) => `${card}, groß ansehen`,
   countOf: (n, all) => `${n} von ${all}`,
   faceDown: "Verdeckte Karte",
+  stillFaceDown: (n) => `Noch ${n} verdeckt`,
   quizMonth: "Monat",
   quizType: "Wert",
   quizAsk: "Welcher Monat, welcher Wert?",

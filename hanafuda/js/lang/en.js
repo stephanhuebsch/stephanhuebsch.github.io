@@ -33,6 +33,7 @@ export default {
   viewLarge: (card) => `${card}, view large`,
   countOf: (n, all) => `${n} of ${all}`,
   faceDown: "Face-down card",
+  stillFaceDown: (n) => `${n} still face down`,
   quizMonth: "Month",
   quizType: "Type",
   quizAsk: "Which month, which type?",

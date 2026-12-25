@@ -31,6 +31,7 @@ export default {
   viewLarge: (card) => `${card}を大きく表示`,
   countOf: (n, all) => `${n}/${all}`,
   faceDown: "裏向きの札",
+  stillFaceDown: (n) => `裏向きがあと${n}枚`,
   quizMonth: "月",
   quizType: "種類",
   quizAsk: "何月の、どの種類の札？",

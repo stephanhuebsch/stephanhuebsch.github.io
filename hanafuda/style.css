@@ -1200,6 +1200,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-table, .viewer-shuffle { display: none; }
 .as-table :is(.viewer-track, .viewer-info) { display: none; }
 .as-table .viewer-table { --w: min(23vw, (100dvh - 60px) * .21, 170px); display: block; position: absolute; z-index: 0; inset: 0; overflow: hidden; padding: calc(var(--safe-t) + 60px) var(--safe-r) var(--safe-b) var(--safe-l); }
+.viewer-rest { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--safe-b) + 22px); translate: -50% 0; white-space: nowrap; }
+.viewer:not(.as-table) .viewer-rest { display: none; }
 .as-table .viewer-shuffle { display: inline-grid; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 58px); }
 
 /* --spill: Platz über und unter den Karten, sonst schneidet der Scrollbereich Schatten und geneigte Ecken ab. Unten reicht
