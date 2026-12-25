@@ -264,14 +264,14 @@ class Sheet {
   // Druckt eine Farbe. opacity: Kraft der Farbe · multiply: lasierend wie Tinte, sonst deckend wie Gouache · hard: geschnittene
   // Kante statt Verlauf · rough: wie ausgefranst · gaps: Anteil der Stellen ohne Farbe · edge: Farbe sammelt sich an der Kante ·
   // texture, force: Maserung oder Pinselbahnen · v: verrutscht · onCloth: Farbe sitzt auf den Fäden · glow: leuchtet in der
-  // Nacht, 0 bis 1 · ohne color gelten die Farben der Zeichnung
-  print(color, { opacity = 1, multiply = false, hard = true, rough = 1, gaps = .03, edge = .16, texture = null, force = .5, v, onCloth = 0, glow = 0 } = {}, draw) {
+  // Nacht, 0 bis 1 · ohne color gelten die Farben der Zeichnung · clean: genau wie gezeichnet, ohne raue Kante
+  print(color, { opacity = 1, multiply = false, hard = true, rough = 1, gaps = .03, edge = .16, texture = null, force = .5, v, onCloth = 0, glow = 0, clean = false } = {}, draw) {
     const { w, h, k } = this, a = this.block(draw, v), raw = this.raw, d = this.image.data, weave = onCloth && this.weave, n = ++this.count, bright = this.glow;
     const [fr, fg, fb] = color ? hex(color) : [0, 0, 0];
     let y0 = h, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = y * w, e = x + w; x < e; x++) if (a[x]) { if (y < y0) y0 = y; y1 = y; break; }
     if (y1 < 0) return;
-    const r = Math.max(1, Math.round(k * 1.05)), soft = this.blur(a, r, y0, y1), inner = edge && hard ? this.blur(soft, Math.max(1, Math.round(k * 2.4)), y0, y1) : null;
+    const r = Math.max(1, Math.round(k * 1.05)), soft = clean ? a : this.blur(a, r, y0, y1), inner = edge && hard && !clean ? this.blur(soft, Math.max(1, Math.round(k * 2.4)), y0, y1) : null;
     y0 = Math.max(0, y0 - r); y1 = Math.min(h - 1, y1 + r);
     const f1 = 1.7 / k, f2 = .8 / k, f3 = .5 / k, ox = n * 97, oy = n * 53, steep = k < .7 ? 1.6 : 2.4;
     const lo = gaps * 255 - 26, hi = gaps * 255 + 20;
@@ -282,9 +282,9 @@ class Sheet {
         if (!q) continue;
         q /= 255;
         const fine = FINE[z1 + ((x * f1 + ox | 0) & MASK)], medium = MEDIUM[z2 + ((x * f2 + oy | 0) & MASK)];
-        const m = 4 * q * (1 - q);
+        const m = clean ? 0 : 4 * q * (1 - q);
         q += ((fine - 128) * .0021 + (medium - 128) * (hard ? .0021 : .0004)) * rough * m * (hard ? 1 : .55);
-        if (hard) q = (q - .5) * steep + .5;
+        if (hard && !clean) q = (q - .5) * steep + .5;
         if (q <= 0) continue;
         if (q > 1) q = 1;
         // Aussetzer: feine Punkte dort, wo der Druck schwach war
@@ -1589,46 +1589,46 @@ SCENES.duell = (S) => {
   stitches(S, [[[m, m], [W - m, m]], [[W - m, m], [W - m, H - m]], [[W - m, H - m], [m, H - m]], [[m, H - m], [m, m]]], { color: "#c9a766", long: 6, air: 2.4, thick: 2.2 });
 };
 // Zwölf Monate: die Blumen und Figuren der Karten wie die Zahlen auf einer Uhr rund um das Blatt, jede mit den Wurzeln am Rand,
-// der Dezember also kopfüber. Gefärbt wie Yuzen-Seide: Jeder Umriss bleibt als heller Faden stehen. Die Figuren sind die der klassischen
+// der Dezember also kopfüber. Farbe und Linien werden zusammen gedruckt (clean), damit an den Rändern nichts vorsteht. Die Figuren sind die der klassischen
 // Karten (backgrounds/monate.json, gemacht von tools/monate/), Zweige, Blätter und der Phönix kommen dazu.
 // Je Monat ein eigenes Feld: 0, 0 ist die Mitte am Rand, x geht bis ±100, y zur Mitte des Blatts bis etwa 165
 let FIGURES = null;
-const THREAD = "#e6d3a8";
 const DYE = { rot: "#b5372a", gelb: "#e0b557", orange: "#cd7f35", lila: "#6a5aa3", rosa: "#e2a7ab", gruen: "#6c9158", weiss: "#efe4cc", ocker: "#d9a660", dunkel: "#2b2832" };
 const LEAF = "#47704f", DARKLEAF = "#2f5442", WOOD = "#6b4531";
 const MONTHS = (() => {
   const up = (p) => p.map(([x, y]) => [x, -y]);
-  // Ein Teil zeichnet sich zweimal: erst seine Farben, dann seine Linien; was er verdeckt, wird vorher ausgespart
-  const cut = (c, draw) => { c.globalCompositeOperation = "destination-out"; draw(); c.globalCompositeOperation = "source-over"; };
-  const fig = (name, x, y, size, turn = 0, { flip = false, dye = {}, bare = false } = {}) => (c, ink, thread, bold) => {
+  // Ein Teil zeichnet erst seine Farben, dann (ink) seine Linien darüber. px: ein Bildpunkt in den Maßen des Felds
+  const fig = (name, x, y, size, turn = 0, { flip = false, dye = {}, bare = false } = {}) => (c, ink, px, bold) => {
     const [w, h, edge, areas, lines] = FIGURES[name], s = size / Math.max(w, h);
     c.save();
     c.translate(x, -y); c.rotate(turn); c.scale(flip ? -s : s, s); c.translate(-w / 2, -h / 2);
     const around = new Path2D(edge);
-    c.lineWidth = thread * 2 / s;
-    if (ink) { cut(c, () => { c.fill(around, "evenodd"); if (!bare) c.stroke(around); }); const l = new Path2D(lines); c.fill(l, "evenodd"); if (bold) { c.lineWidth = bold / s; c.stroke(l); } }
-    else {
-      c.strokeStyle = THREAD; if (!bare) c.stroke(around);
-      Object.entries(areas).forEach(([color, path], i) => { c.fillStyle = dye[color] || DYE[color]; c.fill(i ? new Path2D(path) : around, "evenodd"); });
-    }
+    if (ink) {
+      const l = new Path2D(lines);
+      c.fill(l, "evenodd");
+      if (bold) { c.lineWidth = bold / s; c.stroke(l); }
+      if (!bare) { c.lineWidth = Math.max(1.5 * px, .9) / s; c.stroke(around); } // deckt die Kante der Farbe zu
+    } else Object.entries(areas).forEach(([color, path], i) => { c.fillStyle = dye[color] || DYE[color]; c.fill(i ? new Path2D(path) : around, "evenodd"); });
     c.restore();
   };
   // Fläche aus Punkten; lines: [Punkte, Breite]
   const form = (points, color, lines = [], { smooth = true, w = 1.7 } = {}) => {
     const p = smooth ? curve(up(points), true, 3) : up(points);
-    return (c, ink, thread) => {
-      c.lineWidth = thread * 2 + w;
-      if (ink) { cut(c, () => { area(c, p); c.stroke(); }); outline(c, p, w, { smooth: false, z: .3 }); for (const [l, b] of lines) line(c, up(l), b, { lead: 0, trail: .5 }); }
-      else { c.strokeStyle = c.fillStyle = THREAD; area(c, p); c.stroke(); c.fillStyle = color; area(c, p); }
+    return (c, ink) => {
+      if (!ink) { c.fillStyle = color; return area(c, p); }
+      c.lineWidth = w * .8; c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.stroke();
+      outline(c, p, w, { smooth: false, z: .3 });
+      for (const [l, b] of lines) line(c, up(l), b, { lead: 0, trail: .5 });
     };
   };
   const disc = (x, y, r, color) => form(disk(x, y, r, r, .006), color, [], { smooth: false, w: 2 });
   // Zweig oder Stängel
-  const twig = (points, w, color = WOOD, trail = .5) => (c, ink, thread) => {
+  const twig = (points, w, color = WOOD, trail = .5) => (c, ink) => {
     const p = up(points), o = { lead: 0, trail, z: .3 };
-    if (ink) { cut(c, () => line(c, p, w + thread * 2, o)); if (w > 5) line(c, p.map(([x, y]) => [x + w * .22, y + w * .16]), w * .22, { lead: .1, trail: .5, z: .6 }); return; }
-    c.fillStyle = THREAD; line(c, p, w + thread * 2, o);
-    c.fillStyle = color; line(c, p, w, o);
+    if (ink) { if (w > 5) line(c, p.map(([x, y]) => [x + w * .2, y + w * .14]), w * .2, { lead: .1, trail: .5, z: .6 }); return; }
+    const seed = p.length * 31 + w, stroke = (b, dye) => { R = dice(seed); c.fillStyle = dye; line(c, p, b, o); }; // gleiche Würfel, gleicher Strich
+    stroke(w + 2.4, BLACK);
+    stroke(w, color);
   };
   // Blatt: von x, y in Richtung a (0: zur Mitte des Blatts, im Uhrzeigersinn), l lang, b breit
   const leaf = (x, y, l, a, b = .34, color = LEAF) => {
@@ -1674,10 +1674,10 @@ const MONTHS = (() => {
   const willow = (points, n = 13) => {
     const p = curve(up(points), false, 4), leaves = [];
     for (let i = 1; i <= n; i++) { const [x, y] = p[Math.round(i / n * (p.length - 1))], l = mix(17, 11, i / n); for (const s of [-1, 1]) leaves.push([[x, y + s], [x + s * l * .3, y + l * .45], [x + s * l * .42, y + l]]); }
-    return (c, ink, thread) => {
+    return (c, ink) => {
       const draw = (w, o) => { line(c, p, 1.6 + w, { lead: 0, trail: .3, smooth: false }); for (const l of leaves) line(c, l, 3.4 + w, { lead: .35, trail: .55, z: .2, ...o }); };
-      if (ink) return cut(c, () => draw(thread));
-      c.fillStyle = "#25382f"; draw(thread * 1.6); c.fillStyle = "#a3b874"; draw(0);
+      if (ink) return;
+      c.fillStyle = "#25382f"; draw(1.8); c.fillStyle = "#a3b874"; draw(0);
     };
   };
 
@@ -1769,7 +1769,7 @@ SCENES.monate = (S) => {
     const shift = corner(m) ? u * .3 : 0;
     return { dye, parts: parts(), wedge: [[cx, cy], far(p0), ...(corner(m) ? [far([x, y])] : []), far(p1)], x: x + ax * shift, y: y + ay * shift, turn: Math.atan2(ax, -ay), s: u / 100 * (corner(m) ? narrow : .96), corner: corner(m), seed: m };
   });
-  S.paper("#6b5a4c", { grain: .08, flecks: .5, fleckColor: "#2a201c" });
+  S.paper("#3a3438", { grain: .08, flecks: .5, fleckColor: "#2a201c" });
   S.print(null, { gaps: .02, edge: 0, texture: S.strokes({ wide: 58, wild: 12 }), force: .3 }, (c) => fields.forEach((f) => { c.fillStyle = f.dye; area(c, f.wedge); }));
   // Zur Mitte hin satter gefärbt, dort liegen die Karten
   S.print("#1c1a2b", { hard: false, gaps: 0, opacity: .93, texture: S.woodgrain({ dense: 2.6, wild: 24 }), force: .22 }, (c) => {
@@ -1778,28 +1778,29 @@ SCENES.monate = (S) => {
     for (const [t, a] of [[0, .92], [.3, .86], [.52, .55], [.75, .18], [1, .05]]) g.addColorStop(t, `rgb(0 0 0 / ${a})`);
     c.fillStyle = g; c.fillRect(-1.1, -1.1, 2.2, 2.2);
   });
-  // Die Nähte der Bahnen und das Zifferblatt
+  // Das Zifferblatt
   const ring = min * .13;
-  S.print(THREAD, { opacity: .5, gaps: .12, edge: 0 }, (c) => {
-    for (let i = 0; i < 12; i++) { const [x, y] = rim(i + .5), l = Math.hypot(x - cx, y - cy), a = ring * 1.32 / l; line(c, [[mix(cx, x, a), mix(cy, y, a)], [mix(cx, x, 1.03), mix(cy, y, 1.03)]], 1.5, { smooth: false, lead: .3, trail: 0 }); }
+  S.print("#e6d3a8", { opacity: .5, gaps: .12, edge: 0 }, (c) => {
     outline(c, disk(cx, cy, ring, ring, .005), 1.6, { smooth: false });
     outline(c, disk(cx, cy, ring * .9, ring * .9, .005), .9, { smooth: false });
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = ring * 1.16; area(c, disk(cx + Math.sin(a) * r, cy - Math.cos(a) * r, i % 3 ? 1.6 : 3, i % 3 ? 1.6 : 3, .05)); }
   });
   const bold = clamp((260 - u * k) / 100) * .12; // kleine Motive brauchen kräftigere Linien, sonst bricht der Druck weg
-  const motifs = (ink) => (c) => {
+  const motifs = (flat) => (c) => {
     const keep = R;
     for (const f of [...fields].sort((a, b) => a.corner - b.corner)) {
       c.save();
       c.translate(f.x, f.y); c.rotate(f.turn); c.scale(f.s, f.s);
-      f.parts.forEach((part, i) => { R = dice(f.seed * 100 + i); c.fillStyle = "#000"; part(c, ink, 1.1 / f.s, bold / f.s); });
+      f.parts.forEach((part, i) => {
+        R = dice(f.seed * 100 + i);
+        for (const ink of flat ? [false] : [false, true]) { c.fillStyle = c.strokeStyle = BLACK; part(c, ink, 1 / f.s / k, bold / f.s); }
+      });
       c.restore();
     }
     R = keep;
   };
-  S.print("#120f1c", { opacity: .45, hard: false, gaps: 0, v: [2, 4] }, motifs(false));
-  S.print(null, { glow: .3, gaps: .025, edge: .1, texture: S.woodgrain({ dense: 3.2 }), force: .14 }, motifs(false));
-  S.print(BLACK, { gaps: .02, edge: 0, rough: .45, opacity: 1, v: [-.4, .3] }, motifs(true));
+  S.print("#120f1c", { opacity: .45, hard: false, gaps: 0, v: [2, 4] }, motifs(true));
+  S.print(null, { clean: true, glow: .3, gaps: 0, texture: S.woodgrain({ dense: 3.2 }), force: .14, v: [0, 0] }, motifs(false));
 };
 // Wie hell ein Hintergrund in der Nacht ist, sonst 1
 const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1 };

@@ -3,7 +3,7 @@
 // Speicher des Browsers und ist beim nächsten Start sofort da: sw.js liefert es unter backgrounds/druck/<name>.jpg aus, und das
 // Skript oben in index.html setzt es schon vor dem ersten Zeichnen ein.
 // style.css legt das Bild (--bild) über die Vorschau (--klein); --y ist die Oberkante, s. dort.
-const EDITION = 2; // hochzählen, sobald js/prints.js etwas anders zeichnet
+const EDITION = 3; // hochzählen, sobald js/prints.js etwas anders zeichnet
 const CACHE = "hanafuda-bilder"; // sw.js darf ihn beim Update nicht löschen
 const NAMES = "hanafuda-bilder"; // in localStorage: die Namen der gespeicherten Bilder, zuletzt gezeigte zuerst
 const KEPT = 12;

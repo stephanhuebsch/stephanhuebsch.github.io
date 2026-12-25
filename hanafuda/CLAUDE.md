@@ -34,7 +34,7 @@ selben Commit angepasst.
   `js/record.js` hochzählen und beim Nachspielen unterscheiden. `kind` sagt, ob gegen die KI oder einen Menschen gespielt wurde; für einen Mehrspielermodus ist der
   Filter schon da, `recordOf()` schreibt bisher immer `"ai"`
 - **Partie ansehen** (`js/replay.js`, Adresse `#partie/<id>`): blättern, vom Lehrmeister auswerten lassen (`assess()` in `js/teacher.js`; er weiß nur, was man selbst
-  wusste; in der letzten Runde zählt, ob man die Partie gewinnt, sonst die Punkte der Runde), aus Fehlern lernen und ab jeder Stellung weiterspielen, ohne dass es zählt. Der Tisch ist derselbe (`scene` in `js/game-table.js`); wer dort etwas
+  wusste; in der letzten Runde zählt, ob man die Partie gewinnt, sonst die Punkte der Runde), aus Fehlern lernen (ein guter Zug wird mit `take()` wirklich ausgespielt, ein schlechter kommt auf die Hand zurück) und ab jeder Stellung weiterspielen, ohne dass es zählt. Der Tisch ist derselbe (`scene` in `js/game-table.js`); wer dort etwas
   ändert, prüft auch diese Ansicht. Rechnet `judge()` anders, `EDITION` dort hochzählen, sonst bleiben alte Urteile stehen. Ein neues Spiel braucht dafür `ask()`, `call()`, `rules.decide` und, wenn man vorzeitig aufhören kann, `mayHalf` und `askHalf`
 - **Karten bewegen:** `js/table.js` (Greifen, Werfen, Federn, Neigung), gemeinsam für Spieltisch, Startseite (`js/home-hand.js`)
   und Spielwiese. Wer hier etwas ändert, prüft alle drei. Karten fangen den Zeiger auch knapp neben ihrem Rand; ist dort eine
@@ -72,7 +72,8 @@ selben Commit angepasst.
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
   roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
 - **Zwölf Monate** (`monate`): Die Motive stehen wie die Zahlen einer Uhr am Rand, jedes mit den Wurzeln nach außen; hochkant liegen 1, 5, 7 und 11 in den Ecken, quer
-  2, 4, 8 und 10. Die Umrisse der Figuren stehen in `backgrounds/monate.json`, gemacht von `tools/monate/` aus den klassischen Karten (CC BY-SA 4.0)
+  2, 4, 8 und 10. Die Umrisse der Figuren stehen in `backgrounds/monate.json`, gemacht von `tools/monate/` aus den klassischen Karten (CC BY-SA 4.0).
+  Gedruckt werden sie mit `clean`: Farbe und Linien in einem Druck, ohne raue Kante; getrennt gedruckt verrutschen sie, und am Rand bleiben helle Reste stehen
 - **Eingezeichnete Plätze** (Duellmatte; `zones: true` in `BACKGROUNDS`): Das Bild zeigt nur das Motiv, die Plätze für Feld, Stapel und die vier Stöße
   jedes Spielers legt `js/zones.js` am Tisch darüber, genau dort, wo die Aufteilung des Spiels sie hat. Dann hat auch ein leerer Stoß seinen Platz (`zoned` in
   `pileZones()` in `js/layout.js`). Ein neues Spiel braucht dafür `zones()` in seiner `-layout.js`. Fürs Bild im Shop liegt `backgrounds/plaetze.svg` darüber
