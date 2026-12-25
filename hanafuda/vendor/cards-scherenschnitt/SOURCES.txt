@@ -1,6 +1,7 @@
-Kartendesign „Scherenschnitt“: 48 SVG-Dateien, wie aus Pastellpapier geschnitten, mit feinen Schatten und Passepartout
+Kartendesign „Scherenschnitt“: 48 WebP-Dateien (dazu klein/), Faltschnitt aus schwarzem Papier über farbigem
 
-Urheber:  für diese App erstellt
-Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
-          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.
+Urheber:  für diese App gezeichnet; Tiere, Menschen und Blüten nach Louie Mantia, bearbeitet von すけじょ (Fassungen "Alt")
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), wie die Vorlage
+          https://creativecommons.org/licenses/by-sa/4.0/
+Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/scherenschnitt.py
