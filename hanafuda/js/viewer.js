@@ -1336,6 +1336,7 @@ export function setupViewer(onClose) {
   viewer.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return close();
     if (!view?.press || view.press.moved || view.closing || noBig() || e.target.closest("a")) return;
+    if (!e.target.isConnected) return; // die Rückseite einer Karte, die sich im Raster noch umdrehte: Sie ist schon weg, die Karte aber offen
     // Überall gleich: Ein Tipp auf die Karte dreht sie um, einer auf eine Nachbarkarte holt sie in die Mitte, einer daneben
     // (auch links und rechts neben der Beschreibung, nur nicht auf sie und keinen Knopf) führt eine Ebene zurück, s. retreat()
     const big = e.target.closest(".big-card"), index = view.slides.indexOf(big?.parentElement);
