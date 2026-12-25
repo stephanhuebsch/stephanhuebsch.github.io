@@ -46,7 +46,7 @@ selben Commit angepasst.
 - **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Raster, Cover-Flow, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
   Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
   mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.
-  Hoch am Handy hat das Schild nur drei Zeilen; `--label` ist seine Höhe, nach ihr richtet sich die Karte. Neue Texte dort dürfen bei 320 px nicht umbrechen.
+  Hoch am Handy und am Tablet hat das Schild nur drei Zeilen, ab 900 px Breite steht alles nebeneinander; `--label` ist seine Höhe, nach ihr richtet sich die Karte. Neue Texte dort dürfen bei 320 px nicht umbrechen.
   Auf dem Schild unter der Karte öffnet „Geschichte“ den Hintergrund zur Karte; das Schild wächst dafür um `--more`, die Karte wird
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
