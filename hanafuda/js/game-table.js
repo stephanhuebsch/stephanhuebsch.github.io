@@ -135,7 +135,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   const enlarge = (sp) => {
     store.reach("nah");
-    openViewer([sp.card], { from: sp, push: (speed) => table.push(sp, speed) });
+    openViewer([sp.card], { from: sp, springy: true });
   };
   const table = new Table(root, {
     canGrab: (sp) => shown.hands[ME].includes(number(sp)) || (number(sp) === shown.drawn && choosing()),

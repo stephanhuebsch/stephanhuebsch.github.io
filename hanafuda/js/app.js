@@ -37,7 +37,7 @@ let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
-const look = (sprite, push, more) => openViewer([sprite.card], { from: sprite, push, ...more });
+const look = (sprite, more) => openViewer([sprite.card], { from: sprite, springy: true, ...more });
 let routed; // die Adresse, die route() zuletzt gezeigt hat; "" ist die Startseite
 let reviewing = false; // am Tisch liegt eine gespielte Partie
 let lastMatch = null; // die gerade beendete im Archiv, solange ihr Ergebnis dasteht

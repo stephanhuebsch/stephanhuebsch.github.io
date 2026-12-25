@@ -23,7 +23,7 @@ const EDGE = 1.05; // so weit reicht das Neigen: bis 5 % über den Rand der Kart
 const HOLD = 180; // Millisekunden: So lange liegt der Finger still, bis er die Karte neigt statt zu blättern
 const BACK = 260; // Millisekunden für den Rückflug …
 const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbremst: Mit dem restlichen Schwung …
-const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte am Tisch nach
+const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const AGAIN = WAVE / 2; // so schnell nach der ersten losgeschickt, sieht man zwei Wellen hintereinander: der Erfolg „Welle“
 const FLICK = 32; // Millisekunden: Dichter folgen die Klänge beim Blättern nicht aufeinander
@@ -45,11 +45,11 @@ const tiltY = new Spring(0, 200, 20);
 let unsway = null; // hört auf, der Neigung des Geräts zu folgen
 
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
-// push: gibt ihr bei der Rückkehr Schwung, s. Table.push()
+// springy: Bei der Rückkehr federt sie dort nach, s. landing()
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
 // story: gleich mit offener Geschichte · instant: ohne Bewegung und Klang, s. leftViewer()
 // build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
-export function openViewer(cards, { index = 0, from = null, push = null, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
+export function openViewer(cards, { index = 0, from = null, springy = false, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
   const viewer = $("viewer");
   if (viewer.open || view) return; // view: gerade geschlossen, das Ereignis „close“ kommt erst noch
   const gallery = cards.length > 1;
@@ -57,7 +57,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   again = browse ? () => openViewer(cards, { browse, index: 0 }) : null;
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", from, springy, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   if (store.get("sway") && canSway()) unsway = followSway(sway, () => store.set("sway", false));
@@ -926,7 +926,6 @@ async function close(dir = 0) {
   land();
   const slide = view.slides[view.shown], swiped = slide?.style.transform || "";
   if (slide) slide.style.transform = ""; // flight() misst die Karte ohne das Wischen
-  const { from, push } = view;
   play("zu");
   tiltX.to = tiltY.to = 0;
   for (const [i, flip] of view.flips) { // umgedreht: rechtzeitig vor der Landung wieder aufdecken
@@ -943,7 +942,11 @@ async function close(dir = 0) {
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt));
-  if (view.from) runs.push(view.slides[0].animate({ transform: swiped ? [swiped, way.css] : way.css }, { ...opt, easing: BACK_EASING }));
+  if (view.from) {
+    const after = view.springy && !calm.matches ? landing(way) : [], whole = BACK + after.length * FRAME;
+    const path = [{ transform: swiped || "none", easing: BACK_EASING }, { transform: way.css, offset: BACK / whole }, ...after.map((transform) => ({ transform }))];
+    runs.push(view.landing = view.slides[0].animate(path, { duration: calm.matches ? 0 : whole, fill: "forwards" }));
+  }
   else if (swiped) runs.push(slide.animate({ transform: [swiped, `translateY(${dir * innerHeight}px)`], opacity: [1, 0] }, { ...opt, easing: "ease-in" }));
   else runs.push($("viewerTrack").animate({ opacity: 0 }, opt));
   const closed = view;
@@ -953,9 +956,23 @@ async function close(dir = 0) {
   putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
   runs.forEach((r) => r.cancel());
-  if (!way || !push || calm.matches) return;
-  const speed = BACK_SPEED / BACK * 1000, { size } = from; // der Tisch misst die Größe an der eigenen Kartenbreite
-  push({ x: way.x * speed, y: way.y * speed, angle: way.angle * speed, size: size.value * (1 - 1 / way.scale) * speed / 2 });
+}
+
+// Angekommen, federt die Karte mit dem restlichen Schwung nach, mit denselben Federn wie am Tisch. Das gehört noch zum Flug: Übernähme
+// der Tisch die Karte in voller Fahrt, stünde sie kurz still, bis die Ansicht geschlossen ist. So wird erst getauscht, wenn sie ruht
+const FRAME = 1000 / 60;
+function landing({ x, y, angle, scale }) {
+  const { from } = view, speed = BACK_SPEED / BACK * 1000, path = [];
+  const start = (like, value, velocity) => Object.assign(new Spring(value, like.stiffness, like.damping), { velocity });
+  const springs = [start(from.x, x, x * speed), start(from.y, y, y * speed), start(from.angle, angle, angle * speed), start(from.size, scale, (scale - 1) * speed / 2)];
+  const still = () => springs[0].resting(.3) && springs[1].resting(.3) && springs[2].resting(.1) && springs[3].resting(.001);
+  while (!still() && path.length < 60) {
+    for (const s of springs) for (let i = 0; i < 4; i++) s.step(FRAME / 4000);
+    const [a, b, turn, size] = springs.map((s) => s.value);
+    path.push(`translate(${a.toFixed(2)}px, ${b.toFixed(2)}px) rotate(${turn.toFixed(2)}deg) scale(${size.toFixed(4)})`);
+  }
+  if (path.length) path[path.length - 1] = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
+  return path;
 }
 
 // Von einer Karte zur nächsten, auf Bruchteile genau: offsetWidth rundet, und bis zur letzten Karte wären das etliche Pixel
@@ -1225,6 +1242,10 @@ export function setupViewer(onClose) {
   viewer.addEventListener("wheel", onWheel, { passive: false });
   viewer.addEventListener("pointerdown", (e) => {
     if (!view || !e.isPrimary) return;
+    if (view.closing) { // die Karte federt nur noch nach: gleich fertig, dann geht es am Tisch weiter
+      if (view.landing?.currentTime > BACK) view.landing.finish();
+      return;
+    }
     release();
     const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), held: true, moved: false, tilting: false, last: e, swipe: null, trail: [] };
     // Nach oben oder unten wischen führt ins Raster zurück oder schließt; ob es ein solches Wischen ist, entscheidet die

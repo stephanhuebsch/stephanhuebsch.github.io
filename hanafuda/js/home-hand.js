@@ -49,7 +49,7 @@ export function startHomeHand(root, cards, onLook) {
       raised = again ? null : s;
       if (!again) play("greifen");
       layout();
-      if (again) onLook(s, (speed) => table.push(s, speed));
+      if (again) onLook(s);
     },
     onAway() {
       if (!raised) return;
@@ -134,7 +134,7 @@ export function startHomeHand(root, cards, onLook) {
     // Zeigt diese Karte groß, wie nach dem zweiten Tap; more geht an onLook
     show(id, more) {
       const s = hand.find((c) => c.card.id === id);
-      if (s) onLook(s, (speed) => table.push(s, speed), more);
+      if (s) onLook(s, more);
     },
     rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
