@@ -2,7 +2,9 @@ Hanafuda aus der Werkstatt Akada, Kyoto: 48 Fotos von Wikimedia Commons
 
 Urheber:  Akada (赤田), Kyoto; Fotos: Bibliothèque nationale de France (Gallica, btv1b105093472)
 Lizenz:   gemeinfrei (Angabe auf Wikimedia Commons)
-Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, äußerer Rand einheitlich nachgezogen, als WebP gespeichert.
+Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, äußerer Rand einheitlich nachgezogen, mit Real-ESRGAN
+          (Modell realesrgan-x4plus) vierfach hochskaliert, auf 1200 × 1966 px gebracht, in den Flächen mit dem Original gemischt,
+          damit Papier und Druckfarbe bleiben, wie sie sind, als WebP gespeichert.
           Der rote Stempel auf jeder Karte ist der Bibliotheksstempel.
 Prüfung:  SHA-1 jeder Datei stimmt mit der Angabe von Wikimedia überein (22.12.2026).
 
