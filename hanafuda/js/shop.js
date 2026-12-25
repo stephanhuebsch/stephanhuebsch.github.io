@@ -35,7 +35,7 @@ function choice(item, active, preview, onPick, onBuy) {
     note.append(icon("coins"), t("coins", item.price));
   }
   b.append(preview, name, note);
-  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note, active); else onBuy(item, preview); });
+  b.addEventListener("click", () => { b.focus(); if (open) onPick(item, note, b.getAttribute("aria-pressed") === "true"); else onBuy(item, preview); });
   return b;
 }
 
@@ -138,21 +138,49 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     $("testOpen").checked = store.get("testOpen");
   }
 
+  // Eine Reihe behält jeden Eintrag, an dem sich nichts geändert hat als höchstens, ob er gewählt ist. Ein neuer wäre einen Augenblick lang
+  // anders breit und ohne Bild; wechselte man schnell hin und her, ruckelte das ganze Fenster
+  const looks = (e) => e.outerHTML.replace(/ aria-pressed="\w+"/, "");
+  const press = (e, on) => { if (e?.matches("[aria-pressed]")) e.setAttribute("aria-pressed", String(on)); };
+  function renew(row, choices) {
+    const old = [...row.children];
+    if (old.length !== choices.length) return fill(row, choices);
+    const kept = choices.map((c, i) => {
+      if (looks(c) !== looks(old[i])) return c;
+      press(old[i], c.getAttribute("aria-pressed"));
+      return old[i];
+    });
+    if (kept.some((c, i) => c !== old[i])) fill(row, kept);
+  }
+  // Reihen mit Decks: Jedes Deck hat nur ein Bild (s. js/lights.js), ein zweiter Knopf nähme es dem ersten weg. Darum erst bauen, wenn sich
+  // an den Decks etwas geändert hat oder ihre Bilder inzwischen woanders gebraucht wurden
+  const built = new Map(); // Reihe → woraus sie gebaut ist
+  function renewDecks(row, decks, now, build) {
+    const from = [t("deckNew"), openDesigns().length, ...decks, ...decks.map((d) => d.name)], before = built.get(row);
+    const buttons = [...row.querySelectorAll(".choice[data-id]")];
+    if (before?.length !== from.length || from.some((x, i) => x !== before[i]) || buttons.some((b) => !b.querySelector(".choice-cards"))) {
+      built.set(row, from);
+      return fill(row, build());
+    }
+    buttons.forEach((b, i) => {
+      press(b, b.dataset.id === now);
+      if (decks[i].complete !== false) b.querySelector(".choice-note").textContent = ""; // „Lädt“ oder „kein Netz“ von vorhin
+    });
+  }
+
   // Einstellungen, Design: je Abschnitt eine Reihe zum Wischen mit allem, was man hat. Gibt es nichts zu wählen, fehlt der Abschnitt
   function renderOwned() {
-    const now = currentDesign().id, rows = {
-      designs: openDesigns().map((d) => designChoice(d, d.id === now, pickDesign)),
-      own: [...ownDecks().map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))), addChoice(() => editDeck(newDeck()))],
-    };
-    for (const [id, [list, current, picture, key, apply]] of Object.entries(SECTIONS)) {
-      const now = current().id;
-      rows[id] = list.filter(isOpen).map((item) => choice(item, item.id === now, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); }));
-    }
+    const now = currentDesign().id, mine = ownDecks();
     for (const row of document.querySelectorAll("[data-owned]")) {
-      const { owned } = row.dataset, choices = rows[owned], few = choices.length < 2 && owned !== "own";
-      fill(row, choices);
-      row.hidden = few;
-      if (SECTIONS[owned]) row.closest("section").hidden = few; // bei den Karten steht noch mehr
+      const { owned } = row.dataset;
+      if (owned === "designs") renewDecks(row, openDesigns(), now, () => openDesigns().map((d) => designChoice(d, d.id === now, pickDesign)));
+      else if (owned === "own") renewDecks(row, mine, now, () => [...mine.map((d) => ownChoice(d, d.id === now, pickDesign, (design) => editDeck(design.deck))), addChoice(() => editDeck(newDeck()))]);
+      else {
+        const [list, current, picture, key, apply] = SECTIONS[owned], { id } = current();
+        renew(row, list.filter(isOpen).map((item) => choice(item, item.id === id, picture(item), (x, _, active) => { if (active) return; store.set(key, x.id); refresh(); apply(); })));
+      }
+      row.hidden = row.children.length < 2 && owned !== "own";
+      if (SECTIONS[owned]) row.closest("section").hidden = row.hidden; // bei den Karten steht noch mehr
     }
     $("blackNote").hidden = !isBlack();
     $("iconNote").textContent = t(IOS ? "iconNoteIos" : "iconNote");
