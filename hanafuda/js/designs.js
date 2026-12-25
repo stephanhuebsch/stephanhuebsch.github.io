@@ -19,7 +19,7 @@ export const icon = (name, className = "") => {
   return i;
 };
 
-const deckFile = (design, name) => new URL(`../vendor/cards-${design.id}/${name}`, import.meta.url).href;
+const deckFile = (design, name) => new URL(`../vendor/cards-${design.from || design.id}/${name}`, import.meta.url).href;
 
 // Bilder gibt es zweimal: groß für die Großansicht, sonst 400 px breit (klein/), was auf dem Tisch auch mit dreifacher
 // Pixeldichte reicht. Entpackt braucht ein großes Bild bis zu 8 MB Speicher, das Raster mit 48 Karten sonst Hunderte
@@ -58,6 +58,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // group: Abschnitt im Shop (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
 // das erste Design ist die Vorgabe.
+// from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
@@ -80,6 +81,7 @@ export const DESIGNS = [
   { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
+  { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
@@ -294,7 +296,7 @@ export async function loadDesign(design) {
 
 // Kleines Bild mit den fünf Lichtern nebeneinander, auch offline da
 export const designPreview = (design) => design.type && deckFile(design, "lichter.webp");
-// Dasselbe mit den neun Tane-Karten, für das Kauffenster; Mantia ist frei und hat darum keines
+// Dasselbe mit den neun Tane-Karten, für das Kauffenster
 export const designTane = (design) => deckFile(design, "tane.webp");
 
 // Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr einen Goldrand geben, später die Milchstraße
@@ -304,11 +306,11 @@ export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (TESTING && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
 function refine(face, card, design) {
-  const finish = finishOf(card);
-  if (!finish) return;
+  const finish = finishOf(card) || (design.alive && "plain");
+  if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);

@@ -1,4 +1,5 @@
 // Die Veredelungen als Shader (GLSL) für js/foil.js: Goldrand, Milchstraße, Kintsugi. Hier steht nur, wie sie aussehen.
+// Dazu live(): verbiegt das Kartenbild im animierten Design, mit und ohne Veredelung.
 //
 // Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1. Lampe und Raum stehen still, die Karte dreht sich: Darum
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
@@ -20,13 +21,50 @@ uniform float dark;         // 1 = Kartendesign mit dunklem Papier
 uniform float glow;         // 1 = dunkle Linien leuchten vor dem Nachthimmel
 uniform float painted;      // 1 = Gemälde: ohne Flächen und Umrisse, bleibt als Ganzes stehen
 uniform float px;           // Größe eines Bildpunkts
+uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
+uniform int zones;          // wie viele
+uniform float flash;        // Blitz
 const float TALL = 1.63867, PI = 3.14159265;
+vec2 src;                   // diese Stelle im Kartenbild, s. live()
 vec2 p; vec3 V, L, H;       // Stelle auf der Karte; Richtung zum Auge, zur Lampe, dazwischen
 
 float hash(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
 vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 17.17)); }
 float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec2 dir(float a) { return vec2(cos(a), sin(a)); }
+
+// Welche Stelle des Bildes hier zu sehen ist: macht die Bewegungen rückwärts, die äußerste zuerst. Am Rahmen steht alles still
+vec2 live(vec2 at) {
+  if (zones == 0) return at;
+  vec2 c = vec2(at.x, at.y * TALL), from = c, k = min(c, vec2(1., TALL) - c); float free = smoothstep(.052, .125, min(k.x, k.y));
+  if (free <= 0.) return at;
+  for (int i = 0; i < zones; i++) {
+    vec4 a = zone[i * 4], b = zone[i * 4 + 1], m = zone[i * 4 + 2], n = zone[i * 4 + 3];
+    if (b.w == 1.) {                                              // biegen
+      vec2 way = a.zw - a.xy; float l = length(way); way /= l; vec2 d = c - a.xy, side = vec2(-way.y, way.x);
+      float s = dot(d, way) / l, w = abs(dot(d, side)) / b.x; if (s <= 0. || w >= 1.) continue;
+      s = s < 1. ? s * s * (1.6 - .6 * s) : max(0., 1. - (s - 1.) * l / (b.x * 1.6)); s = s > 0. ? s : 0.;
+      c -= side * m.x * s * (1. - smoothstep(.45, 1., w));
+    } else {
+      vec2 d = c - a.xy, e = b.w == 0. ? vec2(b.x * d.x + b.y * d.y, -b.y * d.x + b.x * d.y) : d; float r = length(e / a.zw); if (r >= 1.) continue;
+      if (b.w == 3.) {                                            // zudrücken: innen gestaucht, dafür außen gedehnt, so reißt nichts
+        vec2 u = d / a.zw; float s = mix(n.w, 1., smoothstep(.5, 1., r)), y = abs(u.y), k = .6;
+        c.y = a.y + sign(u.y) * a.w * (y < k * s ? y / s : k + (y - k * s) * (1. - k) / (1. - k * s)); continue;
+      }
+      float force = 1. - smoothstep(b.z, 1., r);
+      if (b.w == 2.) { c -= m.xy * sin(dot(d, b.xy) - m.z) * force; continue; } // Wellen
+      vec2 q = c - m.xy - n.xy; float s = sin(m.z), o = cos(m.z); // drehen, wachsen, verschieben
+      q = vec2(o * q.x + s * q.y, -s * q.x + o * q.y); q = vec2(b.x * q.x + b.y * q.y, -b.y * q.x + b.x * q.y) / n.zw;
+      c = mix(c, m.xy + vec2(b.x * q.x - b.y * q.y, b.y * q.x + b.x * q.y), force);
+    }
+  }
+  c = clamp(mix(from, c, free), min(from, vec2(.059)), max(from, vec2(.941, TALL - .059))); // nichts vom Rahmen hereinziehen
+  return vec2(c.x, c.y / TALL);
+}
+vec3 picture(vec2 at) {
+  vec3 c = texture(art, at).rgb;
+  return flash > 0. ? mix(c, vec3(1., .95, .62), flash * .8 * smoothstep(.25, .6, c.r - c.b)) : c;
+}
 
 vec3 toCard(vec3 w) { float c = cos(tilt.x), s = sin(tilt.x); w = vec3(c * w.x - s * w.z, w.y, s * w.x + c * w.z); c = cos(tilt.y); s = sin(tilt.y); return vec3(w.x, c * w.y - s * w.z, s * w.y + c * w.z); }
 vec3 toRoom(vec3 k) { float c = cos(tilt.y), s = sin(tilt.y); k = vec3(k.x, c * k.y + s * k.z, -s * k.y + c * k.z); c = cos(tilt.x); s = sin(tilt.x); return vec3(c * k.x + s * k.z, k.y, -s * k.x + c * k.z); }
@@ -67,7 +105,9 @@ void main() {
   p = vec2(uv.x, uv.y * TALL);
   vec3 q = vec3(p - vec2(.5, TALL * .5), 0.);
   V = normalize(toCard(vec3(0, 0, 2.7)) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
+  src = live(uv);
   vec4 c = design();
+  if (zones > 0) c = vec4(mix(picture(src), c.rgb, c.a), 1.);     // sonst sähe man durch den Goldrand das unbewegte Bild
   c.rgb = clamp(c.rgb, 0., 1.); result = vec4(c.rgb * c.a, c.a);
 }`;
 // Ein Hauch Lack über der ganzen Karte
@@ -122,7 +162,7 @@ vec4 design() {
   border = mix(border, vec3(.80, .86, 1.) * (.35 + .75 * room(vec3(0, 0, 1))), smoothstep(.0030, .0012, abs(e - edge + .008)));
   if (frame >= 1.) return vec4(gloss(border), 1.);
 
-  pic = texture(art, uv).rgb; classify(pic); vec4 k = texture(info, uv); float sky = k.b;
+  pic = picture(src); classify(pic); vec4 k = texture(info, src); float sky = k.b;
   vec2 far = p - par * .26, mid = p - par * .15;
   vec2 along = normalize(vec2(.55, -1.)), across = vec2(-along.y, along.x);
   float warp = fbm(far * 2.6 + seed), band = dot(far - vec2(.52, .74), across) + (warp - .5) * .42;
@@ -144,11 +184,11 @@ vec4 design() {
   colour *= 1. - k.a;                                             // farbiges Papier ist auch Himmel
   vec3 up = vec3(0, 0, 1), white = vec3(1., .975, .90) * (.90 + .10 * noise(p * 14.)) * (.86 + .20 * room(up)) + veil * .08;
   if (dark > .5) white = pic * (.80 + .30 * room(up)) + veil * .10;
-  vec2 u = vec2(1. / 256., 0.); vec2 slope = vec2(texture(info, uv + u).r - texture(info, uv - u).r, texture(info, uv + u.yx * .61).r - texture(info, uv - u.yx * .61).r);
+  vec2 u = vec2(1. / 256., 0.); vec2 slope = vec2(texture(info, src + u).r - texture(info, src - u).r, texture(info, src + u.yx * .61).r - texture(info, src - u.yx * .61).r);
   vec3 n = normalize(vec3(-slope * 1.2, 1.)); float rim = pow(clamp(length(slope) * 1.3, 0., 1.), 1.5);
   // Farbige Flächen sind wie Glas: Nebel und Sterne scheinen durch
   vec3 glass = pic * (.62 + .22 * room(n) + .75 * cloud) + dots * .55 + pic * veil * .35 * cloud;
-  float bright = glow * smoothstep(.04, .22, textureLod(info, uv, 3.5).b) * (1. - smoothstep(.45, .80, k.g)); // nur Dünnes im Himmel
+  float bright = glow * smoothstep(.04, .22, textureLod(info, src, 3.5).b) * (1. - smoothstep(.45, .80, k.g)); // nur Dünnes im Himmel
   vec3 shade = DEEP + vec3(.35, .45, .95) * rim * .30 + fill_ * vec3(.05, .06, .13);
   shade = mix(shade, vec3(.86, .90, 1.) * (.80 + .35 * room(n)), bright);
   glass = mix(glass, glass * 1.25 + .10, bright);                 // farbige Schrift heller
@@ -171,7 +211,7 @@ vec4 design() {
   gap = max(min(gap, -log(soft) / 95.), 0.);                      // an den Kreuzungen läuft das Gold zusammen
   vec2 r = site[id].zw - .5; float a = r.x * .030;
   vec2 q = me + mat2(cos(a), sin(a), -sin(a), cos(a)) * (p - me) + r.yx * .010;
-  pic = texture(art, vec2(q.x, q.y / TALL)).rgb; classify(pic);
+  vec2 there = live(vec2(q.x, q.y / TALL)); pic = picture(there); classify(pic);
   // Splitterfolie: in jedem Stück kleine Facetten, alle anders geneigt
   vec2 g = w * 8.5, c = floor(g), cell = c; float near = 9., second = 9.;
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y); float d = distance(g, o + .15 + .7 * hash2(o + seed)); if (d < near) { second = near; near = d; cell = o; } else second = min(second, d); }
@@ -179,7 +219,7 @@ vec4 design() {
   vec3 rainbow = diffract(dot((L + V).xy + n.xy * 1.6, dir((r.x + h.x * .5) * 6.3)), 2.3); float flash = shine(n, 55.);
   vec3 foil = vec3(.70 + .10 * room(n)) + rainbow * .30 + flash * (.10 + rainbow * .7); foil *= 1. - .10 * smoothstep(.10, .0, second - near);
   // Der Hintergrund glitzert, helle Flächen im Motiv schimmern nur, so bleiben auch weiße Vögel zu sehen
-  float sky = texture(info, vec2(q.x, q.y / TALL)).a; colour *= 1. - .75 * sky; paper = (1. - ink) * (1. - colour);
+  float sky = texture(info, there).a; colour *= 1. - .75 * sky; paper = (1. - ink) * (1. - colour);
   vec3 calm = pic * (.86 + .12 * foil) + flash * rainbow * .30;
   vec3 col = mix(pic, dark > .5 ? pic * (.8 + .2 * foil) + rainbow * .12 : mix(calm, foil * mix(vec3(1), pic, .35), max(sky, .25)), paper * (.95 - .45 * painted));
   col = mix(col, pic * (.72 + .3 * foil + rainbow * .18) + flash * rainbow * .25, colour);
@@ -191,4 +231,7 @@ vec4 design() {
   return vec4(mix(gold(m), gloss(col), smoothstep(1. - max(.08, soften), 1. + max(.10, soften), x)), 1.);
 }`;
 
-export const FRAGMENTS = Object.fromEntries(Object.entries({ gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI }).map(([id, code]) => [id, COMMON + code + MAIN]));
+// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js
+const PLAIN = "vec4 design() { return vec4(0); }";
+
+export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI }).map(([id, code]) => [id, COMMON + code + MAIN]));

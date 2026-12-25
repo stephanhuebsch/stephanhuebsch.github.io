@@ -3,6 +3,10 @@
 // Ein einziger, unsichtbarer WebGL-Bereich malt alle Karten nacheinander, das Ergebnis wird auf die Leinwand der Karte kopiert
 // (Browser erlauben nur wenige WebGL-Bereiche). Neu gemalt wird eine Karte nur, wenn sie sich neigt, und je Bild nur so viel,
 // wie BUDGET erlaubt; am längsten überholte zuerst. Bis eine Leinwand gemalt ist, sieht man darunter die schlichte Karte.
+//
+// Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
+// Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen
+import { pose } from "./alive.js";
 import { FRAGMENTS, VERTEX } from "./foil-glsl.js";
 
 const RATIO = 1.63867;
@@ -11,10 +15,15 @@ const STEP = .012; // Neigung in Bogenmaß, ab der es sich zu malen lohnt
 const SMALL = 400, BIG = 1000; // Breite des Kartenbilds am Tisch und in der Großansicht
 const KEEP = { small: 56, big: 6, info: 120 }; // so viele bleiben im Speicher der Grafikkarte, s. clean()
 const STUDY = 256; // Breite der Karte in study()
+const AT_ONCE = 3, PACE = 30; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern
+const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-const states = new WeakMap(); // Leinwand → { canvas, finish, look, w, h, lean, drawn }
+// Leinwand → { canvas, finish, look, w, h, lean, drawn }; im animierten Design dazu force: wie stark es sich gerade bewegt (0 bis
+// 1), left: wie lange noch (ms), at: wann zuletzt gemalt
+const states = new WeakMap();
+const movers = new Set(); // Leinwände im animierten Design, die auf der Seite liegen
 const waiting = new Set(), seeds = new Map(), looks = new Map(), infos = new Map();
 let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0;
 
@@ -22,17 +31,17 @@ export const canFoil = () => !!context();
 
 // Übersetzt schon alle Shader, das dauert bis zu einer Sekunde. Für Ansichten, in denen man die Veredelung wählt
 export function warmUp() {
-  Object.keys(FRAGMENTS).forEach(program);
+  Object.keys(FRAGMENTS).filter((f) => f !== "plain").forEach(program);
 }
 
 // Leinwand für eine Karte. look: { id, card, src, big, edge, inset, dark, glow, painted }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
-// Schrift ab · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
+// Schrift ab · alive: animiertes Design · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
   canvas.width = canvas.height = 1;
-  states.set(canvas, { canvas, finish, look, w: 0, h: 0, lean: REST, drawn: null });
+  states.set(canvas, { canvas, finish, look, w: 0, h: 0, lean: REST, drawn: null, force: 0, left: 0, at: 0 });
   program(finish); // fängt schon an zu übersetzen
   sizes.observe(canvas);
   return canvas;
@@ -42,12 +51,14 @@ export function foil(finish, look) {
 export function lean(canvas, turnY, turnX, x = view[0] / 2, y = view[1] / 2) {
   const s = states.get(canvas), rad = Math.PI / 180 * 1.5;
   s.lean = [REST[0] + turnY * rad + (x / view[0] - .5) * .5, REST[1] - turnX * rad + (y / view[1] - .5) * .4];
-  if (!s.drawn || off(s) > STEP) request(s);
+  if (s.finish !== "plain" && (!s.drawn || off(s) > STEP)) request(s);
 }
 
-// Bei dieser Karte wandert das Licht langsam von selbst, null: bei keiner
+// Bei dieser Karte wandert das Licht langsam von selbst, und im animierten Design bewegt sie sich; null: bei keiner
 export function enliven(canvas) {
-  living = canvas ? states.get(canvas) : null;
+  const next = canvas ? states.get(canvas) : null;
+  if (living && living !== next && living.force) request(living); // kommt zur Ruhe
+  living = next;
   if (living) wake();
 }
 
@@ -81,7 +92,13 @@ document.addEventListener("visibilitychange", () => { if (living && !document.hi
 const sizes = new ResizeObserver((entries) => {
   for (const { target, contentRect: r } of entries) {
     const s = states.get(target), w = Math.min(Math.round(r.width * Math.min(devicePixelRatio, 3)), BIG);
+    if (s.look.alive && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
     if (!r.width || w === s.w) continue;
+    if (s.finish === "plain") { // liegt still: Das Kartenbild darunter genügt
+      Object.assign(s, { w, h: Math.round(w * RATIO), drawn: REST });
+      if (s.force) request(s);
+      continue;
+    }
     const had = s.canvas.width > 1 && s.drawn ? Object.assign(document.createElement("canvas"), { width: s.w, height: s.h }) : null;
     had?.getContext("2d").drawImage(s.canvas, 0, 0);
     const seed = had || seeds.get(key(s));
@@ -93,18 +110,56 @@ const sizes = new ResizeObserver((entries) => {
   }
 });
 
+// ---- Animiertes Design: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
+let choosing = 0, tired = 0, pause = 0; // tired: So oft kam die Grafikkarte dabei nicht nach. Dann bleibt der Tisch eine Minute still
+function choose() {
+  for (const s of movers) if (!s.canvas.isConnected) movers.delete(s);
+  choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
+  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || !context()) return;
+  const list = [...movers], busy = list.filter((s) => s.left > 0);
+  if (busy.length >= AT_ONCE) return;
+  for (let tries = 0; tries < 8; tries++) {
+    const s = list[Math.floor(Math.random() * list.length)];
+    if (s.left > 0 || s === last || !seen(s.canvas)) continue;
+    last = s;
+    s.left = 4500 + Math.random() * 3500;
+    program(s.finish);
+    request(s);
+    return;
+  }
+}
+let last = null;
+function seen(canvas) {
+  const r = canvas.getBoundingClientRect();
+  if (r.width < 40) return false;
+  return [[.5, .5], [.2, .3], [.8, .3]].some(([x, y]) => {
+    const hit = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y);
+    return hit && (canvas.parentElement.contains(hit) || (hit.contains(canvas) && hit.offsetWidth < r.width * 1.6));
+  });
+}
+// Führt die Bewegung ein Stück weiter; false: Sie ist zu Ende
+function stir(s, dt) {
+  const on = s === living || s.left > 0;
+  s.left = Math.max(0, s.left - dt);
+  s.force = Math.min(Math.max(s.force + (on ? dt : -dt) / EASE, 0), 1);
+  return on || s.force > 0;
+}
+
 // ---- Malen
 let then = 0;
 function tick(now) {
   frame = 0;
   if (!context() || gl.isContextLost()) return; // die Karten zeigen so lange ihr letztes Bild
-  if (living && (!living.canvas.isConnected || calm.matches)) living = null;
+  if (living && (!living.canvas.isConnected || calm.matches)) { living.force = 0; living = null; }
   if (living) {
     if (!document.hidden) { waiting.add(living); wake(); }
     // Kommt die Grafikkarte bei der großen Karte nicht mit, malt sie gröber
     slow = now - then > 26 ? slow + 1 : Math.max(0, slow - .5);
     if (slow > 14 && quality > .5) { quality *= .75; slow = 0; }
   }
+  if (!living && now - then < 1000) for (const s of waiting) if (s.at) { tired = now - then > 70 ? tired + 1 : Math.max(0, tired - .2); break; }
+  if (tired > 25) { tired = 0; pause = now + 60000; }
+  const dt = Math.min(now - then, 100);
   then = now;
   let left = BUDGET, studied = false;
   const list = [...waiting].sort((a, b) => (b.drawn ? off(b) : 9) - (a.drawn ? off(a) : 9));
@@ -112,10 +167,13 @@ function tick(now) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
     if (!ready(program(s.finish))) continue;
+    const alive = s.look.alive && (s === living || s.left > 0 || s.force > 0);
+    if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
+    if (alive && s !== living && s.at && now - s.at < PACE) { s.passed += dt; continue; }
     let look = null;
-    if (s.finish !== "gold") {
+    if (s.finish !== "gold" || alive) {
       look = lookOf(s);
-      if (look.failed) { s.failed = true; waiting.delete(s); continue; } // offline: bleibt schlicht
+      if (look.failed) { s.failed = true; s.force = s.left = 0; waiting.delete(s); continue; } // offline: bleibt schlicht
       if (!look.art) {
         if (!look.picture || studied) continue; // lädt noch, oder: höchstens eine je Bild, sonst ruckelt es
         studied = true;
@@ -123,14 +181,21 @@ function tick(now) {
       }
     }
     waiting.delete(s);
+    if (alive) {
+      const on = stir(s, s.at ? dt + (s.passed || 0) : 0);
+      Object.assign(s, { passed: 0, at: on ? now : 0 });
+      if (on) waiting.add(s);
+      else if (s.finish === "plain") { s.canvas.width = s.canvas.height = 1; continue; }
+      else if (s.finish === "gold") look = null;
+    }
     const at = s === living ? [Math.sin(now / 2300) * .11, Math.sin(now / 3100 + 1) * .08] : [0, 0];
-    left -= draw(s, look, at);
+    left -= draw(s, look, at, now / 1000);
   }
   if (waiting.size) wake();
 }
 
 // Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. Liefert, wie viel gemalt wurde
-function draw(s, look, [dx, dy] = [0, 0]) {
+function draw(s, look, [dx, dy] = [0, 0], t = 0) {
   const finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 : quality, w = Math.round(s.w * finer), h = Math.round(w * RATIO);
   if (board.width < w || board.height < h) Object.assign(board, { width: Math.max(w, board.width), height: Math.max(h, board.height) });
   const { p, at } = program(s.finish), { sites, seed } = shards(s.look.card);
@@ -138,20 +203,24 @@ function draw(s, look, [dx, dy] = [0, 0]) {
   gl.useProgram(p);
   if (look) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, look.art);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, infos.get(look.id));
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, infos.get(look.id) || null);
   }
+  const moves = s.force > 0 && look && pose(s.look.card, t, s.force * s.force * (3 - 2 * s.force) * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
+  gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
+  if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0); gl.uniform1i(at.info, 1);
   gl.uniform2f(at.tilt, s.lean[0] + dx, s.lean[1] + dy);
   gl.uniform4fv(at["site[0]"], sites); gl.uniform1f(at.seed, seed);
   gl.uniform1f(at.edge, s.look.edge); gl.uniform1f(at.px, 1 / w);
   for (const flag of ["dark", "glow", "painted"]) gl.uniform1f(at[flag], s.look[flag] ? 1 : 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (s.canvas.width !== s.w) Object.assign(s.canvas, { width: s.w, height: s.h });
   const g = s.canvas.getContext("2d");
   g.imageSmoothingQuality = "high";
   g.globalCompositeOperation = "copy";
   g.drawImage(board, 0, 0, w, h, 0, 0, s.w, s.h);
   s.drawn = [...s.lean];
-  if (s.w <= SMALL) {
+  if (s.w <= SMALL && !moves) {
     seeds.delete(key(s)); seeds.set(key(s), s.canvas);
     if (seeds.size > 100) seeds.delete(seeds.keys().next().value);
   }
@@ -160,14 +229,14 @@ function draw(s, look, [dx, dy] = [0, 0]) {
 
 // ---- Bilder: je Karte und Design das Kartenbild und was study() darin erkennt, klein und groß getrennt
 const kindOf = (s) => (s.w > SMALL * 1.1 ? "big" : "small");
-const pictureOf = (s) => `${kindOf(s)} ${s.look.id}`;
+const pictureOf = (s) => `${kindOf(s)} ${s.look.id}${s.finish === "plain" ? " plain" : ""}`;
 
 function lookOf(s) {
   const kind = kindOf(s), id = pictureOf(s);
   let look = looks.get(id);
   if (look) looks.delete(id); // wandert ans Ende: zuletzt gebraucht
   else {
-    look = { ...s.look, kind };
+    look = { ...s.look, kind, plain: s.finish === "plain" };
     (s.look.src ? load(kind === "big" ? s.look.big : s.look.src) : write(s.canvas.parentElement, BIG)).then((picture) => { look.picture = picture; }, () => { look.failed = true; looks.delete(id); });
     clean(kind);
   }
@@ -246,6 +315,7 @@ function prepare(look) {
   look.art = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art));
   // Gilt für klein und groß, darum für sich gemerkt. Direkt aus dem Bild: Aus art zu lesen, hieße auf die Grafikkarte zu warten
   let info = infos.get(look.id);
+  if (!info && look.plain) { look.picture = null; return; }
   if (!info) {
     const w = STUDY, h = Math.round(STUDY * RATIO), data = study(paint(w, true).getImageData(0, 0, w, h).data, w, h, look);
     info = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data));
@@ -369,7 +439,7 @@ function context() {
     looks.clear();
     infos.clear();
     setup();
-    for (const c of document.querySelectorAll("canvas.foil")) { const s = states.get(c); if (s?.w) { s.failed = false; request(s); } }
+    for (const c of document.querySelectorAll("canvas.foil")) { const s = states.get(c); if (s?.w) { s.failed = false; if (s.finish !== "plain" || s.force) request(s); } }
   });
   return gl;
 }
@@ -402,7 +472,7 @@ function ready(prog) {
     if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

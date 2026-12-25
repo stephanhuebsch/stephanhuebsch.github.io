@@ -73,6 +73,10 @@ selben Commit angepasst.
   eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Was Linie, Farbe und Hintergrund ist, liest `study()` aus den
   Farben des Bildes; ein neues Kartendesign darum in allen drei ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
   sie kopiert, `copyFoils()`. Die Milchstraße heißt im Code und im Spielstand `holo`
+- **Animiertes Kartendesign** (`animiert`; `alive: true` in `DESIGNS`): zeigt über `from` die Dateien von `vendor/cards-mantia/`, eigene hat es nicht. Was
+  sich auf welcher Karte bewegt, steht in `js/alive.js`; der Shader (`live()` in `js/foil-glsl.js`) verbiegt damit das Bild, auch unter jeder Veredelung. In der
+  Großansicht bewegt sich die Karte immer, sonst reihum höchstens drei sichtbare (`choose()` in `js/foil.js`), mit „Bewegung reduzieren“ keine. Nach Änderungen alle
+  betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss aus `backgrounds/abgenutzt/`,
   gezeichnet von `tools/abgenutzt/`; den Rest macht `style.css` unter `[data-worn]`. Die Maske liegt auf `.face`: Was außerhalb der
   Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen

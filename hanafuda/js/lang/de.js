@@ -72,6 +72,7 @@ export default {
   "design.schwarz.name": "Tiefschwarz",
   "design.schrift-schwarz.name": "Tafel",
   "design.pixel.name": "8-bit",
+  "design.animiert.name": "Animiert",
   ownDeck: (n) => `Mein Deck ${n}`,
   deckNew: "Eigenes Deck",
   deckNewNote: "Karten aus deinen Designs mischen",
