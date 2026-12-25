@@ -44,12 +44,12 @@ export function startHomeHand(root, cards, onLook) {
       if (hand.some((s, i) => s !== sorted[i])) store.reach("hand");
       sorted = hand;
     },
-    onTap(s) { // erster Tap hebt an, der zweite zeigt die Karte groß
+    onTap(s) { // erster Tap hebt an, der zweite zeigt die Karte groß, die anderen liegen daneben
       const again = raised === s;
       raised = again ? null : s;
       if (!again) play("greifen");
       layout();
-      if (again) onLook(s);
+      if (again) onLook(hand, hand.indexOf(s));
     },
     onAway() {
       if (!raised) return;
@@ -134,7 +134,7 @@ export function startHomeHand(root, cards, onLook) {
     // Zeigt diese Karte groß, wie nach dem zweiten Tap; more geht an onLook
     show(id, more) {
       const s = hand.find((c) => c.card.id === id);
-      if (s) onLook(s, more);
+      if (s) onLook(hand, hand.indexOf(s), more);
     },
     rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
