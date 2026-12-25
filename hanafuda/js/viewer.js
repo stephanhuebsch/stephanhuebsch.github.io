@@ -13,6 +13,7 @@ import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
 import { play } from "./sound.js";
 import * as store from "./store.js";
+import { canSway, followSway } from "./sway.js";
 import { Spring } from "./table.js";
 
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
@@ -38,6 +39,7 @@ let view = null; // { deck, places, cards, slides, mode, from, covering, flips, 
 let frame = 0, last = 0;
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
+let unsway = null; // hört auf, der Neigung des Geräts zu folgen
 
 // from: CardSprite, aus dem die Karte kommt und in den sie zurückkehrt (nur bei einer Karte)
 // push: gibt ihr bei der Rückkehr Schwung, s. Table.push()
@@ -54,6 +56,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
+  if (store.get("sway") && canSway()) unsway = followSway(sway, () => store.set("sway", false));
   $("viewerBg").dataset.bg = currentBackground().id;
   $("viewerDesigns").hidden = openDesigns().length < 2;
   $("viewerTurn").hidden = false;
@@ -869,7 +872,8 @@ function paint() {
     if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
     if (!big.firstChild) big.append(renderFace(view.cards[i], undefined, true), renderBack(view.outer ? view.cards[i].design : undefined));
     const side = clamp(off, 1.5);
-    const rx = i === near ? tiltX.value : 0, ry = i === near ? tiltY.value : 0;
+    const share = i === near ? Math.max(0, 1 - 2 * Math.abs(off)) : 0; // beim Blättern gibt eine Karte die Neigung an die nächste weiter
+    const rx = tiltX.value * share, ry = tiltY.value * share;
     const flip = view.flips.get(i)?.value || 0;
     put(big, "transform", `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${(ry - side * 26 + flip).toFixed(2)}deg) scale(${(1 - Math.abs(side) * .12).toFixed(3)})`);
     const foil = big.querySelector(".foil");
@@ -939,6 +943,16 @@ function tiltTo(e) {
   wake();
 }
 
+// Die Karte neigt sich mit dem Gerät, s. js/sway.js; ein Finger, der sie neigt oder wegwischt, geht vor
+function sway(x, y) {
+  const p = view?.press;
+  if (!view || view.closing || noBig() || (p?.held && (p.tilting || p.swipe))) return;
+  if (Math.hypot(y * -TILT - tiltX.to, x * TILT - tiltY.to) < .1) return; // das Zittern der Hand: nicht dauernd neu malen
+  tiltX.to = -y * TILT;
+  tiltY.to = x * TILT;
+  wake();
+}
+
 // Der Finger liegt still auf der mittleren Karte: Ab jetzt neigt er sie. Bewegt er sich vorher, ist es ein Wischen
 function hold(p) {
   if (view?.press !== p || p.moved || view.closing || noBig() || Math.abs(position() - view.shown) > .02) return;
@@ -950,6 +964,7 @@ function release() {
   const p = view?.press;
   if (!p) return;
   clearTimeout(p.timer);
+  p.held = false;
   if (p.tilting) p.moved = true; // hat sich die Karte schon geneigt, ist das Loslassen kein Tipp, der sie umdreht
   p.tilting = false;
 }
@@ -1060,7 +1075,7 @@ export function setupViewer(onClose) {
   viewer.addEventListener("pointerdown", (e) => {
     if (!view || !e.isPrimary) return;
     release();
-    const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, tilting: false, last: e, swipe: null, trail: [] };
+    const p = view.press = { x: e.clientX, y: e.clientY, at: performance.now(), held: true, moved: false, tilting: false, last: e, swipe: null, trail: [] };
     // Nach oben oder unten wischen führt ins Raster zurück oder schließt; ob es ein solches Wischen ist, entscheidet die
     // erste Bewegung. Neigen lässt sich die Karte mit dem Finger erst, wenn er still auf ihr liegt, s. hold()
     if (e.pointerType === "mouse" || noBig() || isQuiz() || e.target.closest("#viewerInfo, button, a")) p.swipe = false;
@@ -1119,6 +1134,8 @@ export function setupViewer(onClose) {
   viewer.addEventListener("close", () => {
     forget();
     hush();
+    unsway?.();
+    unsway = null;
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
     view.stop?.();
     view.runs?.forEach((r) => r.cancel()); // sonst bliebe alles unsichtbar

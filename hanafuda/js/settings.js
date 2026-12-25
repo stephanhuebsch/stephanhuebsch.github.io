@@ -12,6 +12,7 @@ import { IOS, element, fill, openSheet, setupConfirm, setupPages, setupSheet, st
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
 import * as store from "./store.js";
+import { askSway, canSway } from "./sway.js";
 
 const $ = (id) => document.getElementById(id);
 const CRANE = cardById("01-hikari");
@@ -104,11 +105,21 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   }
   $("black").addEventListener("change", () => setTheme("black", $("black").checked));
   $("worn").addEventListener("change", () => { store.set("worn", $("worn").checked); applyWorn(); });
+  $("sway").addEventListener("change", async () => {
+    const on = $("sway").checked, allowed = !on || !!(await askSway()); // iOS fragt nach
+    store.set("sway", on && allowed);
+    $("sway").checked = store.get("sway");
+    $("swayDenied").hidden = allowed;
+    if (!allowed) $("swayDenied").scrollIntoView({ block: "nearest" }); // steht sonst oft unter dem Rand
+  });
   onNight(() => { applyTheme(); renderDesign(); shop.refresh(); }); // das Gerät wechselt zwischen hell und dunkel
 
   function renderDesign() {
     renderTheme();
     $("worn").checked = store.get("worn");
+    $("swayRow").hidden = !canSway();
+    $("sway").checked = store.get("sway");
+    $("swayDenied").hidden = true;
     $("sumShop").textContent = t("coins", store.get("coins"));
   }
 

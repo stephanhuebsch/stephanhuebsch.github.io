@@ -50,6 +50,9 @@ selben Commit angepasst.
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
   Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
   wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
+- **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, anfangs aus): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
+  `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp; den Schalter gibt es nur an Geräten mit
+  Touchscreen, ohne „Bewegung reduzieren“ und über HTTPS (oder `localhost`), im Heimnetz über `http://` also nicht
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, Profilbilder, App-Icons, Münzpreise, Veredelung),
   `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
 - **Eigenes Profilbild** (`AVATARS` in `js/designs.js`, im Spielstand `avatar`): Ausschnitt aus `vendor/cards-mantia/` wie bei den Gegnern, aber nie
