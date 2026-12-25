@@ -234,7 +234,7 @@ def baum(b, monat, unten=1500, oben=250, art=1, kurz=0):
             for t in (.3, .5, .7):
                 for s in (-1, 1):
                     q = (x + np.cos(np.radians(w)) * g * t, y + np.sin(np.radians(w)) * g * t)
-                    blatt(b, q, np.radians(w) + s * .8, g * .2, 9, False) if False else b.form("polygon", _strich(q, np.radians(w) + s * .75, g * .19 * (1.1 - t * .4), 8), an=False)
+                    b.form("polygon", _strich(q, np.radians(w) + s * .75, g * .19 * (1.1 - t * .4), 8), an=False)
         for x, y0, m in [(M, oben + 60, 8), (M - 200, oben + 330, 5)] + ([(M - 320, oben + 640, 3)] if n > 1 else []):
             p = b.zweig([(M, unten - 430), (x + (M - x) * .5, y0 + 420), (x, y0)], 9)
             for j in range(m):

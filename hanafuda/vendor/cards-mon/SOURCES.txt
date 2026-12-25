@@ -1,6 +1,19 @@
-Kartendesign „Mon“: 48 SVG-Dateien, jeder Monat als Familienwappen, Lichter auf Blattgold, Tiere und Dinge als Scherenschnitt
+Kartendesign „Mon“: 48 WebP-Dateien (dazu klein/), Familienwappen auf gefärbtem Stoff und Blattgold
 
-Urheber:  für diese App erstellt
-Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
-          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.
+Überlieferte Wappen, Zeichnungen aus Wikimedia Commons (in tools/kartendesigns/wappen):
+Glyzinie   https://commons.wikimedia.org/wiki/File:Agari_Fuji_(No_background_and_black_color_drawing).svg
+           Gameposo, vektorisiert von Marnanel, CC BY-SA 4.0
+Falter     https://commons.wikimedia.org/wiki/File:Ageha_inverted.svg
+           gemeinfrei
+Vogel      https://commons.wikimedia.org/wiki/File:Hashio_Chikuwa_ni_Tobi_Suzume_(No_background_and_Black_color_drawing).svg
+           Gameposo, vektorisiert von Marnanel, CC BY-SA 4.0; nur der Vogel, ohne den Bambuskranz
+Kiefer     https://commons.wikimedia.org/wiki/File:Hitotu_Matu_(No_background_and_black_color_drawing).svg
+           Gameposo, vektorisiert von Marnanel, CC BY-SA 4.0
+Paulownie  https://commons.wikimedia.org/wiki/File:Japanese_Crest_Gosann_Oni_Kiri.svg
+           Mukai, CC BY-SA 3.0
+
+Übrige Wappen: für diese App gezeichnet, zum Teil nach den Karten von Louie Mantia, bearbeitet von すけじょ (CC BY-SA 4.0,
+           vendor/cards-mantia, Quellen dort in SOURCES.txt)
+Lizenz:    Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+           https://creativecommons.org/licenses/by-sa/4.0/
+Quelle:    erzeugt mit hanafuda/tools/kartendesigns/mon.py

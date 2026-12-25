@@ -82,7 +82,7 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#161616" },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
-  { id: "mon", group: "besonders", type: "svg", edge: "#1c1a24" },
+  { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
   { id: "neon", group: "besonders", type: "svg", edge: "#0c0f22", dark: true, inset: .1 },
   { id: "poker", group: "besonders", type: "svg", edge: "#ffffff", rim: .036, glow: true }, // erzeugt tools/poker/poker.py
   { id: "pixel", group: "besonders", type: "webp", edge: "#000000", rim: .0625 }, // erzeugt tools/pixel/pixel.py
