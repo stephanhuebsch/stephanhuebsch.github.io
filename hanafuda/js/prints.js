@@ -335,6 +335,8 @@ class Sheet {
 // ---------- Die Hintergründe ----------
 const INK = "#2a2530", BLACK = "#1d1a24";
 const SCENES = {};
+const DRAWN = ["monate", "hokusai"]; // haben Umrisse in backgrounds/<id>.json, die work() vorher lädt
+let DRAWING = null;
 
 SCENES.fuji = (S) => {
   const { W, H, landscape } = S, px = W * (landscape ? .67 : .62), foot = H * .95, high = Math.min(H * .6, W * .98), py = foot - high;
@@ -1592,14 +1594,13 @@ SCENES.duell = (S) => {
 // der Dezember also kopfüber. Farbe und Linien werden zusammen gedruckt (clean), damit an den Rändern nichts vorsteht. Die Figuren sind die der klassischen
 // Karten (backgrounds/monate.json, gemacht von tools/monate/), Zweige, Blätter und der Phönix kommen dazu.
 // Je Monat ein eigenes Feld: 0, 0 ist die Mitte am Rand, x geht bis ±100, y zur Mitte des Blatts bis etwa 165
-let FIGURES = null;
 const DYE = { rot: "#b5372a", gelb: "#e0b557", orange: "#cd7f35", lila: "#6a5aa3", rosa: "#e2a7ab", gruen: "#6c9158", weiss: "#efe4cc", ocker: "#d9a660", dunkel: "#2b2832" };
 const LEAF = "#47704f", DARKLEAF = "#2f5442", WOOD = "#6b4531";
 const MONTHS = (() => {
   const up = (p) => p.map(([x, y]) => [x, -y]);
   // Ein Teil zeichnet erst seine Farben, dann (ink) seine Linien darüber. px: ein Bildpunkt in den Maßen des Felds
   const fig = (name, x, y, size, turn = 0, { flip = false, dye = {}, bare = false } = {}) => (c, ink, px, bold) => {
-    const [w, h, edge, areas, lines] = FIGURES[name], s = size / Math.max(w, h);
+    const [w, h, edge, areas, lines] = DRAWING[name], s = size / Math.max(w, h);
     c.save();
     c.translate(x, -y); c.rotate(turn); c.scale(flip ? -s : s, s); c.translate(-w / 2, -h / 2);
     const around = new Path2D(edge);
@@ -1802,14 +1803,53 @@ SCENES.monate = (S) => {
   S.print("#120f1c", { opacity: .45, hard: false, gaps: 0, v: [2, 4] }, motifs(true));
   S.print(null, { clean: true, glow: .3, gaps: 0, texture: S.woodgrain({ dense: 3.2 }), force: .14, v: [0, 0] }, motifs(false));
 };
+// Die große Welle vor Kanagawa nach Katsushika Hokusai (um 1831). Die Platten sind aus einem Abzug im Metropolitan Museum gezogen
+// (backgrounds/hokusai.json, gemacht von tools/hokusai/): je Farbe ein Pfad. Himmel und Wolken kommen von hier, damit das Bild auch hoch passt
+SCENES.hokusai = (S) => {
+  const { W, H, k, landscape, min } = S, { w, h, ...plate } = DRAWING;
+  const s = landscape ? W / w : Math.max(H * .64 / h, W / w), high = h * s, x0 = landscape ? 0 : clamp(W / 2 - .43 * w * s, W - w * s, 0);
+  const y0 = landscape ? Math.max(H - high, H * .045 - high * .087) : H - high, at = (x, y) => [x0 + x * w * s, y0 + y * high]; // x, y: Anteile des Originals
+  S.paper("#d9c8a1", { grain: .07, flecks: .5 });
+  const sky = S.woodgrain({ dense: 2.3, wild: 18, knots: [[W * .8, H * .2, 190, 26, 40]] }), wood = S.woodgrain({ dense: 3, wild: 26, knots: [[W * .25, H * .7, 160, 24, 36]] });
+  // Ocker über den Wolken; ihre Kante folgt dem Original: links ein Ballen, rechts der große, darunter alles hell
+  const EDGE = [[-.02, .3], [.1, .24], [.107, .2], [.113, .178], [.135, .17], [.158, .172], [.172, .155], [.174, .133], [.195, .124], [.225, .128], [.25, .15], [.3, .19], [.42, .22], [.49, .245], [.53, .22], [.56, .196], [.567, .165], [.562, .13], [.583, .112], [.611, .123], [.64, .129], [.667, .118],
+    [.684, .086], [.708, .077], [.734, .09], [.75, .124], [.777, .133], [.81, .142], [.821, .172], [.811, .203], [.78, .214], [.755, .209], [.738, .235], [.717, .25], [.714, .28], [.747, .307], [.786, .343], [.82, .325], [.86, .333], [.887, .349], [.93, .328], [.965, .336], [1.02, .33]];
+  const BALE = [[-.5, .2], [-.52, -.05], [-.42, -.2], [-.3, -.16], [-.25, -.42], [-.12, -.5], [0, -.38], [.04, -.62], [.17, -.78], [.29, -.62], [.33, -.36], [.45, -.3], [.55, -.06], [.5, .16], [.36, .22], [.3, .12], [.2, .28], [.02, .24], [-.1, .34], [-.24, .18], [-.38, .3]];
+  S.print("#b8894a", { multiply: true, hard: false, opacity: .56, texture: sky, force: .5, gaps: .05, rough: 1.6 }, (c) => {
+    c.save();
+    c.beginPath(); trace(c, [[-20, -20], ...curve(EDGE.map(([x, y]) => at(x, y))), [W + 20, -20]]); c.clip();
+    S.gradient(c, 0, Math.min(0, y0), 0, y0 + high * .36, [[0, 1], [.5, .82], [1, .5]]);
+    c.restore();
+    c.globalCompositeOperation = "destination-out";
+    if (y0 > H * .12) for (const [x, y, l, b, turn] of [[.2, .62, .5, .2, 1], [.93, .3, .42, .17, -1], [.55, .16, .24, .09, 1]]) shape(c, place(BALE, x * W, y * y0, l * W * turn, 0, b * W * .95));
+  });
+  S.print("#b98a7c", { multiply: true, hard: false, opacity: .3, texture: sky, force: .4, gaps: .05 }, (c) => S.gradient(c, 0, y0 + high * .1, 0, y0 + high * .75, [[0, 0], [.4, 1], [1, .4]]));
+  S.print("#5b5e61", { hard: false, opacity: .93, texture: sky, force: .42, gaps: .04 }, (c) => S.gradient(c, 0, y0 + high * .42, 0, y0 + high * .74, [[0, 0], [.35, .28], [.7, .85], [1, 1]]));
+  S.atNight(() => { // die Nacht ist ein Block Indigo mehr
+    S.print("#39476f", { multiply: true, hard: false, opacity: .85, texture: sky, force: .25, gaps: .02 }, (c) => S.gradient(c, 0, 0, 0, y0 + high * .75, [[0, 1], [.6, .85], [1, .55]]));
+    const [mx, my] = landscape ? at(.76, .27) : [W * .78, H * .2], r = min * .06;
+    S.print("#f1ecd8", { gaps: 0, edge: 0, opacity: .85, glow: .8 }, (c) => { for (let i = 0; i < W * H / 5600; i++) { const x = R() * W, y = R() ** 1.3 * (y0 + high * .62), a = between(.5, 1.4); if (Math.hypot(x - mx, y - my) > r * 1.7) shape(c, disk(x, y, a, a, .2)); } });
+    S.print("#d9d2b4", { hard: false, gaps: 0, opacity: .45, glow: .35 }, (c) => { const g = c.createRadialGradient(mx, my, r, mx, my, r * 4.6); g.addColorStop(0, "rgb(0 0 0 / .8)"); g.addColorStop(.4, "rgb(0 0 0 / .2)"); g.addColorStop(1, "rgb(0 0 0 / 0)"); c.fillStyle = g; c.fillRect(mx - r * 5, my - r * 5, r * 10, r * 10); });
+    S.print("#efe6c4", { gaps: .04, opacity: 1.1, glow: .95 }, (c) => area(c, disk(mx, my, r, r, .01)));
+  });
+  const bold = clamp((1500 - w * s * k) / 900) * .9 / k / s; // klein gedruckt brauchen die Linien mehr Farbe
+  const press = (name, color, o) => { const p = new Path2D(plate[name]); S.print(color, { clean: true, gaps: .035, texture: wood, force: .22, ...o }, (c) => { c.translate(x0, y0); c.scale(s, s); c.fill(p, "evenodd"); if (o?.bold && bold) { c.lineWidth = bold; c.stroke(p); } }); };
+  press("schaum", "#ebdfc3", { gaps: .006, force: .1, glow: .3 });
+  press("gischt", "#ebdfc3", { force: 0, glow: .3 });
+  press("hell", "#9fbcbc", { glow: .12 });
+  press("boot", "#cb9b5f"); press("rosa", "#c97f62"); press("haut", "#dfb795"); press("braun", "#7f786a");
+  press("mittel", "#2b5d8a", { force: .34, glow: .1 });
+  press("dunkel", "#182b4f", { force: .2, gaps: .025, bold: true });
+};
+
 // Wie hell ein Hintergrund in der Nacht ist, sonst 1
-const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1 };
+const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1, hokusai: 1.05 };
 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.
 // Antwort: { blob }, mit parts (nur Steingarten) stattdessen Sand, Rille, Lichtkante und Steine einzeln, zum Rechen
 async function work({ id, night, W, H, k, garden, parts }) {
-  if (id === "monate") FIGURES = await (await fetch(new URL(`../backgrounds/monate.json${self.location.search}`, self.location.href))).json(); // samt ?v=
+  if (DRAWN.includes(id)) DRAWING = await (await fetch(new URL(`../backgrounds/${id}.json${self.location.search}`, self.location.href))).json(); // samt ?v=
   const S = new Sheet(W, H, k, { night, garden });
   S.parts = parts;
   SCENES[id](S);

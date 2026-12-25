@@ -132,6 +132,7 @@ export const BACKGROUNDS = [
   { id: "susuki", color: "#76261e" },
   { id: "weide", color: "#303f3e" },
   { id: "monate", color: "#514e43" },
+  { id: "hokusai", color: "#bb9b69" },
   { id: "duell", color: "#161f3d", zones: true },
 ].map(offer("background"));
 

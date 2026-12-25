@@ -129,6 +129,7 @@ export default {
   "background.susuki.name": "Augustmond",
   "background.weide.name": "Weidenregen",
   "background.monate.name": "Zwölf Monate",
+  "background.hokusai.name": "Große Welle",
   "background.duell.name": "Duellmatte",
   "icon.gras.name": "Gras im Wind",
   "icon.hang.name": "Mondhang",
