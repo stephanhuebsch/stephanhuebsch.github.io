@@ -83,6 +83,7 @@ export default {
   deckCount: (n, all) => `${n} von ${all} Karten`,
   deckComplete: "Vollständig, alle 48 Karten",
   deckUse: "Mit diesem Deck spielen",
+  deckYours: "Du spielst mit diesem Deck",
   deckDelete: "Deck löschen",
   deckDeleteSure: "Wirklich löschen?",
   fillGap: (card) => `${card}, Design aussuchen`,

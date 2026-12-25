@@ -50,6 +50,10 @@ selben Commit angepasst.
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
   Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
   wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
+- **Deck wechseln in der Sammlung** (`js/deck-bar.js`): Leiste unten im Raster mit Pfeilen und einer Auswahl aller Decks, die man hat, nur beim Öffnen von der Startseite
+  und nur mit mindestens zwei. Es ist dieselbe Einstellung `design` wie unter Design, gilt also auch am Tisch. Die Karten im Raster dreht `redeck()` in `js/viewer.js` als
+  Welle um; während der Drehung liegt die alte Vorderseite als `.away` auf der Rückseite, und Wellen dürfen sich überholen. Beim Vergleichen eines Motivs in allen Designs
+  steht auf dem Schild statt der Veredelung „Mit diesem Deck spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
 - **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, anfangs aus): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
   `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp; den Schalter gibt es nur an Geräten mit
   Touchscreen, ohne „Bewegung reduzieren“ und über HTTPS (oder `localhost`), im Heimnetz über `http://` also nicht

@@ -8,6 +8,7 @@
 import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyId, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
+import { setupDeckBar } from "./deck-bar.js";
 import { t } from "./i18n.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
@@ -37,6 +38,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
 let view = null; // { deck, places, cards, slides, mode, from, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, sent, story, outer, build, onClose }
 let frame = 0, last = 0;
+let showDecks = () => {}; // Leiste zum Wechseln des Decks, s. setupDeckBar()
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
 let unsway = null; // hört auf, der Neigung des Geräts zu folgen
@@ -71,7 +73,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
   $("viewerBg").animate({ opacity: [0, 1] }, fade);
-  for (const e of [$("viewerInfo"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  for (const e of [$("viewerInfo"), $("deckBar"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
     view.slides[0].animate({ transform: [flight().css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
@@ -194,16 +196,18 @@ function hush() {
 
 // Dreht eine Karte im Raster um 180° auf die Seite, die oben liegen soll. Jede Drehung zählt zu den noch laufenden dazu
 // (composite), darum darf die nächste schon beginnen: Die Karte dreht sich dann ohne Ruck in dieselbe Richtung weiter
-function turnLeaf(leaf, back, { duration = 480, delay = 0 } = {}) {
-  if (!leaf.querySelector(".back")) leaf.append(back);
+// back: null, wenn schon etwas auf der anderen Seite liegt · dir: −1 dreht andersherum
+function turnLeaf(leaf, back, { duration = 480, delay = 0, dir = 1 } = {}) {
+  if (back && !leaf.querySelector(".back")) leaf.append(back);
   leaf.style.transform = `perspective(700px) rotateY(${facedown() ? 180 : 0}deg)`;
-  const flip = leaf.animate({ transform: ["rotateY(-180deg)", "rotateY(0deg)"] }, { duration, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards", composite: "add" });
+  const flip = leaf.animate({ transform: [`rotateY(${dir * -180}deg)`, "rotateY(0deg)"] }, { duration, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards", composite: "add" });
   flip.onfinish = () => { if (view && !leaf.getAnimations().length) settle(leaf); };
   return flip;
 }
 
 // Die Karte liegt still; zu zeichnen ist nur noch die Seite, die man sieht
 function settle(leaf) {
+  leaf.querySelector(".away")?.remove();
   const back = leaf.querySelector(".back"), down = facedown() && !leaf.closest(".empty");
   if (down && !back) leaf.append(gridBack());
   if (!down) back?.remove();
@@ -232,8 +236,52 @@ function turnGrid() {
   }
   const delays = waveDelays(minis);
   minis.forEach((mini, i) => {
+    if (mini.querySelector(".away")) { // wechselt gerade noch das Deck
+      mini.firstChild.getAnimations().forEach((a) => a.cancel());
+      mini.firstChild.querySelector(".away").remove();
+    }
     turnLeaf(mini.firstChild, gridBack(), { delay: delays[i] });
     rustle(mini, delays[i]);
+  });
+}
+
+// Ein anderes Deck: Die Karten drehen sich als Welle um und zeigen auf der anderen Seite die neue Vorderseite, auch wenn sie verdeckt
+// lagen. dir: −1 dreht andersherum. Was man gerade sieht, bleibt bis dahin liegen, bei verdeckten Karten also die alte Rückseite.
+// Ist eine Karte noch in der vorigen Welle, wechselt nur, was sie danach zeigt. So darf man die Pfeile schnell hintereinander drücken
+function redeck(dir) {
+  if (!isGrid() || view.outer || view.closing) return;
+  land();
+  const down = facedown(), grid = $("viewerGrid"), minis = [...grid.querySelectorAll(".mini")];
+  for (const slide of view.places) slide.firstChild.replaceChildren();
+  const fronts = minis.map((mini) => new DOMMatrix(getComputedStyle(mini.firstChild).transform).m11 > 0); // welche Seite man sieht
+  view.turned = false;
+  $("viewerTurn").setAttribute("aria-pressed", "false");
+  if (calm.matches) {
+    minis.forEach((mini, i) => { mini.firstChild.replaceChildren(renderFace(view.deck[i])); settle(mini.firstChild); });
+    return play("umdrehen");
+  }
+  const flips = minis.map((mini, i) => {
+    const leaf = mini.firstChild, other = leaf.querySelector(".back, .away"), front = leaf.querySelector(":scope > :not(.back, .away)");
+    if (fronts[i]) {
+      other?.remove();
+      front.classList.add("away");
+    } else front.remove();
+    leaf.prepend(renderFace(view.deck[i]));
+    if (fronts[i] !== down) turnLeaf(leaf, null, { dir }).pause();
+    else leaf.style.transform = "perspective(700px) rotateY(0deg)";
+    return leaf.getAnimations().filter((a) => a.playState === "paused"); // auch solche, die noch auf ihre Bilder warteten
+  });
+  const wave = view.wave = {};
+  painted(grid, 1500).then(() => {
+    if (view?.wave !== wave) return;
+    const delays = waveDelays(minis);
+    flips.forEach((waiting, i) => {
+      for (const flip of waiting) {
+        flip.effect.updateTiming({ delay: delays[i] });
+        flip.play();
+      }
+      if (waiting.length) rustle(minis[i], delays[i]);
+    });
   });
 }
 
@@ -265,8 +313,9 @@ function setMode(mode, index) {
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
   $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
   const choice = mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length);
-  $("viewer").classList.toggle("with-finish", choice);
-  if (choice) warmUp();
+  const use = mode === "flow" && !!view.outer; // beim Vergleichen steht in derselben Zeile, ob man mit diesem Deck spielt
+  $("viewer").classList.toggle("with-finish", choice || use);
+  if (choice && !use) warmUp();
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   markStory();
   view.cards = single ? [view.deck[index]] : view.deck;
@@ -294,6 +343,7 @@ function setMode(mode, index) {
     park(index);
     paint();
   }
+  showDecks(isGrid() && view.grid && !view.outer && !view.build);
 }
 
 // Quiz: die nächste Karte, aufgedeckt
@@ -522,6 +572,7 @@ function variants() {
     name.textContent = c.design.name;
     name.setAttribute("aria-hidden", "true");
     cell.append(tile(c, c.design.name), name);
+    if (!view.build) markUsed(cell.firstChild, c.design);
     if (chosen) {
       const remove = document.createElement("button");
       remove.type = "button";
@@ -621,7 +672,50 @@ function showFinish(card) {
     });
     return [b];
   };
+  box.setAttribute("role", "group");
   box.replaceChildren(...arrow(at - 1, "less"), label, ...arrow(at + 1, "more"));
+}
+
+// Beim Vergleichen: mit dem gezeigten Design spielen, oder dass man es schon tut
+function showUse(design, note = "") {
+  const box = $("viewerFinish");
+  box.removeAttribute("role"); // sonst hieße die Zeile „Veredelung“
+  if (design.id === currentDesign().id) {
+    const label = document.createElement("strong");
+    label.className = "deck-yours";
+    label.append(icon("check"), t("deckYours"));
+    return box.replaceChildren(label);
+  }
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn deck-take";
+  b.append(note || t("deckUse"));
+  b.addEventListener("click", () => takeDesign(design));
+  box.replaceChildren(b);
+}
+
+async function takeDesign(design) {
+  const here = view, shows = () => view === here && !view.closing && view.outer && view.mode === "flow" && view.cards[view.shown]?.design === design;
+  const patience = setTimeout(() => { if (shows()) showUse(design, t("loading")); }, 250);
+  try { await loadDesign(design); } catch {
+    if (shows()) showUse(design, t("needsNetwork"));
+    return;
+  } finally { clearTimeout(patience); }
+  if (!shows()) return; // schon weitergeblättert
+  store.set("design", design.id);
+  play("kombination");
+  showUse(design);
+  $("viewerGrid").querySelectorAll(".viewer-designs-all .mini").forEach((mini, i) => markUsed(mini, view.deck[i].design));
+  // Auch das Deck, zu dem es zurückgeht, sieht jetzt so aus
+  view.outer.months.flatMap((n) => [...n.querySelectorAll(".leaf")]).forEach((leaf, i) => leaf.replaceChildren(renderFace(view.outer.deck[i])));
+  for (const slide of view.outer.places) slide.firstChild.replaceChildren();
+}
+
+function markUsed(mini, design) {
+  const used = design.id === currentDesign().id;
+  mini.parentElement.classList.toggle("chosen", used);
+  if (used) mini.setAttribute("aria-current", "true");
+  else mini.removeAttribute("aria-current");
 }
 
 // Zeigt die Karte überall in ihrer neuen Veredelung. Die große blendet über, sobald die neue gemalt ist
@@ -819,7 +913,7 @@ async function close(dir = 0) {
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
   const way = view.from && flight();
-  const runs = [$("viewerBg"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("deckBar"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
@@ -920,7 +1014,7 @@ function paint() {
     if (source) $("viewerSource").href = source.href;
     showStory(c);
     markSeen();
-    if ($("viewer").classList.contains("with-finish")) showFinish(c);
+    if ($("viewer").classList.contains("with-finish")) view.outer ? showUse(c.design) : showFinish(c);
   }
 }
 
@@ -1069,6 +1163,7 @@ function onWheel(e) {
 export function setupViewer(onClose) {
   const viewer = $("viewer");
   const gallery = () => view?.cards.length > 1;
+  showDecks = setupDeckBar(redeck);
   $("viewerPrev").addEventListener("click", () => step(-1));
   $("viewerNext").addEventListener("click", () => step(1));
   $("viewerTrack").addEventListener("scroll", () => { if (view) wake(); }, { passive: true });
