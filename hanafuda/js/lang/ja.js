@@ -121,6 +121,7 @@ export default {
   "background.iris.name": "菖蒲に八橋",
   "background.susuki.name": "芒に月",
   "background.weide.name": "柳に燕",
+  "background.duell.name": "対戦マット",
   "icon.gras.name": "風と芒",
   "icon.hang.name": "月の丘",
   "icon.karte.name": "月の札",

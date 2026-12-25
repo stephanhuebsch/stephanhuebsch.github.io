@@ -105,6 +105,7 @@ export const SLEEVES = [
 ].map(offer("sleeve"));
 
 // Gezeichnet von js/prints.js, gezeigt von js/backdrop.js; color färbt am Desktop die Titelleiste der installierten App
+// zones: Am Spieltisch sind die Plätze für die Karten eingezeichnet, s. js/zones.js
 export const BACKGROUNDS = [
   { id: "spielmatte", free: true, color: "#583b29" },
   { id: "tatami", free: true, color: "#6b754a" },
@@ -127,6 +128,7 @@ export const BACKGROUNDS = [
   { id: "iris", color: "#8a8170" },
   { id: "susuki", color: "#76261e" },
   { id: "weide", color: "#303f3e" },
+  { id: "duell", color: "#161f3d", zones: true },
 ].map(offer("background"));
 
 // Bilder in icons/<id>/: hell (randvoll, für den Shop), klein (vereinfacht, für den Tab), PNGs und Manifest

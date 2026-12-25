@@ -77,24 +77,32 @@ export const deckBox = (root, deck, field) => cardBox(root, { ...deck, angle: ME
 
 // Lage der gewonnenen Karten eines Spielers. groups: vier Stöße (Lichter, Tane, Schleifen, Kasu) · rows: Abschnitte
 // { left, width, y, groups: [von, bis] } · card: Kartenbreite · size: dieselbe im Verhältnis zu --w · space: zwischen den Stößen
-export function pileSpots(groups, rows, { card, size, space }) {
+// zoned: Jeder Stoß hat einen eingezeichneten Platz (js/zones.js), auch ein leerer; zusammen füllen die Plätze die Reihe
+export function pileSpots(groups, rows, { card, size, space, zoned = false }) {
   const spots = [];
-  for (const row of rows) {
-    const full = groups.slice(...row.groups).filter((g) => g.length);
-    const wish = (g) => card * (g === groups[3] ? .2 : .45); // Kasu dürfen enger liegen, da zählt nur die Anzahl
-    const need = full.reduce((n, g) => n + (g.length - 1) * wish(g), 0);
-    const free = row.width - full.length * card - (full.length - 1) * space;
-    const tight = need > free ? Math.max(0, free) / need : 1;
-    let x = row.left + card / 2;
-    for (const g of full) {
-      g.forEach((c, i) => {
-        if (i) x += wish(g) * tight;
-        spots.push({ card: c, x, y: row.y, z: 10 + i, size, last: i === g.length - 1, group: groups.indexOf(g) });
-      });
-      x += card + space;
-    }
+  for (const { row, g, group, left, step } of pileZones(groups, rows, { card, space, zoned })) {
+    g.forEach((c, i) => spots.push({ card: c, x: left + card / 2 + i * step, y: row.y, z: 10 + i, size, last: i === g.length - 1, group }));
   }
   return spots;
+}
+// Wo jeder Stoß beginnt und wie weit seine Karten auseinanderliegen; mit zoned auch der Kasten seines Platzes (zone: { x, w })
+export function pileZones(groups, rows, { card, space, zoned = false }) {
+  const all = [];
+  for (const row of rows) {
+    const full = groups.map((g, group) => ({ g, group })).slice(...row.groups).filter(({ g }) => zoned || g.length);
+    const pad = zoned ? space * .5 : 0, gaps = full.length * pad * 2 + (full.length - 1) * space * (zoned ? .5 : 1);
+    const wish = ({ g, group }) => Math.max(0, g.length - 1) * card * (group === 3 ? .2 : .45); // Kasu dürfen enger liegen, da zählt nur die Anzahl
+    const need = full.reduce((n, f) => n + wish(f), 0), free = row.width - full.length * card - gaps;
+    const tight = need > free ? Math.max(0, free) / need : 1;
+    const spare = zoned ? Math.max(0, free - need) / full.length : 0;
+    let x = row.left;
+    for (const f of full) {
+      const w = card + wish(f) * tight + pad * 2 + spare;
+      all.push({ ...f, row, left: x + pad, step: f.g.length > 1 ? wish(f) * tight / (f.g.length - 1) : 0, zone: { x, w } });
+      x += w + space * (zoned ? .5 : 1);
+    }
+  }
+  return all;
 }
 
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / RATIO);

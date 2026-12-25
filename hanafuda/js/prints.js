@@ -1527,8 +1527,69 @@ SCENES.weide = (S) => {
   // Regen: zwei Platten mit leicht verschiedener Neigung, wie bei Hiroshige
   for (const [f, lean, opacity, dense] of [["#0f181c", .2, .36, 21], ["#cfd8c6", .165, .3, 34]]) S.print(f, { opacity, gaps: .12, edge: 0, rough: .6 }, (c) => { for (let x = -W * .02; x < W + H * lean; x += dense * between(.55, 1.5)) { let y = between(-H * .3, 0); while (y < H) { const l = between(.25, .7) * H; line(c, Array.from({ length: 12 }, (_, i) => [x - (y + l * i / 11) * lean, y + l * i / 11]), between(1.7, 2.5), { smooth: false, lead: .1, trail: .1, z: .1 }); y += l + between(8, 40); } } });
 };
+
+// Duellmatte: Mond gegen Sonne, dazwischen ein Zug goldener Wolken, wie auf den Matten von Sammelkartenspielen. Die Plätze für die
+// Karten stehen nicht im Bild, die legt js/zones.js darüber
+SCENES.duell = (S) => {
+  const { W, H, landscape, min } = S;
+  S.paper("#1f2f59", { grain: .06, flecks: 0 });
+  S.cloth("#263a68", (c) => S.fillAll(c), { uneven: .1, deep: .2, thread: 2.3 });
+  const split = (x) => H * (.6 - .2 * x / W) + min * .035 * Math.sin(x / W * 7 + 1);
+  const low = [[-20, H + 20]];
+  for (let x = -20; x <= W + 20; x += 12) low.push([x, split(x)]);
+  low.push([W + 20, H + 20]);
+  const lane = S.strokes({ wide: 90, wild: 14 });
+  S.print("#0c1531", { hard: false, texture: lane, force: .35, gaps: .02, opacity: .95 }, (c) => S.gradient(c, 0, 0, W * .1, H * .62, [[0, .92], [.5, .5], [1, .1]]));
+  S.print("#93332b", { onCloth: .25, gaps: .03, texture: lane, force: .25 }, (c) => area(c, low));
+  S.print("#430f17", { hard: false, texture: lane, force: .35, gaps: .02 }, (c) => { c.save(); c.beginPath(); trace(c, low); c.clip(); S.gradient(c, 0, H, -W * .08, H * .45, [[0, .95], [.5, .5], [1, 0]]); c.restore(); });
+  // Mond und Sonne, jeweils mit zwei Ringen und zwölf Marken, für jeden Monat eine
+  const moon = landscape ? [W * .12, H * .3, min * .2] : [W * .2, H * .17, min * .23], sun = landscape ? [W * .89, H * .74, min * .25] : [W * .82, H * .8, min * .28];
+  const rings = (c, [x, y, r]) => {
+    for (const [q, w] of [[1.16, 1.5], [1.42, 1.1], [1.47, 2]]) line(c, disk(x, y, r * q, r * q, .003), w, { closed: true, lead: 0, trail: 0, z: .2, smooth: false });
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU, d = r * .075, m = r * 1.29;
+      area(c, [[0, -d], [d * .62, 0], [0, d], [-d * .62, 0]].map(([u, v]) => [x + Math.sin(a) * m + u * Math.cos(a) - v * Math.sin(a), y - Math.cos(a) * m + u * Math.sin(a) + v * Math.cos(a)]));
+      const b = a + TAU / 24;
+      area(c, disk(x + Math.sin(b) * m, y - Math.cos(b) * m, d * .28));
+    }
+  };
+  S.print("#c9a766", { onCloth: .3, gaps: .06, edge: 0, opacity: .8, glow: .3 }, (c) => { rings(c, moon); rings(c, sun); });
+  S.print("#e2d4aa", { onCloth: .25, gaps: .05, glow: .75 }, (c) => area(c, disk(...moon)));
+  S.print("#a58f62", { hard: false, opacity: .5, gaps: .1 }, (c) => { c.save(); c.beginPath(); trace(c, disk(...moon)); c.clip(); S.gradient(c, moon[0] - moon[2], moon[1], moon[0] + moon[2], moon[1] + moon[2], [[0, 0], [.5, .1], [1, 1]]); c.restore(); });
+  S.print("#e08a35", { onCloth: .25, gaps: .05, glow: .5 }, (c) => area(c, disk(...sun)));
+  S.print("#c23c26", { hard: false, opacity: .8, gaps: .05 }, (c) => { c.save(); c.beginPath(); trace(c, disk(...sun)); c.clip(); S.gradient(c, sun[0], sun[1] - sun[2], sun[0], sun[1] + sun[2], [[0, 0], [.35, .15], [1, 1]]); c.restore(); });
+  // Goldene Wolken, wo Nacht und Tag aneinanderstoßen
+  const h = clamp(min * .05, 17, 38), r0 = R, seed = 31;
+  const bank = (c, dy) => {
+    R = dice(seed);
+    for (let i = -1, n = landscape ? 7 : 4; i <= n; i++) {
+      const x = (i + between(-.25, .25)) * W / n, l = W / n * between(1.05, 1.5);
+      haze(c, x, split(clamp(x + l / 2, 0, W)) + dy + between(-.9, .5) * h, l, h, [[between(.1, .3), between(.6, .8), -.92], [0, 1, 0], [between(.15, .4), between(.75, 1.15), .92]]);
+    }
+    R = r0;
+  };
+  S.print("#0b0a18", { opacity: .4, hard: false, v: [3, 7] }, (c) => bank(c, 0));
+  S.print("#d6a850", { onCloth: .15, gaps: .05, edge: .2, texture: lane, force: .12, glow: .2 }, (c) => bank(c, 0));
+  S.print("#f3dfa6", { onCloth: .15, gaps: .1, edge: 0, opacity: .85 }, (c) => { bank(c, 0); c.globalCompositeOperation = "destination-out"; bank(c, h * .16); });
+  geese(S, landscape ? [[W * .245, H * .2, 1, -.12], [W * .175, H * .47, .8, -.05], [W * .335, H * .1, .66, -.1]] : [[W * .55, H * .1, .62, -.12], [W * .78, H * .15, .5, -.06], [W * .16, H * .3, .56, -.1]]);
+  // Ahorn auf der Seite der Sonne
+  const e = landscape ? clamp(min * .075, 34, 74) : W * .1;
+  const leaf = (landscape ? [[.72, .9, 1.1, .4], [.785, .62, .7, 2.2], [.955, .5, .85, 1.1], [.64, .97, .75, -.8], [.97, .95, 1.05, -.4], [.3, .94, .8, 2.9], [.12, .87, 1.05, .7], [.045, .97, .8, -.9]] : [[.55, .93, 1.1, .4], [.93, .62, .9, 1.4], [.1, .75, 1, 2.6], [.28, .97, .85, -.7], [.07, .92, .75, .9], [.62, .72, .65, 2]])
+    .map(([x, y, s, a]) => maple(x * W, y * H, s * e, a));
+  S.print("#22070c", { opacity: .5, v: [3, 5], gaps: .06 }, (c) => leaf.forEach((b) => area(c, b.edge)));
+  leaf.forEach((b, i) => S.print(["#d98a35", "#c9a04a", "#cf5a2e"][i % 3], { onCloth: .2, gaps: .05, glow: .15 }, (c) => {
+    area(c, b.edge);
+    c.globalCompositeOperation = "destination-out";
+    b.veins.forEach((a, k) => line(c, a, b.r * (k % 3 ? .02 : .036) + .4, { lead: 0, trail: .8 }));
+  }));
+  S.print("#22070c", { gaps: .1, edge: 0, opacity: .85 }, (c) => leaf.forEach((b) => { outline(c, b.edge, b.r * .018 + .8, { smooth: false }); line(c, b.stalk, b.r * .045 + .6, { lead: 0, trail: 0 }); }));
+  // Der genähte Rand
+  const m = landscape ? 10 : 7;
+  S.print("#0a0c1c", { opacity: .6, edge: 0, hard: false }, (c) => { c.beginPath(); c.rect(-20, -20, W + 40, H + 40); c.rect(m * 1.7, m * 1.7, W - m * 3.4, H - m * 3.4); c.fill("evenodd"); });
+  stitches(S, [[[m, m], [W - m, m]], [[W - m, m], [W - m, H - m]], [[W - m, H - m], [m, H - m]], [[m, H - m], [m, m]]], { color: "#c9a766", long: 6, air: 2.4, thick: 2.2 });
+};
 // Wie hell ein Hintergrund in der Nacht ist, sonst 1
-const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1 };
+const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1 };
 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.

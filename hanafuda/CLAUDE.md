@@ -66,6 +66,9 @@ selben Commit angepasst.
   etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
   roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
+- **Eingezeichnete Plätze** (Duellmatte; `zones: true` in `BACKGROUNDS`): Das Bild zeigt nur das Motiv, die Plätze für Feld, Stapel und die vier Stöße
+  jedes Spielers legt `js/zones.js` am Tisch darüber, genau dort, wo die Aufteilung des Spiels sie hat. Dann hat auch ein leerer Stoß seinen Platz (`zoned` in
+  `pileZones()` in `js/layout.js`). Ein neues Spiel braucht dafür `zones()` in seiner `-layout.js`. Fürs Bild im Shop liegt `backgrounds/plaetze.svg` darüber
 - **Veredelte Karten** (Goldrand, Milchstraße, Kintsugi; ab wann, sagt `FINISHES` in `js/designs.js`): `js/foil.js` malt sie mit WebGL auf
   eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Was Linie, Farbe und Hintergrund ist, liest `study()` aus den
   Farben des Bildes; ein neues Kartendesign darum in allen drei ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer

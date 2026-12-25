@@ -112,7 +112,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
   const SECTIONS = {
     sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
-    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([backgroundPreview(b)]), "background", applyBackground],
+    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([...(b.zones ? [file("backgrounds/plaetze.svg")] : []), backgroundPreview(b)]), "background", applyBackground],
     accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
     avatars: [AVATARS, currentAvatar, faced, "avatar", onAvatar],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],

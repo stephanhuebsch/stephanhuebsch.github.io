@@ -123,6 +123,7 @@ export default {
   "background.iris.name": "Iris Bridge",
   "background.susuki.name": "August Moon",
   "background.weide.name": "Willow Rain",
+  "background.duell.name": "Duel Mat",
   "icon.gras.name": "Windy Grass",
   "icon.hang.name": "Moonlit Hill",
   "icon.karte.name": "Moon Card",

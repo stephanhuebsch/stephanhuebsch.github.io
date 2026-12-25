@@ -123,6 +123,7 @@ export default {
   "background.iris.name": "Iris am Steg",
   "background.susuki.name": "Augustmond",
   "background.weide.name": "Weidenregen",
+  "background.duell.name": "Duellmatte",
   "icon.gras.name": "Gras im Wind",
   "icon.hang.name": "Mondhang",
   "icon.karte.name": "Mond-Karte",

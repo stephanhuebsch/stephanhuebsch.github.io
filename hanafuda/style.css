@@ -271,6 +271,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .slot { z-index: 15; border-color: var(--light); cursor: pointer; }
 .slot.target { border: 2px solid var(--light); background: rgb(255 246 230 / .22); }
 
+/* Eingezeichnete Plätze auf der Duellmatte, s. js/zones.js: goldener Rahmen, innen eine Haarlinie, an den Ecken verstärkt */
+.zones { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.zone { --gild: 232 200 132; --b: 11px; position: absolute; left: 0; top: 0; display: grid; place-items: center; box-sizing: border-box; border-radius: 5px; font-family: var(--brush); line-height: 1; color: rgb(var(--gild) / .62); text-shadow: 0 0 .5em rgb(var(--gild) / .35);
+  background: radial-gradient(ellipse at center, rgb(var(--gild) / .1), transparent 72%), rgb(8 8 24 / .5); box-shadow: inset 0 0 0 1.5px rgb(var(--gild) / .5), 0 0 9px rgb(var(--gild) / .12); transition: transform .3s, width .3s; }
+.zone::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(var(--gild) / .28); border-radius: 3px; }
+.zone::after { content: ""; position: absolute; inset: -1.5px; border-radius: 6px; --l: rgb(var(--gild) / .95);
+  background: linear-gradient(var(--l) 0 0) 0 0 / var(--b) 2.5px, linear-gradient(var(--l) 0 0) 0 0 / 2.5px var(--b), linear-gradient(var(--l) 0 0) 100% 0 / var(--b) 2.5px, linear-gradient(var(--l) 0 0) 100% 0 / 2.5px var(--b),
+    linear-gradient(var(--l) 0 0) 0 100% / var(--b) 2.5px, linear-gradient(var(--l) 0 0) 0 100% / 2.5px var(--b), linear-gradient(var(--l) 0 0) 100% 100% / var(--b) 2.5px, linear-gradient(var(--l) 0 0) 100% 100% / 2.5px var(--b); background-repeat: no-repeat; }
+.zone.pile { --b: 7px; white-space: nowrap; }
+.zone.pile-1 { --gild: 150 208 190; }
+.zone.pile-2 { --gild: 240 150 130; }
+.zone.pile-3 { --gild: 196 200 216; }
+@media (prefers-reduced-motion: reduce) { .zone { transition: none; } }
+
 .card { cursor: grab; outline: none; will-change: transform; touch-action: none; }
 /* fängt den Zeiger auf, wenn die Karte beim Überfahren hochrutscht */
 .card::after { content: ""; position: absolute; inset: 100% 0 auto; height: 22%; }

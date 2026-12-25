@@ -2,7 +2,7 @@
 // Hochformat, von oben: nebeneinander die beiden Gegner (Tafel, Hand, darunter in zwei Reihen ihre gewonnenen Karten), das
 // Feld in drei Reihen, die eigenen gewonnenen Karten, die eigene Hand. Querformat: Die Gegner stehen links und rechts neben
 // dem Feld, die eigenen gewonnenen Karten neben der Hand. Genommen wird, was die größeren Karten ergibt.
-import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, onScreen, pileSpots, sideways } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, onScreen, pileSpots, pileZones, sideways } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, THEIRS = .5, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -57,6 +57,9 @@ export function measure(root) {
     left: seat.left, width: colW, y: seat.top + head + gap * (1 + k) + high(THEIRS) * (k + .5), groups: [k * 2, k * 2 + 2],
   }));
 
+  const rowsOf = (who) => (who ? theirs(seats[who]) : mine);
+  const pile = (who) => ({ card: field * (who ? THEIRS : TAKEN), size: field * (who ? THEIRS : TAKEN) / hand, space: gap * (who ? 1 : 1.5) });
+
   return {
     wide, field, hand, ...grid,
     size: { field: field / hand },
@@ -70,7 +73,8 @@ export function measure(root) {
     plate: (who) => (who
       ? { x: who === 1 ? seats[1].right - SMALL : seats[2].left, y: seats[who].top, w: SMALL, h: head }
       : { x: middle - strip / 2, y: mineY - mineH / 2, w: PLATE, h: mineH }),
-    taken: (who, groups) => pileSpots(groups, who ? theirs(seats[who]) : mine, { card: field * (who ? THEIRS : TAKEN), size: field * (who ? THEIRS : TAKEN) / hand, space: gap * (who ? 1 : 1.5) }),
+    taken: (who, groups, zoned) => pileSpots(groups, rowsOf(who), { ...pile(who), zoned }),
+    zones: (who, groups) => pileZones(groups, rowsOf(who), { ...pile(who), zoned: true }).map(({ zone, group, row }) => ({ ...zone, group, y: row.y, h: high(who ? THEIRS : TAKEN) })),
     // Alles, wo im Lauf des Spiels Karten oder Tafeln liegen können (für js/trays.js). spared: ohne die Spalte edge
     boxes(spared = false) {
       const every = Array.from({ length: HAND_SIZE }, (_, i) => i), rowH = Math.max(mineH, high(TAKEN));

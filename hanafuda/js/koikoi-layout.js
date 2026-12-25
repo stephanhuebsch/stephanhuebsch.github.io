@@ -4,7 +4,7 @@
 //
 // Alle Maße hängen an field, der Breite einer Karte im Feld. --w am Tisch ist die Breite der Handkarten; die übrigen
 // Karten sind im Verhältnis dazu verkleinert (size).
-import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, isPhone, onScreen, pileSpots, sideways } from "./layout.js";
+import { box, cardBox, deckBox, fieldGrid, frame, handApart, handRoom, handSpot, isPhone, onScreen, pileSpots, pileZones, sideways } from "./layout.js";
 import { RATIO } from "./table.js";
 
 const HAND = 1.15, TAKEN = .62, BACKS = .42; // Kartenbreiten im Verhältnis zum Feld
@@ -55,6 +55,9 @@ export function measure(root) {
   const centre = middle + (wide && !isPhone() ? Math.max(0, Math.min(PLATE / 2 + gap, lacking)) : 0);
   const parts = wide ? [{ left: start, width: centre - beside - start }, { left: centre + beside, width: end - centre - beside }] : [{ left: start, width: end - start }];
 
+  const rowsOf = (who) => parts.map((part, k) => ({ ...part, y: rowY[who], groups: wide ? [k * 2, k * 2 + 2] : [0, 4] }));
+  const pile = { card: field * TAKEN, size: field * TAKEN / hand, space: gap * 1.5 };
+
   return {
     wide, field, hand, ...grid,
     size: { field: field / hand, taken: field * TAKEN / hand, backs: field * BACKS / hand },
@@ -65,8 +68,8 @@ export function measure(root) {
       return { x: middle + off * field * BACKS * .62, y: backsTop + high(BACKS) / 2 - off * off * .4, angle: -off * 1.6, z: 10 + i, size: field * BACKS / hand };
     },
     plate: (who) => ({ x: middle - strip / 2, y: rowY[who] - plateH / 2, w: PLATE, h: plateH }),
-    taken: (who, groups) => pileSpots(groups, parts.map((part, k) => ({ ...part, y: rowY[who], groups: wide ? [k * 2, k * 2 + 2] : [0, 4] })),
-      { card: field * TAKEN, size: field * TAKEN / hand, space: gap * 1.5 }),
+    taken: (who, groups, zoned) => pileSpots(groups, rowsOf(who), { ...pile, zoned }),
+    zones: (who, groups) => pileZones(groups, rowsOf(who), { ...pile, zoned: true }).map(({ zone, group, row }) => ({ ...zone, group, y: row.y, h: high(TAKEN) })),
     // Alles, wo im Lauf des Spiels Karten oder Tafeln liegen können (für js/trays.js). spared: ohne die Spalte edge
     boxes(spared = false) {
       const every = Array.from({ length: HAND_SIZE }, (_, i) => i);

@@ -25,6 +25,7 @@ import { decideBy, nextLog, note, startLog } from "./record.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
 import { openViewer } from "./viewer.js";
+import { Zones, hasZones } from "./zones.js";
 import * as store from "./store.js";
 
 const TYPE_ORDER = ["hikari", "tane", "tanzaku", "kasu"];
@@ -96,6 +97,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   slot.hidden = true;
   slot.addEventListener("click", () => { if (selected !== null && spot !== null) lay(selected, spot); });
   root.append(slot);
+  const zones = new Zones(root);
+  const repaint = new MutationObserver(() => layout()); // anderer Hintergrund: mit eingezeichneten Plätzen liegen die Stöße anders
+  repaint.observe(document.documentElement, { attributeFilter: ["data-bg", "data-black"] });
   const plates = everyone.map((who) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -269,6 +273,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   function layout() {
     if (!L) return;
+    const zoned = hasZones();
+    if (zoned) {
+      const used = L.cells.filter((i) => !kept().includes(i) || !spared()).concat(crowded() ? L.spare : []);
+      zones.draw(L, used.map(place), everyone.map((who) => L.zones(who, groups(shown.taken[who]))));
+    } else zones.clear();
     const marks = hints() ? marked() : [], put = (c, at) => sprites[c].moveTo(at);
     piles.clear();
     if (shown.deck.length) piles.set("deck", { x: L.deck.x, y: L.deck.y - shown.deck.length * L.field * .003, n: shown.deck.length });
@@ -300,7 +309,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     for (const who of everyone) {
       const sums = tallies[who];
       sums.forEach((n) => { n.hidden = true; });
-      for (const { card, last, group, ...at } of L.taken(who, groups(shown.taken[who]))) {
+      for (const { card, last, group, ...at } of L.taken(who, groups(shown.taken[who]), zoned)) {
         put(card, at);
         const key = `${who}-${TYPE_ORDER[group]}`, pile = piles.get(key) || { from: at.x, n: 0 };
         piles.set(key, { ...pile, x: (pile.from + at.x) / 2, y: at.y, n: pile.n + 1 });
@@ -980,6 +989,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     destroy() {
       gone = true;
       observer.disconnect();
+      repaint.disconnect();
       timers.forEach(clearTimeout);
       table.destroy();
       root.replaceChildren();
