@@ -3,6 +3,7 @@
 // und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl. Hinein und wieder hinaus geht es durch Shoji-Türen (js/doors.js).
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
+import { left } from "./back.js";
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
@@ -179,7 +180,12 @@ export function setupOpponentPicker() {
   prepareDoors();
   const dialog = $("opponentDialog");
   // Ohne Wahl geht es durch die Türen zurück. Laufen sie schon, kürzt Escape sie ab
-  setupSheet(dialog, [], null, () => (doorsRunning() ? skipDoors() : doorsReady() ? leave(dialog) : closeSheet(dialog)));
+  setupSheet(dialog, [], null, () => {
+    if (doorsRunning()) return skipDoors();
+    if (!doorsReady()) return closeSheet(dialog);
+    left(dialog.id);
+    return leave(dialog);
+  });
   swipeDown(dialog, $("opponentHeroes"), dialog.querySelector(".arena"), () => (doorsReady() ? behind(dialog) : null));
   dialog.addEventListener("keydown", (e) => onKey?.(e));
   dialog.addEventListener("close", () => { answer?.(null); answer = null; });

@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 193;
+const VERSION = 194;
 const VENDOR = 3;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -21,7 +21,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/accessory.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/deck-bar.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
+    "js/app.js", "js/accessory.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/deck-bar.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
     "backgrounds/monate.json", "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),

@@ -1,4 +1,5 @@
 // Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App).
+import { forget, settled } from "./back.js";
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { replaceAll } from "./archive.js";
 import { pack, unpack } from "./backup.js";
@@ -188,6 +189,8 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     try { store.restore(state); } catch { return renderBackup(t("backupFailed")); }
     if (matches) await replaceAll(matches); // ältere Sicherungen wissen davon nichts, dann bleiben die hiesigen
     try { sessionStorage.setItem(LOADED, "1"); } catch { /* dann eben ohne Meldung */ }
+    forget();
+    await settled();
     history.replaceState(null, "", location.pathname + location.search); // zur Startseite, der Tisch gehört zum alten Stand
     location.reload();
   });
@@ -266,12 +269,6 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     loaded = !!sessionStorage.getItem(LOADED);
     sessionStorage.removeItem(LOADED);
   } catch { /* kein Speicher */ }
-  // Öffnet eine Seite unter „Fortschritt“, als wäre man selbst dorthin gegangen: So führt auch der Pfeil denselben Weg zurück
-  const show = (id) => {
-    for (const page of ["", "fortschritt"]) go(page);
-    $("settingsDialog").querySelector(`[data-page="fortschritt"] [data-goto="${id}"]`).click();
-    if (!$("settingsDialog").open) openSheet($("settingsDialog"), { sound: null });
-  };
   if (loaded) {
     go("fortschritt");
     renderBackup(t("backupLoaded"));
@@ -280,5 +277,4 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); shop.applyAll(); onReset(); renderProgress(); });
   }
-  return { show };
 }

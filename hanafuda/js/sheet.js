@@ -1,8 +1,20 @@
+import { left, opened, register } from "./back.js";
 import { play } from "./sound.js";
 
 export const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPads geben sich als Mac aus
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const fades = new WeakMap(); // Dialogblatt → seine Animation
+const paths = new WeakMap(); // Dialogblatt mit Seiten → die Ebenen darin, s. back.js
+const known = new WeakSet();
+
+// Meldet ein Fenster für die Zurück-Taste an. data-no-back: Es gehört zur Ansicht selbst, zurück führt gleich aus ihr hinaus
+function enter(dialog) {
+  if (dialog.hasAttribute("data-no-back")) return;
+  opened(dialog.id, paths.get(dialog)?.());
+  if (known.has(dialog)) return;
+  known.add(dialog);
+  dialog.addEventListener("close", () => { if (!dialog.open) left(dialog.id); }); // ohne closeSheet() geschlossen, etwa weggewischt
+}
 
 export const element = (tag, props, ...content) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -24,7 +36,7 @@ export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = 
   if (sound) play(sound);
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch
-  if (modal) dialog.showModal();
+  if (modal) { dialog.showModal(); enter(dialog); }
   else dialog.show();
   // Zeichnet das Blatt oben die rote Leiste nach (::before), steht sie sofort da, und nur was darunter liegt, blendet ein
   const below = dialog.querySelector("[data-below]"), still = below && getComputedStyle(dialog, "::before").content !== "none";
@@ -41,6 +53,7 @@ export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = 
 export async function closeSheet(dialog) {
   const fade = fades.get(dialog);
   if (!dialog.open || fade.playbackRate < 0) return;
+  left(dialog.id);
   play("zu");
   if (fade.playState === "paused") { // noch gar nicht zu sehen
     dialog.close();
@@ -162,6 +175,8 @@ export function setupPages(dialog, onShow) {
   const back = dialog.querySelector("[data-back]");
   let current = "";
   const trail = []; // Seiten auf dem Weg hierher, null für ein anderes Dialogblatt
+  // Die erste gezeigte Seite ist das Blatt selbst, jede weitere eine Ebene tiefer
+  paths.set(dialog, () => [dialog.id, ...[...trail.filter((id) => id !== null), current].slice(1).map((id) => `${dialog.id}/${id}`)]);
   function go(id, direct = false) {
     current = id;
     if (!id || direct) trail.length = 0;
@@ -171,6 +186,7 @@ export function setupPages(dialog, onShow) {
     back.hidden = !id;
     onShow(id);
     dialog.querySelector(".sheet-body").scrollTop = 0;
+    if (dialog.open) enter(dialog);
   }
   dialog.addEventListener("click", (e) => {
     const link = e.target.closest("[data-goto]");
@@ -195,13 +211,23 @@ export function stickyHeads(body, heads) {
 
 // Dialogblatt: öffnet per Knopf, schließt per X oder Klick daneben. render() füllt es beim Öffnen, close() schließt es.
 export function setupSheet(dialog, openers, render, close = () => closeSheet(dialog)) {
-  for (const button of openers) {
-    button.addEventListener("click", () => {
-      render(button);
-      openSheet(dialog);
-      dialog.querySelector(".sheet-body").scrollTop = 0;
-    });
-  }
+  let opener = openers[0];
+  const open = () => {
+    render(opener);
+    openSheet(dialog);
+    dialog.querySelector(".sheet-body").scrollTop = 0;
+  };
+  for (const button of openers) button.addEventListener("click", () => { opener = button; open(); });
+  register(dialog.id, {
+    back() {
+      if (paths.get(dialog)?.().length > 1) dialog.querySelector("[data-back]").click();
+      else close();
+    },
+    reopen(key) {
+      if (key !== dialog.id) dialog.querySelector(`.page:not([hidden]) [data-goto="${key.slice(dialog.id.length + 1)}"]`)?.click();
+      else if (opener) open();
+    },
+  });
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog || e.target.closest("[data-close]")) close();
   });

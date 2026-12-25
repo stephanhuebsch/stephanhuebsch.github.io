@@ -1,5 +1,6 @@
 // Start, Ansichten und Service Worker.
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
+import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
 import { applyIcon, applyTheme, applyWorn, currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
@@ -39,7 +40,6 @@ let homeHand = null;
 const look = (sprite, push, more) => openViewer([sprite.card], { from: sprite, push, ...more });
 let routed; // die Adresse, die route() zuletzt gezeigt hat; "" ist die Startseite
 let reviewing = false; // am Tisch liegt eine gespielte Partie
-let fromList = false; // sie kam aus der Liste in den Einstellungen: Zurück führt wieder dorthin
 let lastMatch = null; // die gerade beendete im Archiv, solange ihr Ergebnis dasteht
 let drawn = lookOfCards(); // zuletzt gezeichnetes Aussehen der Karten
 let refined = []; // Karten, die in dieser Partie eine Veredelung freigeschaltet haben: [karte, veredelung]
@@ -158,7 +158,7 @@ function route() {
   const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), table = !!next || past;
   routed = place();
   reviewing = past;
-  fromList = past && !!history.state?.list;
+  forget(); // was offen war, steht im Verlauf einen Eintrag davor: Zurück führt wieder dorthin, etwa in die Liste der früheren Spiele
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
   document.documentElement.dataset.view = table ? "game" : "home";
   document.documentElement.toggleAttribute("data-review", past);
@@ -205,11 +205,12 @@ async function showMatch(id) {
 }
 const openMatch = (id) => {
   if (routed === REPLAY + id) return closeSheet($("settingsDialog")); // liegt schon am Tisch
-  history.pushState({ fromHome: true, list: true }, "", REPLAY + id);
+  history.pushState({ fromHome: true }, "", REPLAY + id);
   route();
 };
 
-function goHome() {
+async function goHome() {
+  await settled();
   if (history.state?.fromHome) history.back();
   else {
     history.replaceState(null, "", location.pathname + location.search);
@@ -261,7 +262,7 @@ const shop = setupShop({
   },
   onAvatar() { game?.avatar(); },
 });
-const settings = setupSettings({
+setupSettings({
   onMatch: openMatch,
   version: VERSION,
   shop,
@@ -302,6 +303,7 @@ for (const { id, hash } of GAMES) {
   $(`${id}Btn`).addEventListener("click", async () => {
     const answer = await askMatch(id);
     if (answer === null || answer === "abort") return;
+    await settled();
     history.pushState({ fromHome: true }, "", hash);
     route();
   });
@@ -317,6 +319,7 @@ $("realBtn").addEventListener("click", async () => {
   const answer = await askMatch(playing.id);
   if (answer === null) return openSheet($("winDialog"));
   if (answer === "abort") return goHome();
+  await settled();
   history.replaceState({ ...history.state, lesson: false }, "");
   route();
 });
@@ -324,20 +327,15 @@ $("backBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
 $("reviewBtn").addEventListener("click", async () => {
   const id = await lastMatch;
+  await settled();
   history.replaceState({ ...history.state, lesson: false }, "", REPLAY + id);
   route();
 });
 $("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
-// Meldet der Browser „Zurück“, ohne dass sich die Ansicht ändert, bleibt alles offen, wie es ist
-window.addEventListener("popstate", () => {
-  if (place() === routed) return;
-  const again = fromList;
-  route();
-  if (again) settings.show("spiele");
-});
 route();
+setupBack(() => { if (place() !== routed) route(); });
 reopenViewer();
 
 // Hat iOS die App neu geladen, während die Quelle eines Kartenbilds offen war: wieder zur Karte, s. leftViewer()

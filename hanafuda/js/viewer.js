@@ -5,6 +5,7 @@
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
+import { left, opened, register } from "./back.js";
 import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyId, storyOf } from "./cards.js";
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
@@ -54,6 +55,7 @@ export function openViewer(cards, { index = 0, from = null, push = null, browse 
   const gallery = cards.length > 1;
   if (!instant) play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
+  again = browse ? () => openViewer(cards, { browse, index: 0 }) : null;
   const places = cards.map(place);
   view = { deck: cards, places, cards, slides: places, mode: "flow", from, push, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
@@ -344,6 +346,7 @@ function setMode(mode, index) {
     paint();
   }
   showDecks(isGrid() && view.grid && !view.outer && !view.build);
+  tellLevels();
 }
 
 // Quiz: die nächste Karte, aufgedeckt
@@ -636,6 +639,7 @@ function toggleStory() {
   };
   const a = measure();
   view.story = !view.story;
+  tellLevels();
   markStory();
   markSeen();
   park(at);
@@ -823,6 +827,26 @@ function back(vy = 0, dir = 0) {
   else close(dir);
 }
 
+// Für „Zurück“ und „Vorwärts“, s. back.js: die Ebenen, auf denen man gerade ist, passend zu back() und retreat()
+function tellLevels() {
+  const { outer, build, grid } = view, path = ["viewer"];
+  if (outer) {
+    if (outer.grid && !build) path.push("viewer/karte");
+    path.push("viewer/designs");
+  }
+  if (!isGrid() && grid) path.push(outer ? "viewer/design" : "viewer/karte");
+  if (reading()) path.push("viewer/geschichte");
+  opened("viewer", path);
+}
+let again = null; // öffnet die Sammlung wieder; eine Karte vom Tisch liegt vielleicht nicht mehr dort
+function reopen(key) {
+  if (key === "viewer") return again?.();
+  if (!view || view.closing) return;
+  if (key === "viewer/designs") compare();
+  else if (key === "viewer/geschichte") toggleStory();
+  else enlarge($("viewerGrid").querySelectorAll(".mini")[view.seen], view.seen);
+}
+
 // Esc, „Zurück“ am Handy und ein Tipp daneben schließen zuerst die Geschichte
 const retreat = () => (reading() ? toggleStory() : back());
 
@@ -896,6 +920,7 @@ function putBack() {
 async function close(dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
+  left("viewer");
   view.stop?.();
   view.stop = null;
   land();
@@ -1257,7 +1282,9 @@ export function setupViewer(onClose) {
     else if (!isQuiz() && !e.target.closest(".viewer-plate, button")) retreat(); // im Quiz tippt man leicht daneben
   });
   viewer.addEventListener("cancel", (e) => { e.preventDefault(); retreat(); }); // Esc, am Handy die Geste „Zurück“
+  register("viewer", { back: retreat, reopen });
   viewer.addEventListener("close", () => {
+    left("viewer");
     forget();
     hush();
     unsway?.();
