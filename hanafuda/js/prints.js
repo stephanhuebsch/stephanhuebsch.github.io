@@ -1588,6 +1588,219 @@ SCENES.duell = (S) => {
   S.print("#0a0c1c", { opacity: .6, edge: 0, hard: false }, (c) => { c.beginPath(); c.rect(-20, -20, W + 40, H + 40); c.rect(m * 1.7, m * 1.7, W - m * 3.4, H - m * 3.4); c.fill("evenodd"); });
   stitches(S, [[[m, m], [W - m, m]], [[W - m, m], [W - m, H - m]], [[W - m, H - m], [m, H - m]], [[m, H - m], [m, m]]], { color: "#c9a766", long: 6, air: 2.4, thick: 2.2 });
 };
+// Zwölf Monate: die Blumen und Figuren der Karten wie die Zahlen auf einer Uhr rund um das Blatt, jede mit den Wurzeln am Rand,
+// der Dezember also kopfüber. Gefärbt wie Yuzen-Seide: Jeder Umriss bleibt als heller Faden stehen. Die Figuren sind die der klassischen
+// Karten (backgrounds/monate.json, gemacht von tools/monate/), Zweige, Blätter und der Phönix kommen dazu.
+// Je Monat ein eigenes Feld: 0, 0 ist die Mitte am Rand, x geht bis ±100, y zur Mitte des Blatts bis etwa 165
+let FIGURES = null;
+const THREAD = "#e6d3a8";
+const DYE = { rot: "#b5372a", gelb: "#e0b557", orange: "#cd7f35", lila: "#6a5aa3", rosa: "#e2a7ab", gruen: "#6c9158", weiss: "#efe4cc", ocker: "#d9a660", dunkel: "#2b2832" };
+const LEAF = "#47704f", DARKLEAF = "#2f5442", WOOD = "#6b4531";
+const MONTHS = (() => {
+  const up = (p) => p.map(([x, y]) => [x, -y]);
+  // Ein Teil zeichnet sich zweimal: erst seine Farben, dann seine Linien; was er verdeckt, wird vorher ausgespart
+  const cut = (c, draw) => { c.globalCompositeOperation = "destination-out"; draw(); c.globalCompositeOperation = "source-over"; };
+  const fig = (name, x, y, size, turn = 0, { flip = false, dye = {}, bare = false } = {}) => (c, ink, thread, bold) => {
+    const [w, h, edge, areas, lines] = FIGURES[name], s = size / Math.max(w, h);
+    c.save();
+    c.translate(x, -y); c.rotate(turn); c.scale(flip ? -s : s, s); c.translate(-w / 2, -h / 2);
+    const around = new Path2D(edge);
+    c.lineWidth = thread * 2 / s;
+    if (ink) { cut(c, () => { c.fill(around, "evenodd"); if (!bare) c.stroke(around); }); const l = new Path2D(lines); c.fill(l, "evenodd"); if (bold) { c.lineWidth = bold / s; c.stroke(l); } }
+    else {
+      c.strokeStyle = THREAD; if (!bare) c.stroke(around);
+      Object.entries(areas).forEach(([color, path], i) => { c.fillStyle = dye[color] || DYE[color]; c.fill(i ? new Path2D(path) : around, "evenodd"); });
+    }
+    c.restore();
+  };
+  // Fläche aus Punkten; lines: [Punkte, Breite]
+  const form = (points, color, lines = [], { smooth = true, w = 1.7 } = {}) => {
+    const p = smooth ? curve(up(points), true, 3) : up(points);
+    return (c, ink, thread) => {
+      c.lineWidth = thread * 2 + w;
+      if (ink) { cut(c, () => { area(c, p); c.stroke(); }); outline(c, p, w, { smooth: false, z: .3 }); for (const [l, b] of lines) line(c, up(l), b, { lead: 0, trail: .5 }); }
+      else { c.strokeStyle = c.fillStyle = THREAD; area(c, p); c.stroke(); c.fillStyle = color; area(c, p); }
+    };
+  };
+  const disc = (x, y, r, color) => form(disk(x, y, r, r, .006), color, [], { smooth: false, w: 2 });
+  // Zweig oder Stängel
+  const twig = (points, w, color = WOOD, trail = .5) => (c, ink, thread) => {
+    const p = up(points), o = { lead: 0, trail, z: .3 };
+    if (ink) { cut(c, () => line(c, p, w + thread * 2, o)); if (w > 5) line(c, p.map(([x, y]) => [x + w * .22, y + w * .16]), w * .22, { lead: .1, trail: .5, z: .6 }); return; }
+    c.fillStyle = THREAD; line(c, p, w + thread * 2, o);
+    c.fillStyle = color; line(c, p, w, o);
+  };
+  // Blatt: von x, y in Richtung a (0: zur Mitte des Blatts, im Uhrzeigersinn), l lang, b breit
+  const leaf = (x, y, l, a, b = .34, color = LEAF) => {
+    const q = (list) => list.map(([u, v]) => [x + Math.sin(a) * u * l + Math.cos(a) * v * l, y + Math.cos(a) * u * l - Math.sin(a) * v * l]);
+    return form(q([[0, 0], [.28, b * .8], [.6, b * .86], [1, 0], [.6, -b * .86], [.28, -b * .8]]), color, [[q([[.04, 0], [.5, .02], [.9, 0]]), 1.6], ...[.3, .5, .68].flatMap((t) => [1, -1].map((s) => [q([[t, 0], [t + .16, s * b * .6]]), 1.1]))], { w: 1.5 });
+  };
+  // Gezacktes Blatt der Chrysantheme und das große der Paulownie: n Lappen
+  const lobed = (x, y, l, a, spread, color, n = 5, deep = .62) => {
+    const pts = [], veins = [], q = (r, w) => [x + Math.sin(a + w) * r * l, y + Math.cos(a + w) * r * l];
+    for (let i = 0; i < n; i++) {
+      const w = (i / (n - 1) - .5) * 2 * spread, r = 1 - .3 * Math.abs(w / spread) ** 1.5;
+      pts.push(q(r * .93, w - spread / n * .5), q(r, w), q(r * .93, w + spread / n * .5));
+      if (i < n - 1) pts.push(q(deep, w + spread / (n - 1)));
+      veins.push([[q(.03, w), q(r * .45, w), q(r * .86, w)], 1.7]);
+    }
+    return form([[x, y], ...pts], color, veins);
+  };
+  const flowers = (name, list, more) => list.map(([x, y, s, a = x * .7 + y]) => fig(name, x, y, s, a, more));
+
+  const phoenix = (x, y, s, turn) => {
+    const at = (p) => place(p, x, -y, s, turn).map(([u, v]) => [u, -v]);
+    const far = wing([16, -10], [-12, -6], [26, -52], [4, -96], 7), near = wing([20, -4], [-20, 8], [-22, -48], [-88, -62], 9);
+    const feathers = [[[-20, 6], [-60, 4], [-96, 28], [-128, 20]], [[-20, 9], [-58, 20], [-88, 50], [-122, 54]], [[-18, 12], [-44, 34], [-66, 70], [-98, 86]]];
+    const w = (g, color) => form(at(g.edge), color, g.lines.map((l) => [at(l), 1.6]), { smooth: false });
+    return [
+      w(far, DYE.lila),
+      ...feathers.flatMap((f, i) => [twig(at(f), 11 * s, [DYE.rot, DYE.gelb, DYE.rot][i], .3), form(at(place([[0, 0], [-10, -9], [-24, -7], [-31, 2], [-22, 10], [-9, 8]], ...f[3])), DYE.gelb, [[at(place([[-9, 0], [-16, -3], [-22, 1], [-15, 4], [-10, 0]], ...f[3])), 2.4]])]),
+      ...[-.5, 0, .5].map((a) => form(at(place([[0, 0], [-8, -5], [-24, -4], [-30, 3], [-20, 5], [-7, 4]], 40, -48, 1, .55 + a)), DYE.gelb)),
+      form(at([[-28, 8], [-10, -9], [10, -9], [24, -22], [30, -42], [40, -52], [52, -48], [54, -40], [47, -34], [42, -14], [26, 6], [4, 15], [-16, 15]]), DYE.rot, [[-8, 2], [4, 0], [16, -4], [-2, 8], [10, 6], [28, -16], [34, -28]].map(([u, v]) => [at([[u - 4, v - 3], [u, v + 2], [u + 5, v - 2]]), 1.5])),
+      form(at([[53, -47], [64, -42], [70, -34], [61, -37], [52, -38]]), DYE.gelb),
+      (c, ink) => { if (ink) shape(c, up(at([[45, -46], [48, -44], [46, -42], [43, -44]]))); },
+      w(near, DYE.lila),
+    ];
+  };
+  const blade = (x, h, lean, w = 9, color = LEAF) => { const t = [x + lean, h]; return form([[x - w / 2, -60], [x - w * .55 + lean * .2, h * .45], [x - w * .2 + lean * .75, h * .85], t, [x + w * .35 + lean * .72, h * .8], [x + w * .5 + lean * .16, h * .4], [x + w / 2, -60]], color, [[[[x, -40], [x + lean * .2, h * .45], [x + lean * .78, h * .86]], 1.2]], { w: 1.4 }); };
+  const plank = (x0, y0, x1, y1, b) => {
+    const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * b / 2, ny = (x1 - x0) / l * b / 2, m = (t, q) => [mix(x0, x1, t) + nx * q, mix(y0, y1, t) + ny * q];
+    return form([m(0, -1), m(1, -1), m(1, 1), m(0, 1)], "#c08e4e", [[[m(0, .05), m(1, .02)], 1.8], ...[[.08, .5, .5], [.4, .9, -.5], [.55, .95, .55]].map(([a, e, q]) => [[m(a, q), m((a + e) / 2, q + .1), m(e, q)], 1.1])], { smooth: false });
+  };
+  const post = (x, y, w, h) => form([[x - w / 2, y - h], [x - w / 2, y], [x + w / 2, y], [x + w / 2, y - h]], "#8a5a34", [], { smooth: false });
+  const mound = (rx, top, color, lines) => form(disk(0, top - 150, rx, 150, .01), color, lines, { smooth: false, w: 2 });
+  // Weidenzweig: ein Bogen, an dem schmale Blätter hängen
+  const willow = (points, n = 13) => {
+    const p = curve(up(points), false, 4), leaves = [];
+    for (let i = 1; i <= n; i++) { const [x, y] = p[Math.round(i / n * (p.length - 1))], l = mix(17, 11, i / n); for (const s of [-1, 1]) leaves.push([[x, y + s], [x + s * l * .3, y + l * .45], [x + s * l * .42, y + l]]); }
+    return (c, ink, thread) => {
+      const draw = (w, o) => { line(c, p, 1.6 + w, { lead: 0, trail: .3, smooth: false }); for (const l of leaves) line(c, l, 3.4 + w, { lead: .35, trail: .55, z: .2, ...o }); };
+      if (ink) return cut(c, () => draw(thread));
+      c.fillStyle = "#25382f"; draw(thread * 1.6); c.fillStyle = "#a3b874"; draw(0);
+    };
+  };
+
+  return [
+    // Januar: Kiefer und Kranich vor der Sonne
+    { dye: "#46646f", parts: () => [disc(20, 112, 48, DYE.rot), fig("kiefer", -60, 26, 168, -.1, { dye: { dunkel: DARKLEAF } }), fig("kranich", -2, 88, 124), fig("kiefer", 56, 14, 160, .12, { dye: { dunkel: LEAF } }), fig("kiefer", -4, -30, 150, -.02, { dye: { dunkel: LEAF } })] },
+    // Februar: Buschsänger in der Pflaume
+    { dye: "#7c4a58", parts: () => [
+      twig([[-60, -80], [-58, -10], [-28, 34], [4, 58], [44, 72], [92, 104]], 15), twig([[-46, 14], [-74, 58], [-66, 104], [-80, 136]], 8), twig([[6, 58], [10, 96], [-8, 136]], 6), twig([[30, 66], [66, 48], [92, 50]], 6), twig([[60, 80], [62, 118], [80, 146]], 6),
+      ...flowers("pflaume", [[-78, 134, 26], [-6, 140, 28], [82, 148, 27], [94, 104, 34], [-70, 100, 40], [92, 48, 38], [62, 116, 32], [-82, 52, 44], [-22, 26, 46], [46, 34, 44]]), fig("grasmuecke", 8, 94, 88)] },
+    // März: Kirschblüten über dem Vorhang
+    { dye: "#a96a78", parts: () => [
+      twig([[-64, -20], [-60, 80], [-40, 122], [-4, 150]], 10), twig([[66, -20], [62, 80], [40, 120], [16, 152]], 9), twig([[-58, 74], [-84, 104], [-92, 132]], 6), twig([[62, 82], [86, 112], [94, 128]], 6),
+      fig("vorhang", -52, 24, 106, 0, { bare: true }), fig("vorhang", 52, 24, 106, 0, { bare: true, flip: true }),
+      ...flowers("kirsche", [[-98, 146, 26], [98, 142, 28], [-2, 152, 36], [28, 164, 26], [-34, 134, 40], [40, 132, 40], [-68, 142, 30], [72, 150, 30], [-90, 116, 40], [92, 112, 40], [4, 114, 40], [-58, 102, 44], [62, 102, 42], [-20, 94, 32], [30, 92, 34], [-100, 82, 36], [100, 80, 34]])] },
+    // April: Kuckuck im Glyzinienregen
+    { dye: "#6f6696", parts: () => [
+      twig([[-92, -80], [-90, 40], [-70, 108], [-20, 140], [40, 138], [84, 108], [100, 60]], 11), twig([[-60, 118], [-84, 142], [-70, 160]], 4), twig([[30, 140], [52, 164], [76, 158]], 4),
+      ...[[-60, 62, 92], [-32, 86, 84], [66, 72, 88], [92, 40, 76], [38, 98, 72], [-84, 26, 74], [2, 106, 60]].map(([x, y, s]) => fig("glyzinie", x, y, s, 0, { dye: { lila: "#a591d2" } })),
+      ...[[-78, 100, -2], [-48, 128, -.4], [-14, 144, .5], [14, 142, -.3], [48, 134, .6], [76, 112, 1.5], [-22, 140, 2.6], [58, 126, 2.4]].map(([x, y, a]) => leaf(x, y, 30, a, .26)),
+      fig("kuckuckmond", 4, 42, 94)] },
+    // Mai: Iris am Brettersteg
+    { dye: "#3f7578", parts: () => [
+      ...[[-86, 70, -14], [-66, 118, -16], [-44, 96, -4], [-20, 138, -10], [4, 112, 6], [26, 150, 8], [48, 104, 6], [68, 126, 18], [90, 78, 16]].map(([x, h, l], i) => blade(x, h, l, 11, i % 2 ? LEAF : DARKLEAF)),
+      twig([[-38, -40], [-42, 60], [-46, 104]], 5, LEAF, 0), twig([[12, -40], [10, 70], [8, 128]], 5, LEAF, 0), twig([[58, -40], [58, 50], [62, 92]], 5, LEAF, 0),
+      fig("iris", -46, 108, 66, -.06), fig("iris", 62, 96, 62, .1), fig("iris", 8, 138, 68),
+      post(-76, 30, 11, 90), post(-8, 46, 11, 110), post(80, 26, 11, 90), plank(-120, 0, 8, 32, 21), plank(-22, 40, 120, 6, 21),
+      ...[[-96, 34, -8], [-80, 44, 4], [98, 40, 8]].map(([x, h, l]) => blade(x, h, l, 10))] },
+    // Juni: Schmetterlinge an der Pfingstrose
+    { dye: "#456e4e", parts: () => [
+      twig([[-30, -60], [-34, 40]], 7, DARKLEAF, 0), twig([[30, -60], [40, 70]], 7, DARKLEAF, 0),
+      ...[[-52, 30, 56, -1.5], [-44, 56, 50, -.75], [-10, 60, 52, .1], [62, 50, 52, 1.5], [56, 80, 48, .8], [24, 84, 48, -.4], [-60, 4, 56, -1.9], [70, 14, 56, 1.8]].map(([x, y, l, a], i) => leaf(x, y, l, a, .36, i % 2 ? "#5f8a55" : "#335a43")),
+      fig("pfingstrose", -40, 46, 86, -.1, { dye: { rot: "#c0453f" } }), fig("pfingstrose", 46, 68, 82, .12, { dye: { rot: "#d9878a" } }), fig("pfingstrose", 6, 6, 88, 0, { dye: { rot: "#b5372a" } }),
+      fig("falter1", -26, 122, 62, .2), fig("falter1", 58, 142, 50, -.15, { flip: true })] },
+    // Juli: Eber im Buschklee
+    { dye: "#66803f", parts: () => [
+      ...[[-70, 58, 122, -.16], [-34, 88, 130, -.06], [6, 100, 130, .03], [42, 88, 128, .1], [74, 60, 122, .18]].map(([x, y, s, a], i) => fig("klee", x, y, s, a, { flip: i % 2 > 0, dye: { rot: "#c4503d" } })),
+      mound(150, 10, "#38583c", [[-70, 0], [-30, 4], [30, 4], [70, 0]].map(([x, y]) => [[[x - 14, y - 8], [x, y], [x + 14, y - 8]], 1.8])), fig("eber", -4, 42, 120, -.06),
+      fig("klee", 66, 24, 92, .42, { dye: { rot: "#c4503d" } }), fig("klee", 40, 4, 74, .1, { dye: { rot: "#c4503d" } })] },
+    // August: Mond und Wildgänse über dem Susuki-Hügel
+    { dye: "#8c3a31", parts: () => [
+      disc(0, 92, 62, "#efe0b8"),
+      mound(126, 54, "#3b3340", []), (c, ink) => {
+        if (ink) return;
+        c.fillStyle = "#a89a8c";
+        for (const [x, y, l, s] of [[-84, 10, 46, 1], [-46, 34, 50, 1], [-2, 46, 48, 1], [40, 32, 46, 1], [72, 8, 40, 1], [-52, 0, 46, 1], [6, 14, 50, 1]]) for (let i = 0; i < 4; i++) { const f = 1 - i * .17; line(c, up([[x + i * 3, y - i * 2], [x + l * .3 * f, y + l * .34 * f], [x + l * .7 * f, y + l * .3 * f], [x + l * f * s, y]]), 2, { lead: .2, trail: .5 }); }
+      },
+      fig("gans1", 24, 118, 74, .08), fig("gans2", -36, 146, 60, -.04)] },
+    // September: Sakeschale mit Chrysanthemen
+    { dye: "#a87d38", parts: () => [
+      twig([[-40, -60], [-50, 50], [-46, 92]], 6, DARKLEAF, 0), twig([[34, -60], [28, 60], [22, 120]], 6, DARKLEAF, 0), twig([[70, -60], [78, 40], [74, 80]], 6, DARKLEAF, 0),
+      ...[[-54, 48, 52, -1.4], [-44, 40, 50, .9], [26, 70, 52, -1], [28, 92, 46, 1.2], [78, 36, 46, 1.7], [-60, 6, 56, -1.1], [76, 8, 52, 1.1]].map(([x, y, l, a], i) => lobed(x, y, l, a, .8, i % 2 ? "#5f8a55" : "#335a43", 5, .6)),
+      fig("kiku", -48, 100, 84, .1), fig("kiku", 76, 88, 68, .5, { dye: { gelb: "#efe0c0", rot: "#d0705c" } }), fig("kiku", 20, 130, 74, -.4, { dye: { gelb: "#efe0c0", rot: DYE.gelb } }), fig("schale", 6, 34, 108)] },
+    // Oktober: Hirsch unter dem Ahorn
+    { dye: "#9c5230", parts: () => [
+      twig([[-96, -80], [-92, 50], [-66, 118], [-14, 142], [50, 140]], 12), twig([[-84, 82], [-100, 118], [-92, 146]], 6), twig([[-20, 140], [12, 162]], 5), twig([[48, 140], [82, 122], [96, 92]], 5),
+      mound(150, 2, "#5b3324", []), fig("hirsch", 6, 58, 124),
+      ...[[-92, 146, 40, 0], [-56, 142, 44, 1], [-98, 104, 42, 2], [-70, 86, 44, 0], [-24, 158, 38, 2], [14, 156, 42, 0], [-34, 118, 38, 1], [52, 148, 44, 1], [86, 128, 42, 0], [100, 88, 40, 2], [76, 96, 34, 1], [-62, 34, 36, 1], [74, 30, 36, 0], [-30, 2, 38, 2], [46, 0, 40, 1], [-84, 4, 40, 0], [92, 4, 38, 2]].map(([x, y, s, f]) => fig("ahorn", x, y, s, x * .13 + y, { dye: { gelb: ["#b5372a", "#e0b557", "#cd7332"][f] } }))] },
+    // November: der Dichter im Regen
+    { dye: "#5b6a6c", parts: () => [
+      twig([[-98, -80], [-94, 60], [-80, 130], [-70, 170]], 17, "#4e3b33", .3), twig([[-88, 100], [-50, 146], [0, 156]], 7, "#4e3b33"), twig([[98, -80], [96, 50], [82, 110], [56, 150]], 13, "#4e3b33"),
+      (c, ink) => { if (ink) return; c.fillStyle = "#a7b6b3"; for (let i = 0; i < 26; i++) { const x = between(-95, 100), y = between(0, 150), l = between(14, 34); line(c, up([[x, y], [x - l * .16, y - l]]), 1.2, { smooth: false }); } },
+      ...[[[-80, 128], [-66, 140], [-56, 110], [-60, 50]], [[-66, 134], [-40, 152], [-26, 126], [-30, 78]], [[-20, 152], [4, 160], [18, 140], [16, 112]], [[62, 146], [40, 152], [34, 132], [38, 100]], [[80, 112], [64, 122], [60, 96], [62, 40]], [[92, 80], [110, 90], [112, 60], [106, 14]], [[-94, 70], [-112, 84], [-114, 50], [-108, 0]]].map((p) => willow(p)),
+      mound(150, 4, "#3a4a4b", [[-60, -6], [0, -2], [56, -6]].map(([x, y]) => [[[x - 16, y], [x, y + 3], [x + 16, y]], 1.6])), fig("dichter", 8, 62, 126), fig("frosch", -58, 16, 42, -.2)] },
+    // Dezember: Phönix über der Paulownie
+    { dye: "#5b4a77", parts: () => [
+      ...phoenix(10, 118, .66, -.18),
+      twig([[0, -60], [0, 60]], 6, DARKLEAF, 0), twig([[-10, -60], [-46, 30]], 6, DARKLEAF, 0), twig([[10, -60], [46, 30]], 6, DARKLEAF, 0),
+      fig("paulownie", -58, 58, 74, -.35, { dye: { lila: "#9a86cc" } }), fig("paulownie", 62, 58, 74, .55, { dye: { lila: "#9a86cc" } }), fig("paulownie", 4, 76, 80, .1, { dye: { lila: "#b09ddb" } }),
+      lobed(-20, -30, 84, -.95, .95, "#335a43", 5, .74), lobed(20, -30, 84, .95, .95, "#335a43", 5, .74), lobed(0, -40, 92, 0, .85, "#5f8a55", 5, .76)] },
+  ];
+})();
+SCENES.monate = (S) => {
+  const { W, H, landscape, min, k } = S, cx = W / 2, cy = H / 2;
+  // Zwölf Plätze am Rand, vier davon in den Ecken: hochkant 1, 5, 7 und 11, quer 2, 4, 8 und 10. Dazwischen liegen die Grenzen
+  const rim = (q) => { // q: Stunde, 0 bis 12, 0 ist oben in der Mitte
+    const [a, b] = landscape ? [2, 4] : [1, 5], t = (q + 12) % 12, f = (u, v, x) => (x - u) / (v - u);
+    if (t <= a) return [cx + cx * t / a, 0];
+    if (t <= b) return [W, H * f(a, b, t)];
+    if (t <= 12 - b) return [W - W * f(b, 12 - b, t), H];
+    if (t <= 12 - a) return [0, H - H * f(12 - b, 12 - a, t)];
+    return [cx * f(12 - a, 12, t), 0];
+  };
+  const u = Math.min(...(landscape ? [W / 4, H / 2] : [W / 2, H / 4])) / 2, corner = (m) => (landscape ? [2, 4, 8, 10] : [1, 5, 7, 11]).includes(m);
+  const narrow = clamp(.78 * Math.sqrt(W * H / 8) / (2 * u), .78, .9); // in der Ecke ist weniger Platz
+  const fields = MONTHS.map(({ dye, parts }, i) => {
+    const m = i + 1, [x, y] = rim(m), [ax, ay] = corner(m) ? [Math.sign(cx - x), Math.sign(cy - y)].map((v) => v * Math.SQRT1_2) : [x === 0 ? 1 : x === W ? -1 : 0, y === 0 ? 1 : y === H ? -1 : 0];
+    const p0 = rim(m - .5), p1 = rim(m + .5), far = ([a, b]) => [cx + (a - cx) * 1.05, cy + (b - cy) * 1.05];
+    const shift = corner(m) ? u * .3 : 0;
+    return { dye, parts: parts(), wedge: [[cx, cy], far(p0), ...(corner(m) ? [far([x, y])] : []), far(p1)], x: x + ax * shift, y: y + ay * shift, turn: Math.atan2(ax, -ay), s: u / 100 * (corner(m) ? narrow : .96), corner: corner(m), seed: m };
+  });
+  S.paper("#6b5a4c", { grain: .08, flecks: .5, fleckColor: "#2a201c" });
+  S.print(null, { gaps: .02, edge: 0, texture: S.strokes({ wide: 58, wild: 12 }), force: .3 }, (c) => fields.forEach((f) => { c.fillStyle = f.dye; area(c, f.wedge); }));
+  // Zur Mitte hin satter gefärbt, dort liegen die Karten
+  S.print("#1c1a2b", { hard: false, gaps: 0, opacity: .93, texture: S.woodgrain({ dense: 2.6, wild: 24 }), force: .22 }, (c) => {
+    c.translate(cx, cy); c.scale(cx, cy);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1.42);
+    for (const [t, a] of [[0, .92], [.3, .86], [.52, .55], [.75, .18], [1, .05]]) g.addColorStop(t, `rgb(0 0 0 / ${a})`);
+    c.fillStyle = g; c.fillRect(-1.1, -1.1, 2.2, 2.2);
+  });
+  // Die Nähte der Bahnen und das Zifferblatt
+  const ring = min * .13;
+  S.print(THREAD, { opacity: .5, gaps: .12, edge: 0 }, (c) => {
+    for (let i = 0; i < 12; i++) { const [x, y] = rim(i + .5), l = Math.hypot(x - cx, y - cy), a = ring * 1.32 / l; line(c, [[mix(cx, x, a), mix(cy, y, a)], [mix(cx, x, 1.03), mix(cy, y, 1.03)]], 1.5, { smooth: false, lead: .3, trail: 0 }); }
+    outline(c, disk(cx, cy, ring, ring, .005), 1.6, { smooth: false });
+    outline(c, disk(cx, cy, ring * .9, ring * .9, .005), .9, { smooth: false });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = ring * 1.16; area(c, disk(cx + Math.sin(a) * r, cy - Math.cos(a) * r, i % 3 ? 1.6 : 3, i % 3 ? 1.6 : 3, .05)); }
+  });
+  const bold = clamp((260 - u * k) / 100) * .12; // kleine Motive brauchen kräftigere Linien, sonst bricht der Druck weg
+  const motifs = (ink) => (c) => {
+    const keep = R;
+    for (const f of [...fields].sort((a, b) => a.corner - b.corner)) {
+      c.save();
+      c.translate(f.x, f.y); c.rotate(f.turn); c.scale(f.s, f.s);
+      f.parts.forEach((part, i) => { R = dice(f.seed * 100 + i); c.fillStyle = "#000"; part(c, ink, 1.1 / f.s, bold / f.s); });
+      c.restore();
+    }
+    R = keep;
+  };
+  S.print("#120f1c", { opacity: .45, hard: false, gaps: 0, v: [2, 4] }, motifs(false));
+  S.print(null, { glow: .3, gaps: .025, edge: .1, texture: S.woodgrain({ dense: 3.2 }), force: .14 }, motifs(false));
+  S.print(BLACK, { gaps: .02, edge: 0, rough: .45, opacity: 1, v: [-.4, .3] }, motifs(true));
+};
 // Wie hell ein Hintergrund in der Nacht ist, sonst 1
 const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1 };
 
@@ -1595,6 +1808,7 @@ const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.
 // Antwort: { blob }, mit parts (nur Steingarten) stattdessen Sand, Rille, Lichtkante und Steine einzeln, zum Rechen
 async function work({ id, night, W, H, k, garden, parts }) {
+  if (id === "monate") FIGURES = await (await fetch(new URL(`../backgrounds/monate.json${self.location.search}`, self.location.href))).json(); // samt ?v=
   const S = new Sheet(W, H, k, { night, garden });
   S.parts = parts;
   SCENES[id](S);
