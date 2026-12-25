@@ -1,6 +1,8 @@
-Kartendesign „Neon“: 48 SVG-Dateien, leuchtende Linien auf dunklem Grund
+Kartendesign „Neon“: 48 WebP-Dateien (dazu klein/), Leuchtreklame an einer gekachelten Wand
 
-Urheber:  für diese App erstellt
-Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
-          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.
+Bilder:   nach Louie Mantia, bearbeitet von すけじょ (Fassungen "Alt"), CC BY-SA 4.0; für diese App in Leuchtröhren nachgezogen
+          Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Schrift:  Strichdaten aus KanjiVG, © Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/neon.py

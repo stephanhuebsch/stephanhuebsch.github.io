@@ -90,6 +90,9 @@ selben Commit angepasst.
   Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+  Klar, Scherenschnitt, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
+  als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle fünf gleich aus.
+  `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien
 
 ## Bei jeder Änderung
 
