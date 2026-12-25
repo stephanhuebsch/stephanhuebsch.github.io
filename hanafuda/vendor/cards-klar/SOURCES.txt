@@ -1,6 +1,8 @@
-Kartendesign „Klar“: 48 SVG-Dateien, für Anfänger, ohne Kanji: Monat als Zahl, Wert der Karte und Art als Form, kleine Zeichen für Kombinationen
+Kartendesign „Klar“: 48 WebP-Dateien (dazu klein/), für Anfänger: der Monat als große Ziffer, davor das Motiv, unten der Wert der Karte
 
-Urheber:  für diese App erstellt
-Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
-          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.
+Urheber:  Louie Mantia; bearbeitet von すけじょ (Fassungen "Alt"); für diese App freigestellt, umgefärbt und neu zusammengestellt
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), wie die Vorlage
+          https://creativecommons.org/licenses/by-sa/4.0/
+Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Ziffern:  Bricolage Grotesque, SIL Open Font License 1.1, s. vendor/fonts/LICENSE-BricolageGrotesque.txt
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/klar.py

@@ -77,7 +77,7 @@ export const DESIGNS = [
   { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
   { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
-  { id: "klar", group: "modern", type: "svg", edge: "#f6f1e4", glow: true },
+  { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "scherenschnitt", group: "modern", type: "svg", edge: "#efe6d2", inset: .11, glow: true },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#161616" },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
