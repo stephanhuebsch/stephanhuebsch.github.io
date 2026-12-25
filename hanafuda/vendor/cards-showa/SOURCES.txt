@@ -2,7 +2,9 @@ Hachi-Hachi-Karten der Marke Hakubijin (白美人印), Japan, 1926 bis 1945: 48 
 
 Urheber:  unbekannter Künstler der Marke Hakubijin
 Lizenz:   gemeinfrei (Angabe auf Wikimedia Commons)
-Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, äußerer Rand einheitlich nachgezogen, als WebP gespeichert.
+Änderung: Karten einzeln ausgeschnitten und gerade gerichtet, äußerer Rand einheitlich nachgezogen, mit Real-ESRGAN
+          (Modell realesrgan-x4plus) vierfach hochskaliert, auf 1116 × 1828 px gebracht, in den Flächen mit dem Original gemischt,
+          damit Papier und Druckfarbe bleiben, wie sie sind, als WebP gespeichert.
 
 Foto      https://commons.wikimedia.org/wiki/File:%E7%99%BD%E7%BE%8E%E4%BA%BA%E5%8D%B0%E3%81%AE%E5%85%AB%E5%85%AB%E8%8A%B1%E6%9C%AD%EF%BC%88%E6%98%AD%E5%92%8C%E5%89%8D%E6%9C%9F%EF%BC%89.jpg
 Ursprung  https://japanplayingcardmuseum.com/edo-showa-dentou-hanafuda/ (hachihachi-hanafuda12.pdf)
