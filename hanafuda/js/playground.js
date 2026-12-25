@@ -6,12 +6,13 @@
 import { cardLabel, shuffled } from "./cards.js";
 import { Carry } from "./carry.js";
 import { t } from "./i18n.js";
+import { messy } from "./layout.js";
 import { play } from "./sound.js";
 import * as store from "./store.js";
 import { CardSprite, RATIO, Table } from "./table.js";
 
 const FAR = 2; // hier fliegen geworfene Karten weiter als im Spiel, dort sollen sie ihren Platz treffen
-const THICK = .0011; // Dicke einer Karte im Stapel, als Anteil ihrer Breite
+const THICK = .002; // Dicke einer Karte im Stapel, als Anteil ihrer Breite
 const FEW = 16; // ab so wenigen verdeckten Karten meldet sich der Knopf dafür
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const crooked = (max) => (Math.random() * 2 - 1) * max; // Grad
@@ -20,6 +21,8 @@ const crooked = (max) => (Math.random() * 2 - 1) * max; // Grad
 export function startPlayground({ root, shuffle, rest, cards }) {
   let pile = shuffled(cards).map((card) => new CardSprite(card)); // zuoberst die letzte
   let order = [...pile]; // alle Karten von unten nach oben
+  // Wie unordentlich der Stapel liegt, von unten, wie im Spiel: Immer zwei Karten liegen gleich, nur die untere ist gezeichnet, s. refresh()
+  let mess = [];
   let area = null; // hier darf die Mitte einer Karte liegen
   let w = 0;
 
@@ -75,15 +78,18 @@ export function startPlayground({ root, shuffle, rest, cards }) {
     s.moveTo({ x: within(x, area.left, area.right, far.left, far.right), y: within(y, area.top, area.bottom, far.top, far.bottom), angle });
     refresh();
   }
-  const inPile = (i) => ({ x: area.pile, y: (area.top + area.bottom) / 2 + (pile.length / 2 - i) * w * THICK, angle: 0 });
+  function inPile(i) {
+    const { x, y, angle } = mess[i >> 1] ||= messy();
+    return { x: area.pile + x * w, y: (area.top + area.bottom) / 2 + (y + (pile.length / 2 - i) * THICK) * w, angle };
+  }
 
   function refresh() {
     order.forEach((s, z) => {
       if (s.z !== z) { s.z = z; s.painted = false; }
-      const deep = pile.length - 1 - pile.indexOf(s), stacked = pile.includes(s), up = !s.flip.to;
-      // Vom Stapel sind nur ein paar Kanten zu sehen; der Rest spart sich das Zeichnen
+      const i = pile.indexOf(s), deep = pile.length - 1 - i, stacked = i >= 0, up = !s.flip.to;
+      // Vom Stapel ist nur jede zweite Karte zu sehen; der Rest spart sich das Zeichnen
       s.el.classList.toggle("flat", stacked && deep < pile.length - 1);
-      s.el.classList.toggle("buried", stacked && deep > 1 && deep < pile.length - 2 && deep % 5 > 0);
+      s.el.classList.toggle("buried", stacked && deep > 1 && i % 2 > 0);
       s.el.tabIndex = stacked && deep ? -1 : 0;
       s.el.setAttribute("aria-hidden", String(stacked && deep > 0));
       s.el.setAttribute("aria-label", up ? cardLabel(s.card) : t("faceDown"));
@@ -114,6 +120,7 @@ export function startPlayground({ root, shuffle, rest, cards }) {
     carry.clear();
     pile = shuffled(order);
     order = [...pile];
+    mess = [];
     pile.forEach((s, i) => {
       s.flying = true;
       s.flip.to = 180;
