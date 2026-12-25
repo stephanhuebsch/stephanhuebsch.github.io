@@ -335,7 +335,7 @@ class Sheet {
 // ---------- Die Hintergründe ----------
 const INK = "#2a2530", BLACK = "#1d1a24";
 const SCENES = {};
-const DRAWN = ["monate", "hokusai"]; // haben Umrisse in backgrounds/<id>.json, die work() vorher lädt
+const DRAWN = ["monate", "neonwand", "hokusai"]; // haben Umrisse in backgrounds/<id>.json, die work() vorher lädt
 let DRAWING = null;
 
 SCENES.fuji = (S) => {
@@ -1803,6 +1803,133 @@ SCENES.monate = (S) => {
   S.print("#120f1c", { opacity: .45, hard: false, gaps: 0, v: [2, 4] }, motifs(true));
   S.print(null, { clean: true, glow: .3, gaps: 0, texture: S.woodgrain({ dense: 3.2 }), force: .14, v: [0, 0] }, motifs(false));
 };
+// Neonwand: Leuchtreklame an einer gekachelten Hauswand, passend zum Kartendesign „Neon“. Die Röhren sind dessen Figuren (backgrounds/neonwand.json,
+// gemacht von tools/neonwand/). Ihr Licht wird wirklich gerechnet: Es fällt auf die Kacheln, die Fugen bleiben dunkel
+const NEON = { rot: "#ff2b2b", pink: "#ff4fa3", orange: "#ff7a1f", gelb: "#ffc53d", gruen: "#2bff88", tuerkis: "#2be8e0", blau: "#3f7dff", weiss: "#ffe9d2" };
+SCENES.neonwand = (S) => {
+  const { W, H, k, w, h, landscape, min } = S, tubes = {}, caps = [], cables = [], bulbs = [];
+  const add = (color, r, p) => (tubes[`${color} ${r}`] ||= []).push(p);
+  const tube = (p, color, r, free = 3) => { add(color, r, p); if (free & 1) caps.push([...p[0], r]); if (free & 2) caps.push([...p.at(-1), r]); };
+  // Figur aus dem Kartendesign: Mitte x, y, längere Seite size, r halbe Dicke der Röhre
+  const figure = (name, x, y, size, color, r, { turn = 0, flip = false } = {}) => {
+    const [a, b, all] = DRAWING[name], s = size / Math.max(a, b);
+    for (const [free, x0, y0, ...d] of all) {
+      const p = [[x0, y0]];
+      for (let i = 0; i < d.length; i += 2) p.push([p.at(-1)[0] + d[i], p.at(-1)[1] + d[i + 1]]);
+      let l = 0;
+      for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+      tube(curve(place(p.map(([u, v]) => [(u - a / 2) * (flip ? -1 : 1), v - b / 2]), x, y, s, turn), false, 3), color, r, l < 75 ? 0 : free); // kurze Stücke bekämen sonst mehr Kappe als Glas
+    }
+  };
+  const arc = (x, y, r, from, to) => Array.from({ length: 73 }, (_, i) => { const a = (from + (to - from) * i / 72) * TAU / 360; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
+  const cable = (...p) => cables.push(curve(p, false, 6));
+  // Schild mit runden Ecken aus einer einzigen Röhre, unten offen
+  const frame = (x, y, a, b, color, r) => {
+    const q = Math.min(a, b) * .2, o = a * .12;
+    tube([[x + o, y + b / 2], ...[[1, 1, 90], [1, -1, 0], [-1, -1, -90], [-1, 1, -180]].flatMap(([u, v, t]) => arc(x + u * (a / 2 - q), y + v * (b / 2 - q), q, t, t - 90)), [x - o, y + b / 2]], color, r);
+  };
+  // hanafuda, untereinander geschrieben
+  const sign = (x, y, b, r) => {
+    frame(x, y, b, b * 1.86, "rot", r * 1.15);
+    const u = b * .64, v = b * 1.07, n = 6, m = 10; // Lauflicht wie auf den Lichtern des Kartendesigns
+    for (let i = 0; i <= n; i++) for (const t of [-1, 1]) bulbs.push([x - u + 2 * u * i / n, y + t * v, r]);
+    for (let i = 1; i < m; i++) for (const t of [-1, 1]) bulbs.push([x + t * u, y - v + 2 * v * i / m, r]);
+    figure("hana", x, y - b * .41, b * .64, "gelb", r); figure("fuda", x, y + b * .42, b * .64, "gelb", r);
+  };
+  const moon = (x, y, m, r) => {
+    tube(arc(x, y, m, 0, 360), "weiss", r * 1.25, 0);
+    [["blau", 1], ["tuerkis", .72], ["blau", .42]].forEach(([color, l], i) => tube(arc(x, y + m * (3.4 + i * .06), m * (2.55 - i * .2), 270 - 27 * l, 270 + 27 * l), color, r));
+    figure("gras", x - m * .36, y + m * .45, m * 1.25, "gruen", r * .9);
+  };
+  if (landscape) {
+    const m = Math.min(H, W * .62), r = clamp(m * .0042, 1.7, 4), x = W * .125, y = H * .43;
+    tube(arc(x + m * .075, y - m * .13, m * .205, 0, 360), "rot", r * 1.3, 0);
+    figure("kranich", x, y + m * .06, m * .62, "weiss", r * 1.05);
+    figure("kiefer", x + m * .16, y + m * .44, m * .2, "gruen", r * .9); figure("kiefer", x - m * .12, y + m * .485, m * .12, "gruen", r * .75);
+    figure("kirsche", W * .345, H * .13, m * .17, "pink", r * .9); figure("kirsche", W * .425, H * .165, m * .1, "pink", r * .7, { turn: .5 }); figure("kirsche", W * .375, H * .29, m * .12, "pink", r * .75, { turn: 1.1 });
+    figure("schwalbe", W * .68, H * .15, m * .24, "tuerkis", r * .8, { flip: true });
+    sign(W * .915, H * .255, m * .155, r);
+    moon(W * .865, H * .72, m * .15, r);
+    figure("ahorn", W * .375, H * .87, m * .17, "orange", r * .9, { turn: .3 }); figure("ahorn", W * .46, H * .93, m * .1, "gelb", r * .7, { turn: -.5 });
+    figure("iris", W * .635, H * .89, m * .2, "blau", r * .85);
+    cable([-10, H * .05], [x - m * .09, H * .025], [x + m * .05, H * .03], [x + m * .075, y - m * .335]);
+    cable([W * .28, -10], [W * .29, H * .03], [W * .33, H * .05]); cable([W * .34, H * .215], [W * .335, H * .27], [W * .35, H * .285]);
+    cable([W * .915, -10], [W * .915, H * .08]); cable([W * .93, H * .435], [W * .945, H * .5], [W * .915, H * .54], [W * .89, H * .575]); cable([W * .7, H * .06], [W * .75, H * .035], [W * .78, -10]);
+  } else {
+    const m = Math.min(W, H * .62), r = clamp(m * .0056, 1.7, 4), x = W * .7, y = H * .27;
+    tube(arc(x + m * .03, y - m * .13, m * .2, 0, 360), "rot", r * 1.3, 0);
+    figure("kranich", x, y + m * .06, m * .62, "weiss", r * 1.05, { flip: true });
+    figure("kiefer", W * .45, y + m * .27, m * .17, "gruen", r * .85);
+    sign(W * .17, H * .17, m * .21, r);
+    figure("kirsche", W * .16, H * .43, m * .2, "pink", r * .85); figure("kirsche", W * .33, H * .5, m * .12, "pink", r * .7, { turn: .6 });
+    figure("iris", W * .82, H * .55, m * .25, "blau", r * .8);
+    moon(W * .27, H * .74, m * .19, r);
+    figure("ahorn", W * .8, H * .73, m * .22, "orange", r * .85, { turn: .3 }); figure("ahorn", W * .62, H * .8, m * .12, "gelb", r * .7, { turn: -.5 });
+    figure("schwalbe", W * .78, H * .915, m * .28, "tuerkis", r * .8);
+    cable([W * .17, -10], [W * .17, H * .075]); cable([W * .66, -10], [W * .68, H * .04], [W * .72, y - m * .34]);
+    cable([W * .1, H * .27], [W * .07, H * .33], [W * .14, H * .385]);
+  }
+  for (const [x, y, r] of bulbs) tube([[x, y], [x + .1, y]], "gelb", r * 1.25, 0);
+  const all = Object.entries(tubes).map(([key, list]) => { const [name, r] = key.split(" "); return { color: NEON[name], r: +r, list }; });
+  const stroke = (c, list, width) => { c.lineWidth = width; c.beginPath(); for (const p of list) p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
+  // Licht: jede Röhre leuchtet weit und schwach, nah und stark. Grob gerechnet, dazwischen gemittelt
+  const cell = 3, gw = Math.ceil(W / cell) + 2, gh = Math.ceil(H / cell) + 2, g = new OffscreenCanvas(gw, gh).getContext("2d", { willReadFrequently: true });
+  g.fillRect(0, 0, gw, gh);
+  g.scale(1 / cell, 1 / cell); g.lineCap = g.lineJoin = "round"; g.globalCompositeOperation = "lighter";
+  for (const { color, r, list } of all) { g.strokeStyle = color; stroke(g, list, r * 2); }
+  const source = g.getImageData(0, 0, gw, gh).data, light = [0, 1, 2].map(() => new Float32Array(gw * gh)), base = all[0].r;
+  for (let ch = 0; ch < 3; ch++) for (const [reach, power] of [[2.4, 1.1], [7.4, 1.5], [26, 2.3]]) {
+    let a = Float32Array.from({ length: gw * gh }, (_, i) => source[i * 4 + ch] / 255), b = new Float32Array(gw * gh);
+    const q = Math.max(1, Math.round(reach * base / 1.25 / cell));
+    for (let pass = 0; pass < 3; pass++) for (const [n, m, step, next] of [[gh, gw, 1, gw], [gw, gh, gw, 1]]) {
+      for (let j = 0; j < n; j++) {
+        const o = j * next;
+        let sum = 0;
+        for (let i = -q; i <= q; i++) if (i >= 0 && i < m) sum += a[o + i * step];
+        for (let i = 0; i < m; i++) { b[o + i * step] = sum / (2 * q + 1); if (i + q + 1 < m) sum += a[o + (i + q + 1) * step]; if (i - q >= 0) sum -= a[o + (i - q) * step]; }
+      }
+      [a, b] = [b, a];
+    }
+    for (let i = 0; i < a.length; i++) light[ch][i] += a[i] * power;
+  }
+  // Kacheln, schmal und hochkant, jede etwas anders gebrannt
+  const shade = S.blur(S.block((c) => { c.lineCap = "round"; for (const { r, list } of all) stroke(c, list, r * 2); stroke(c, cables, base * 1.1); }, [base * 1.5, base * 2.1]), Math.max(1, Math.round(base * .8 * k)), 0, h - 1);
+  const tw = clamp(min * (landscape ? .041 : .063), 21, 34), th = tw * 2.62, d = S.image.data, seed = 31;
+  const stain = S.field((x, y) => .16 * wobble2(x / 90, y / 70, 3) + .1 * wobble2(x / 30, y / 120, 8), 10), lean = S.field((x, y) => .7 * wobble2(x / 110, y / 90, 21), 12);
+  for (let y = 0, o = 0; y < h; y++) {
+    const cy = y / k, ly = cy / cell, j0 = Math.floor(ly), fy = ly - j0;
+    for (let x = 0; x < w; x++, o++) {
+      const cx = x / k, u = cx + lean[o], v = cy + lean[o] * .6, i = Math.floor(u / tw), j = Math.floor(v / th), n = hash(i * 131 + j * 7 + seed);
+      // jede Kachel sitzt eine Spur anders
+      const fx = u - i * tw - (hash(i * 17 + j * 91) - .5) * .8, fz = v - j * th - (hash(i * 53 + j * 29) - .5) * 1.1, edge = Math.min(fx, tw - fx, fz, th - fz);
+      const joint = clamp((edge - .55) / 1), bevel = .32 * clamp(1 - Math.min(fx, fz) / 3) - .24 * clamp(1 - Math.min(tw - fx, th - fz) / 3);
+      const speck = FINE[((y / k * 1.3 | 0) & MASK) * TILE + ((cx * 1.3 | 0) & MASK)] / 255 - .5, streak = MEDIUM[((cy * .05 | 0) & MASK) * TILE + ((cx * .9 | 0) & MASK)] / 255 - .5;
+      const tone = clamp((.7 + .4 * n + bevel + stain[o] + .1 * speck + .13 * streak) * joint + .2 * (1 - joint), .05, 1.6), gloss = ((.5 + .5 * Math.cos((fx / tw - .3) * 5)) * (1 - fz / th * .6) * joint) ** 2;
+      const lx = cx / cell, i0 = Math.floor(lx), f = lx - i0, z = j0 * gw + i0, s = 1 - .5 * shade[o] / 255, height = 1.2 - .4 * y / h;
+      let most = 0;
+      for (let ch = 0; ch < 3; ch++) {
+        const L = light[ch], p = (L[z] * (1 - f) + L[z + 1] * f) * (1 - fy) + (L[z + gw] * (1 - f) + L[z + gw + 1] * f) * fy, dark = (ch === 2 ? .125 : ch ? .08 : .078) * height;
+        const lit = tone * p * .62 * s + gloss * p * .16, q = tone * dark * s + lit;
+        d[o * 4 + ch] = 255 * (1 - Math.exp(-q * 1.25)) / .7135;
+        most = Math.max(most, lit / (q + .02));
+      }
+      d[o * 4 + 3] = 255;
+      if (S.glow) S.glow[o] = 235 * most ** 1.5;
+    }
+  }
+  S.print("#0d0d13", { clean: true, gaps: 0 }, (c) => stroke(c, cables, base * 1.1));
+  // Glas: außen die Farbe, innen fast weiß, rundherum ein Schein
+  S.print(null, { clean: true, gaps: 0, glow: .9 }, (c) => { for (const { color, r, list } of all) { c.strokeStyle = color; c.globalAlpha = .085; for (const o of [9, 6.6, 4.8, 3.4, 2.4]) stroke(c, list, 2 * r * (1 + o * .32)); } });
+  S.print(null, { clean: true, gaps: 0, glow: 1 }, (c) => {
+    c.globalAlpha = 1;
+    for (const { color, r, list } of all) {
+      const rgb = hex(color), tint = (t) => `rgb(${rgb.map((v) => Math.round(mix(v, v * .22 + 205, t))).join(" ")})`;
+      for (const [t, b] of [[0, 1], [.3, .74], [.62, .56], [.85, .38]]) { c.strokeStyle = tint(t); stroke(c, list, 2 * r * b); }
+    }
+  });
+  S.print("#0a0a0f", { clean: true, gaps: 0 }, (c) => { for (const [x, y, r] of caps) area(c, disk(x, y, r * 1.28, r * 1.28, .02)); });
+};
+
 // Die große Welle vor Kanagawa nach Katsushika Hokusai (um 1831). Die Platten sind aus einem Abzug im Metropolitan Museum gezogen
 // (backgrounds/hokusai.json, gemacht von tools/hokusai/): je Farbe ein Pfad. Himmel und Wolken kommen von hier, damit das Bild auch hoch passt
 SCENES.hokusai = (S) => {
@@ -1843,7 +1970,7 @@ SCENES.hokusai = (S) => {
 };
 
 // Wie hell ein Hintergrund in der Nacht ist, sonst 1
-const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1, hokusai: 1.05 };
+const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 1.2, mondnacht: 1.1, bambus: 1.15, koiteich: 1.15, laternen: 1.05, steingarten: 1.1, goldrisse: 1.1, duell: 1.1, neonwand: 1.15, hokusai: 1.05 };
 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.

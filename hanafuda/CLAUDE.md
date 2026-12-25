@@ -78,6 +78,8 @@ selben Commit angepasst.
   Gedruckt werden sie mit `clean`: Farbe und Linien in einem Druck, ohne raue Kante; getrennt gedruckt verrutschen sie, und am Rand bleiben helle Reste stehen
 - **Große Welle** (`hokusai`): Die Druckplatten stehen je Farbe als Pfad in `backgrounds/hokusai.json`, gezogen von `tools/hokusai/` aus einem Scan des Originals (CC0). Himmel und Wolken
   kommen aus `js/prints.js`: Hoch steht die Welle unten und der Himmel wächst nach oben, sehr quer fällt unten etwas weg, nie die Krone der Welle
+- **Neonwand** (`neonwand`): Die Röhren sind die Figuren des Kartendesigns „Neon“ (`backgrounds/neonwand.json`, gemacht von `tools/neonwand/`). Licht und Schatten auf den Kacheln
+  werden aus ihnen gerechnet, eine neue Figur beleuchtet die Wand also von selbst. Bilder mit eigener Datei stehen in `DRAWN` in `js/prints.js`
 - **Eingezeichnete Plätze** (Duellmatte; `zones: true` in `BACKGROUNDS`): Das Bild zeigt nur das Motiv, die Plätze für Feld, Stapel und die vier Stöße
   jedes Spielers legt `js/zones.js` am Tisch darüber, genau dort, wo die Aufteilung des Spiels sie hat. Dann hat auch ein leerer Stoß seinen Platz (`zoned` in
   `pileZones()` in `js/layout.js`). Ein neues Spiel braucht dafür `zones()` in seiner `-layout.js`. Fürs Bild im Shop liegt `backgrounds/plaetze.svg` darüber
@@ -111,7 +113,7 @@ selben Commit angepasst.
 - **Zurück und Vorwärts** im Browser (`js/back.js`): Jedes modale Fenster und jede Ebene darin hat einen Eintrag im Verlauf. Fenster aus `openSheet()` und Seiten aus `setupPages()`
   melden sich von selbst; wer wie die Kartensammlung eigene Ebenen hat, ruft bei jedem Wechsel `opened(name, ebenen)` und beim Schließen `left(name)` auf. Zurück tut dasselbe wie
   Escape. Gehört ein Fenster zur Ansicht selbst (Ergebnis einer Partie), bekommt es `data-no-back`. Vor eigenem `history.pushState()` oder `replaceState()` auf `settled()` warten
-- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Vorlagen für „Zwölf Monate“ und „Große Welle“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
   Klar, Scherenschnitt, Origami, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst

@@ -130,6 +130,7 @@ export default {
   "background.weide.name": "Weidenregen",
   "background.monate.name": "Zwölf Monate",
   "background.hokusai.name": "Große Welle",
+  "background.neonwand.name": "Neonwand",
   "background.duell.name": "Duellmatte",
   "icon.gras.name": "Gras im Wind",
   "icon.hang.name": "Mondhang",
