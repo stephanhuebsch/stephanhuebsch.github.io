@@ -945,8 +945,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (max-height: 420px) { .result:has(#realBtn:not([hidden])) { width: min(560px, 100vw - 32px); & .actions { grid-template-columns: repeat(3, auto); } } }
 
 /* ---------- Großansicht und Galerie ---------- */
-/* --w: so groß, dass X, Karte und Beschriftung untereinander passen */
-.viewer { --more: 0px; --w: min(84vw, 460px, (100dvh - var(--safe-t) - var(--safe-b) - 238px - var(--more)) / 1.63867); --foot: calc(var(--safe-b) + 158px + var(--more)); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--light); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* --w: so groß, dass X, Karte und Beschriftung untereinander passen; --label ist die Höhe der Beschriftung */
+.viewer { --more: 0px; --label: 158px; --w: min(84vw, 460px, (100dvh - var(--safe-t) - var(--safe-b) - 80px - var(--label) - var(--more)) / 1.63867); --foot: calc(var(--safe-b) + var(--label) + var(--more)); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--light); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .viewer.with-finish { --more: 44px; }
 .viewer[open] { display: grid; grid-template: calc(var(--safe-t) + 60px) minmax(0, 1fr) var(--foot) / 100%; }
 .viewer-bg { position: fixed; inset: 0; }
@@ -998,7 +998,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Geschichte zur Karte: Das Schild wächst um --more, die Karte wird um so viel niedriger, aber nie kleiner als 170px. Ist der
    Text länger, scrollt er. Die Veredelung macht so lange Platz */
-.viewer.with-story { --more: min(304px, 100dvh - var(--safe-t) - var(--safe-b) - 408px); }
+.viewer.with-story { --more: min(304px, 100dvh - var(--safe-t) - var(--safe-b) - 250px - var(--label)); }
 .with-story .viewer-plate { width: min(100%, 390px); }
 .with-story .viewer-plate::before { -webkit-mask-image: url("stamps/tafel.svg"); mask-image: url("stamps/tafel.svg"); }
 .with-story .viewer-finish { display: none; }
@@ -1011,6 +1011,31 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .with-story .viewer-plate { width: min(100%, 620px); }
   .viewer-story { padding-inline: 22px; }
 }
+
+/* Hoch am Handy ist das Schild so niedrig wie möglich, damit die Karte groß sein kann: Zeichen und Name in einer Zeile, darunter Art und
+   Nummer, dann Veredelung und Geschichte nebeneinander */
+@media (max-width: 639px) and (min-height: 501px) {
+  .viewer { --label: 122px; }
+  .viewer.with-finish:not(.with-story) { --more: 0px; }
+  .viewer-plate { row-gap: 3px; padding-block: 9px 8px; }
+  .gallery .viewer-plate { grid-template-columns: 44px minmax(0, 1fr) auto 44px; }
+  .viewer-text { display: block; grid-area: 1 / 1 / 2 / -1; margin-inline: -6px; font-size: calc(min(1rem, 4.05vw) * var(--fit, 1)); line-height: 1.3; white-space: nowrap; }
+  .viewer-text strong { font-size: 1.15em; }
+  .gallery .viewer-text { grid-column: 2 / 4; }
+  .viewer-kanji { margin-right: .3em; font-size: 1.35em; line-height: 1; vertical-align: -.06em; }
+  .viewer-text strong::after { content: "\A"; white-space: pre; }
+  .gallery .viewer-text .viewer-count { margin: 0 0 0 .5em; font-size: .85em; }
+  .viewer-plate > .icon-btn { grid-row: 1; width: 44px; margin: 0; }
+  .viewer-plate > .viewer-more { grid-area: 2 / 1 / 3 / -1; justify-self: center; margin: 0; }
+  .with-finish:not(.with-story) .viewer-more { grid-column: 3 / -1; justify-self: end; margin-right: 4px; }
+  .viewer-finish { grid-area: 2 / 1 / 3 / 3; grid-template-columns: 40px minmax(0, 1fr) 40px; min-height: 40px; margin: 0; }
+  .viewer-finish small { font-size: .75rem; line-height: 1.1; text-wrap: balance; }
+  .viewer-finish > span:has(small) { grid-column: 2 / -1; } /* mit Hinweis gibt es rechts nie einen Pfeil */
+  .viewer-finish > span:first-child:has(small) { grid-column: 1 / -1; padding-left: 14px; } /* links unten hat das Schild Spritzer */
+  .viewer-finish .icon-btn { width: 40px; height: 40px; }
+  .viewer-story { grid-row: 3; }
+}
+@media (max-width: 359px) and (min-height: 501px) { .viewer-more .icon { display: none; } }
 
 /* Alle Karten: Umschalter und Raster */
 .viewer-modes { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 8px); display: flex; gap: 2px; }

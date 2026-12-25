@@ -44,6 +44,7 @@ selben Commit angepasst.
 - **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Raster, Cover-Flow, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
   Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
   mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.
+  Hoch am Handy hat das Schild nur drei Zeilen; `--label` ist seine Höhe, nach ihr richtet sich die Karte. Neue Texte dort dürfen bei 320 px nicht umbrechen.
   Auf dem Schild unter der Karte öffnet „Geschichte“ den Hintergrund zur Karte; das Schild wächst dafür um `--more`, die Karte wird
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
@@ -53,7 +54,7 @@ selben Commit angepasst.
 - **Deck wechseln in der Sammlung** (`js/deck-bar.js`): Leiste unten im Raster mit Pfeilen und einer Auswahl aller Decks, die man hat, nur beim Öffnen von der Startseite
   und nur mit mindestens zwei. Es ist dieselbe Einstellung `design` wie unter Design, gilt also auch am Tisch. Die Karten im Raster dreht `redeck()` in `js/viewer.js` als
   Welle um; während der Drehung liegt die alte Vorderseite als `.away` auf der Rückseite, und Wellen dürfen sich überholen. Beim Vergleichen eines Motivs in allen Designs
-  steht auf dem Schild statt der Veredelung „Mit diesem Deck spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
+  steht auf dem Schild statt der Veredelung „Damit spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
 - **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, anfangs aus): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
   `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp; den Schalter gibt es nur an Geräten mit
   Touchscreen, ohne „Bewegung reduzieren“ und über HTTPS (oder `localhost`), im Heimnetz über `http://` also nicht

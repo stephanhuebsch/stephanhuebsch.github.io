@@ -689,7 +689,7 @@ function showUse(design, note = "") {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "btn deck-take";
-  b.append(note || t("deckUse"));
+  b.append(note || t("deckTake"));
   b.addEventListener("click", () => takeDesign(design));
   box.replaceChildren(b);
 }
@@ -1008,6 +1008,7 @@ function paint() {
     $("viewerName").textContent = view.outer ? c.design.name : t("pair", plantName(c), monthName(c));
     $("viewerType").textContent = kindLabel(c);
     $("viewerCount").textContent = t("countOf", near + 1, view.cards.length);
+    fitText();
     // Die Quelle steht bei den Lizenzen in den Einstellungen; selbst gestaltete Designs haben keine
     const source = document.querySelector(`[data-deck="${designOf(c).id}"] a[rel="noopener"]`);
     $("viewerSource").hidden = !source;
@@ -1016,6 +1017,14 @@ function paint() {
     markSeen();
     if ($("viewer").classList.contains("with-finish")) view.outer ? showUse(c.design) : showFinish(c);
   }
+}
+
+// Hoch am Handy bricht die Beschriftung nicht um; eine zu lange Zeile wird kleiner, damit sie zwischen die Pfeile passt
+function fitText() {
+  const text = document.querySelector(".viewer-text");
+  text.style.setProperty("--fit", 1);
+  const { clientWidth: room, scrollWidth: wide } = text; // sonst ist .viewer-text kein Kasten und beide sind 0
+  if (wide > room) text.style.setProperty("--fit", (room / wide).toFixed(3));
 }
 
 function wake() {
@@ -1182,6 +1191,7 @@ export function setupViewer(onClose) {
   }
   new ResizeObserver(() => {
     if (!view || noBig()) return;
+    fitText();
     if (!view.glide) park(Math.max(0, view.shown)); // sonst passt es das nächste Bild an
     wake();
   }).observe($("viewerTrack"));
