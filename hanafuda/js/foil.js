@@ -117,7 +117,7 @@ function choose() {
   choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
   if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || !context()) return;
   const list = [...movers], busy = list.filter((s) => s.left > 0);
-  if (busy.length >= AT_ONCE) return;
+  if (busy.length >= AT_ONCE || !list.length) return; // leer: Die Karten sind inzwischen weg
   for (let tries = 0; tries < 8; tries++) {
     const s = list[Math.floor(Math.random() * list.length)];
     if (s.left > 0 || s === last || !seen(s.canvas)) continue;
