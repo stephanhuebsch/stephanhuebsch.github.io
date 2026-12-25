@@ -236,16 +236,18 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     return x > a.left - m && x < a.right + m && y > a.top - m && y < a.bottom + m;
   };
 
-  // Legt die Karten eines ganzen Felds aus: gleiche Monate nebeneinander, drei gleiche übereinander
-  function spread(field) {
-    const months = [];
-    for (const c of [...field].sort((a, b) => a - b)) {
+  // Legt die Karten eines ganzen Felds aus, in der Reihenfolge, in der sie dorthin kamen, nichts sortiert. Drei gleiche liegen übereinander,
+  // die wertvollste zuoberst; beim Austeilen (single) hat noch jede ihren eigenen Platz, s. gather()
+  const stacked = (cards) => cards.toSorted((a, b) => b - a);
+  function spread(field, single = false) {
+    const groups = [];
+    for (const c of field) {
       const same = matches(field, c);
-      if (same.length === 3 && c !== same.toSorted((a, b) => a - b)[0]) months.at(-1).unshift(c); // die wertvollste zuoberst
-      else months.push([c]);
+      if (single || same.length !== 3) groups.push([c]);
+      else if (same[0] === c) groups.push(stacked(same));
     }
-    const free = [...inner(), ...kept(), ...L.spare].slice(0, months.length).sort((a, b) => a - b);
-    return new Map(months.map((cards, i) => [free[i], cards]));
+    const free = [...inner(), ...kept(), ...L.spare].slice(0, groups.length).sort((a, b) => a - b);
+    return new Map(groups.map((cards, i) => [free[i], cards]));
   }
 
   // ---------- Anzeigen ----------
@@ -826,7 +828,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       refresh();
       await pause(620);
     } else await enter();
-    plan = spread(s.field);
+    plan = spread(s.field, true);
     shown.hidden = s.deck.length; // die auszuteilenden zeigt er schon jetzt, damit jede rechtzeitig gezeichnet ist
     for (const c of order) {
       if (gone) return;
@@ -841,13 +843,43 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       send(c);
       layout();
       sound("austeilen", { gain: .55, delay: 60 });
-      await pause(55);
+      await pause(who < 0 ? 130 : 55); // auf den Tisch etwas langsamer: Dort will man sehen, was kommt
     }
     plan = null;
     shown.hidden = Infinity;
     layout();
     await pause(420);
+    await gather();
   }
+
+  // Liegen drei Karten eines Monats da, wandern sie nach dem Austeilen auf einen Stapel: Wer die vierte hat, bekommt alle
+  async function gather() {
+    const threes = s.field.filter((c) => matches(s.field, c).length === 3 && matches(s.field, c)[0] === c).map((c) => matches(s.field, c));
+    for (const three of threes) {
+      if (hints()) advised = three; // kurz zeigen, welche zusammengehören
+      layout();
+      await pause(hints() ? 520 : 200);
+      if (gone) return;
+      advised = [];
+      const home = middle(three);
+      for (const c of three.filter((x) => x !== home)) {
+        const from = cellOf(c), to = cellOf(home);
+        if (from === to) continue; // inzwischen gedreht: Da liegen sie schon beisammen
+        shown.cells.delete(from);
+        shown.cells.set(to, stacked([...shown.cells.get(to), c]));
+        send(c);
+        layout();
+        sound("ablegen", { delay: 170 });
+        await pause(260);
+        if (gone) return;
+      }
+      sound("stapel", { gain: .7 });
+      await pause(300);
+    }
+    layout();
+  }
+  // Die mittlere von dreien, wie sie im Feld liegen: Zu ihr haben es die anderen beiden am kürzesten
+  const middle = (three) => three.toSorted((a, b) => cellOf(a) - cellOf(b))[1];
 
   // Alles sofort so hinlegen, wie es im gespeicherten Stand steht
   function restore() {
@@ -867,7 +899,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Hoch und quer haben andere Plätze: Karten im Feld neu verteilen. Beim Austeilen bleiben die Plätze für die frei, die noch kommen
   function turned() {
     const lying = [...shown.cells.values()].flat();
-    if (plan) plan = spread(s.field);
+    if (plan) plan = spread(s.field, true);
     const piles = [...(plan || spread(lying))].map(([i, cards]) => [i, cards.filter((c) => lying.includes(c))]);
     shown.cells = new Map(piles.filter(([, cards]) => cards.length));
     if (waiting) Object.assign(waiting, { x: (L.area.left + L.area.right) / 2, y: (L.area.top + L.area.bottom) / 2 }); // die alte Stelle liegt vielleicht außerhalb
