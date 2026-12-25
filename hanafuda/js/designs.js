@@ -79,7 +79,7 @@ export const DESIGNS = [
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
   { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true },
-  { id: "bauhaus", group: "modern", type: "svg", edge: "#161616" },
+  { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },

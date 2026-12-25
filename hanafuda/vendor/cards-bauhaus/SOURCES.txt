@@ -1,6 +1,3 @@
-Kartendesign „Bauhaus“: 48 SVG-Dateien, aus Kreis, Dreieck und Quadrat in Rot, Blau, Gelb und Schwarz
-
-Urheber:  für diese App erstellt
-Lizenz:   GPL 3.0 wie die App, https://www.gnu.org/licenses/gpl-3.0.html
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/gen.js aus motifs.js und designs.js im selben Ordner;
-          lichter.webp und tane.webp sind im Browser aus den SVG-Dateien gerendert.
+Kartendesign „Bauhaus“: 48 SVG-Dateien, für diese App gezeichnet
+Lizenz:   GPL 3.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/bauhaus.py
