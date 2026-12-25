@@ -1,0 +1,138 @@
+Hanafuda aus Farbholzschnitten von Hiroshige, Hokusai und ihren Zeitgenossen
+
+Bilder:   Scans des Art Institute of Chicago (www.artic.edu) und des Metropolitan Museum of Art (www.metmuseum.org)
+Lizenz:   gemeinfrei (CC0). Der Eber ist gemeinfrei (Wikimedia Commons)
+Änderung: Ausschnitte im Kartenformat, einige mit einer Figur aus einem zweiten Druck. Gedichte, Signaturen und Siegel mit dem Papier daneben überdeckt,
+          Papierton und Farben angeglichen, verblasstes Violett der Glyzinie aufgefrischt, zu kleine Ausschnitte mit Real-ESRGAN (realesrgan-x4plus) vergrößert, Rahmen neu.
+          In der Sakeschale steht statt eines Schauspielers eine Chrysantheme.
+Bänder:   Hanafuda der Werkstatt Akada, Kyoto (gemeinfrei), siehe cards-holzschnitt/SOURCES.txt
+
+Drucke je Karte:
+01-hikari.webp     77320, 57703
+01-tanzaku.webp    57703
+01-kasu-1.webp     3645
+01-kasu-2.webp     57703
+02-tane.webp       26736
+02-tanzaku.webp    88426
+02-kasu-1.webp     26210
+02-kasu-2.webp     88531
+03-hikari.webp     110739
+03-tanzaku.webp    88853
+03-kasu-1.webp     25093
+03-kasu-2.webp     25093
+04-tane.webp       22820, 26735
+04-tanzaku.webp    26000
+04-kasu-1.webp     56198
+04-kasu-2.webp     26735
+05-tane.webp       25178, 33398
+05-tanzaku.webp    32276
+05-kasu-1.webp     33398
+05-kasu-2.webp     25961
+06-tane.webp       25113
+06-tanzaku.webp    25113
+06-kasu-1.webp     25091
+06-kasu-2.webp     25091
+07-tane.webp       bairei, 88848
+07-tanzaku.webp    88848
+07-kasu-1.webp     88848
+07-kasu-2.webp     20985
+08-hikari.webp     105935, 127736
+08-tane.webp       80860
+08-kasu-1.webp     127736
+08-kasu-2.webp     127736
+09-tane.webp       47675, m63359, 25110
+09-tanzaku.webp    25110
+09-kasu-1.webp     25110
+09-kasu-2.webp     47675
+10-tane.webp       103330, m36741
+10-tanzaku.webp    88525
+10-kasu-1.webp     88525
+10-kasu-2.webp     127734
+11-hikari.webp     23589, 127739
+11-tane.webp       127739, 25117
+11-tanzaku.webp    127739
+11-kasu.webp       77331
+12-hikari.webp     21337
+12-kasu-1.webp     34079
+12-kasu-2.webp     34079
+12-kasu-3.webp     13229
+
+Verzeichnis:
+3645     Utagawa Hiroshige: Cuckoo, Pine Brach, and Full Moon
+         https://www.artic.edu/artworks/3645
+13229    Utagawa Hiroshige II (Shigenobu): Night Rain at the Paulownia Grove at Akasaka (Akasaka Kiribatake uchu yukei), from the series "One Hundred Famous Views of Edo (Meisho Edo hyakkei)"
+         https://www.artic.edu/artworks/13229
+20985    Suzuki Harunobu: Bush Clover (Hagi), from an untitled series of Flowers
+         https://www.artic.edu/artworks/20985
+21337    Isoda Koryusai: Phoenix Flying Over Waves in front of Morning Sun
+         https://www.artic.edu/artworks/21337
+22820    Utagawa Hiroshige: A Cuckoo Against the Moon
+         https://www.artic.edu/artworks/22820
+23589    Totoya Hokkei: Ono no Tofu, from the series "A Gathering of the Elders of Poetry (Shoshikai bantsuzuki)"
+         https://www.artic.edu/artworks/23589
+25091    Katsushika Hokusai: Canary and Peony, from an untitled series
+         https://www.artic.edu/artworks/25091
+25093    Katsushika Hokusai: Bullfinch and Weeping Cherry (Uso, shidarezakura), from an untitled series of flowers and birds
+         https://www.artic.edu/artworks/25093
+25110    Katsushika Hokusai: Chrysanthemum and Horsefly, from an untitled series of Large Flowers
+         https://www.artic.edu/artworks/25110
+25113    Katsushika Hokusai: Peonies and Butterfly, from an untitled series of large flowers
+         https://www.artic.edu/artworks/25113
+25117    Katsushika Hokusai: Hydrangea and Swallow, from an untitled series of large flowers
+         https://www.artic.edu/artworks/25117
+25178    Katsushika Hokusai: Ancient View of the Eight-planked Bridge in Mikawa Province (Mikawa no Yatsuhashi no kozu), from the series "Unusual Views of Famous Bridges in Various Provinces (Shokoku meikyo kiran)"
+         https://www.artic.edu/artworks/25178
+25961    Utagawa Hiroshige: White heron and iris
+         https://www.artic.edu/artworks/25961
+26000    Utagawa Hiroshige II (Shigenobu): Canary and wisteria
+         https://www.artic.edu/artworks/26000
+26210    Utagawa Hiroshige: Bush warbler and plum
+         https://www.artic.edu/artworks/26210
+26735    Utagawa Hiroshige: Sparrows and wisteria
+         https://www.artic.edu/artworks/26735
+26736    Utagawa Hiroshige: Warbler on plum branch
+         https://www.artic.edu/artworks/26736
+32276    Katsushika Hokusai: Iris and Grasshopper, from an untitled series of large flowers
+         https://www.artic.edu/artworks/32276
+33398    Katsushika Hokusai: Iris, from The Picture Book of Realistic Paintings of Hokusai (Hokusai shashin gafu)
+         https://www.artic.edu/artworks/33398
+34079    Utagawa Hiroshige: The Paulownia Grove at Akasaka (Akasaka Kiribatake), from the series "One Hundred Famous Views of Edo (Meisho Edo hyakkei)"
+         https://www.artic.edu/artworks/34079
+47675    Utagawa Hiroshige: Chrysanthemums
+         https://www.artic.edu/artworks/47675
+56198    Utagawa Hiroshige: Swallow and wisteria
+         https://www.artic.edu/artworks/56198
+57703    Niwa Tokei: A Pine Tree and Camellias
+         https://www.artic.edu/artworks/57703
+77320    Utagawa Hiroshige: Crane, waves, and rising sun
+         https://www.artic.edu/artworks/77320
+77331    Katsushika Hokusai: Shower Below the Summit (Sanka hakuu), from the series "Thirty-Six Views of Mount Fuji (Fugaku sanjurokkei)"
+         https://www.artic.edu/artworks/77331
+80860    Utagawa Hiroshige: Flying geese and full moon
+         https://www.artic.edu/artworks/80860
+88426    Utagawa Hiroshige: Blossoming plum branches
+         https://www.artic.edu/artworks/88426
+88525    Utagawa Hiroshige: Bird on maple branch
+         https://www.artic.edu/artworks/88525
+88531    Utagawa Hiroshige: Java sparrow on plum branch
+         https://www.artic.edu/artworks/88531
+88848    Utagawa Hiroshige: Sparrows and bush clover
+         https://www.artic.edu/artworks/88848
+88853    Utagawa Hiroshige: Great tit on cherry blossom branch
+         https://www.artic.edu/artworks/88853
+103330   Baien Nozato: Deer in Autumn Grasses under the Full Moon
+         https://www.artic.edu/artworks/103330
+105935   Ogata Gekko: Full Moon and Autumn Flowers by the Stream
+         https://www.artic.edu/artworks/105935
+110739   Kitagawa Utamaro: Cherry Blossom Banquet (Oka no utage)
+         https://www.artic.edu/artworks/110739
+127734   Kamisaka Sekka: Autumn Color, from the series "Worlds of Things (Momoyogusa)"
+         https://www.artic.edu/artworks/127734
+127736   Kamisaka Sekka: Moon over Musashino, from the series "Worlds of Things (Momoyogusa)"
+         https://www.artic.edu/artworks/127736
+127739   Kamisaka Sekka: Willow and Cherry Branches, from the series "Worlds of Things (Momoyogusa)"
+         https://www.artic.edu/artworks/127739
+m36741   Utagawa Hiroshige: A Peacock Perched on a Maple Tree
+         https://www.metmuseum.org/art/collection/search/36741
+bairei   Kōno Bairei: Wild Boar, aus der Reihe Bairei Gadan
+         https://commons.wikimedia.org/wiki/File:Wild_Boar_by_K%C5%8Dno_Bairei.jpg

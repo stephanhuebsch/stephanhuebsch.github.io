@@ -212,7 +212,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0) {
   gl.uniform2f(at.tilt, s.lean[0] + dx, s.lean[1] + dy);
   gl.uniform4fv(at["site[0]"], sites); gl.uniform1f(at.seed, seed);
   gl.uniform1f(at.edge, s.look.edge); gl.uniform1f(at.px, 1 / w);
-  for (const flag of ["dark", "glow", "painted"]) gl.uniform1f(at[flag], s.look[flag] ? 1 : 0);
+  for (const flag of ["dark", "glow", "painted"]) gl.uniform1f(at[flag], +(s.look[flag] || 0));
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (s.canvas.width !== s.w) Object.assign(s.canvas, { width: s.w, height: s.h });
   const g = s.canvas.getContext("2d");

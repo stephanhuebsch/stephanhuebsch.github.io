@@ -53,7 +53,8 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // rim: Breite eines Goldrands in Kartenbreiten, wenn nicht .056. Poker braucht den Platz für die Zeichen in den Ecken, bei
 // 8-Bit sind es zwei von 32 Pixeln wie beim Rand darunter.
 // inset: So weit innen beginnt das Bild, wenn der Rahmen breiter ist als rim · glow: Dunkle Schrift und Linien leuchten vor der
-// Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund
+// Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund,
+// 2: heller Druck, der auch vor der Milchstraße gut zu sehen bleibt
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // group: Abschnitt im Shop (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
@@ -66,6 +67,7 @@ export const DESIGNS = [
   { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17" },
   { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000" },
   { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22", glow: true },
+  { id: "ukiyoe", group: "klassisch", type: "webp", edge: "#8f3527", painted: 2 }, // aus alten Farbholzschnitten, tools/kartendesigns/ukiyoe.py
   { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28", painted: true },
   { id: "showa", group: "klassisch", type: "webp", edge: "#11181b", inset: .08 },
   { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", inset: .1 },

@@ -118,6 +118,9 @@ selben Commit angepasst.
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien
+  Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem
+  zweiten. So bleibt es auch bei Änderungen: lieber ein anderes Blatt suchen als etwas dazumalen. Die Scans liegen nicht im Repo; welche es sind und wie man sie lädt, steht oben in der Datei.
+  Die Museen sperren, wer viele Anfragen zugleich schickt: eins nach dem anderen laden
 
 ## Bei jeder Änderung
 

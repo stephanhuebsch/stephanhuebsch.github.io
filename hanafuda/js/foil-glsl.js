@@ -19,7 +19,7 @@ uniform float seed;         // je Karte anders
 uniform float edge;         // Breite des Rahmens
 uniform float dark;         // 1 = Kartendesign mit dunklem Papier
 uniform float glow;         // 1 = dunkle Linien leuchten vor dem Nachthimmel
-uniform float painted;      // 1 = Gemälde: ohne Flächen und Umrisse, bleibt als Ganzes stehen
+uniform float painted;      // 1 = Gemälde: ohne Flächen und Umrisse, bleibt als Ganzes stehen; 2 = heller Druck, das Bild kommt stärker durch
 uniform float px;           // Größe eines Bildpunkts
 uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
 uniform int zones;          // wie viele
@@ -193,7 +193,7 @@ vec4 design() {
   shade = mix(shade, vec3(.86, .90, 1.) * (.80 + .35 * room(n)), bright);
   glass = mix(glass, glass * 1.25 + .10, bright);                 // farbige Schrift heller
   vec3 c;
-  if (painted > .5) c = pic * (night * 1.55 + .20) + dots * .7 + k.g * .04; // liegt im Licht der Nacht
+  if (painted > .5) c = pic * (painted > 1.5 ? night * 1.15 + .50 : night * 1.55 + .20) + dots * .7 + k.g * .04; // liegt im Licht der Nacht
   else if (dark > .5) { c = mix(white, glass, colour); c = mix(c, shade + pic * .5, ink); c = mix(c, night, sky * ink); }
   else { c = mix(white, night, sky); c = mix(c, glass, colour); c = mix(c, shade, ink); }
   return vec4(gloss(mix(c, border, frame)), 1.);
@@ -221,7 +221,7 @@ vec4 design() {
   // Der Hintergrund glitzert, helle Flächen im Motiv schimmern nur, so bleiben auch weiße Vögel zu sehen
   float sky = texture(info, there).a; colour *= 1. - .75 * sky; paper = (1. - ink) * (1. - colour);
   vec3 calm = pic * (.86 + .12 * foil) + flash * rainbow * .30;
-  vec3 col = mix(pic, dark > .5 ? pic * (.8 + .2 * foil) + rainbow * .12 : mix(calm, foil * mix(vec3(1), pic, .35), max(sky, .25)), paper * (.95 - .45 * painted));
+  vec3 col = mix(pic, dark > .5 ? pic * (.8 + .2 * foil) + rainbow * .12 : mix(calm, foil * mix(vec3(1), pic, .35), max(sky, .25)), paper * (.95 - .45 * min(painted, 1.)));
   col = mix(col, pic * (.72 + .3 * foil + rainbow * .18) + flash * rainbow * .25, colour);
   col = mix(col, pic + flash * rainbow * .10 + .05 * room(n) + dark * (rainbow * .16 + flash * rainbow * .35), ink);
   // Die Nähte

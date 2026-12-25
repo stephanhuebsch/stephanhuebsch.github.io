@@ -57,6 +57,7 @@ export default {
   "design.showa.name": "Shōwa",
   "design.hwatu-japan.name": "Hwatu Japan",
   "design.hwatu-schlicht.name": "Hwatu pur",
+  "design.ukiyoe.name": "Ukiyo-e",
   "design.edo.name": "Edo",
   "design.minimal.name": "Minimal",
   "design.lack.name": "Lack",

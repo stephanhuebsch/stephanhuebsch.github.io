@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=200">
-  <link rel="icon" href="icons/gras/klein.svg?v=200" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=200" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=200">
+  <link rel="manifest" href="icons/gras/manifest.json?v=201">
+  <link rel="icon" href="icons/gras/klein.svg?v=201" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=201" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=201">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -44,83 +44,83 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=200">
+  <link rel="stylesheet" href="style.css?v=201">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=200",
-      "./js/accessory.js": "./js/accessory.js?v=200",
-      "./js/ai.js": "./js/ai.js?v=200",
-      "./js/archive.js": "./js/archive.js?v=200",
-      "./js/backdrop.js": "./js/backdrop.js?v=200",
-      "./js/backup.js": "./js/backup.js?v=200",
-      "./js/capture.js": "./js/capture.js?v=200",
-      "./js/carry.js": "./js/carry.js?v=200",
-      "./js/cards.js": "./js/cards.js?v=200",
-      "./js/designs.js": "./js/designs.js?v=200",
-      "./js/dialogs.js": "./js/dialogs.js?v=200",
-      "./js/doors.js": "./js/doors.js?v=200",
-      "./js/foil.js": "./js/foil.js?v=200",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=200",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=200",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=200",
-      "./js/game-rules.js": "./js/game-rules.js?v=200",
-      "./js/game-table.js": "./js/game-table.js?v=200",
-      "./js/games.js": "./js/games.js?v=200",
-      "./js/garden.js": "./js/garden.js?v=200",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=200",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=200",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=200",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=200",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=200",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=200",
-      "./js/home-hand.js": "./js/home-hand.js?v=200",
-      "./js/i18n.js": "./js/i18n.js?v=200",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=200",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=200",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=200",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=200",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=200",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=200",
-      "./js/koto.js": "./js/koto.js?v=200",
-      "./js/lang/de.js": "./js/lang/de.js?v=200",
-      "./js/lang/en.js": "./js/lang/en.js?v=200",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=200",
-      "./js/layout.js": "./js/layout.js?v=200",
-      "./js/lights.js": "./js/lights.js?v=200",
-      "./js/matches.js": "./js/matches.js?v=200",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=200",
-      "./js/opponents.js": "./js/opponents.js?v=200",
-      "./js/playground.js": "./js/playground.js?v=200",
-      "./js/portrait.js": "./js/portrait.js?v=200",
-      "./js/prints.js": "./js/prints.js?v=200",
-      "./js/quiz.js": "./js/quiz.js?v=200",
-      "./js/record.js": "./js/record.js?v=200",
-      "./js/replay.js": "./js/replay.js?v=200",
-      "./js/rules.js": "./js/rules.js?v=200",
-      "./js/settings.js": "./js/settings.js?v=200",
-      "./js/sheet.js": "./js/sheet.js?v=200",
-      "./js/shop.js": "./js/shop.js?v=200",
-      "./js/alive.js": "./js/alive.js?v=200",
-      "./js/motion.js": "./js/motion.js?v=200",
-      "./js/music.js": "./js/music.js?v=200",
-      "./js/notice.js": "./js/notice.js?v=200",
-      "./js/sound.js": "./js/sound.js?v=200",
-      "./js/stats.js": "./js/stats.js?v=200",
-      "./js/store.js": "./js/store.js?v=200",
-      "./js/sway.js": "./js/sway.js?v=200",
-      "./js/table.js": "./js/table.js?v=200",
-      "./js/teacher.js": "./js/teacher.js?v=200",
-      "./js/trays.js": "./js/trays.js?v=200",
-      "./js/back.js": "./js/back.js?v=200",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=200",
-      "./js/zones.js": "./js/zones.js?v=200",
-      "./js/viewer.js": "./js/viewer.js?v=200"
+      "./js/achievements.js": "./js/achievements.js?v=201",
+      "./js/accessory.js": "./js/accessory.js?v=201",
+      "./js/ai.js": "./js/ai.js?v=201",
+      "./js/archive.js": "./js/archive.js?v=201",
+      "./js/backdrop.js": "./js/backdrop.js?v=201",
+      "./js/backup.js": "./js/backup.js?v=201",
+      "./js/capture.js": "./js/capture.js?v=201",
+      "./js/carry.js": "./js/carry.js?v=201",
+      "./js/cards.js": "./js/cards.js?v=201",
+      "./js/designs.js": "./js/designs.js?v=201",
+      "./js/dialogs.js": "./js/dialogs.js?v=201",
+      "./js/doors.js": "./js/doors.js?v=201",
+      "./js/foil.js": "./js/foil.js?v=201",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=201",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=201",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=201",
+      "./js/game-rules.js": "./js/game-rules.js?v=201",
+      "./js/game-table.js": "./js/game-table.js?v=201",
+      "./js/games.js": "./js/games.js?v=201",
+      "./js/garden.js": "./js/garden.js?v=201",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=201",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=201",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=201",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=201",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=201",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=201",
+      "./js/home-hand.js": "./js/home-hand.js?v=201",
+      "./js/i18n.js": "./js/i18n.js?v=201",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=201",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=201",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=201",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=201",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=201",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=201",
+      "./js/koto.js": "./js/koto.js?v=201",
+      "./js/lang/de.js": "./js/lang/de.js?v=201",
+      "./js/lang/en.js": "./js/lang/en.js?v=201",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=201",
+      "./js/layout.js": "./js/layout.js?v=201",
+      "./js/lights.js": "./js/lights.js?v=201",
+      "./js/matches.js": "./js/matches.js?v=201",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=201",
+      "./js/opponents.js": "./js/opponents.js?v=201",
+      "./js/playground.js": "./js/playground.js?v=201",
+      "./js/portrait.js": "./js/portrait.js?v=201",
+      "./js/prints.js": "./js/prints.js?v=201",
+      "./js/quiz.js": "./js/quiz.js?v=201",
+      "./js/record.js": "./js/record.js?v=201",
+      "./js/replay.js": "./js/replay.js?v=201",
+      "./js/rules.js": "./js/rules.js?v=201",
+      "./js/settings.js": "./js/settings.js?v=201",
+      "./js/sheet.js": "./js/sheet.js?v=201",
+      "./js/shop.js": "./js/shop.js?v=201",
+      "./js/alive.js": "./js/alive.js?v=201",
+      "./js/motion.js": "./js/motion.js?v=201",
+      "./js/music.js": "./js/music.js?v=201",
+      "./js/notice.js": "./js/notice.js?v=201",
+      "./js/sound.js": "./js/sound.js?v=201",
+      "./js/stats.js": "./js/stats.js?v=201",
+      "./js/store.js": "./js/store.js?v=201",
+      "./js/sway.js": "./js/sway.js?v=201",
+      "./js/table.js": "./js/table.js?v=201",
+      "./js/teacher.js": "./js/teacher.js?v=201",
+      "./js/trays.js": "./js/trays.js?v=201",
+      "./js/back.js": "./js/back.js?v=201",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=201",
+      "./js/zones.js": "./js/zones.js?v=201",
+      "./js/viewer.js": "./js/viewer.js?v=201"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=200"></script>
+  <script type="module" src="js/app.js?v=201"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -393,6 +393,11 @@
             <span class="credit-card"></span>
             <strong></strong>
             <span data-t="creditDeckHwatuSchlichtText">Pk0001. Quelle: <a href="https://commons.wikimedia.org/wiki/Category:Hwatu" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Aus Bögen mit je vier Karten einzeln ausgeschnitten. <a href="vendor/cards-hwatu-schlicht/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
+          </li>
+          <li data-deck="ukiyoe">
+            <span class="credit-card"></span>
+            <strong></strong>
+            <span data-t="creditDeckUkiyoeText">Farbholzschnitte von Hiroshige, Hokusai, Harunobu und anderen, Japan, 18. bis frühes 20. Jahrhundert, gemeinfrei. Scans: <a href="https://www.artic.edu/" target="_blank" rel="noopener">Art Institute of Chicago</a> und <a href="https://www.metmuseum.org/" target="_blank" rel="noopener">Metropolitan Museum of Art</a>, New York, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener license">CC0</a>; Eber von Kōno Bairei: <a href="https://commons.wikimedia.org/wiki/File:Wild_Boar_by_K%C5%8Dno_Bairei.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Für diese App zugeschnitten, einige Karten aus zwei Drucken zusammengesetzt, Gedichte und Siegel entfernt, Farben angeglichen, teils hochskaliert. Schriftbänder: Werkstatt Akada, 1902. <a href="vendor/cards-ukiyoe/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
           <li data-deck="edo">
             <span class="credit-card"></span>
