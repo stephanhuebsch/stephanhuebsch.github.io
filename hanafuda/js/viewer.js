@@ -648,6 +648,18 @@ function showStory(card) {
   $("viewerStoryText").replaceChildren(...parts);
   $("viewerStoryNote").textContent = t("storyNote");
   $("viewerStory").scrollTop = 0;
+  hintStory();
+}
+// Ist der Text länger als sein Platz, zeigt unten ein Pfeil, dass es weitergeht, bis man fast am Ende ist
+function hintStory() {
+  const text = $("viewerStory");
+  text.parentElement.classList.toggle("more-below", text.scrollHeight - text.clientHeight - text.scrollTop > 10);
+}
+// Ein Tipp auf den Pfeil blättert weiter. Er selbst fängt nichts ab, sonst ließe sich der Text von dort aus nicht ziehen
+function readOn(e) {
+  const text = $("viewerStory");
+  if (e.target.closest("a") || !text.parentElement.classList.contains("more-below") || e.clientY < text.getBoundingClientRect().bottom - 40) return;
+  text.scrollBy({ top: text.clientHeight - 80, behavior: calm.matches ? "auto" : "smooth" });
 }
 
 // Karte und Schild gleiten von ihrer alten Größe und Stelle an die neue
@@ -670,7 +682,7 @@ function toggleStory() {
   const transformOrigin = `${b.x - box.left}px ${b.y - box.top}px`, move = { duration: 320, easing: "cubic-bezier(.2, .9, .3, 1)" };
   track.animate({ transformOrigin: [transformOrigin, transformOrigin], transform: [`translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})`, "none"] }, move);
   info.animate({ transform: [`translateY(${a.top - b.top}px)`, "none"] }, move);
-  if (reading()) $("viewerStory").animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-in" });
+  if (reading()) $("viewerStory").parentElement.animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-in" });
 }
 
 // Veredelung der gezeigten Karte: ihr Name, links und rechts davon ein Pfeil zur Stufe davor und danach. Darunter steht, wie oft
@@ -1310,6 +1322,10 @@ export function setupViewer(onClose) {
   $("viewerDesigns").addEventListener("click", compare);
   $("viewerTurn").addEventListener("click", turnGrid);
   $("viewerMore").addEventListener("click", toggleStory);
+  $("viewerStory").addEventListener("scroll", hintStory, { passive: true });
+  $("viewerStory").addEventListener("click", readOn);
+  const resized = new ResizeObserver(hintStory); // auch beim Öffnen: Solange die Geschichte zu ist, hat sie keine Größe
+  for (const node of [$("viewerStory"), ...$("viewerStory").children]) resized.observe(node);
   $("viewerSource").addEventListener("click", remember);
   $("viewerBack").addEventListener("click", () => back());
   for (const b of $("viewerModes").children) {

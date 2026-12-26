@@ -1009,19 +1009,26 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-finish .less .icon { transform: scaleX(-1); }
 
 /* Geschichte zur Karte: Das Schild wächst um --more, die Karte wird um so viel niedriger, aber nie kleiner als 170px. Ist der
-   Text länger, scrollt er. Die Veredelung macht so lange Platz */
+   Text länger, scrollt er: Unten blendet er dann weiter aus, und ein Pfeil zeigt nach unten, bis das Ende da ist (.more-below, s.
+   hintStory() in js/viewer.js). Die Veredelung macht so lange Platz */
 .viewer.with-story { --more: min(304px, 100dvh - var(--safe-t) - var(--safe-b) - 250px - var(--label)); }
 .with-story .viewer-plate { width: min(100%, 390px); }
 .with-story .viewer-plate::before { -webkit-mask-image: url("stamps/tafel.svg"); mask-image: url("stamps/tafel.svg"); }
 .with-story .viewer-finish { display: none; }
-.viewer-story { display: none; grid-column: 1 / -1; max-height: calc(var(--more) - 8px); margin-top: 8px; padding: 6px 8px 12px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; font-size: .95rem; line-height: 1.45; text-align: left; hyphens: auto; -webkit-mask-image: linear-gradient(transparent, #000 6px calc(100% - 12px), transparent); mask-image: linear-gradient(transparent, #000 6px calc(100% - 12px), transparent); }
+.viewer-story { display: none; position: relative; grid-column: 1 / -1; margin-top: 8px; }
 .with-story .viewer-story { display: block; }
+.story-text { --fade: linear-gradient(transparent, #000 6px calc(100% - 12px), transparent); max-height: calc(var(--more) - 8px); padding: 6px 8px 12px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; font-size: .95rem; line-height: 1.45; text-align: left; hyphens: auto; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.more-below .story-text { --fade: linear-gradient(transparent, #000 6px calc(100% - 58px - var(--lift, 0px)), transparent calc(100% - 18px - var(--lift, 0px))); }
+.viewer-story > .icon { position: absolute; left: calc(50% - .75em); bottom: calc(var(--lift, 0px) - 3px); width: 1.5em; height: 1.5em; color: var(--red); rotate: 90deg; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.more-below > .icon { opacity: 1; animation: nudge 1.1s ease-in-out .5s 3; }
+@keyframes nudge { 50% { translate: 0 5px; } }
+@media (prefers-reduced-motion: reduce) { .more-below > .icon { animation: none; } }
 .viewer-story .hint { margin-top: .6em; }
 .viewer-story a { color: inherit; }
 @media (min-width: 640px) and (min-height: 501px) {
   .viewer.with-story { --more: min(258px, 100dvh - var(--safe-t) - var(--safe-b) - 250px - var(--label)); }
   .with-story .viewer-plate { width: min(100%, 620px); }
-  .viewer-story { padding-inline: 22px; }
+  .story-text { padding-inline: 22px; }
 }
 
 /* Das Schild ist so niedrig wie möglich, damit die Karte groß sein kann. Hoch am Handy und am Tablet: Zeichen und Name in einer Zeile,
@@ -1067,7 +1074,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .viewer-plate > .viewer-more { grid-area: 1 / 2; margin: 0; }
   .gallery .viewer-plate > .viewer-more { grid-area: 1 / -3; }
   .with-finish .viewer-finish { display: grid; grid-area: 1 / 3; grid-template-columns: 44px minmax(0, 1fr) 44px; margin: 0; } /* bleibt auch neben der Geschichte stehen */
-  .viewer-story { grid-row: 2; padding-inline: 40px; }
+  .viewer-story { grid-row: 2; }
+  .story-text { padding-inline: 40px; }
 }
 
 /* Alle Karten: Umschalter und Raster */
@@ -1283,7 +1291,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .with-story.gallery { --plate-end: calc(69vw - var(--w) / 2 - 16px); }
   .with-story:not(.gallery)[open] { grid-template-columns: 56% 44%; }
   .with-story :is(.viewer-kanji, #viewerType) { display: none; }
-  .with-story .viewer-story { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - var(--buttons, 0px) - 136px); }
+  .viewer-story { --lift: 12px; }
+  .with-story .story-text { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - var(--buttons, 0px) - 136px); }
 }
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
