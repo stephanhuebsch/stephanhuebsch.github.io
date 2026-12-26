@@ -30,6 +30,11 @@ function imageFace(card, design, big) {
   img.alt = "";
   img.draggable = false;
   img.decoding = "async";
+  // Bis das große Bild da ist, steht dort das kleine aus dem Raster
+  if (big && design.type !== "svg") {
+    img.style.background = `url("${cardFile(card, design, false)}") center / 100% 100%`;
+    img.decode().then(() => { img.style.background = ""; }, () => {}); // ohne Verbindung bleibt es dabei
+  }
   return [img];
 }
 
@@ -300,14 +305,30 @@ export function applyIcon() {
 
 // Das Design, das eine Karte in einem fertigen Design oder einem eigenen Deck zeigt; undefined in einer Lücke
 const faceOf = (card, design) => (design?.own ? design.faces.get(card.id) : design);
-const filesOf = (card, design) => (!design?.type ? [] : [card.id, ...(design.type === "svg" ? [] : [`klein/${card.id}`])].map((name) => deckFile(design, `${name}.${design.type}`)));
+const filesOf = (design, big) => DECK.map((card) => [card, faceOf(card, design)]).filter(([, d]) => d?.type && !(big && d.type === "svg")).map(([card, d]) => cardFile(card, d, big));
 
-// Lädt alle Karten eines Designs; der Service Worker behält sie für offline. Scheitert ohne Verbindung
+// Lädt die Karten eines Designs so, wie Tisch und Raster sie zeigen, und liefert die Bilder; SVGs gibt es nur in einer Größe. Der Service
+// Worker behält sie für offline. Scheitert ohne Verbindung
+export const loadFaces = (design) => Promise.all(filesOf(design, false).map((src) => new Promise((done, failed) => {
+  const img = new Image();
+  img.onload = () => done(img);
+  img.onerror = () => failed(new Error(src));
+  img.src = src;
+})));
+// Dasselbe für ein Design, das man gewählt hat. Die großen Bilder, oft viermal so viele MB, kommen danach im Hintergrund: Darauf zu
+// warten, ließe jeden Wechsel stocken. Wählt man inzwischen ein anderes, bleiben die übrigen weg
+let later = null;
 export async function loadDesign(design) {
-  await Promise.all(DECK.flatMap((card) => filesOf(card, faceOf(card, design))).map(async (url) => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
-  }));
+  const mine = later = {};
+  const faces = await loadFaces(design);
+  if (later === mine) setTimeout(() => keepBig(filesOf(design, true), () => later === mine), 1500);
+  return faces;
+}
+async function keepBig(files, wanted) {
+  const next = async () => {
+    while (files.length && wanted()) await (await fetch(files.shift(), { priority: "low" })).blob();
+  };
+  await Promise.all([next(), next(), next(), next()]).catch(() => {}); // ohne Verbindung holt sie der Service Worker beim nächsten Start
 }
 
 // Kleines Bild mit den fünf Lichtern nebeneinander, auch offline da

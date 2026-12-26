@@ -1,7 +1,8 @@
 // Leiste unten im Raster der Kartensammlung: Pfeile zum Deck davor und danach, ein Tipp auf den Namen öffnet die Auswahl mit allen
 // Decks, die man hat. Gewechselt wird überall, also auch am Spieltisch. Die Karten im Raster dreht js/viewer.js um
-import { currentDesign, loadDesign, openDesigns, ownDecks } from "./designs.js";
+import { currentDesign, loadDesign, loadFaces, openDesigns, ownDecks } from "./designs.js";
 import { t } from "./i18n.js";
+import { isPhone } from "./layout.js";
 import { lights, wander } from "./lights.js";
 import { load, note } from "./log.js";
 import { closeSheet, element, fill, setupSheet, stickyHeads, swipeDown } from "./sheet.js";
@@ -44,12 +45,34 @@ export function setupDeckBar(onDeck) {
     if (deck.id === currentDesign().id) return;
     store.set("design", deck.id);
     onDeck(dir);
+    prepare(true);
     note("Deck", deck.id, "liegt auf", load());
   }
 
-  function step(dir) {
+  // Das Deck davor und danach; am Ende geht es vorn weiter
+  const beside = (dir) => {
     const list = decks(), at = list.findIndex((d) => d.id === (wanted || currentDesign()).id);
-    change(list[(at + dir + list.length) % list.length], dir); // am Ende geht es vorn weiter
+    return list[(at + dir + list.length) % list.length];
+  };
+  const step = (dir) => change(beside(dir), dir);
+
+  // Liegt das Raster still, kommen schon die beiden Decks daneben, damit die Pfeile nicht warten lassen. Am Desktop auch entpackt, am Handy
+  // wäre das zu viel Speicher (etwa 50 MB je Deck)
+  let timer = 0, near = []; // near: Solange jemand die Bilder hält, bleiben sie entpackt
+  function prepare(on) {
+    clearTimeout(timer);
+    near = [];
+    if (!on || navigator.connection?.saveData) return;
+    timer = setTimeout(async () => {
+      const mine = near;
+      for (const dir of [1, -1]) {
+        const faces = await loadFaces(beside(dir)).catch(() => []);
+        if (near !== mine) return;
+        if (isPhone()) continue;
+        near.push(...faces);
+        await Promise.allSettled(faces.map((img) => img.decode()));
+      }
+    }, 1000);
   }
   $("deckPrev").addEventListener("click", () => step(-1));
   $("deckNext").addEventListener("click", () => step(1));
@@ -90,6 +113,8 @@ export function setupDeckBar(onDeck) {
   }, { passive: true });
   bar.addEventListener("focusin", () => { if (bar.querySelector(":focus-visible")) bar.classList.remove("away"); });
 
+  $("viewer").addEventListener("close", () => prepare(false)); // gibt den Speicher frei
+
   // Mit nur einem Deck gibt es nichts zu wechseln
   return function show(on) {
     on &&= decks().length > 1;
@@ -98,5 +123,6 @@ export function setupDeckBar(onDeck) {
     bar.classList.remove("away");
     last = grid.scrollTop;
     if (on) label(currentDesign());
+    prepare(on);
   };
 }
