@@ -110,6 +110,7 @@ export const SLEEVES = [
 ].map(offer("sleeve"));
 
 // Gezeichnet von js/prints.js, gezeigt von js/backdrop.js; color färbt am Desktop die Titelleiste der installierten App
+// monthly: zwölf Bilder (<id>-1 bis -12) mit je ihrer Farbe; zu sehen ist das des laufenden Monats, s. pictureOf(). index.html rechnet es für den Start selbst aus
 // zones: Am Spieltisch sind die Plätze für die Karten eingezeichnet, s. js/zones.js
 export const BACKGROUNDS = [
   { id: "spielmatte", free: true, color: "#583b29" },
@@ -137,6 +138,7 @@ export const BACKGROUNDS = [
   { id: "hokusai", color: "#bb9b69" },
   { id: "neonwand", color: "#2b2a3a" },
   { id: "duell", color: "#161f3d", zones: true },
+  { id: "jahreslauf", monthly: ["#4a6a72", "#59445d", "#8e5f73", "#3d3454", "#2f5b61", "#344e42", "#48613e", "#652326", "#6b542c", "#622f24", "#4b5a4f", "#352c4f"] },
 ].map(offer("background"));
 
 // Bilder in icons/<id>/: hell (randvoll, für den Shop), klein (vereinfacht, für den Tab), PNGs und Manifest
@@ -272,11 +274,18 @@ const dimmed = (color) => (isBlack() ? "#000000" : isDark() ? color.replace(/[0-
 export function applyBackground() {
   const b = currentBackground();
   document.documentElement.dataset.bg = b.id;
-  document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? BAR() : dimmed(b.color);
-  showBackdrop({ id: b.id, night: isDark(), black: isBlack(), preview: backgroundPreview(b) });
+  document.querySelector('meta[name="theme-color"]').content = PHONE.matches ? BAR() : dimmed(b.monthly ? b.monthly[month()] : b.color);
+  showBackdrop({ id: pictureOf(b), night: isDark(), black: isBlack(), preview: backgroundPreview(b) });
 }
-// Kleines Bild für den Shop, im dunklen Erscheinungsbild die Nachtfassung
-export const backgroundPreview = (b) => new URL(`../backgrounds/klein/${isDark() ? "nacht/" : ""}${b.id}.webp`, import.meta.url);
+const month = () => new Date().getMonth(); // 0 bis 11
+const pictureOf = (b, later = 0) => (b.monthly ? `${b.id}-${(month() + later) % 12 + 1}` : b.id);
+// Bleibt die App über den Monatswechsel offen, wechselt das Bild mit
+let since = month();
+const turnPage = () => { if (since !== month()) { since = month(); applyBackground(); } };
+document.addEventListener("visibilitychange", turnPage);
+setInterval(turnPage, 60000);
+// Kleines Bild für den Shop, im dunklen Erscheinungsbild die Nachtfassung; later: so viele Monate später
+export const backgroundPreview = (b, later) => new URL(`../backgrounds/klein/${isDark() ? "nacht/" : ""}${pictureOf(b, later)}.webp`, import.meta.url);
 
 // Icon im Tab und für die Installation. index.html setzt es schon vor dem ersten Zeichnen; hier zählt auch, ob es gekauft ist
 export function applyIcon() {

@@ -606,6 +606,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice[aria-pressed="true"] { border-color: var(--red); }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-swatch { background: center / cover; }
+.choice-swatch.seasons { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; }
+.seasons span { background: center / auto 100%; }
 .choice-swatch.accessory { background-size: auto 88%, cover; background-repeat: no-repeat; }
 .choice-swatch.accessory:not([style*="tablett"]) { background-size: cover; }
 /* Kartenhüllen: links die Rückseite, dahinter die Vorderseite */
@@ -626,6 +628,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .price { justify-content: center; margin: 12px 0 2px; }
 #buyPicture .choice-cards, #buyPicture .choice-swatch:not(.app-icon) { display: block; height: 130px; margin: 10px 0 0; }
 #buyPicture .choice-cards { height: 84px; }
+#buyPicture .choice-swatch.seasons { display: grid; }
 #buyPicture .choice-swatch.sleeves { --w: 92px; height: 180px; }
 #buyPicture .app-icon { display: block; width: 110px; height: 110px; margin: 12px auto 0; border-radius: 25px; }
 #buyPicture .choice-swatch.avatar { --p: 104px; display: grid; }

@@ -4,7 +4,7 @@
 #   python tools/vorschauen/vorschauen.py fuji iris      nur diese
 #
 # Schreibt backgrounds/klein/<id>.webp und backgrounds/klein/nacht/<id>.webp und nennt zu jedem die Farbe am oberen Rand, für
-# color in BACKGROUNDS (js/designs.js). Es zeichnet dieselbe Maschine wie in der App (js/prints.js), in Chrome ohne Fenster;
+# color und monthly in BACKGROUNDS (js/designs.js). Es zeichnet dieselbe Maschine wie in der App (js/prints.js), in Chrome ohne Fenster;
 # liegt Chrome woanders, den Pfad in der Umgebungsvariable CHROME angeben.
 import http.server, os, subprocess, sys, tempfile, threading
 
@@ -16,7 +16,7 @@ PAGE = """<!DOCTYPE html><meta charset="utf-8"><script type="module">
 import { BACKGROUNDS } from "/js/designs.js";
 import { drawPrint } from "/js/backdrop.js";
 const only = %s;
-const jobs = BACKGROUNDS.filter(({ id }) => !only.length || only.includes(id)).flatMap(({ id }) => [[id, false], [id, true]]);
+const jobs = BACKGROUNDS.filter(({ id }) => !only.length || only.includes(id)).flatMap(({ id, monthly }) => (monthly ? monthly.map((_, i) => `${id}-${i + 1}`) : [id])).flatMap((id) => [[id, false], [id, true]]);
 async function draw(id, night) {
   const { blob } = await drawPrint({ id, night, W: 1200, H: 714, k: 1 });
   const image = await createImageBitmap(blob), c = Object.assign(document.createElement("canvas"), { width: 400, height: 238 }), g = c.getContext("2d");

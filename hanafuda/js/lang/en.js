@@ -133,6 +133,7 @@ export default {
   "background.hokusai.name": "The Great Wave",
   "background.neonwand.name": "Neon Wall",
   "background.duell.name": "Duel Mat",
+  "background.jahreslauf.name": "Calendar",
   "icon.gras.name": "Windy Grass",
   "icon.hang.name": "Moonlit Hill",
   "icon.karte.name": "Moon Card",

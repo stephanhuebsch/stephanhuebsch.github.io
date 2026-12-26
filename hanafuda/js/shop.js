@@ -47,6 +47,14 @@ function swatch(urls, className = "") {
   return s;
 }
 
+// Hintergrund. Wechselt er jeden Monat, stehen vier Jahreszeiten nebeneinander, die laufende zuerst
+function scenery(b) {
+  if (!b.monthly) return swatch([...(b.zones ? [file("backgrounds/plaetze.svg")] : []), backgroundPreview(b)]);
+  const s = swatch([], "seasons");
+  s.append(...[0, 3, 6, 9].map((later) => { const part = document.createElement("span"); part.style.backgroundImage = `url("${backgroundPreview(b, later)}")`; return part; }));
+  return s;
+}
+
 // Karte in einer Hülle: vorn die Rückseite, dahinter schaut die Vorderseite hervor; beide im gewählten Design
 function sleeved(sleeve) {
   const s = swatch([backgroundPreview(currentBackground())], "sleeves");
@@ -112,7 +120,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   // Je Abschnitt: Liste, Gewähltes, Bild und was beim Wählen geschieht
   const SECTIONS = {
     sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
-    backgrounds: [BACKGROUNDS, currentBackground, (b) => swatch([...(b.zones ? [file("backgrounds/plaetze.svg")] : []), backgroundPreview(b)]), "background", applyBackground],
+    backgrounds: [BACKGROUNDS, currentBackground, scenery, "background", applyBackground],
     accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
     avatars: [AVATARS, currentAvatar, faced, "avatar", onAvatar],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],

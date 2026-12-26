@@ -80,6 +80,9 @@ selben Commit angepasst.
 - **Zwölf Monate** (`monate`): Die Motive stehen wie die Zahlen einer Uhr am Rand, jedes mit den Wurzeln nach außen; hochkant liegen 1, 5, 7 und 11 in den Ecken, quer
   2, 4, 8 und 10. Die Umrisse der Figuren stehen in `backgrounds/monate.json`, gemacht von `tools/monate/` aus den klassischen Karten (CC BY-SA 4.0).
   Gedruckt werden sie mit `clean`: Farbe und Linien in einem Druck, ohne raue Kante; getrennt gedruckt verrutschen sie, und am Rand bleiben helle Reste stehen
+- **Jahreslauf** (`jahreslauf`; `monthly` in `BACKGROUNDS`): ein Hintergrund aus zwölf Bildern, gezeigt wird das des laufenden Monats. Im Spielstand steht nur `jahreslauf`; welches Bild
+  dran ist, sagt `pictureOf()` in `js/designs.js`, vor dem ersten Zeichnen auch das Skript in `index.html`. Gezeichnet wird er in `CALENDAR` in `js/prints.js`, mit den Figuren der „Zwölf Monate“.
+  Zum Ansehen anderer Monate die Uhr des Geräts oder in Playwright `page.clock` verstellen
 - **Große Welle** (`hokusai`): Die Druckplatten stehen je Farbe als Pfad in `backgrounds/hokusai.json`, gezogen von `tools/hokusai/` aus einem Scan des Originals (CC0). Himmel und Wolken
   kommen aus `js/prints.js`: Hoch steht die Welle unten und der Himmel wächst nach oben, sehr quer fällt unten etwas weg, nie die Krone der Welle
 - **Neonwand** (`neonwand`): Die Röhren sind die Figuren des Kartendesigns „Neon“ (`backgrounds/neonwand.json`, gemacht von `tools/neonwand/`). Licht und Schatten auf den Kacheln

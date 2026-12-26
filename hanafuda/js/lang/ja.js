@@ -131,6 +131,7 @@ export default {
   "background.hokusai.name": "神奈川沖浪裏",
   "background.neonwand.name": "ネオンの壁",
   "background.duell.name": "対戦マット",
+  "background.jahreslauf.name": "月ごよみ",
   "icon.gras.name": "風と芒",
   "icon.hang.name": "月の丘",
   "icon.karte.name": "月の札",
