@@ -963,9 +963,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .mini.landing { z-index: 1; } /* scrollt man dabei, hängt sie an ihrem Platz */
 .mini.landing > .viewer-fly { position: absolute; }
 .viewer-info { position: relative; grid-row: 3; display: flex; justify-content: center; align-items: flex-start; padding: 4px calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
-/* Ein helles Schild wie die Knöpfe der Startseite, damit die Schrift auf jedem Hintergrund lesbar ist */
+/* Ein helles Schild wie die Knöpfe der Startseite, damit die Schrift auf jedem Hintergrund lesbar ist: der Abdruck breit-3, nur ohne die
+   Spritzer am oberen Rand, die sonst in der Schrift lägen */
 .viewer-plate { position: relative; z-index: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: min(100%, 290px); padding: 10px 16px 11px; color: var(--ink); text-align: center; line-height: 1.35; }
-.viewer-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; }
+.viewer-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/schild.svg") 0 0 / 100% 100%; mask: url("stamps/schild.svg") 0 0 / 100% 100%; }
 .gallery .viewer-plate { grid-template-columns: 48px 1fr 1fr 48px; width: min(100%, 390px); padding-inline: 10px; }
 .viewer-text { display: contents; }
 .viewer-text > * { grid-column: 1 / -1; }
@@ -1092,7 +1093,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .viewer-row .leaf > .away:not(.back) { transform: rotateY(180deg); } /* alte Vorderseite, während sich die Karte zum neuen Deck umdreht, s. redeck() */
 /* Deck wechseln: Schild, das unten über dem Raster schwebt und beim Hinunterscrollen Platz macht, s. js/deck-bar.js */
 .deck-bar { display: none; position: absolute; z-index: 2; inset: auto 0 calc(var(--safe-b) + 14px); grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; width: min(100% - 40px, 330px); margin: 0 auto; padding: 5px 9px 6px; color: var(--ink); filter: drop-shadow(0 5px 12px rgb(0 0 0 / .5)); transition: translate .3s cubic-bezier(.3, .9, .3, 1); }
-.deck-bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; mask: url("stamps/breit-3.svg") 0 0 / 100% 100%; }
+.deck-bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/schild.svg") 0 0 / 100% 100%; mask: url("stamps/schild.svg") 0 0 / 100% 100%; }
 .as-grid.with-decks .deck-bar { display: grid; }
 .deck-bar.away { translate: 0 calc(100% + var(--safe-b) + 40px); transition: translate .3s cubic-bezier(.5, 0, .8, .4); }
 .with-decks .viewer-grid { --tail: calc(var(--safe-b) + 104px); }
