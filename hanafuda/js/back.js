@@ -39,7 +39,9 @@ function sync() {
   idle.splice(0).forEach((done) => done());
 }
 function travel(by) {
-  waiting = setTimeout(arrived, 1000); // käme popstate nie, stünde sonst alles
+  // Käme popstate nie, stünde sonst alles. Zweimal warten: Hängt die Seite, ist die erste Frist um, bevor popstate drankommt. Ginge es dann noch
+  // einmal zurück, schlösse sich ein Fenster zu viel, und man stünde plötzlich auf der Startseite
+  waiting = setTimeout(() => { waiting = setTimeout(arrived, 1500); }, 1000);
   history.go(by);
 }
 function arrived() {
