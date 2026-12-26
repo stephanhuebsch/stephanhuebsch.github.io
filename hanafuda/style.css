@@ -374,8 +374,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .design-schrift > .rim { inset: calc(var(--w) * -.055); }
 .back-gold { background: url("vendor/cards-gold/rueckseite.svg") center / 100% 100%, var(--edge); }
 .back-gold::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(255 240 190 / .35); }
+.back-manga { background: url("vendor/cards-manga/rueckseite.webp") center / 100% 100%, var(--edge); }
 .back-poker { background: url("vendor/cards-poker/rueckseite.webp") center / 100% 100%, var(--edge); }
-.back-poker::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(0 0 0 / .12); } /* auf weißem Papier wäre eine helle Kante nicht zu sehen */
+:is(.back-poker, .back-manga)::after { box-shadow: inset 0 0 0 max(1px, calc(var(--w) * .008)) rgb(0 0 0 / .12); } /* auf weißem Papier wäre eine helle Kante nicht zu sehen */
 /* Dunkle Karten (tools/dunkel/dunkel.py): hinten dieselbe feine Linie wie vorn um das Bild */
 .back-schiefer { --rim: #5c6069; }
 .back-nachtblau { --rim: #b08f4e; background: url("backgrounds/kartenruecken.webp") center / cover, #18213c; background-blend-mode: screen; }

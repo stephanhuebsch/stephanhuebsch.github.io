@@ -1,0 +1,7 @@
+Kartendesign „Manga“: 48 WebP-Dateien (dazu klein/) und rueckseite.webp, die klassischen Karten in Schwarz und Weiß mit Rasterfolie und Tempolinien
+
+Urheber:  Louie Mantia; bearbeitet von すけじょ (Fassungen "Alt"); für diese App in Tusche und Raster umgesetzt und ergänzt
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), wie die Vorlage
+          https://creativecommons.org/licenses/by-sa/4.0/
+Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/manga.py

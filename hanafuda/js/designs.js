@@ -84,6 +84,7 @@ export const DESIGNS = [
   { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true },
   { id: "origami", group: "modern", type: "webp", edge: "#2b2530" },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
+  { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },

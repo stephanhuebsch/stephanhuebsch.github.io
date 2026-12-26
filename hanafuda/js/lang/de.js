@@ -68,6 +68,7 @@ export default {
   "design.origami.name": "Origami",
   "design.neon.name": "Neon",
   "design.bauhaus.name": "Bauhaus",
+  "design.manga.name": "Manga",
   "design.poker.name": "Poker",
   "design.gold.name": "Gold",
   "design.schiefer.name": "Schiefer",
