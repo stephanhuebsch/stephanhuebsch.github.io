@@ -57,10 +57,19 @@ def stutze(l, k):
     return b | w
 
 
+# Wo auch kurze Linien bleiben, sonst fehlen Auge, Mund und Flecken: Kasten in Anteilen der Figur, Luft und Mindestlänge
+FEIN = {
+    "hirsch": [((.22, .185, .33, .225), 9, 8), ((.38, .19, .47, .25), 9, 8), ((.33, .41, .87, .505), 12, 12), ((.02, .22, .13, .37), 8, 12)],
+    "kuckuck": [((.17, .6, .42, .72), 10, 12)],
+    "kranich": [((.03, .08, .19, .113), 9, 8), ((.11, .115, .16, .145), 5, 1)],
+    "dichter": [((.35, .245, .5, .33), 6, 5)],
+}
+
+
 @functools.lru_cache(None)
 def linien(name, breit, luft=16, kurz=26, aussen=True):
     """Die Zeichnung einer Figur als Mittellinien, breit Bildpunkte groß. Wo Linien enger als luft liegen, bleibt nur die äußere"""
-    schluessel = hashlib.md5(repr((name, breit, luft, kurz, aussen, 4)).encode()).hexdigest()[:10]
+    schluessel = hashlib.md5(repr((name, breit, luft, kurz, aussen, FEIN.get(name), 6)).encode()).hexdigest()[:10]
     datei = BILDER / f"neon-{schluessel}.png"
     if datei.exists():
         return np.array(Image.open(datei)) > 0
@@ -76,7 +85,14 @@ def linien(name, breit, luft=16, kurz=26, aussen=True):
     voll = np.isin(lab, 1 + np.flatnonzero(gr > max(gr) * .02))
     umriss = mittellinie(voll & ~nd.binary_erosion(voll, iterations=5)) if aussen else np.zeros_like(voll)
     tinte = (a[..., 3] > 128) & (a[..., :3].max(2) < 90)
-    innen = stutze(mittellinie(nd.gaussian_filter(tinte.astype(float), 1.2) > .5), 7)
+    mitte = mittellinie(nd.gaussian_filter(tinte.astype(float), 1.2) > .5)
+    innen = stutze(mitte, 7)
+    fein = []
+    for (x0, y0, x1, y1), l, k in FEIN.get(name, []):
+        kasten = np.zeros_like(innen)
+        kasten[rand + round(y0 * (a.shape[0] - 2 * rand)):rand + round(y1 * (a.shape[0] - 2 * rand)), rand + round(x0 * breit):rand + round(x1 * breit)] = True
+        fein.append((mitte & kasten, l, k))
+        innen &= ~kasten
     if aussen:
         innen &= nd.distance_transform_edt(~umriss) > luft
     lab, n = nd.label(innen, NACHBARN)
@@ -92,6 +108,10 @@ def linien(name, breit, luft=16, kurz=26, aussen=True):
             if m:
                 t = np.isin(l2, 1 + np.flatnonzero(nd.sum(t, l2, range(1, m + 1)) >= kurz))
         bleibt |= t
+    for t, l, k in fein:
+        t &= nd.distance_transform_edt(~bleibt) > l
+        l2, m = nd.label(t, NACHBARN)
+        bleibt |= np.isin(l2, 1 + np.flatnonzero(nd.sum(t, l2, range(1, m + 1)) >= k)) & t
     Image.fromarray((bleibt * 255).astype(np.uint8)).save(datei)
     return bleibt
 

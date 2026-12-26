@@ -227,7 +227,8 @@ def fuss(im, k):
         for i in range(3):
             d.ellipse((x - 62 + i * 46, y - 18, x - 26 + i * 46, y + 18), fill="#111", outline="#fff", width=4)
     if motiv == "dichter":
-        s = figur("dichter").crop((400, 0, 1010, 300))
+        s = figur("dichter")
+        s = s.crop((round(s.width * .22), 0, s.width, round(s.height * .163)))  # der Schirm
         lege(im, passe(aufkleber(s, "#fff", 24), 170), x, y)
 
 
