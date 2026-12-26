@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 237;
+const VERSION = 238;
 const VENDOR = 6;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -123,7 +123,9 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("message", (e) => {
-  if (e.data?.fill) e.waitUntil(fillAll().then(() => fill(VENDOR_CACHE, deckFiles(e.data.fill))).catch(() => {}));
+  if (!e.data?.fill) return;
+  e.waitUntil(self.clients.claim()); // nach Strg+Shift+R lädt der Browser die Seite am Worker vorbei; ab hier kommt wieder alles aus dem Speicher
+  e.waitUntil(fillAll().then(() => fill(VENDOR_CACHE, deckFiles(e.data.fill))).catch(() => {}));
 });
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);

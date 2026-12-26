@@ -377,7 +377,8 @@ function reopenViewer() {
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
-  // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs
+  // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs. Der Worker übernimmt damit auch eine Seite, die
+  // an ihm vorbei geladen wurde
   navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ fill: currentDesign().id }));
   if (currentDesign().own) loadDesign(currentDesign()).catch(() => {}); // aus vielen Designs, die kennt der Worker nicht
 }
