@@ -158,21 +158,19 @@ export function pickOpponents(game, last) {
     answer = resolve;
     const doors = doorsReady(), focus = () => go.focus({ preventScroll: true });
     openSheet(dialog, doors ? { fade: false, sound: null } : {});
-    if (doors) enter(dialog, () => { focus(); arrive(heroes, tiles); });
+    if (doors) enter(dialog, () => { focus(); if (isPhone()) arrive(heroes, tiles); });
     else focus();
   });
 }
 
-// Während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen nach. Am Handy von der Mitte aus, wie die
-// Türen; am Desktop stehen sie nur auf einer Seite, dort kommen sie zeilenweise und in jeder Zeile von links nach rechts
+// Am Handy, während die Türen aufgleiten: Das große Bild rückt von nahem zurück, und die Kacheln kommen von der Mitte aus nach, wie die
+// Türen. Am Desktop steht hinter ihnen schon alles fertig da
 function arrive(heroes, tiles) {
   const middle = innerWidth / 2;
   for (const hero of heroes) hero.querySelector(".portrait").animate({ scale: [1.18, 1] }, { duration: 1000, easing: "cubic-bezier(.2, .8, .3, 1)" });
-  const rows = [...new Set(tiles.map((b) => b.offsetTop))].sort((a, b) => a - b);
   for (const b of tiles) {
-    const row = rows.indexOf(b.offsetTop), col = tiles.filter((o) => o.offsetTop === b.offsetTop).indexOf(b);
     const { left, width } = b.getBoundingClientRect(), off = Math.abs(left + width / 2 - middle) / middle;
-    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: isPhone() ? 280 : 360, delay: 260 + (isPhone() ? off * 260 : row * 260 + col * 65), easing: "ease-out", fill: "backwards" });
+    b.animate({ opacity: [0, 1], translate: ["0 18px", "0 0"] }, { duration: 280, delay: 260 + off * 260, easing: "ease-out", fill: "backwards" });
   }
 }
 
