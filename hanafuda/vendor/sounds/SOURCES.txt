@@ -65,4 +65,5 @@ kaufen.wav: meta / UIClick_WoodConfirm_OS_01, rpg / handleCoins2
 tuerzu.wav: shoji, schiebetuer (Anschlag am Ende)
 tuerauf.wav: shoji
 blaettern-1.wav bis blaettern-4.wav: riffle, je eine einzelne Karte
+ueber.wav: casino / cardSlide5 (kurzes Stück aus greifen.wav, gefiltert, sehr leise; tools/klaenge/ueberfahren.py)
 erfolg.mp3: vsco / KSHarp_B5_mf, vsco / KSHarp_D6_mf, vsco / KSHarp_G5_mf, vsco / triangle3_hit_mp

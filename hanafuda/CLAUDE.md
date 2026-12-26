@@ -105,7 +105,8 @@ selben Commit angepasst.
   Design ohne (Vergleich, eigenes Deck zusammenstellen). Die Hülle liegt als `.sleeve` um die Karte und steht um `--over` über sie
   hinaus. Zu jedem App-Icon gibt es eine. Neue: `SLEEVES`, `huellen.py`, Liste in `sw.js`, Name in allen Sprachen
 - **Ton:** `js/sound.js`, `js/music.js` (Musik wird im Browser erzeugt; die Töne dafür rechnet `js/koto.js` als Worker, ohne `import`).
-  Ein Stück fürs Menü, eins für die Gegnerwahl, drei fürs Spiel, von denen jede Partie eins bekommt (`PIECES` in `js/music.js`); wo man ist, sagt `musicFor()`
+  Ein Stück fürs Menü, eins für die Gegnerwahl, drei fürs Spiel, von denen jede Partie eins bekommt (`PIECES` in `js/music.js`); wo man ist, sagt `musicFor()`.
+  Fährt die Maus auf der Startseite über einen Knopf, klingt `ueber.wav`; `tools/klaenge/ueberfahren.py` macht ihn und kennt noch fünf andere Fassungen
 - **Spielstand:** `js/store.js`, ein JSON-Objekt `hanafuda` im localStorage; dazu `js/stats.js`, `js/achievements.js`,
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn samt den früheren Spielen als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`

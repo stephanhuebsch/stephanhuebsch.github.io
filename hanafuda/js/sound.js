@@ -7,9 +7,9 @@ const MP3 = new Set(["kombination", "koikoi", "rundegewonnen", "rundeverloren", 
 const SOUNDS = [
   "knopf", "auf", "zu", "wahl", "gehtnicht", "greifen", "ablegen", "nehmen", "austeilen", "umdrehen",
   "zurueck", "stapel", "kombination", "koikoi", "rundegewonnen", "rundeverloren", "siegpartie", "niederlagepartie",
-  "muenzen", "kaufen", "erfolg", "tuerzu", "tuerauf", "blaettern-1", "blaettern-2", "blaettern-3", "blaettern-4",
+  "muenzen", "kaufen", "erfolg", "ueber", "tuerzu", "tuerauf", "blaettern-1", "blaettern-2", "blaettern-3", "blaettern-4",
 ];
-const VARIED = new Set(["greifen", "ablegen", "nehmen", "austeilen", "umdrehen", "zurueck", "stapel", "blaettern-1", "blaettern-2", "blaettern-3", "blaettern-4"]); // klingen jedes Mal ein wenig anders
+const VARIED = new Set(["ueber", "greifen", "ablegen", "nehmen", "austeilen", "umdrehen", "zurueck", "stapel", "blaettern-1", "blaettern-2", "blaettern-3", "blaettern-4"]); // klingen jedes Mal ein wenig anders
 // Von den Klängen, die ein Druck auf einen Knopf auslöst, ist nur einer zu hören: der erste aus dieser Liste
 const BUTTONS = ["tuerzu", "kaufen", "muenzen", "gehtnicht", "auf", "knopf", "zu", "wahl"];
 const NEAR = 60; // Millisekunden: Derselbe Klang so kurz danach entfällt
@@ -135,6 +135,16 @@ function release() {
   play(BUTTONS.find((id) => ids.includes(id)));
 }
 
+// Fährt die Maus auf der Startseite über einen Knopf, klingt er ganz leise. Nicht, wenn sich nur die Seite unter ihr bewegt hat, etwa
+// weil sich ein Fenster schließt: Dann steht der Zeiger noch dort, wo er war
+let spot = "";
+function hover(e) {
+  const at = `${e.clientX} ${e.clientY}`, still = at === spot;
+  spot = at;
+  const button = e.type === "pointerover" && e.pointerType === "mouse" && !e.buttons && e.target.closest?.(".home .btn");
+  if (button && !still && !button.contains(e.relatedTarget)) play("ueber");
+}
+
 // Nur was an ist, wird überhaupt geladen
 export function loadSounds() {
   prepare();
@@ -145,6 +155,7 @@ export function loadSounds() {
 export function setupSound() {
   for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(type, wake, { capture: true, passive: true });
   addEventListener("click", press, true);
+  for (const type of ["pointerover", "pointermove"]) addEventListener(type, hover, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
   if (document.readyState === "complete") loadSounds();
   else addEventListener("load", loadSounds, { once: true }); // erst nach allem, was man sieht
