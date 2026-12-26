@@ -119,13 +119,13 @@ export const SLEEVES = [
 // monthly: zwölf Bilder (<id>-1 bis -12) mit je ihrer Farbe; zu sehen ist das des laufenden Monats, s. pictureOf(). index.html rechnet es für den Start selbst aus
 // zones: Am Spieltisch sind die Plätze für die Karten eingezeichnet, s. js/zones.js
 export const BACKGROUNDS = [
+  { id: "mondnacht", free: true, color: "#1a203d" }, // das erste ist die Vorgabe, auch in DEFAULTS in js/store.js und als data-bg in index.html
   { id: "spielmatte", free: true, color: "#583b29" },
   { id: "tatami", free: true, color: "#6b754a" },
   { id: "tatami-beige", free: true, color: "#b79f70" },
   { id: "wellen", color: "#33496b" },
   { id: "hanfblatt", color: "#5e293a" },
   { id: "koiteich", color: "#17434c" },
-  { id: "mondnacht", color: "#1a203d" },
   { id: "kirschzweig", color: "#6e4156" },
   { id: "bambus", color: "#2d4433" },
   { id: "fuji", color: "#0f1d2a" },
