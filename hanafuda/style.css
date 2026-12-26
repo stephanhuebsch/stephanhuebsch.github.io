@@ -832,6 +832,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .mini { position: relative; flex: none; width: var(--w); height: calc(var(--w) * 1.63867); padding: 0; border: 0; border-radius: calc(var(--w) * .05); background: none; cursor: zoom-in; }
 .confirm { display: flex; flex-wrap: wrap; gap: 10px; }
 .confirm p { flex-basis: 100%; }
+#settingsDialog .credits ~ h3 { margin-top: calc(2rem - 10px); } /* die Überschrift ist deckend und ragt 10 px nach oben, ohne Abstand verdeckte sie die letzte Zeile */
 .credits { list-style: none; display: grid; gap: 1rem; font-size: .92rem; }
 .credits strong { display: block; }
 .credits [data-deck] { --w: 48px; display: grid; grid-template: auto 1fr / var(--w) minmax(0, 1fr); column-gap: 14px; }
