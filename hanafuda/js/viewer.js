@@ -790,18 +790,30 @@ function flyInto(index, from, turned = 0, vy = 0) {
   y.velocity = vy;
   flip.to = !facedown() ? 0 : turned < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
   const fly = view.fly = { el, leaf };
-  let last = performance.now();
+  let last = performance.now(), home = mini.getBoundingClientRect(), riding = false; // home: ihr Platz im letzten Bild
   requestAnimationFrame(function step(now) {
     if (view?.fly !== fly) return;
     const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
     last = now;
-    const to = mini.getBoundingClientRect(); // folgt dem Platz, auch wenn man inzwischen scrollt
+    // Scrollt man inzwischen, fährt die Karte mit dem Raster mit. Liefe nur das Ziel davon, jagte die Feder ihm nach und schwänge auf und
+    // ab. Ab da hängt sie an ihrem Platz: iOS scrollt der Seite voraus, und sie zitterte sonst hinterher
+    const to = mini.getBoundingClientRect(), moved = to.top - home.top;
+    x.value += to.left - home.left;
+    y.value += moved;
+    home = to;
+    if (moved && !riding) {
+      riding = true;
+      el.style.setProperty("--w", `${w}px`);
+      mini.classList.add("landing");
+      mini.append(el);
+    }
     x.to = to.left + to.width / 2;
     y.to = to.top + to.height / 2;
     size.to = to.width / w;
     const springs = [x, y, size, flip], steps = Math.ceil(dt / .004);
     for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
-    el.style.transform = `translate(${(x.value - w / 2).toFixed(1)}px, ${(y.value - h / 2).toFixed(1)}px) perspective(1200px) rotateY(${flip.value.toFixed(2)}deg) scale(${size.value.toFixed(4)})`;
+    const [left, top] = riding ? [to.left, to.top] : [0, 0];
+    el.style.transform = `translate(${(x.value - w / 2 - left).toFixed(1)}px, ${(y.value - h / 2 - top).toFixed(1)}px) perspective(1200px) rotateY(${flip.value.toFixed(2)}deg) scale(${size.value.toFixed(4)})`;
     if (x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3)) land();
     else requestAnimationFrame(step);
   });
@@ -812,6 +824,7 @@ function land() {
   if (!view?.fly) return;
   view.fly.el.remove();
   view.fly.leaf.style.opacity = "";
+  view.fly.leaf.parentElement.classList.remove("landing");
   view.fly = null;
 }
 
