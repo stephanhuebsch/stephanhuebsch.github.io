@@ -2,9 +2,10 @@
 #
 #   python tools/abgenutzt/abgenutzt.py            schreibt backgrounds/abgenutzt
 #
-# Braucht numpy und Pillow. Für jede Fassung entstehen zwei Dateien:
-#   <n>.svg           der Umriss der Karte, 1000 breit, als Maske über Vorder- oder Rückseite
-#   <n>-spuren.webp   was darauf zu sehen ist, halb durchsichtig
+# Braucht numpy und Pillow. Für jede Fassung entstehen diese Dateien:
+#   <n>.svg           der Umriss der Karte, 1000 breit, als Maske über Vorder- oder Rückseite; dazu gespiegelt als <n>-x.svg, <n>-y.svg
+#                     und <n>-xy.svg, denn eine Maske kann CSS nicht spiegeln. So sieht jede der 48 Karten anders aus
+#   <n>-spuren.webp   was darauf zu sehen ist, halb durchsichtig; gespiegelt wird es in style.css
 # Vorbild sind echte, jahrelang gespielte Karten: Die Kanten bleiben fast gerade und nur die Ecken werden rund. Die Farbe ist an
 # den Kanten fein abgerieben, nicht in Flecken mit scharfem Rand; davor ist sie blasser, und rundum sitzt etwas Schmutz. Dazu Haarkratzer,
 # matte Stellen und Knicke, die auf einer Seite Licht und auf der anderen Schatten haben. Alles liegt in Schichten übereinander, gerechnet
@@ -173,8 +174,10 @@ def marks(rng, radii, bent):
 def version(n):
     rng = np.random.default_rng(900 + n)
     radii = rng.uniform(52, 82, 4)
-    with open(os.path.join(OUT, f"{n}.svg"), "w", encoding="utf8", newline="\n") as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="none"><path d="{path([outline(rng, radii)], .7)}"/></svg>\n')
+    d = path([outline(rng, radii)], .7)
+    for name, turn in (("", ""), ("-x", f"matrix(-1 0 0 1 {W} 0)"), ("-y", f"matrix(1 0 0 -1 0 {H})"), ("-xy", f"matrix(-1 0 0 -1 {W} {H})")):
+        with open(os.path.join(OUT, f"{n}{name}.svg"), "w", encoding="utf8", newline="\n") as f:
+            f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="none"><path d="{d}"' + (f' transform="{turn}"' if turn else "") + '/></svg>\n')
     marks(rng, radii, n % 6 == 4).save(os.path.join(OUT, f"{n}-spuren.webp"), quality=50, alpha_quality=60, method=6)
 
 if __name__ == "__main__":

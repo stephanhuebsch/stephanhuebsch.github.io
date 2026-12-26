@@ -382,9 +382,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 :is(.back-schiefer, .back-nachtblau, .back-schwarz)::before { content: ""; position: absolute; inset: calc(var(--w) * .053); border: max(1px, calc(var(--w) * .008)) solid var(--rim); }
 
 /* Abgenutzte Karten (Schalter in den Einstellungen, s. fray() in js/designs.js): --worn ist der abgegriffene Umriss, --marks alles,
-   was man auf der Karte sieht: Abrieb, Schmutz, Kratzer, Knicke */
+   was man auf der Karte sieht: Abrieb, Schmutz, Kratzer, Knicke; --flip spiegelt es passend zum Umriss */
 [data-worn] .face { overflow: visible; -webkit-mask: var(--worn) 0 0 / 100% 100%; mask: var(--worn) 0 0 / 100% 100%; }
-[data-worn] .face::after { content: ""; position: absolute; inset: 0; border-radius: 0; background: linear-gradient(var(--dim, transparent) 0 0), var(--marks) 0 0 / 100% 100%; pointer-events: none; }
+[data-worn] .face::after { content: ""; position: absolute; inset: 0; scale: var(--flip, 1); border-radius: 0; background: linear-gradient(var(--dim, transparent) 0 0), var(--marks) 0 0 / 100% 100%; pointer-events: none; }
 [data-worn] :is(.design-schrift, .back-schrift-schwarz)::after { inset: calc(var(--w) * -.055); } /* auch über ihren Rand */
 /* Schatten und Markierung richten sich nach dem Rechteck der Karte: an den abgestoßenen Ecken etwas runder */
 [data-worn] :is(.body, .leaf, .big-card) { border-radius: calc(var(--w) * .067); }

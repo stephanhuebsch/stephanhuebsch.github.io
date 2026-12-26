@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 223;
+const VERSION = 224;
 const VENDOR = 6;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -28,7 +28,7 @@ const APP_FILES = [
   // aus style.css, dort ohne ?v=
   "backgrounds/kartenruecken.webp", "backgrounds/kartenschatten.webp",
   ...["hoch", "tablet", "quer-140", "quer-156", "quer-174", "quer-194", "quer-216", "quer-241"].flatMap((id) => [`backgrounds/shoji/${id}.webp`, `backgrounds/shoji/${id}-nacht.webp`]), // wie SHAPES in js/doors.js
-  ...Array.from({ length: 12 }, (_, i) => [`backgrounds/abgenutzt/${i + 1}.svg`, `backgrounds/abgenutzt/${i + 1}-spuren.webp`]).flat(),
+  ...Array.from({ length: 12 }, (_, i) => [".svg", "-x.svg", "-y.svg", "-xy.svg", "-spuren.webp"].map((part) => `backgrounds/abgenutzt/${i + 1}${part}`)).flat(),
   ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "marmor-weiss", "marmor-schwarz", "steingarten", "goldrisse", "laternen", "kiefer", "vorhang", "iris", "susuki", "weide", "monate", "hokusai", "neonwand", "duell"].flatMap((id) => [`backgrounds/klein/${id}.webp`, `backgrounds/klein/nacht/${id}.webp`]),
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"].map((id) => `backgrounds/huellen/${id}.svg`),

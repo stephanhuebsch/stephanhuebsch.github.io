@@ -97,7 +97,7 @@ selben Commit angepasst.
   betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
   Abrieb, Schmutz, Kratzern und Knicken aus `backgrounds/abgenutzt/`, gerechnet von `tools/abgenutzt/`; aufgelegt werden sie in `style.css` unter `[data-worn]`. Vorbild sind
-  echte Karten: gerade Kanten, weicher, feinkörniger Abrieb, keine Flecken mit scharfem Rand. Die Maske liegt auf `.face`: Was außerhalb der
+  echte Karten: gerade Kanten, weicher, feinkörniger Abrieb, keine Flecken mit scharfem Rand. Zwölf Fassungen, jede vierfach gespiegelt, ergeben 48: für jede Karte eine eigene. Die Maske liegt auf `.face`: Was außerhalb der
   Karte zu sehen sein soll, gehört nicht dort hinein. Am Tisch ist der Rand der Rückseite zufällig und wechselt, solange die Karte offen
   liegt, sonst erkennt man verdeckte Karten daran. Nur in der Sammlung hat sie immer dieselben Spuren wie ihre Vorderseite (`frayLike()`)
 - **Kartenhüllen** (`SLEEVES` in `js/designs.js`): hinten ein Bild aus `backgrounds/huellen/`, gezeichnet von `tools/huellen/`, vorn nur

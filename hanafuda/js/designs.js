@@ -325,15 +325,20 @@ export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesi
 // zu sehen nur mit data-worn an <html>, s. style.css. Jede Karte hat vorn immer denselben Rand, sie bleibt ja dieselbe Karte.
 // Am Tisch darf die Rückseite sie aber nicht verraten: Ihr Rand ist zufällig, und js/table.js lost ihn neu aus, solange die Karte offen
 // liegt. In der Sammlung gibt es nichts zu verraten, dort hat sie mit frayLike() immer dieselben Spuren wie ihre Vorderseite
-const WORN = 12; // so viele Fassungen gibt es
-const wornFile = (n, part = ".svg") => new URL(`../backgrounds/abgenutzt/${n}${part}`, import.meta.url).href;
-function fray(face, n) {
-  face.style.setProperty("--worn", `url("${wornFile(n)}")`);
+const WORN = 12; // so viele Fassungen gibt es, jede auch gespiegelt: zusammen 48, für jede Karte eine eigene
+const MIRRORED = [["", "1 1"], ["-x", "-1 1"], ["-y", "1 -1"], ["-xy", "-1 -1"]]; // Umriss, Spuren
+const wornFile = (n, part) => new URL(`../backgrounds/abgenutzt/${n}${part}`, import.meta.url).href;
+// i: 0 bis 47. Nach zwölf Karten, also drei Monaten, beginnen die Fassungen von vorn, gespiegelt und um fünf Plätze versetzt: So stehen
+// die vier, die einander ähneln, im Raster nie untereinander
+function fray(face, i) {
+  const round = Math.floor(i / WORN), n = 1 + (i + round * 5) % WORN, [turned, flip] = MIRRORED[round];
+  face.style.setProperty("--worn", `url("${wornFile(n, `${turned}.svg`)}")`);
   face.style.setProperty("--marks", `url("${wornFile(n, "-spuren.webp")}")`);
+  face.style.setProperty("--flip", flip);
 }
-export const frayBack = (back) => fray(back, 1 + Math.floor(Math.random() * WORN));
+export const frayBack = (back) => fray(back, Math.floor(Math.random() * WORN * MIRRORED.length));
 export function frayLike(back, front) {
-  for (const name of ["--worn", "--marks"]) if (front?.style.getPropertyValue(name)) back.style.setProperty(name, front.style.getPropertyValue(name));
+  for (const name of ["--worn", "--marks", "--flip"]) if (front?.style.getPropertyValue(name)) back.style.setProperty(name, front.style.getPropertyValue(name));
   return back;
 }
 // Erst wenn alle Bilder da sind: Ohne geladene Maske wäre eine Karte unsichtbar. Fehlt eines, bleiben die Karten glatt
@@ -341,7 +346,7 @@ let wornImages = null;
 export async function applyWorn() {
   if (store.get("worn")) {
     // crossOrigin: So lädt auch CSS die Masken, und der Browser nimmt dann diese hier
-    wornImages ||= Array.from({ length: WORN * 2 }, (_, i) => Object.assign(new Image(), { crossOrigin: "anonymous", src: wornFile((i >> 1) + 1, i % 2 ? "-spuren.webp" : undefined) }));
+    wornImages ||= Array.from({ length: WORN }, (_, i) => ["-spuren.webp", ...MIRRORED.map(([turned]) => `${turned}.svg`)].map((part) => Object.assign(new Image(), { crossOrigin: "anonymous", src: wornFile(i + 1, part) }))).flat();
     try { await Promise.all(wornImages.map((img) => img.decode())); } catch { wornImages = null; }
   }
   document.documentElement.toggleAttribute("data-worn", store.get("worn") && !!wornImages);
@@ -365,7 +370,7 @@ export function renderFace(card, only, big = false, sleeve = only || card.design
   } else face.classList.add("design-schrift");
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
   if (!only) refine(face, card, design);
-  fray(face, 1 + DECK.findIndex((c) => c.id === card.id) % WORN);
+  fray(face, DECK.findIndex((c) => c.id === card.id));
   return sleeve.edge ? inSleeve(face, sleeve) : face;
 }
 
