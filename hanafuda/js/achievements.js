@@ -77,6 +77,7 @@ export const SECTIONS = [
     once("wiese", "own/karten"),
     once("offen", "images"),
     once("ruck", "own/ruck"),
+    once("heben", "own/heben"),
     once("kehrseite", "own/umdrehen"),
     once("welle", "own/welle"),
     once("vergleich", "palette"),

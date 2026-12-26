@@ -200,4 +200,4 @@ und kein Deck ein Tablett berührt:
 
 Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
 
-- **Mehr Erfolge:** Hier sind es 137 (Dezember 2026), Hanafuda Legends wirbt mit über 130
+- **Mehr Erfolge:** Hier sind es 138 (Dezember 2026), Hanafuda Legends wirbt mit über 130

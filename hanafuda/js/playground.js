@@ -70,6 +70,7 @@ export function startPlayground({ root, shuffle, rest, cards }) {
     const group = carry.grab(s, order.slice(order.indexOf(s) + 1).filter((c) => !pile.includes(c)));
     order = [...order.filter((c) => !group.includes(c)), ...group];
     refresh();
+    if (carry.lifted === order.length) store.reach("heben");
   }
 
   // Lässt die aufgenommene Karte samt ihrem Haufen auf den Tisch gleiten. Er rückt vom Rand weg, bis er ganz Platz hat

@@ -87,6 +87,8 @@ export class Carry {
   }
 
   get cards() { return this.riders.map((r) => r.s); }
+  // Wie viele Karten gerade gemeinsam in der Luft sind; was nur anliegt und liegen bleibt, zählt nicht
+  get lifted() { return this.card ? 1 + this.riders.filter((r) => r.moving).length : 0; }
 
   // So weit ragen die Mitten der haftenden Karten über die der gezogenen hinaus, wenn diese auf angle gedreht liegt
   reach(angle) {

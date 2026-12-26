@@ -305,6 +305,8 @@ export default {
   "achievement.offen.text": "「自由に遊ぶ」で48枚すべてを表にする。",
   "achievement.ruck.name": "テーブルクロス引き",
   "achievement.ruck.text": "「自由に遊ぶ」で、重なった札の下から1枚を勢いよく引き抜く。",
+  "achievement.heben.name": "まとめてひとつかみ",
+  "achievement.heben.text": "「自由に遊ぶ」で、いちばん下の札をつかんで48枚すべてを一度に持ち上げる。",
   "achievement.kehrseite.name": "裏の顔",
   "achievement.kehrseite.text": "一覧ですべての札を一度に裏返す。",
   "achievement.welle.name": "波",

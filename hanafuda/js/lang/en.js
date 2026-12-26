@@ -307,6 +307,8 @@ export default {
   "achievement.offen.text": "Turn all 48 cards face up in the playground.",
   "achievement.ruck.name": "Tablecloth trick",
   "achievement.ruck.text": "Jerk a card out from under others in the playground.",
+  "achievement.heben.name": "All in one hand",
+  "achievement.heben.text": "Lift all 48 cards at once in the playground: grab the one at the very bottom.",
   "achievement.kehrseite.name": "The other side",
   "achievement.kehrseite.text": "Turn over all cards at once in the grid.",
   "achievement.welle.name": "The wave",

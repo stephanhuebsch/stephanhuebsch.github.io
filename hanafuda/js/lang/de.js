@@ -307,6 +307,8 @@ export default {
   "achievement.offen.text": "Decke auf der Spielwiese alle 48 Karten auf.",
   "achievement.ruck.name": "Tischtuchtrick",
   "achievement.ruck.text": "Ziehe auf der Spielwiese eine Karte mit einem Ruck unter anderen hervor.",
+  "achievement.heben.name": "Alles in einer Hand",
+  "achievement.heben.text": "Hebe auf der Spielwiese alle 48 Karten gleichzeitig hoch: Fasse die unterste.",
   "achievement.kehrseite.name": "Kehrseite",
   "achievement.kehrseite.text": "Drehe im Raster alle Karten auf einmal um.",
   "achievement.welle.name": "Welle",
