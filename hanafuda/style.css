@@ -724,9 +724,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .hero .art { position: absolute; inset: 0; overflow: hidden; }
 [data-theme="dark"] .hero .art, [data-theme="dark"] .tile .portrait { filter: brightness(.88); }
 .hero .portrait { --p: max(120cqw, 100cqh); position: absolute; left: calc(55% - var(--p) / 2); top: -5%; border-radius: 0; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, color-mix(in srgb, var(--night) 88%, transparent) 72%, var(--night) 94%); }
-.hero .words { position: absolute; z-index: 1; inset: auto 18px 10px; padding-left: var(--safe-l); }
-.hero strong { display: block; font: 800 2.1rem/1.05 var(--sans); }
+/* Dunkel ist das Bild nur, wo der Text steht: Der Verlauf ist so hoch wie er und beginnt um --rise darüber */
+.hero .words { --rise: 52px; position: absolute; z-index: 1; inset: auto 0 0; padding: var(--rise) 18px 10px calc(18px + var(--safe-l)); background: linear-gradient(transparent, color-mix(in srgb, var(--night) 16%, transparent) calc(var(--rise) * .4), color-mix(in srgb, var(--night) 58%, transparent) var(--rise), color-mix(in srgb, var(--night) 84%, transparent) calc(var(--rise) + 2.4em), var(--night)); }
+.hero strong { display: block; font: 800 2.1rem/1.05 var(--sans); text-shadow: 0 1px 10px color-mix(in srgb, var(--night) 70%, transparent); }
 .hero p { max-width: 40ch; margin-top: 7px; line-height: 1.4; }
 .hero .state { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--glow); }
 .hero .state span { display: inline-flex; align-items: center; gap: .45em; }
@@ -763,7 +763,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .arena { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(46%, 420px); }
   #opponentHeroes { grid-row: 1 / 3; }
   .hero strong { font-size: 1.6rem; }
-  .hero .words { bottom: calc(10px + var(--safe-b)); }
+  .hero .words { padding-bottom: calc(10px + var(--safe-b)); }
   .arena-side { display: grid; align-content: center; padding: calc(56px + var(--safe-t)) calc(14px + var(--safe-r)) 0 14px; }
   .arena-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, (100cqh - 178px) * 1.33); }
   #opponentGo { padding-right: calc(14px + var(--safe-r)); }
@@ -772,7 +772,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (min-width: 700px) and (orientation: portrait) {
   .arena-tiles { gap: 12px; max-width: 760px; }
   .tile .name { display: block; padding-top: 5px; }
-  .hero .words { inset: auto 32px 20px; }
+  .hero .words { --rise: 80px; padding: var(--rise) 32px 20px; }
   .hero strong { font-size: 3rem; }
   .hero p { font-size: 1.15rem; }
   #opponentGo { width: min(100%, 788px); margin-inline: auto; padding-bottom: calc(24px + var(--safe-b)); }
@@ -784,11 +784,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .hero { position: relative; inset: auto; }
   .hero:not(.marked) { visibility: visible; }
   .hero .portrait { --p: max(100cqw, 100cqh); left: calc(50% - var(--p) / 2); top: calc((100cqh - var(--p)) * .42); }
-  .hero .words { inset: auto 26px 22px; }
+  .hero .words { --rise: 70px; padding: var(--rise) 26px 22px; }
   .hero strong { font-size: 2.6rem; }
   .several .hero { cursor: pointer; }
   .several .hero strong { font-size: 1.8rem; }
-  .several .hero .words { bottom: 14px; }
+  .several .hero .words { --rise: 52px; padding-bottom: 14px; }
   .several .hero.marked::before { content: ""; position: absolute; z-index: 2; inset: 0; box-shadow: inset 0 0 0 4px var(--gold); pointer-events: none; }
   .arena-side { --in: max(28px, (100% - 940px) / 2); align-self: center; padding: 28px var(--in) 0; }
   .arena-side :is(h2, p) { position: static; width: auto; height: auto; clip-path: none; }

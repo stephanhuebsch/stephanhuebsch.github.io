@@ -50,10 +50,10 @@ export function pickOpponents(game, last) {
     hero.dataset.id = id;
     const art = el("div", "art", portrait(id, .85, o.up));
     art.style.backgroundColor = o.face[4];
-    const words = el("div", "words", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
+    const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
         ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
-    hero.replaceChildren(art, words);
+    hero.replaceChildren(art, el("div", "words", words)); // der dunkle Verlauf dahinter bewegt sich beim Wechsel nicht mit
     if (first || calm.matches) return;
     for (const node of [art.firstChild, words]) node.animate({ opacity: [0, 1], translate: ["24px 0", "0 0"] }, { duration: 260, easing: "ease-out" });
   }
