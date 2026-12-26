@@ -1,4 +1,4 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App mit Quellen und Glossar).
 import { forget, settled } from "./back.js";
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { replaceAll } from "./archive.js";
@@ -10,6 +10,7 @@ import { copyReport } from "./log.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupMatches } from "./matches.js";
+import { drawCards } from "./rules.js";
 import { IOS, element, fill, openSheet, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
@@ -207,6 +208,9 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   function renderAbout() {
     $("version").textContent = t("version", version);
     $("logStatus").textContent = "";
+  }
+
+  function renderSources() {
     for (const item of document.querySelectorAll("#settingsDialog [data-deck]")) { // Name und Kranich jedes Kartendesigns
       const design = DESIGNS.find((d) => d.id === item.dataset.deck);
       item.querySelector("strong").textContent = design.name;
@@ -246,7 +250,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     }));
   }
 
-  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), ueber: renderAbout };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), ueber: renderAbout, quellen: renderSources, glossar: () => drawCards($("settingsDialog").querySelector("[data-page=glossar]")) };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen

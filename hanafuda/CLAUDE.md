@@ -49,7 +49,7 @@ selben Commit angepasst.
   Hoch am Handy und am Tablet hat das Schild nur drei Zeilen, ab 900 px Breite steht alles nebeneinander; `--label` ist seine Höhe, nach ihr richtet sich die Karte. Neue Texte dort dürfen bei 320 px nicht umbrechen.
   Auf dem Schild unter der Karte öffnet „Geschichte“ den Hintergrund zur Karte; das Schild wächst dafür um `--more`, die Karte wird
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
-  klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, Abschnitt „Texte“. Über
+  klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, „Quellen & Lizenzen“, Abschnitt „Texte“. Über
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
   Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
   wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
@@ -115,6 +115,7 @@ selben Commit angepasst.
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
   Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
+- **Glossar** (Über die App, Seite `glossar` in `index.html`): deutsch dort, übersetzt in `en.js` und `ja.js` (`g…`, `g…Text`). Auch hier gilt: erst nachlesen, dann schreiben
 - **Zurück und Vorwärts** im Browser (`js/back.js`): Jedes modale Fenster und jede Ebene darin hat einen Eintrag im Verlauf. Fenster aus `openSheet()` und Seiten aus `setupPages()`
   melden sich von selbst; wer wie die Kartensammlung eigene Ebenen hat, ruft bei jedem Wechsel `opened(name, ebenen)` und beim Schließen `left(name)` auf. Zurück tut dasselbe wie
   Escape. Gehört ein Fenster zur Ansicht selbst (Ergebnis einer Partie), bekommt es `data-no-back`. Vor eigenem `history.pushState()` oder `replaceState()` auf `settled()` warten
@@ -144,7 +145,7 @@ selben Commit angepasst.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`.
 - **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern oder
   besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
-  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz unter „Über die App“ in `index.html`.
+  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
   steht in `style.css` unter `.design-schrift`.
 - **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am

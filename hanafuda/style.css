@@ -100,6 +100,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .i-images { -webkit-mask-image: url("vendor/lucide/images.svg"); mask-image: url("vendor/lucide/images.svg"); }
 .i-volume-2 { -webkit-mask-image: url("vendor/lucide/volume-2.svg"); mask-image: url("vendor/lucide/volume-2.svg"); }
 .i-book-open-text { -webkit-mask-image: url("vendor/lucide/book-open-text.svg"); mask-image: url("vendor/lucide/book-open-text.svg"); }
+.i-scroll-text { -webkit-mask-image: url("vendor/lucide/scroll-text.svg"); mask-image: url("vendor/lucide/scroll-text.svg"); }
 .i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
 .i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
 .i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
@@ -837,6 +838,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .log .btn { margin-top: .7rem; }
 #logStatus { margin-top: .4rem; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
+.nav + .version { margin-top: 0; border-top: 0; } /* unter dem letzten Eintrag steht schon eine Linie */
+/* Glossar: Begriff, Schreibung und Lesung in einer Zeile, darunter die Erklärung und die Karten dazu */
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary > div:first-child { padding-top: 2px; border-top: 0; }
+.glossary dt { font: 600 1.05rem/1.35 var(--sans); }
+.glossary dt span { margin-left: .35em; font-weight: 400; font-size: .95rem; color: var(--ink-soft); }
+.glossary dd { margin: 2px 0 0; }
+.glossary .minis { --w: 40px; margin-top: 9px; }
 
 /* Fragen und Ergebnisse im Spiel */
 .game-sheet { z-index: 3; width: min(460px, 100vw - 24px); height: fit-content; color: var(--ink); }

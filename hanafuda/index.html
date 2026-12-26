@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=226">
-  <link rel="icon" href="icons/gras/klein.svg?v=226" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=226" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=226">
+  <link rel="manifest" href="icons/gras/manifest.json?v=227">
+  <link rel="icon" href="icons/gras/klein.svg?v=227" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=227" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=227">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -44,84 +44,84 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=226">
+  <link rel="stylesheet" href="style.css?v=227">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=226",
-      "./js/accessory.js": "./js/accessory.js?v=226",
-      "./js/ai.js": "./js/ai.js?v=226",
-      "./js/archive.js": "./js/archive.js?v=226",
-      "./js/backdrop.js": "./js/backdrop.js?v=226",
-      "./js/backup.js": "./js/backup.js?v=226",
-      "./js/capture.js": "./js/capture.js?v=226",
-      "./js/carry.js": "./js/carry.js?v=226",
-      "./js/cards.js": "./js/cards.js?v=226",
-      "./js/designs.js": "./js/designs.js?v=226",
-      "./js/dialogs.js": "./js/dialogs.js?v=226",
-      "./js/doors.js": "./js/doors.js?v=226",
-      "./js/foil.js": "./js/foil.js?v=226",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=226",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=226",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=226",
-      "./js/game-rules.js": "./js/game-rules.js?v=226",
-      "./js/game-table.js": "./js/game-table.js?v=226",
-      "./js/games.js": "./js/games.js?v=226",
-      "./js/garden.js": "./js/garden.js?v=226",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=226",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=226",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=226",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=226",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=226",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=226",
-      "./js/home-hand.js": "./js/home-hand.js?v=226",
-      "./js/i18n.js": "./js/i18n.js?v=226",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=226",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=226",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=226",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=226",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=226",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=226",
-      "./js/koto.js": "./js/koto.js?v=226",
-      "./js/lang/de.js": "./js/lang/de.js?v=226",
-      "./js/lang/en.js": "./js/lang/en.js?v=226",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=226",
-      "./js/layout.js": "./js/layout.js?v=226",
-      "./js/log.js": "./js/log.js?v=226",
-      "./js/lights.js": "./js/lights.js?v=226",
-      "./js/matches.js": "./js/matches.js?v=226",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=226",
-      "./js/opponents.js": "./js/opponents.js?v=226",
-      "./js/playground.js": "./js/playground.js?v=226",
-      "./js/portrait.js": "./js/portrait.js?v=226",
-      "./js/prints.js": "./js/prints.js?v=226",
-      "./js/quiz.js": "./js/quiz.js?v=226",
-      "./js/record.js": "./js/record.js?v=226",
-      "./js/replay.js": "./js/replay.js?v=226",
-      "./js/rules.js": "./js/rules.js?v=226",
-      "./js/settings.js": "./js/settings.js?v=226",
-      "./js/sheet.js": "./js/sheet.js?v=226",
-      "./js/shop.js": "./js/shop.js?v=226",
-      "./js/alive.js": "./js/alive.js?v=226",
-      "./js/motion.js": "./js/motion.js?v=226",
-      "./js/music.js": "./js/music.js?v=226",
-      "./js/notice.js": "./js/notice.js?v=226",
-      "./js/sound.js": "./js/sound.js?v=226",
-      "./js/stats.js": "./js/stats.js?v=226",
-      "./js/store.js": "./js/store.js?v=226",
-      "./js/sway.js": "./js/sway.js?v=226",
-      "./js/table.js": "./js/table.js?v=226",
-      "./js/teacher.js": "./js/teacher.js?v=226",
-      "./js/trays.js": "./js/trays.js?v=226",
-      "./js/back.js": "./js/back.js?v=226",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=226",
-      "./js/zones.js": "./js/zones.js?v=226",
-      "./js/viewer.js": "./js/viewer.js?v=226"
+      "./js/achievements.js": "./js/achievements.js?v=227",
+      "./js/accessory.js": "./js/accessory.js?v=227",
+      "./js/ai.js": "./js/ai.js?v=227",
+      "./js/archive.js": "./js/archive.js?v=227",
+      "./js/backdrop.js": "./js/backdrop.js?v=227",
+      "./js/backup.js": "./js/backup.js?v=227",
+      "./js/capture.js": "./js/capture.js?v=227",
+      "./js/carry.js": "./js/carry.js?v=227",
+      "./js/cards.js": "./js/cards.js?v=227",
+      "./js/designs.js": "./js/designs.js?v=227",
+      "./js/dialogs.js": "./js/dialogs.js?v=227",
+      "./js/doors.js": "./js/doors.js?v=227",
+      "./js/foil.js": "./js/foil.js?v=227",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=227",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=227",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=227",
+      "./js/game-rules.js": "./js/game-rules.js?v=227",
+      "./js/game-table.js": "./js/game-table.js?v=227",
+      "./js/games.js": "./js/games.js?v=227",
+      "./js/garden.js": "./js/garden.js?v=227",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=227",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=227",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=227",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=227",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=227",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=227",
+      "./js/home-hand.js": "./js/home-hand.js?v=227",
+      "./js/i18n.js": "./js/i18n.js?v=227",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=227",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=227",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=227",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=227",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=227",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=227",
+      "./js/koto.js": "./js/koto.js?v=227",
+      "./js/lang/de.js": "./js/lang/de.js?v=227",
+      "./js/lang/en.js": "./js/lang/en.js?v=227",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=227",
+      "./js/layout.js": "./js/layout.js?v=227",
+      "./js/log.js": "./js/log.js?v=227",
+      "./js/lights.js": "./js/lights.js?v=227",
+      "./js/matches.js": "./js/matches.js?v=227",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=227",
+      "./js/opponents.js": "./js/opponents.js?v=227",
+      "./js/playground.js": "./js/playground.js?v=227",
+      "./js/portrait.js": "./js/portrait.js?v=227",
+      "./js/prints.js": "./js/prints.js?v=227",
+      "./js/quiz.js": "./js/quiz.js?v=227",
+      "./js/record.js": "./js/record.js?v=227",
+      "./js/replay.js": "./js/replay.js?v=227",
+      "./js/rules.js": "./js/rules.js?v=227",
+      "./js/settings.js": "./js/settings.js?v=227",
+      "./js/sheet.js": "./js/sheet.js?v=227",
+      "./js/shop.js": "./js/shop.js?v=227",
+      "./js/alive.js": "./js/alive.js?v=227",
+      "./js/motion.js": "./js/motion.js?v=227",
+      "./js/music.js": "./js/music.js?v=227",
+      "./js/notice.js": "./js/notice.js?v=227",
+      "./js/sound.js": "./js/sound.js?v=227",
+      "./js/stats.js": "./js/stats.js?v=227",
+      "./js/store.js": "./js/store.js?v=227",
+      "./js/sway.js": "./js/sway.js?v=227",
+      "./js/table.js": "./js/table.js?v=227",
+      "./js/teacher.js": "./js/teacher.js?v=227",
+      "./js/trays.js": "./js/trays.js?v=227",
+      "./js/back.js": "./js/back.js?v=227",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=227",
+      "./js/zones.js": "./js/zones.js?v=227",
+      "./js/viewer.js": "./js/viewer.js?v=227"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=226"></script>
+  <script type="module" src="js/app.js?v=227"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -182,7 +182,7 @@
         </div>
         <div id="designsBought"></div>
         <div class="btn-row">
-          <button class="btn" type="button" data-settings="ueber" aria-haspopup="dialog"><span class="icon i-info"></span><span data-t="sourcesShort">Quellen &amp; Lizenzen</span></button>
+          <button class="btn" type="button" data-settings="quellen" aria-haspopup="dialog"><span class="icon i-info"></span><span data-t="sourcesShort">Quellen &amp; Lizenzen</span></button>
         </div>
       </section>
       <section>
@@ -229,7 +229,7 @@
           <button class="nav-item" type="button" data-goto="ton"><span class="icon i-volume-2"></span><span><strong data-t="navSound">Ton</strong><span id="sumSound"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="sprache"><span class="icon i-languages"></span><span><strong data-t="language">Sprache</strong><span id="sumLanguage"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong data-t="progress">Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Version, Quellen und Lizenzen</span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Glossar, Quellen, Lizenzen und Version</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
         <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
       </div>
@@ -337,8 +337,151 @@
       </div>
       <div class="page" id="stats" data-page="statistik" data-t-title="statistics" data-title="Statistik" hidden></div>
       <div class="page" data-page="ueber" data-t-title="about" data-title="Über die App" hidden>
-        <h3 data-t="sources">Quellen und Lizenzen</h3>
-        <h4 data-t="creditsCards">Spielkarten</h4>
+        <nav class="nav" data-t-label="sections" aria-label="Bereiche">
+          <button class="nav-item" type="button" data-goto="quellen"><span class="icon i-scroll-text"></span><span><strong data-t="sourcesShort">Quellen &amp; Lizenzen</strong><span data-t="sourcesNote">Karten, Klänge, Schriften, Programm</span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="glossar"><span class="icon i-book-open-text"></span><span><strong data-t="glossary">Glossar</strong><span data-t="glossaryNote">Von Akatan bis Yaku: was die Wörter bedeuten</span></span><span class="icon i-chevron-right"></span></button>
+        </nav>
+        <p class="version" id="version"></p>
+        <section class="log">
+          <h3 data-t="logTitle">Fehlersuche</h3>
+          <p class="hint" data-t="logText">Stimmt etwas nicht? Das Protokoll hält fest, was die App zuletzt getan hat, dazu Gerät und Version. Es steht nichts Persönliches darin, und verschickt wird nichts: Es kommt nur in deine Zwischenablage.</p>
+          <button class="btn" id="logBtn" type="button" data-t="logCopy">Protokoll kopieren</button>
+          <p class="hint" id="logStatus" role="status"></p>
+        </section>
+      </div>
+      <div class="page" data-page="glossar" data-t-title="glossary" data-title="Glossar" hidden>
+        <h3 data-t="gCards">Karten</h3>
+        <dl class="glossary">
+          <div>
+            <dt data-t="gHanafuda">Hanafuda <span lang="ja">花札</span></dt>
+            <dd data-t="gHanafudaText">„Blumenkarten“: 48 Karten, je vier für die zwölf Monate. Jeder Monat hat seine Pflanze, und nur Karten desselben Monats passen zusammen.</dd>
+          </div>
+          <div>
+            <dt data-t="gHikari">Licht <span lang="ja">光</span> <span>Hikari</span></dt>
+            <dd data-t="gHikariText">Die fünf wertvollsten Karten: Kranich, Vorhang, Vollmond, Dichter im Regen und Phönix. In Kombinationen heißen sie kō, eine andere Lesung desselben Zeichens.</dd>
+            <dd class="minis" data-cards="01-hikari 03-hikari 08-hikari 11-hikari 12-hikari"></dd>
+          </div>
+          <div>
+            <dt data-t="gTane">Tane <span lang="ja">種</span></dt>
+            <dd data-t="gTaneText">Wörtlich „Samen“. Neun Karten mit Tieren oder Gegenständen, etwa Eber, Brücke oder Sakeschale.</dd>
+            <dd class="minis" data-cards="07-tane 05-tane 09-tane"></dd>
+          </div>
+          <div>
+            <dt data-t="gTanzaku">Schleife <span lang="ja">短冊</span> <span>Tanzaku</span></dt>
+            <dd data-t="gTanzakuText">Eigentlich ein schmaler Papierstreifen, auf den man Gedichte und Wünsche schreibt. Zehn Karten: drei rote mit Schrift, vier rote ohne, drei blaue.</dd>
+            <dd class="minis" data-cards="04-tanzaku 01-tanzaku 06-tanzaku"></dd>
+          </div>
+          <div>
+            <dt data-t="gKasu">Kasu <span lang="ja">カス</span></dt>
+            <dd data-t="gKasuText">Wörtlich „Reste“ oder „Bodensatz“. 24 einfache Karten, auf denen fast immer nur die Pflanze zu sehen ist. Einzeln sind sie wenig wert, zehn davon bringen Punkte.</dd>
+            <dd class="minis" data-cards="08-kasu-1 03-kasu-1 12-kasu-1"></dd>
+          </div>
+          <div>
+            <dt data-t="gAkatan">Akatan <span lang="ja">赤短</span></dt>
+            <dd data-t="gAkatanText">Die drei roten Schleifen mit Schrift, in den Regeln „Rote Gedichtschleifen“. Auf Kiefer und Pflaume steht aka-yoroshi, auf der Kirschblüte mi-yoshino, der alte Name einer Gegend, die für ihre Kirschen berühmt ist.</dd>
+            <dd class="minis" data-cards="01-tanzaku 02-tanzaku 03-tanzaku"></dd>
+          </div>
+          <div>
+            <dt data-t="gAotan">Aotan <span lang="ja">青短</span></dt>
+            <dd data-t="gAotanText">Die drei blauen Schleifen von Pfingstrose, Chrysantheme und Ahorn.</dd>
+            <dd class="minis" data-cards="06-tanzaku 09-tanzaku 10-tanzaku"></dd>
+          </div>
+          <div>
+            <dt data-t="gOnifuda">Onifuda <span lang="ja">鬼札</span></dt>
+            <dd data-t="gOnifudaText">„Teufelskarte“: ein Joker, der manchen regionalen Decks beilag. Mancherorts spielte man stattdessen eine Karte der Weide so. In Koi-Koi und Hachi-Hachi gibt es keinen Joker.</dd>
+            <dd class="minis" data-cards="11-kasu"></dd>
+          </div>
+          <div>
+            <dt data-t="gHwatu">Hwatu <span lang="ko">화투</span></dt>
+            <dd data-t="gHwatuText">Die koreanische Schwester des Hanafuda, mit denselben zwölf Monaten und eigenen Spielen, allen voran Go-Stop.</dd>
+          </div>
+        </dl>
+        <h3 data-t="gPlay">Im Spiel</h3>
+        <dl class="glossary">
+          <div>
+            <dt data-t="gOya">Oya <span lang="ja">親</span></dt>
+            <dd data-t="gOyaText">Wörtlich „Elternteil“: der Geber. Er teilt aus und macht den ersten Zug. Die anderen heißen Ko (<span lang="ja">子</span>), „Kind“.</dd>
+          </div>
+          <div>
+            <dt data-t="gYaku">Yaku <span lang="ja">役</span></dt>
+            <dd data-t="gYakuText">Eine Kombination von Karten, die Punkte bringt.</dd>
+          </div>
+          <div>
+            <dt data-t="gKoikoi">Koi-Koi <span lang="ja">こいこい</span></dt>
+            <dd data-t="gKoikoiText">Etwa „komm, komm!“. Das ruft, wer mit einer neuen Kombination nicht aufhört, sondern auf mehr Punkte weiterspielt. Daher hat das Spiel seinen Namen.</dd>
+          </div>
+          <div>
+            <dt data-t="gShobu">Shōbu <span lang="ja">勝負</span></dt>
+            <dd data-t="gShobuText">„Entscheidung“: der Ruf, mit dem man aufhört und seine Punkte nimmt. Das Gegenstück zu Koi-Koi.</dd>
+          </div>
+          <div>
+            <dt data-t="gFuda">Tefuda, Bafuda, Yamafuda <span lang="ja">手札 · 場札 · 山札</span></dt>
+            <dd data-t="gFudaText">Die Karten auf der Hand, die offenen Karten auf dem Tisch und der verdeckte Stapel.</dd>
+          </div>
+          <div>
+            <dt data-t="gTeshi">Teshi <span lang="ja">手四</span></dt>
+            <dd data-t="gTeshiText">Vier Karten eines Monats gleich nach dem Austeilen auf der Hand. In Koi-Koi gibt es dafür Sofortpunkte, wenn diese Regel eingeschaltet ist.</dd>
+            <dd class="minis" data-cards="03-hikari 03-tanzaku 03-kasu-1 03-kasu-2"></dd>
+          </div>
+          <div>
+            <dt data-t="gKuttsuki">Kuttsuki <span lang="ja">くっつき</span></dt>
+            <dd data-t="gKuttsukiText">Vier Paare auf der Hand, also viermal zwei Karten eines Monats. Zählt in Koi-Koi wie Teshi.</dd>
+            <dd class="minis" data-cards="01-tanzaku 01-kasu-1 04-tane 04-kasu-1 07-tane 07-kasu-1 10-tane 10-kasu-1"></dd>
+          </div>
+          <div>
+            <dt data-t="gHachi">Hachi-Hachi <span lang="ja">八八</span></dt>
+            <dd data-t="gHachiText">„Acht-acht“: ein Spiel für drei. Alle Karten zusammen sind 264 Kartenpunkte wert, ein Drittel davon sind 88.</dd>
+          </div>
+          <div>
+            <dt data-t="gTeyaku">Teyaku, Dekiyaku <span lang="ja">手役 · 出来役</span></dt>
+            <dd data-t="gTeyakuText">Die zwei Arten von Kombinationen in Hachi-Hachi: Teyaku hat man schon nach dem Austeilen auf der Hand, Dekiyaku bildet man aus gewonnenen Karten.</dd>
+          </div>
+          <div>
+            <dt data-t="gKan">Mon, Kan <span lang="ja">文 · 貫</span></dt>
+            <dd data-t="gKanText">Alte Münzeinheiten, in denen man bei Hachi-Hachi abrechnet. In Tokyo sind zwölf Mon ein Kan, anderswo zehn.</dd>
+          </div>
+        </dl>
+        <h3 data-t="gCombos">Kombinationen</h3>
+        <dl class="glossary">
+          <div>
+            <dt data-t="gGoko">Gokō <span lang="ja">五光</span></dt>
+            <dd data-t="gGokoText">Fünf Lichter: alle fünf Lichtkarten.</dd>
+            <dd class="minis" data-cards="01-hikari 03-hikari 08-hikari 11-hikari 12-hikari"></dd>
+          </div>
+          <div>
+            <dt data-t="gShiko">Shikō <span lang="ja">四光</span></dt>
+            <dd data-t="gShikoText">Vier Lichter ohne den Dichter im Regen.</dd>
+            <dd class="minis" data-cards="01-hikari 03-hikari 08-hikari 12-hikari"></dd>
+          </div>
+          <div>
+            <dt data-t="gAme">Ame-Shikō <span lang="ja">雨四光</span></dt>
+            <dd data-t="gAmeText">„Regen-Vierlicht“: der Dichter im Regen und drei weitere Lichter. Er zählt in Koi-Koi weniger, darum ist die Kombination billiger als Shikō.</dd>
+            <dd class="minis" data-cards="11-hikari 01-hikari 03-hikari 08-hikari"></dd>
+          </div>
+          <div>
+            <dt data-t="gSanko">Sankō <span lang="ja">三光</span></dt>
+            <dd data-t="gSankoText">Drei Lichter ohne den Dichter im Regen.</dd>
+            <dd class="minis" data-cards="01-hikari 03-hikari 08-hikari"></dd>
+          </div>
+          <div>
+            <dt data-t="gHanami">Hanami <span lang="ja">花見</span></dt>
+            <dd data-t="gHanamiText">Die Kirschblütenschau: Im Frühling trifft man sich zum Essen und Trinken unter blühenden Kirschbäumen, früher oft hinter solchen Vorhängen. Im Spiel gehört der Sake dazu, die Kombination besteht aus Vorhang und Sakeschale.</dd>
+            <dd class="minis" data-cards="03-hikari 09-tane"></dd>
+          </div>
+          <div>
+            <dt data-t="gTsukimi">Tsukimi <span lang="ja">月見</span></dt>
+            <dd data-t="gTsukimiText">Die Mondschau: Im Herbst bewundert man den Vollmond und stellt dazu Silbergras auf, die Pflanze des August. Die Kombination besteht aus Vollmond und Sakeschale.</dd>
+            <dd class="minis" data-cards="08-hikari 09-tane"></dd>
+          </div>
+          <div>
+            <dt data-t="gIno">Ino-Shika-Chō <span lang="ja">猪鹿蝶</span></dt>
+            <dd data-t="gInoText">Eber (ino), Hirsch (shika) und Schmetterlinge (chō).</dd>
+            <dd class="minis" data-cards="07-tane 10-tane 06-tane"></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="page" data-page="quellen" data-t-title="sources" data-title="Quellen &amp; Lizenzen" hidden>
+        <h3 data-t="creditsCards">Spielkarten</h3>
         <ul class="credits">
           <li data-deck="mantia">
             <span class="credit-card"></span>
@@ -486,7 +629,7 @@
             <span data-t="creditDeckPixelText">Nach Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span> (<a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>). Für diese App verpixelt. Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. <a href="vendor/cards-pixel/SOURCES.txt" target="_blank">Alle Einzelquellen</a></span>
           </li>
         </ul>
-        <h4 data-t="creditsFonts">Schriftarten</h4>
+        <h3 data-t="creditsFonts">Schriftarten</h3>
         <ul class="credits">
           <li>
             <strong>Bricolage Grotesque</strong>
@@ -497,7 +640,7 @@
             <span data-t="creditYujiText"><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">The Yuji Project Authors</a>, <a href="vendor/fonts/LICENSE-YujiSyuku.txt" target="_blank">SIL Open Font License 1.1</a>. Auf die benötigten Zeichen verkleinert; der Schriftzug auf der Startseite ist daraus gezeichnet.</span>
           </li>
         </ul>
-        <h4 data-t="creditsIcons">Icons</h4>
+        <h3 data-t="creditsIcons">Icons</h3>
         <ul class="credits">
           <li>
             <strong>Lucide</strong>
@@ -508,7 +651,7 @@
             <span data-t="creditAppText">Für diese App erstellt, <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener license">GPL 3.0</a>.</span>
           </li>
         </ul>
-        <h4 data-t="creditsGraphics">Grafik</h4>
+        <h3 data-t="creditsGraphics">Grafik</h3>
         <ul class="credits">
           <li>
             <strong data-t="creditGraphics">Hintergründe, Kartenrückseite, Kartenhüllen und Schaltflächen</strong>
@@ -527,14 +670,14 @@
             <span data-t="creditNeonWallText">Für diese App gezeichnet, mit Figuren nach Louie Mantia, bearbeitet von <span lang="ja">すけじょ</span> (<a href="https://commons.wikimedia.org/wiki/Category:Hanafuda" target="_blank" rel="noopener">Wikimedia Commons</a>), Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. Schriftzeichen nach <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>, © Ulrich Apel, Lizenz <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" target="_blank" rel="noopener license">CC BY-SA 3.0</a>.</span>
           </li>
         </ul>
-        <h4 data-t="creditsTexts">Texte</h4>
+        <h3 data-t="creditsTexts">Texte</h3>
         <ul class="credits">
           <li>
             <strong data-t="creditStories">Geschichten zu den Karten</strong>
             <span data-t="creditStoriesText">Für diese App geschrieben. Nachgelesen bei George Pollard, <a href="https://games.porg.es/articles/cards/japan/hanafuda/art" target="_blank" rel="noopener">The History &amp; Art of Hanafuda</a>, Takashi Ebashi im <a href="https://japanplayingcardmuseum.com/3-3-0-0-flowercarta-botanical-history/" target="_blank" rel="noopener">Japan Playing Card Museum</a>, im <a href="https://fudawiki.org/en/hanafuda/suits" target="_blank" rel="noopener">Fuda Wiki</a>, beim Kartenhersteller <a href="https://www.tengudo.jp/blog/karuta-news/323.html" target="_blank" rel="noopener">Ōishi Tengudō</a> und in der japanischen <a href="https://ja.wikipedia.org/wiki/花札" target="_blank" rel="noopener">Wikipedia</a>.</span>
           </li>
         </ul>
-        <h4 data-t="creditsSounds">Klänge</h4>
+        <h3 data-t="creditsSounds">Klänge</h3>
         <ul class="credits">
           <li>
             <strong>Casino Audio, RPG Audio, Interface Sounds</strong>
@@ -562,7 +705,7 @@
           </li>
         </ul>
         <p class="hint" data-t="creditSoundsNote">Alle Klänge sind gekürzt, in der Lautstärke angeglichen und teils aus mehreren Aufnahmen gemischt. <a href="vendor/sounds/SOURCES.txt" target="_blank">Alle Einzelquellen</a></p>
-        <h4 data-t="creditsCode">Programm und Libraries</h4>
+        <h3 data-t="creditsCode">Programm und Libraries</h3>
         <ul class="credits">
           <li>
             <strong data-t="creditCode">Programm</strong>
@@ -573,13 +716,6 @@
             <span data-t="creditLibraries">Keine. Auch die Bewegung der Karten ist für diese App programmiert.</span>
           </li>
         </ul>
-        <section class="log">
-          <h3 data-t="logTitle">Fehlersuche</h3>
-          <p class="hint" data-t="logText">Stimmt etwas nicht? Das Protokoll hält fest, was die App zuletzt getan hat, dazu Gerät und Version. Es steht nichts Persönliches darin, und verschickt wird nichts: Es kommt nur in deine Zwischenablage.</p>
-          <button class="btn" id="logBtn" type="button" data-t="logCopy">Protokoll kopieren</button>
-          <p class="hint" id="logStatus" role="status"></p>
-        </section>
-        <p class="version" id="version"></p>
       </div>
     </div>
   </dialog>

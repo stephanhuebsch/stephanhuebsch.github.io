@@ -24,8 +24,8 @@ function applyRules(article) {
   article.querySelector("[data-rounds]").textContent = t("roundsWord")[game.rules.rounds()];
 }
 
-// data-cards="id id …": Beispielkarten im gewählten Design, antippen zeigt sie groß
-function drawCards(article) {
+// data-cards="id id …": Beispielkarten im gewählten Design, antippen zeigt sie groß. Auch das Glossar (settings.js) nimmt sie
+export function drawCards(article) {
   for (const box of article.querySelectorAll("[data-cards]")) {
     const cards = box.dataset.cards.split(" ").map(cardById);
     box.replaceChildren(...cards.map((card, index) => {
