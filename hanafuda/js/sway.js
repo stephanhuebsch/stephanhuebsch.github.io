@@ -7,6 +7,7 @@
 const REACH = 18 * Math.PI / 180; // so weit aus der Ruhelage ist die Karte ganz geneigt
 const SETTLE = 6; // Sekunden, in denen die Ruhelage zum größten Teil nachgewandert ist
 const PAUSE = 2000; // Millisekunden ohne Daten, etwa in einer anderen App: Danach gilt die neue Haltung. Nicht kürzer, still gehalten meldet Chrome nichts
+const LATER = 500; // Millisekunden: So lange nach dem Tipp wird gefragt, s. begin(). Nach einer Sekunde gilt er iOS nicht mehr als Tipp
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(pointer: coarse)");
 
 // Am Desktop gibt es die Schnittstelle meist auch, nur meldet sie nie etwas
@@ -34,7 +35,11 @@ export function followSway(onSway, onDenied) {
     const [right, up] = between(rest, at), a = screen * Math.PI / 180; // Drehung um die Achsen des Geräts, dann um die des Bildschirms
     onSway(limit((right * Math.sin(a) + up * Math.cos(a)) / REACH), limit((right * Math.cos(a) - up * Math.sin(a)) / REACH));
   }
-  async function begin() {
+  // iOS fragt mit einem Fenster. Käme das gleich beim zweiten Tipp auf eine Handkarte, hielte iOS die beiden für ein Doppeltippen und
+  // vergrößerte die Seite. Darum erst, wenn das vorbei ist
+  function begin() { setTimeout(ask, LATER); }
+  async function ask() {
+    if (stopped) return;
     const allowed = await askSway();
     if (stopped) return;
     if (allowed) addEventListener("deviceorientation", read);

@@ -61,7 +61,8 @@ selben Commit angepasst.
   Welle um; während der Drehung liegt die alte Vorderseite als `.away` auf der Rückseite, und Wellen dürfen sich überholen. Beim Vergleichen eines Motivs in allen Designs
   steht auf dem Schild statt der Veredelung „Damit spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
 - **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, anfangs aus): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
-  `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp; den Schalter gibt es nur an Geräten mit
+  `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp, und zwar erst eine halbe Sekunde danach, sonst
+  zoomt es beim Doppeltippen die Seite. Ist die Großansicht trotzdem gezoomt, setzt `unzoom()` in `js/viewer.js` sie zurück; den Schalter gibt es nur an Geräten mit
   Touchscreen, ohne „Bewegung reduzieren“ und über HTTPS (oder `localhost`), im Heimnetz über `http://` also nicht
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, Profilbilder, App-Icons, Münzpreise, Veredelung),
   `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
