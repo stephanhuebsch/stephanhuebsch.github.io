@@ -885,7 +885,7 @@ export default {
     boughtWhere: "What you own, you choose under Settings, Design.",
     boughtShow: "Show",
     worn: "Worn cards",
-    wornNote: "Frayed edges, as if your regulars’ table had been playing with them for years.",
+    wornNote: "Rubbed edges, scratches and creases, as if your regulars’ table had been playing with them for years.",
     sway: "Tilt cards with the device",
     swayNote: "When you tilt your phone or tablet, the card in the large view tilts along.",
     swayDenied: "Access to the motion sensor is not allowed. Close the app completely, open it again and switch this on once more.",

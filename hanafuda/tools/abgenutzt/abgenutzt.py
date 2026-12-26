@@ -1,28 +1,33 @@
-# Zeichnet die ausgefransten Ränder für „Abgenutzte Karten“ (Einstellungen, Design).
+# Zeichnet die Ränder und Spuren für „Abgenutzte Karten“ (Einstellungen, Design).
 #
 #   python tools/abgenutzt/abgenutzt.py            schreibt backgrounds/abgenutzt
 #
-# Braucht numpy. Für jede Fassung entstehen zwei SVG-Dateien, 1000 breit wie eine Karte:
-#   <n>.svg          der Umriss der Karte, als Maske über Vorder- oder Rückseite
-#   <n>-spuren.svg   was darauf zu sehen ist: Am Rand ist die Farbe ab, das Papier darunter kommt heraus, dazu ein paar Knicke
-# Alle entstehen aus Rauschen: Je näher am Rand und an den Ecken, desto eher ist etwas abgerieben. Höhenlinien (marching
-# squares) machen daraus Flächen mit scharfem Rand, die in jeder Größe klar bleiben.
+# Braucht numpy und Pillow. Für jede Fassung entstehen zwei Dateien:
+#   <n>.svg           der Umriss der Karte, 1000 breit, als Maske über Vorder- oder Rückseite
+#   <n>-spuren.webp   was darauf zu sehen ist, halb durchsichtig
+# Vorbild sind echte, jahrelang gespielte Karten: Die Kanten bleiben fast gerade und nur die Ecken werden rund. Die Farbe ist an
+# den Kanten fein abgerieben, nicht in Flecken mit scharfem Rand; davor ist sie blasser, und rundum sitzt etwas Schmutz. Dazu Haarkratzer,
+# matte Stellen und Knicke, die auf einer Seite Licht und auf der anderen Schatten haben. Alles liegt in Schichten übereinander, gerechnet
+# aus Rauschen in vielen Größen, bis hinunter zum Korn des Papiers.
 import os
 import numpy as np
+from PIL import Image
 
 APP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = os.path.join(APP, "backgrounds", "abgenutzt")
 COUNT = 12 # so viele Fassungen; auch WORN in js/designs.js und die Liste in sw.js
-W, H = 1000, 1639 # Verhältnis einer Karte in der App
-STEP = 4 # Abstand der Messpunkte
-PAPER, PALE = "#a99275", "#d9c9ab" # Papier unter der Farbe: angeschmutzt und frisch aufgerissen
+W, H = 1000, 1639 # Verhältnis einer Karte in der App; alle Maße hier sind Einheiten davon
+STEP = 4 # Abstand der Messpunkte für den Umriss
+WIDE = 640 # Breite des Bildes mit den Spuren
+PAPER, DIRT, LIGHT = (203, 186, 156), (52, 36, 22), (236, 226, 204) # Papier unter der Farbe, Schmutz, frisch gebrochene Farbe
 
-def noise(rng, size, shape):
-    """Weiches Rauschen von -1 bis 1, size: Abstand der Stützpunkte in Einheiten der Karte"""
+def noise(rng, size, shape, step=STEP, stretch=1):
+    """Weiches Rauschen von -1 bis 1, size: Abstand der Stützpunkte in Einheiten der Karte, stretch: so viel länger als breit"""
     h, w = shape
-    gh, gw = int(h * STEP / size) + 3, int(w * STEP / size) + 3
+    gh, gw = int(h * step / size / stretch) + 3, int(w * step / size) + 3
     grid = rng.uniform(-1, 1, (gh, gw))
-    y, x = np.mgrid[0:h, 0:w] * STEP / size
+    y, x = np.mgrid[0:h, 0:w] * step / size
+    y = y / stretch
     y0, x0 = y.astype(int), x.astype(int)
     fy, fx = y - y0, x - x0
     fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
@@ -97,41 +102,82 @@ def path(lines, eps):
         out.append((d + " ".join(steps)).replace(" -", "-") + "z")
     return "".join(out)
 
-def version(n):
-    rng = np.random.default_rng(700 + n)
+def ramp(v, a, b):
+    """0 bis a, 1 ab b, dazwischen weich"""
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+def frame(x, y, radii):
+    """Abstand zum Rand, an den Ecken rund, und die Nähe zur nächsten Ecke: 1 in der Ecke, 0 weit weg"""
+    dx, dy = np.minimum(x, W - x), np.minimum(y, H - y)
+    radius = np.where(y < H / 2, np.where(x < W / 2, *radii[:2]), np.where(x < W / 2, *radii[2:]))
+    cx, cy = radius - dx, radius - dy
+    return np.where((cx > 0) & (cy > 0), radius - np.hypot(cx, cy), np.minimum(dx, dy)), np.exp(-np.hypot(dx, dy) / 75)
+
+def outline(rng, radii):
     shape = (H // STEP + 1, W // STEP + 1)
     y, x = np.mgrid[0:shape[0], 0:shape[1]] * float(STEP)
-    big, mid, small, dust = noise(rng, 330, shape), noise(rng, 85, shape), noise(rng, 26, shape), noise(rng, 9, shape)
-    # Abstand zum Rand; an den Ecken rund, jede verschieden weit abgestoßen
-    dx, dy = np.minimum(x, W - x), np.minimum(y, H - y)
-    radius = np.where(y < H / 2, np.where(x < W / 2, *rng.uniform(75, 135, 2)), np.where(x < W / 2, *rng.uniform(75, 135, 2)))
-    cx, cy = radius - dx, radius - dy
-    edge = np.where((cx > 0) & (cy > 0), radius - np.hypot(cx, cy), np.minimum(dx, dy))
-    corner = np.exp(-np.hypot(dx, dy) / 150) # 1 in der Ecke, 0 weit weg
-    # Umriss: leicht wellig, feine Fasern, hier und da eine Kerbe
-    nick = np.clip(mid * .6 + small * .5 - .52, 0, None) * 95
-    eaten = 5 + 5 * big + 5 * mid + 5.5 * small + 5 * dust + nick * (1 + corner)
-    shape_field = edge - np.clip(eaten, 1.5, None)
-    outline = max(contours(shape_field), key=area)
-    # Abrieb: Am Rand überall, zur Mitte hin nur noch Flocken
-    depth = shape_field
-    wear = 15 + 13 * big + 17 * mid + 15 * small + 13 * dust + 62 * corner * (1 + .6 * mid)
-    rubbed = [c for c in contours(wear - depth) if area(c) > 60]
-    torn = [c for c in contours(4 + 4 * mid + 7 * small + 7 * dust + 15 * corner - depth) if area(c) > 60]
-    # Ein bis zwei Knicke quer über eine Ecke, unterbrochen, wo das Rauschen es will
-    creases = np.full(shape, -1.0)
-    for _ in range(rng.integers(1, 3)):
-        a, b = rng.uniform(150, 330, 2)
-        gx, gy = (x if rng.random() < .5 else W - x), (y if rng.random() < .5 else H - y)
-        off = np.abs(gx / a + gy / b - 1) / np.hypot(1 / a, 1 / b) + 5 * mid
-        creases = np.maximum(creases, 2.6 + 2.2 * small + 2 * dust - np.abs(off))
-    creased = [c for c in contours(creases) if area(c) > 40]
-    head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="none">'
-    with open(os.path.join(OUT, f"{n}.svg"), "w", encoding="utf8", newline="\n") as f:
-        f.write(f'{head}<path d="{path([outline], 1.3)}"/></svg>\n')
-    with open(os.path.join(OUT, f"{n}-spuren.svg"), "w", encoding="utf8", newline="\n") as f:
-        f.write(f'{head}<path fill="{PAPER}" fill-rule="evenodd" d="{path(rubbed, 2)}"/><path fill="{PALE}" fill-rule="evenodd" d="{path(torn, 2)}"/>'
-                f'<path fill="{PAPER}" fill-opacity=".7" d="{path(creased, 1.5)}"/></svg>\n')
+    edge, corner = frame(x, y, radii)
+    big, mid, small, dust = (noise(rng, s, shape) for s in (330, 85, 26, 9))
+    nick = np.clip(mid * .6 + small * .6 - .74, 0, None) * 60 # selten ein kleiner Stoß in der Kante
+    eaten = 3 + 1.4 * big + 1.2 * mid + 1.3 * small + 1.5 * dust + nick + corner * (4 + 5 * small + 4 * dust)
+    return max(contours(edge - np.clip(eaten, 1, None)), key=area)
 
-os.makedirs(OUT, exist_ok=True)
-for n in range(1, COUNT + 1): version(n)
+def marks(rng, radii, bent):
+    step = W / WIDE
+    shape = (round(WIDE * H / W), WIDE)
+    y, x = (np.mgrid[0:shape[0], 0:shape[1]] + .5) * step
+    edge, corner = frame(x, y, radii)
+    n = lambda size, stretch=1: noise(rng, size, shape, step, stretch)
+    big, wide, mid, small, fine = n(420), n(170), n(70), n(24), n(8)
+    grain = rng.uniform(-1, 1, shape) * .5 + n(3.2) * .8 # Korn des Papiers
+    rgb, alpha = np.zeros((*shape, 3)), np.zeros(shape)
+    def lay(color, a):
+        nonlocal rgb, alpha
+        a = np.clip(a, 0, 1)
+        total = a + alpha * (1 - a)
+        rgb = np.where(total[..., None] > 0, (np.asarray(color, float) * a[..., None] + rgb * (alpha * (1 - a))[..., None]) / np.maximum(total, 1e-6)[..., None], rgb)
+        alpha = total
+    # ---------- Vergilbt und angegriffen: überall ein Hauch, zum Rand hin mehr, dazu ein paar Schatten von Fingern ----------
+    lay((196, 160, 98), .085 + .035 * big + .03 * wide)
+    lay(DIRT, .15 * np.exp(-edge / (95 + 45 * big)) * (1 + .5 * mid) + .03 * ramp(wide + big, 0, 1.6) + .014 * grain)
+    # ---------- Matte Stellen, wo die Karten aneinander reiben: nur Korn ----------
+    lay(LIGHT, .34 * ramp(big * .7 + wide * .6 + small * .25, .42, 1) * ramp(grain + .5 * fine, .25, 1.1))
+    # ---------- Haarkratzer ----------
+    for _ in range(rng.integers(9, 16)):
+        a, l, cx, cy = rng.uniform(0, np.pi), rng.uniform(50, 330), rng.uniform(0, W), rng.uniform(0, H)
+        u, v = (x - cx) * np.cos(a) + (y - cy) * np.sin(a), (y - cy) * np.cos(a) - (x - cx) * np.sin(a)
+        off = np.abs(v - rng.uniform(-.0006, .0006) * u * u)
+        lay(LIGHT, rng.uniform(.12, .42) * np.exp(-(off / rng.uniform(.8, 1.3)) ** 2) * ramp(-np.abs(u), -l / 2, -l / 4) * ramp(grain + small, -.7, .5))
+    # ---------- Knicke: gebrochene Farbe als feine Linie, daneben auf einer Seite Schatten, auf der anderen Licht ----------
+    def crease(gx, gy, a, b, force):
+        off = (gx / a + gy / b - 1) / np.hypot(1 / a, 1 / b) + 5 * mid + 2.5 * small + 1.2 * fine
+        lay(DIRT, force * .3 * np.exp(-np.clip(off, 0, None) / 11) * (off > 0))
+        lay(LIGHT, force * .2 * np.exp(np.clip(off, None, 0) / 9) * (off <= 0))
+        lay(PAPER, force * .95 * np.exp(-(off / (1.5 + .9 * small + .8 * fine)) ** 2) * ramp(small + .8 * fine + .5 * grain, -.75, .35))
+    for _ in range(rng.choice([0, 1, 1, 2])): # über eine Ecke
+        crease(x if rng.random() < .5 else W - x, y if rng.random() < .5 else H - y, *rng.uniform(110, 300, 2), rng.uniform(.6, 1))
+    if bent: # einmal quer gebogen
+        crease(x * rng.choice([-1, 1]) * .1, y, 1e4, rng.uniform(.25, .75) * H, .45)
+    # ---------- Abrieb: weiter innen nur blasser, zur Kante hin bis aufs Papier ----------
+    rough = 5 * big + 8 * wide + 9 * mid + 8 * small + 6 * fine + 5 * grain
+    reach = 12 + 36 * corner * (1 + .5 * small)
+    lay(PAPER, .5 * ramp(reach * 1.9 + rough * 1.5 - edge, -4, 34) * ramp(grain + .7 * fine, -.6, 1))
+    bare = ramp(reach * .8 + rough * .8 - edge, -3, 6)
+    tone = np.asarray(PAPER, float) + (grain * 11 + small * 9 + wide * 9 - 22 * ramp(mid + .4 * small, .1, 1))[..., None] * np.array([1, 1, .95])
+    lay(tone, .93 * bare)
+    lay(DIRT, .4 * bare * ramp(small + .8 * fine + .4 * grain, .35, 1.4)) # Schmutz in den Fasern
+    lay(DIRT, .42 * np.exp(-np.clip(edge - 3, 0, None) / 3.2)) # die Kante selbst ist dunkel gegriffen
+    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).round().astype(np.uint8), "RGBA")
+
+def version(n):
+    rng = np.random.default_rng(900 + n)
+    radii = rng.uniform(52, 82, 4)
+    with open(os.path.join(OUT, f"{n}.svg"), "w", encoding="utf8", newline="\n") as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="none"><path d="{path([outline(rng, radii)], .7)}"/></svg>\n')
+    marks(rng, radii, n % 6 == 4).save(os.path.join(OUT, f"{n}-spuren.webp"), quality=50, alpha_quality=60, method=6)
+
+if __name__ == "__main__":
+    from concurrent.futures import ProcessPoolExecutor
+    os.makedirs(OUT, exist_ok=True)
+    with ProcessPoolExecutor(4) as pool: list(pool.map(version, range(1, COUNT + 1)))

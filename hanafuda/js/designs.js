@@ -321,14 +321,14 @@ function refine(face, card, design) {
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);
 
-// Abgenutzte Karten: Vorder- und Rückseite bekommen einen ausgefransten Umriss und Spuren am Rand (tools/abgenutzt/abgenutzt.py),
+// Abgenutzte Karten: Vorder- und Rückseite bekommen einen abgegriffenen Umriss und Spuren vom Spielen (tools/abgenutzt/abgenutzt.py),
 // zu sehen nur mit data-worn an <html>, s. style.css. Jede Karte hat vorn immer denselben Rand, sie bleibt ja dieselbe Karte.
 // Die Rückseite darf sie aber nicht verraten: Ihr Rand ist zufällig, und js/table.js lost ihn neu aus, solange die Karte offen liegt
 const WORN = 12; // so viele Fassungen gibt es
-const wornFile = (n, part = "") => new URL(`../backgrounds/abgenutzt/${n}${part}.svg`, import.meta.url).href;
+const wornFile = (n, part = ".svg") => new URL(`../backgrounds/abgenutzt/${n}${part}`, import.meta.url).href;
 function fray(face, n) {
   face.style.setProperty("--worn", `url("${wornFile(n)}")`);
-  face.style.setProperty("--marks", `url("${wornFile(n, "-spuren")}")`);
+  face.style.setProperty("--marks", `url("${wornFile(n, "-spuren.webp")}")`);
 }
 export const frayBack = (back) => fray(back, 1 + Math.floor(Math.random() * WORN));
 // Erst wenn alle Bilder da sind: Ohne geladene Maske wäre eine Karte unsichtbar. Fehlt eines, bleiben die Karten glatt
@@ -336,7 +336,7 @@ let wornImages = null;
 export async function applyWorn() {
   if (store.get("worn")) {
     // crossOrigin: So lädt auch CSS die Masken, und der Browser nimmt dann diese hier
-    wornImages ||= Array.from({ length: WORN * 2 }, (_, i) => Object.assign(new Image(), { crossOrigin: "anonymous", src: wornFile((i >> 1) + 1, i % 2 ? "-spuren" : "") }));
+    wornImages ||= Array.from({ length: WORN * 2 }, (_, i) => Object.assign(new Image(), { crossOrigin: "anonymous", src: wornFile((i >> 1) + 1, i % 2 ? "-spuren.webp" : undefined) }));
     try { await Promise.all(wornImages.map((img) => img.decode())); } catch { wornImages = null; }
   }
   document.documentElement.toggleAttribute("data-worn", store.get("worn") && !!wornImages);
