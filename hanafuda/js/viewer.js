@@ -7,7 +7,7 @@
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { left, opened, register } from "./back.js";
 import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyId, storyOf } from "./cards.js";
-import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
+import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, frayLike, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { setupDeckBar } from "./deck-bar.js";
 import { t } from "./i18n.js";
@@ -216,11 +216,14 @@ function hush() {
   rustling = new Set();
 }
 
+// Legt einer Karte ihre Rückseite an, hier immer mit denselben Spuren (abgenutzte Karten)
+const addBack = (card, back) => card.append(frayLike(back, card.querySelector(".front")));
+
 // Dreht eine Karte im Raster um 180° auf die Seite, die oben liegen soll. Jede Drehung zählt zu den noch laufenden dazu
 // (composite), darum darf die nächste schon beginnen: Die Karte dreht sich dann ohne Ruck in dieselbe Richtung weiter
 // back: null, wenn schon etwas auf der anderen Seite liegt · dir: −1 dreht andersherum
 function turnLeaf(leaf, back, { duration = 480, delay = 0, dir = 1 } = {}) {
-  if (back && !leaf.querySelector(".back")) leaf.append(back);
+  if (back && !leaf.querySelector(".back")) addBack(leaf, back);
   leaf.style.transform = `perspective(700px) rotateY(${facedown() ? 180 : 0}deg)`;
   const flip = leaf.animate({ transform: [`rotateY(${dir * -180}deg)`, "rotateY(0deg)"] }, { duration, delay, easing: "cubic-bezier(.35, 0, .3, 1)", fill: "backwards", composite: "add" });
   flip.onfinish = () => { if (view && !leaf.getAnimations().length) settle(leaf); };
@@ -231,7 +234,7 @@ function turnLeaf(leaf, back, { duration = 480, delay = 0, dir = 1 } = {}) {
 function settle(leaf) {
   leaf.querySelector(".away")?.remove();
   const back = leaf.querySelector(".back"), down = facedown() && !leaf.closest(".empty");
-  if (down && !back) leaf.append(gridBack());
+  if (down && !back) addBack(leaf, gridBack());
   if (!down) back?.remove();
   leaf.style.transform = down ? "rotateY(180deg)" : "";
 }
@@ -810,7 +813,8 @@ function flyInto(index, from, turned = 0, vy = 0) {
   const el = document.createElement("div");
   el.className = "big-card viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.deck[index], undefined, true), view.outer ? renderBack(view.deck[index].design) : gridBack());
+  el.append(renderFace(view.deck[index], undefined, true));
+  addBack(el, view.outer ? renderBack(view.deck[index].design) : gridBack());
   $("viewer").append(el);
   const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
   leaf.style.opacity = 0;
@@ -1120,7 +1124,10 @@ function paint() {
     const big = slide.firstChild;
     const off = i - pos;
     if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
-    if (!big.firstChild) big.append(renderFace(view.cards[i], undefined, true), renderBack(view.outer ? view.cards[i].design : undefined));
+    if (!big.firstChild) {
+      big.append(renderFace(view.cards[i], undefined, true));
+      addBack(big, renderBack(view.outer ? view.cards[i].design : undefined));
+    }
     const side = clamp(off, 1.5);
     const share = i === near ? Math.max(0, 1 - 2 * Math.abs(off)) : 0; // beim Blättern gibt eine Karte die Neigung an die nächste weiter
     const rx = tiltX.value * share, ry = tiltY.value * share;

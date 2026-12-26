@@ -98,8 +98,8 @@ selben Commit angepasst.
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
   Abrieb, Schmutz, Kratzern und Knicken aus `backgrounds/abgenutzt/`, gerechnet von `tools/abgenutzt/`; aufgelegt werden sie in `style.css` unter `[data-worn]`. Vorbild sind
   echte Karten: gerade Kanten, weicher, feinkörniger Abrieb, keine Flecken mit scharfem Rand. Die Maske liegt auf `.face`: Was außerhalb der
-  Karte zu sehen sein soll, gehört nicht dort hinein. Der Rand der Rückseite ist zufällig und wechselt, solange die Karte offen
-  liegt, sonst erkennt man verdeckte Karten daran
+  Karte zu sehen sein soll, gehört nicht dort hinein. Am Tisch ist der Rand der Rückseite zufällig und wechselt, solange die Karte offen
+  liegt, sonst erkennt man verdeckte Karten daran. Nur in der Sammlung hat sie immer dieselben Spuren wie ihre Vorderseite (`frayLike()`)
 - **Kartenhüllen** (`SLEEVES` in `js/designs.js`): hinten ein Bild aus `backgrounds/huellen/`, gezeichnet von `tools/huellen/`, vorn nur
   ein feiner Rand. Wer `renderFace(card)` und `renderBack()` ohne Design aufruft, bekommt die Karte in der gewählten Hülle, mit
   Design ohne (Vergleich, eigenes Deck zusammenstellen). Die Hülle liegt als `.sleeve` um die Karte und steht um `--over` über sie

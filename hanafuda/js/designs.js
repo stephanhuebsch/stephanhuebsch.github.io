@@ -323,7 +323,8 @@ export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesi
 
 // Abgenutzte Karten: Vorder- und Rückseite bekommen einen abgegriffenen Umriss und Spuren vom Spielen (tools/abgenutzt/abgenutzt.py),
 // zu sehen nur mit data-worn an <html>, s. style.css. Jede Karte hat vorn immer denselben Rand, sie bleibt ja dieselbe Karte.
-// Die Rückseite darf sie aber nicht verraten: Ihr Rand ist zufällig, und js/table.js lost ihn neu aus, solange die Karte offen liegt
+// Am Tisch darf die Rückseite sie aber nicht verraten: Ihr Rand ist zufällig, und js/table.js lost ihn neu aus, solange die Karte offen
+// liegt. In der Sammlung gibt es nichts zu verraten, dort hat sie mit frayLike() immer dieselben Spuren wie ihre Vorderseite
 const WORN = 12; // so viele Fassungen gibt es
 const wornFile = (n, part = ".svg") => new URL(`../backgrounds/abgenutzt/${n}${part}`, import.meta.url).href;
 function fray(face, n) {
@@ -331,6 +332,10 @@ function fray(face, n) {
   face.style.setProperty("--marks", `url("${wornFile(n, "-spuren.webp")}")`);
 }
 export const frayBack = (back) => fray(back, 1 + Math.floor(Math.random() * WORN));
+export function frayLike(back, front) {
+  for (const name of ["--worn", "--marks"]) if (front?.style.getPropertyValue(name)) back.style.setProperty(name, front.style.getPropertyValue(name));
+  return back;
+}
 // Erst wenn alle Bilder da sind: Ohne geladene Maske wäre eine Karte unsichtbar. Fehlt eines, bleiben die Karten glatt
 let wornImages = null;
 export async function applyWorn() {
