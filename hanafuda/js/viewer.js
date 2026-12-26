@@ -100,12 +100,17 @@ export function openViewer(cards, { index = 0, from = null, springy = false, bro
 
 // Hier lässt sich nichts mit zwei Fingern vergrößern, also auch nicht wieder verkleinern. Ist die Seite trotzdem vergrößert, etwa nach einem
 // Doppeltippen, geht es zurück auf die normale Größe: Eine Obergrenze zwingt den Browser dazu, danach fällt sie wieder weg
-let shrinking = 0;
+let shrinking = 0, zoomedAgain = false; // währenddessen noch einmal gezoomt: danach gleich noch einmal
 function unzoom() {
-  if (!$("viewer").open || shrinking || !(visualViewport?.scale > 1.01)) return;
+  if (!$("viewer").open || !(visualViewport?.scale > 1.01)) return;
+  if (shrinking) { zoomedAgain = true; return; }
   const meta = document.querySelector('meta[name="viewport"]'), { content } = meta;
   meta.content = `${content}, maximum-scale=1`;
-  shrinking = setTimeout(() => { meta.content = content; shrinking = 0; }, 400);
+  shrinking = setTimeout(() => {
+    meta.content = content;
+    shrinking = 0;
+    if (zoomedAgain) { zoomedAgain = false; setTimeout(unzoom, 50); }
+  }, 400);
 }
 
 // Ein Link nach draußen, etwa zur Quelle des Kartenbilds, öffnet in der installierten App auf iOS einen Browser über ihr. Danach
