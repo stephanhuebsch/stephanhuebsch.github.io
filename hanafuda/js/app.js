@@ -19,11 +19,12 @@ import { setupRules } from "./rules.js";
 import * as archive from "./archive.js";
 import { copyReport, note, startLog } from "./log.js";
 import { recordOf } from "./record.js";
+import { setupKeys } from "./keys.js";
 import { startReplay } from "./replay.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { setupShop } from "./shop.js";
-import { musicFor, play, setupSound } from "./sound.js";
+import { applyVolume, musicFor, play, setupSound } from "./sound.js";
 import { createLesson } from "./teacher.js";
 import { leftViewer, openViewer, setupViewer } from "./viewer.js";
 import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
@@ -264,7 +265,7 @@ const shop = setupShop({
   },
   onAvatar() { game?.avatar(); },
 });
-setupSettings({
+const settings = setupSettings({
   onMatch: openMatch,
   version: VERSION,
   shop,
@@ -278,6 +279,16 @@ setupSettings({
   onReset() { // sonst gälten gelöschte Erfolge im laufenden Spiel noch als schon geschafft
     const still = earned().map((a) => a.id);
     earnedBefore = earnedBefore.filter((id) => still.includes(id));
+  },
+});
+setupKeys({
+  table: () => game,
+  help: () => settings.show("tasten"),
+  settings: () => settings.show(""),
+  music() {
+    store.set("music", !store.get("music"));
+    applyVolume();
+    return true;
   },
 });
 setupAchievements();

@@ -470,6 +470,8 @@ export default {
   dealerOne: "1 Punkt für den Geber",
   games: "Spiele",
   hints: "Passende Karten hervorheben",
+  shortcuts: "Tastenkürzel",
+  shortcutsNote: "Mit Zahlen und Pfeiltasten spielen",
   hintsNote: "Wählst du eine Karte, bekommen alle, die du damit nehmen kannst, einen goldenen Rand. Ausgeschaltet musst du selbst sehen, was zusammenpasst.",
   gameNote: "Änderungen gelten ab der nächsten Partie.",
   rounds: "Runden",

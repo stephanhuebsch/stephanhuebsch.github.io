@@ -839,6 +839,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #logStatus { margin-top: .4rem; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
 .nav + .version { margin-top: 0; border-top: 0; } /* unter dem letzten Eintrag steht schon eine Linie */
+/* Tastenkürzel */
+.keys > div { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.keys > div:last-child { border-bottom: 0; }
+.keys :is(dt, dd) { margin: 0; }
+.keys dt { display: flex; gap: 4px; color: var(--ink-soft); }
+kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 5px; background: var(--sunken); color: var(--ink); font: 600 .88rem/1.25 var(--sans); text-align: center; }
 /* Glossar: Begriff, Schreibung und Lesung in einer Zeile, darunter die Erklärung und die Karten dazu */
 .glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
 .glossary > div:first-child { padding-top: 2px; border-top: 0; }

@@ -40,9 +40,10 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
     const close = (value) => { beside.abort(); closeSheet(dialog); answer(value); };
     dismiss = modal ? () => close(null) : note ? () => close(buttons[0].value) : null;
     if (note) document.addEventListener("pointerdown", (e) => { if (!dialog.contains(e.target)) dismiss?.(); }, { capture: true, signal: beside.signal });
-    $("gameButtons").replaceChildren(...buttons.map(({ label, note, value, className = "" }) => {
+    $("gameButtons").replaceChildren(...buttons.map(({ label, note, value, className = "", key }) => {
       const b = el("button", `btn ${className}`, el("span", "", label, ...(note ? [el("small", "", note)] : [])));
       b.type = "button";
+      if (key) b.dataset.key = key; // Tastenkürzel, s. js/keys.js
       b.addEventListener("click", () => close(value), { once: true });
       return b;
     }));

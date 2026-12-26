@@ -18,6 +18,7 @@ import { DECK, cardLabel, monthName, shuffled } from "./cards.js";
 import { currentAccessory, currentAvatar } from "./designs.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
+import { STEPS, digit, toward } from "./keys.js";
 import { messy, nearest } from "./layout.js";
 import { foesIn, opponentOf } from "./opponents.js";
 import { ownPortrait, portrait } from "./portrait.js";
@@ -167,7 +168,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         return;
       }
       select(c);
-      if (byKeyboard && canPlay()) (spot === null ? sprites[reachable()[0]].el : slot).focus();
+      if (byKeyboard) toTarget();
     },
     onLook(sp, byKeyboard) {
       const c = number(sp);
@@ -693,6 +694,69 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     sprites[choosing() ? reachable()[0] : shown.hands[ME][0]]?.el.focus();
   }
 
+  // ---------- Tastatur ----------
+  // Ist eine Karte gewählt, geht es dort weiter, wo man sie hinlegen kann
+  const toTarget = () => { if (canPlay()) (spot === null ? sprites[reachable()[0]].el : slot).focus(); };
+  // Die Karte unter dem Fokus hebt sich wie die unter der Maus
+  function reach(c) {
+    if (c === undefined) return;
+    hovered = shown.hands[ME].includes(c) ? c : null;
+    layout();
+    sprites[c].el.focus();
+  }
+  // Zweimal dieselbe Ziffer spielt die Karte, wenn klar ist, wohin. Ohne Hervorheben verrät es nicht mehr als ein Tipp auf den freien Platz
+  function numbered(n) {
+    if (shown.lots) return shown.lots.take?.(shown.lots.fan[n - 1] ?? shown.lots.fan.at(-1));
+    const c = shown.hands[ME][n - 1];
+    if (c === undefined || choosing()) return;
+    if (selected !== c) {
+      hovered = null;
+      select(c);
+      sprites[c].el.focus();
+      toTarget();
+    } else if (canPlay()) {
+      if (spot !== null) lay(c, spot);
+      else if (reachable().length === 1) human(c, reachable()[0]);
+      else sound("gehtnicht"); // zwei passen: mit den Pfeilen wählen
+    }
+  }
+  function arrow(step) {
+    const now = document.activeElement, on = sprites.findIndex((sp) => sp.el === now), hand = shown.hands[ME], i = hand.indexOf(on);
+    const nodes = (cards) => cards.map((c) => sprites[c].el), go = (list) => (list.includes(now) ? toward(now, list, step) : list[0])?.focus();
+    if (shown.lots) return shown.lots.take && go(nodes(shown.lots.fan));
+    if (choosing()) return go(nodes(reachable()));
+    if (selected !== null && canPlay() && i < 0) {
+      const goals = [...nodes(reachable()), ...(spot === null ? [] : [slot])], next = goals.includes(now) ? toward(now, goals, step) : goals[0];
+      if (next) return next.focus();
+      if (step[1] > 0) { const c = selected; select(null); reach(c); }
+      return;
+    }
+    if (step[1] < 0 && i >= 0) { if (selected !== on) select(on); return toTarget(); }
+    if (step[0]) reach(hand[i < 0 ? (step[0] > 0 ? 0 : hand.length - 1) : i + step[0]]);
+    else if (i < 0) reach(hand[0]);
+  }
+  // Liefert, ob die Taste hier etwas bedeutet, s. js/keys.js. In einer gespielten Partie nur, wenn nach einem Zug gefragt ist: Sonst blättern die Pfeile
+  function key(e) {
+    if (scene && !canPlay() && !choosing()) return false;
+    if (digit(e)) numbered(digit(e));
+    else if (STEPS[e.key]) arrow(STEPS[e.key]);
+    else if (e.key === "Escape") {
+      if (selected === null) return false;
+      const c = selected;
+      select(null);
+      reach(c);
+    } else if (e.key.toLowerCase() === "l") {
+      const sp = table.spriteOf(document.activeElement) || (selected !== null && sprites[selected]);
+      if (!sp || shown.lots || !faceUp(number(sp))) return false;
+      select(null);
+      enlarge(sp);
+    } else if (e.key.toLowerCase() === "c") {
+      if (shown.lots) return false;
+      game.plate(s, others[0], shown.taken, false, lesson); // die Tafel eines Gegners zeigt immer die Übersicht
+    } else return false;
+    return true;
+  }
+
   // Kurzer Ausruf quer über dem Feld. small: klein und ohne Bild, damit die gezogenen Karten (s. layLots()) zu sehen bleiben: hoch
   // steht er zwischen ihnen, quer daneben
   async function shout(title, text, who = ME, id = "koikoi", small = false) {
@@ -1027,6 +1091,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
 
   return {
     ...review,
+    key,
     boxes: () => L.boxes(currentAccessory().id !== "keines" && spared()),
     accessory() { if (L.edge.length) { turned(); spot = null; selected = null; refresh(); } }, // Zubehör gewechselt: Die Randspalte wird frei oder wieder gebraucht
     hints() { spot = placeFor(selected); refresh(); }, // Hervorheben ein- oder ausgeschaltet

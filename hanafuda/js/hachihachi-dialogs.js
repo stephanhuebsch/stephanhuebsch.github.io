@@ -43,8 +43,8 @@ export function askOn(s, yaku) {
       el("p", "hint", t(others.length ? "onRiskBoth" : "onRisk", s.hands[0].length)),
     ],
     buttons: [
-      { label: t("stop"), note: t("endRound"), value: false, className: "primary" },
-      { label: t("playOn"), note: t("goOn"), value: true, className: "red" },
+      { label: t("stop"), note: t("endRound"), value: false, className: "primary", key: "s" },
+      { label: t("playOn"), note: t("goOn"), value: true, className: "red", key: "k" },
     ],
   });
 }

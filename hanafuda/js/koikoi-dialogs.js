@@ -30,8 +30,8 @@ export function askKoi(s) {
     title: t("koiTitle"),
     body: [yakuList("koikoi", yaku), calculation(now, t("ifStop")), el("p", "hint", t(s.rules.doubleKoi ? "koiRiskDouble" : "koiRisk", s.hands[0].length))],
     buttons: [
-      { label: t("stop"), note: t("points", now.total), value: false, className: "primary" },
-      { label: t("koi"), note: s.rules.raise ? t("goOnRaise", s.koi[0] + 2) : t("goOn"), value: true, className: "red" },
+      { label: t("stop"), note: t("points", now.total), value: false, className: "primary", key: "s" },
+      { label: t("koi"), note: s.rules.raise ? t("goOnRaise", s.koi[0] + 2) : t("goOn"), value: true, className: "red", key: "k" },
     ],
   });
 }

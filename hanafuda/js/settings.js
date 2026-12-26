@@ -41,7 +41,15 @@ function renderGames(onHints) {
       element("span", {}, element("strong", {}, g.name), element("span", {}, t("presetAndRounds", g.rules.preset().name, g.rules.rounds()))), icon("chevron-right"));
     b.dataset.goto = gamePage(g);
     return b;
-  })));
+  }), ...(DESK.matches ? [keysEntry()] : [])));
+}
+// Tastenkürzel gibt es nur, wo wohl auch eine Tastatur ist
+const DESK = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+function keysEntry() {
+  const b = element("button", { type: "button", className: "nav-item plain" },
+    element("span", {}, element("strong", {}, t("shortcuts")), element("span", {}, t("shortcutsNote"))), icon("chevron-right"));
+  b.dataset.goto = "tasten";
+  return b;
 }
 
 const gamePage = (g) => `spiel-${g.id}`;
@@ -285,4 +293,6 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); shop.applyAll(); onReset(); renderProgress(); });
   }
+  // Schlägt eine Seite von außen auf, für die Tastenkürzel (js/keys.js)
+  return { show(id) { go(id, !!id); openSheet($("settingsDialog")); return true; } };
 }
