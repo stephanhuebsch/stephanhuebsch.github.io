@@ -937,6 +937,7 @@ function cover() {
 function uncover() {
   $("viewer").querySelector(".viewer-cover")?.remove();
   for (const card of view.covering || []) card.style.opacity = "";
+  view.covering = null; // sonst deckte ein zweites uncover() auch die Karte wieder auf, die gerade zurückfliegt
 }
 
 // Die Karte liegt wieder auf dem Tisch
