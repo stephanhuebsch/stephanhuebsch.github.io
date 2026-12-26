@@ -2,7 +2,7 @@
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
-import { applyIcon, applyTheme, applyWorn, currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
+import { applyIcon, applyTheme, applyWorn, currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, finishOf, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
@@ -17,10 +17,11 @@ import { FIGURES, factorOf } from "./opponents.js";
 import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
 import * as archive from "./archive.js";
+import { copyReport, note, startLog } from "./log.js";
 import { recordOf } from "./record.js";
 import { startReplay } from "./replay.js";
 import { setupSettings } from "./settings.js";
-import { closeSheet, openSheet } from "./sheet.js";
+import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { setupShop } from "./shop.js";
 import { musicFor, play, setupSound } from "./sound.js";
 import { createLesson } from "./teacher.js";
@@ -157,6 +158,7 @@ const place = () => (GAMES.some((g) => g.hash === location.hash) || location.has
 function route() {
   const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), table = !!next || past;
   routed = place();
+  note("Ansicht:", routed || "Startseite");
   reviewing = past;
   forget(); // was offen war, steht im Verlauf einen Eintrag davor: Zurück führt wieder dorthin, etwa in die Liste der früheren Spiele
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
@@ -337,6 +339,21 @@ document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialo
 route();
 setupBack(() => { if (place() !== routed) route(); });
 reopenViewer();
+offerLog();
+
+// Ist die App beim letzten Mal abgestürzt, bietet sie das Protokoll davon an, s. log.js
+async function offerLog() {
+  const dialog = $("crashDialog"), standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  setupSheet(dialog, [], null);
+  $("crashCopy").addEventListener("click", async () => {
+    const done = await copyReport();
+    $("crashText").textContent = t(done ? "logCopied" : "logFailed");
+    if (done) setTimeout(() => closeSheet(dialog), 1200);
+  });
+  const look = [currentDesign(), currentSleeve(), currentBackground(), currentAccessory()].map((item) => item.id).join(", ");
+  const crashed = await startLog([`Version ${VERSION}, ${standalone ? "installiert" : "im Browser"}, ${innerWidth} × ${innerHeight} × ${devicePixelRatio}`, navigator.userAgent, `Aussehen: ${look}; Veredelungen: ${DECK.filter(finishOf).length}; abgenutzt: ${store.get("worn")}; Neigen: ${store.get("sway")}`].join("\n"));
+  if (crashed && !document.querySelector("dialog[open]")) openSheet(dialog, { sound: null });
+}
 
 // Hat iOS die App neu geladen, während die Quelle eines Kartenbilds offen war: wieder zur Karte, s. leftViewer()
 function reopenViewer() {

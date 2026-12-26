@@ -524,6 +524,8 @@ export default {
   "stat.koiWon": "Danach die Runde gewonnen",
   "stat.top": "Meiste Punkte in einer Runde",
   "stat.yaku": "Erzielte Kombinationen",
+  logCopied: "Kopiert. Du kannst es jetzt einfügen.",
+  logFailed: "Das Kopieren hat nicht geklappt.",
   version: (v) => `Version ${v}`,
 
   "level.leicht": "Leicht",

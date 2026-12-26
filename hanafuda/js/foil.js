@@ -7,6 +7,7 @@
 // Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
 // Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen
 import { pose } from "./alive.js";
+import { note } from "./log.js";
 import { FRAGMENTS, VERTEX } from "./foil-glsl.js";
 
 const RATIO = 1.63867;
@@ -433,8 +434,9 @@ function context() {
   if (!gl) return gl;
   setup();
   // iOS nimmt Apps im Hintergrund die Grafikkarte weg: danach alles neu
-  board.addEventListener("webglcontextlost", (e) => e.preventDefault()); // sonst käme sie nicht wieder
+  board.addEventListener("webglcontextlost", (e) => { e.preventDefault(); note("WebGL verloren"); }); // sonst käme sie nicht wieder
   board.addEventListener("webglcontextrestored", () => {
+    note("WebGL wieder da");
     programs = {};
     looks.clear();
     infos.clear();

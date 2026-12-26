@@ -6,6 +6,7 @@ import { pack, unpack } from "./backup.js";
 import { cardById } from "./cards.js";
 import { DESIGNS, applyTheme, applyWorn, designPreview, icon, isDark, onNight, renderFace } from "./designs.js";
 import { LANGUAGES, applyLanguage, currentLanguage, t } from "./i18n.js";
+import { copyReport } from "./log.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupMatches } from "./matches.js";
@@ -205,6 +206,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
 
   function renderAbout() {
     $("version").textContent = t("version", version);
+    $("logStatus").textContent = "";
     for (const item of document.querySelectorAll("#settingsDialog [data-deck]")) { // Name und Kranich jedes Kartendesigns
       const design = DESIGNS.find((d) => d.id === item.dataset.deck);
       item.querySelector("strong").textContent = design.name;
@@ -216,6 +218,8 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     const { compare } = new Intl.Collator(currentLanguage().id), title = (item) => item.querySelector("strong").textContent;
     for (const list of document.querySelectorAll("#settingsDialog .credits")) list.append(...[...list.children].sort((a, b) => compare(title(a), title(b))));
   }
+
+  $("logBtn").addEventListener("click", async () => { $("logStatus").textContent = t(await copyReport() ? "logCopied" : "logFailed"); });
 
   function renderSound() {
     $("music").checked = store.get("music");

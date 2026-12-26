@@ -117,6 +117,9 @@ selben Commit angepasst.
 - **Zurück und Vorwärts** im Browser (`js/back.js`): Jedes modale Fenster und jede Ebene darin hat einen Eintrag im Verlauf. Fenster aus `openSheet()` und Seiten aus `setupPages()`
   melden sich von selbst; wer wie die Kartensammlung eigene Ebenen hat, ruft bei jedem Wechsel `opened(name, ebenen)` und beim Schließen `left(name)` auf. Zurück tut dasselbe wie
   Escape. Gehört ein Fenster zur Ansicht selbst (Ergebnis einer Partie), bekommt es `data-no-back`. Vor eigenem `history.pushState()` oder `replaceState()` auf `settled()` warten
+- **Protokoll für die Fehlersuche** (`js/log.js`): die letzten Schritte der App, laufend im localStorage. Stürzt sie ab (iOS lädt sie dann ohne Fehlermeldung neu, man steht auf
+  der Startseite), bietet sie beim nächsten Start an, es zu kopieren (`crashDialog`); jederzeit geht das unter Einstellungen, Über die App. Wo etwas Neues viel Speicher oder Zeit
+  braucht, mit `note()` vermerken, nie etwas Persönliches. Schickt jemand ein Protokoll: Die Zeiten sind Sekunden seit dem Start, `hing` heißt, dass die Seite so lange stand
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
   Klar, Scherenschnitt, Origami, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.

@@ -3,6 +3,7 @@
 import { currentDesign, loadDesign, openDesigns, ownDecks } from "./designs.js";
 import { t } from "./i18n.js";
 import { lights, wander } from "./lights.js";
+import { load, note } from "./log.js";
 import { closeSheet, element, fill, setupSheet, stickyHeads, swipeDown } from "./sheet.js";
 import * as store from "./store.js";
 
@@ -27,6 +28,7 @@ export function setupDeckBar(onDeck) {
 
   async function change(deck, dir) {
     wanted = deck;
+    note("Deck", deck.id, "gewünscht");
     label(deck);
     if (!calm.matches) $("deckName").animate({ opacity: [0, 1], transform: [`translateX(${dir * 18}px)`, "none"] }, { duration: 220, easing: "cubic-bezier(.2, .9, .3, 1)" });
     const patience = setTimeout(() => { if (wanted === deck) label(deck, t("loading")); }, 250);
@@ -42,6 +44,7 @@ export function setupDeckBar(onDeck) {
     if (deck.id === currentDesign().id) return;
     store.set("design", deck.id);
     onDeck(dir);
+    note("Deck", deck.id, "liegt auf", load());
   }
 
   function step(dir) {

@@ -11,6 +11,7 @@ import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishe
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { setupDeckBar } from "./deck-bar.js";
 import { t } from "./i18n.js";
+import { load, note } from "./log.js";
 import { startPlayground } from "./playground.js";
 import { startQuiz } from "./quiz.js";
 import { play } from "./sound.js";
@@ -366,6 +367,7 @@ function setMode(mode, index) {
   }
   showDecks(isGrid() && view.grid && !view.outer && !view.build);
   tellLevels();
+  note("Großansicht:", mode, view.deck[index]?.id, view.outer ? "in allen Designs" : "", load());
 }
 
 // Quiz: die nächste Karte, aufgedeckt
@@ -995,6 +997,7 @@ function putBack() {
 async function close(dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
+  note("Großansicht schließt aus", view.mode);
   left("viewer");
   view.stop?.();
   view.stop = null;
