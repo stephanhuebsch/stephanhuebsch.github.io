@@ -133,9 +133,9 @@ export const BACKGROUNDS = [
   { id: "iris", color: "#8a8170" },
   { id: "susuki", color: "#76261e" },
   { id: "weide", color: "#303f3e" },
-  { id: "monate", color: "#514e43" },
+  { id: "monate", color: "#4f4e44" },
   { id: "hokusai", color: "#bb9b69" },
-  { id: "neonwand", color: "#2e2b3c" },
+  { id: "neonwand", color: "#2b2a3a" },
   { id: "duell", color: "#161f3d", zones: true },
 ].map(offer("background"));
 
