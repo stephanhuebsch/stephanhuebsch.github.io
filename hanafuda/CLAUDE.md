@@ -15,7 +15,7 @@ selben Commit angepasst.
   `-dialogs.js`, `-teacher.js`
 - **Gegner:** `js/opponents.js` (Liste für alle Spiele: Stärke, eigene Art, Münzen, Profilbild), gewählt vor jeder neuen Partie in
   `js/opponent-picker.js`: immer den ganzen Bildschirm füllend; hinein und, wenn man nichts wählt, auch hinaus geht es durch Shoji-Türen (`js/doors.js`, gezeichnet
-  von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
+  von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`, in mehreren Seitenverhältnissen, damit nichts verzerrt: `SHAPES` in `js/doors.js`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
   Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
   die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`. Neue Figur: Eintrag dort, dazu `level.<id>`,
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst

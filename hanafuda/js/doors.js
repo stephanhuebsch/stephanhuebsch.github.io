@@ -1,18 +1,23 @@
 // Shoji-Türen vor der Gegnerwahl. Sie schließen sich vor dem, was zu sehen ist, und wenn sie wieder aufgleiten, steht dahinter das
 // andere: auf dem Hinweg die Wahl (enter), auf dem Rückweg das Hauptmenü (leave). Wischt man die Wahl nach unten weg, stehen sie schon
-// geschlossen dahinter (behind). Beide Türen sind ein Bild, jede zeigt ihre Hälfte davon. Gezeichnet hat sie tools/shoji/, hoch und
-// quer, für Tag und Nacht.
+// geschlossen dahinter (behind). Beide Türen sind ein Bild, jede zeigt ihre Hälfte davon. Gezeichnet hat sie tools/shoji/, in
+// mehreren Formen und für Tag und Nacht.
 import { play } from "./sound.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const upright = matchMedia("(orientation: portrait)");
+// Breite durch Höhe je Bild. Es füllt den Bildschirm ganz, auch ein wenig gestreckt: Genommen wird das nächste, damit die Sonne rund bleibt
+const SHAPES = { hoch: .56, tablet: .72, "quer-140": 1.4, "quer-156": 1.56, "quer-174": 1.74, "quer-194": 1.94, "quer-216": 2.16, "quer-241": 2.41 };
 const SHUT = 340, REST = 120, OPEN = 700; // Millisekunden. tuerzu.wav schlägt nach SHUT an
 
 const pictures = new Map(); // Bild → { stage, doors, ready }
 let running = null; // beendet, was gerade läuft, sofort
 
+function shape() {
+  const off = (name) => Math.abs(Math.log(innerWidth / innerHeight / SHAPES[name]));
+  return Object.keys(SHAPES).reduce((best, name) => (off(name) < off(best) ? name : best));
+}
 function build() {
-  const name = `${upright.matches ? "hoch" : "quer"}${document.documentElement.dataset.theme === "dark" ? "-nacht" : ""}`;
+  const name = `${shape()}${document.documentElement.dataset.theme === "dark" ? "-nacht" : ""}`;
   if (pictures.has(name)) return pictures.get(name);
   const stage = document.createElement("div"), entry = { stage, ready: false };
   stage.className = "doors";
@@ -33,10 +38,11 @@ function build() {
   return entry;
 }
 
-// Lädt das passende Bild schon vorher, auch nach dem Drehen und wenn das Erscheinungsbild wechselt
+// Lädt das passende Bild schon vorher, auch wenn sich danach die Größe oder das Erscheinungsbild ändert
 export function prepareDoors() {
   build();
-  upright.addEventListener("change", build);
+  let wait;
+  addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(build, 250); }); // nicht jede Form, die beim Ziehen am Fenster vorbeikommt
   new MutationObserver(build).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }
 
