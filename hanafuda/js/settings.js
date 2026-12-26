@@ -11,7 +11,7 @@ import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupMatches } from "./matches.js";
 import { drawCards } from "./rules.js";
-import { IOS, element, fill, openSheet, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
+import { element, fill, openSheet, saveFile, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
 import * as store from "./store.js";
@@ -159,13 +159,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   $("exportBtn").addEventListener("click", async () => {
     try {
       const file = await pack();
-      // Die installierte App am iPhone kann nichts herunterladen, dort sichert man über das Teilen-Menü („In Dateien sichern“)
-      if (IOS && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-      else {
-        const link = element("a", { href: URL.createObjectURL(file), download: file.name });
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      }
+      await saveFile(file);
       renderBackup(t("backupSaved", file.name));
     } catch (e) {
       renderBackup(e.name === "AbortError" ? "" : t("backupFailed")); // AbortError: im Teilen-Menü abgebrochen

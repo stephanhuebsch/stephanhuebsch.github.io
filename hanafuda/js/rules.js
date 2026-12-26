@@ -2,8 +2,8 @@
 import { cardById, cardLabel } from "./cards.js";
 import { renderFace } from "./designs.js";
 import { GAMES } from "./games.js";
-import { t } from "./i18n.js";
-import { setupPages, setupSheet } from "./sheet.js";
+import { currentLanguage, t } from "./i18n.js";
+import { saveFile, setupPages, setupSheet } from "./sheet.js";
 import { openViewer } from "./viewer.js";
 
 const dialog = document.getElementById("rulesDialog");
@@ -40,7 +40,23 @@ export function drawCards(article) {
   }
 }
 
+// Das Regelblatt zum Ausdrucken, gemacht von tools/regelblatt/. Es wird erst geholt, wenn es jemand will
+async function giveSheet(button) {
+  const id = button.dataset.sheet, note = button.previousElementSibling;
+  button.disabled = true;
+  try {
+    const res = await fetch(new URL(`regeln/${id}-${currentLanguage().id}.pdf`, document.baseURI));
+    if (!res.ok) throw new Error(res.status);
+    await saveFile(new File([await res.blob()], `${t("sheetFile", dialog.querySelector(`[data-goto="${id}"]`).textContent)}.pdf`, { type: "application/pdf" }));
+    note.textContent = t("sheetNote");
+  } catch (e) {
+    if (e.name !== "AbortError") note.textContent = t("sheetFailed");
+  }
+  button.disabled = false;
+}
+
 export function setupRules() {
+  for (const button of dialog.querySelectorAll("[data-sheet]")) button.addEventListener("click", () => giveSheet(button));
   const go = setupPages(dialog, (id) => {
     if (!id) return;
     const article = dialog.querySelector(`[data-page="${id}"]`);

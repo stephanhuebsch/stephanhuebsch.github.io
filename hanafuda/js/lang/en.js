@@ -478,6 +478,9 @@ export default {
   rules: "Rules",
   customNote: "If you change a rule below, it becomes your own custom set.",
   presetAndRounds: (preset, rounds) => `${preset}, ${rounds} rounds`,
+  sheetNote: "To print: everything on one A4 page, with the default rules.",
+  sheetFailed: "That did not work. Are you connected to the internet?",
+  sheetFile: (game) => `Hanafuda ${game} rules`,
   roundsWord: { 3: "three", 6: "six", 12: "twelve" },
 
   winsInGames: (won, played) => `${won === 1 ? "1 win" : `${won} wins`} in ${played === 1 ? "one game" : `${played} games`}.`,
@@ -1053,6 +1056,8 @@ export default {
     rulesHachihachi: "How to play Hachi-Hachi",
     rulesNote: 'Current settings: <strong data-preset></strong>. You can change the <strong class="red">rules in red</strong> in the settings.',
     change: "Change",
+    sheetNote: "To print: everything on one A4 page, with the default rules.",
+    sheetGet: "PDF",
     goal: "Goal",
     goalText: 'Two players collect cards and form combinations with them. The game lasts <span data-rounds></span> rounds. Whoever has the most points at the end wins.',
     theCards: "The cards",

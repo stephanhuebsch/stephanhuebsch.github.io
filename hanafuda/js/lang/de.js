@@ -478,6 +478,9 @@ export default {
   rules: "Regeln",
   customNote: "Änderst du unten eine Regel, werden daraus deine eigenen.",
   presetAndRounds: (preset, rounds) => `${preset}, ${rounds} Runden`,
+  sheetNote: "Zum Ausdrucken: alles auf einer Seite A4, mit den voreingestellten Regeln.",
+  sheetFailed: "Das hat nicht geklappt. Bist du mit dem Internet verbunden?",
+  sheetFile: (game) => `Hanafuda ${game} Regeln`,
   roundsWord: { 3: "drei", 6: "sechs", 12: "zwölf" },
 
   winsInGames: (won, played) => `${won === 1 ? "1 Sieg" : `${won} Siege`} in ${played === 1 ? "einem Spiel" : `${played} Spielen`}.`,

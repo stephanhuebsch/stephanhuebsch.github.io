@@ -116,6 +116,8 @@ selben Commit angepasst.
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
   Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
+- **Regeln zum Ausdrucken:** `regeln/<spiel>-<sprache>.pdf`, je eine Seite A4, macht `tools/regelblatt/` aus den Regeltexten der App. Ändern sich Regeltexte, Punktwerte oder
+  Voreinstellungen, das Skript neu ausführen und die Blätter ansehen. Ein neues Spiel braucht auch eines
 - **Tastenkürzel** (`js/keys.js`, am Spieltisch `key()` in `js/game-table.js`): Ein neues kommt auch in die Übersicht, Seite `tasten` in `index.html`, in allen Sprachen.
   Eine Ziffer darf nie eine Frage am Tisch beantworten: Wer schon die nächste Karte wählen will, hätte sonst aufgehört
 - **Glossar** (Über die App, Seite `glossar` in `index.html`): deutsch dort, übersetzt in `en.js` und `ja.js` (`g…`, `g…Text`). Auch hier gilt: erst nachlesen, dann schreiben

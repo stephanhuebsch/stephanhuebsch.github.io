@@ -155,6 +155,15 @@ export function dragRow(row) {
   row.addEventListener("click", (e) => { if (dragged && e.detail) { e.stopPropagation(); e.preventDefault(); } dragged = false; }, true);
 }
 
+// Gibt eine Datei her. Die installierte App am iPhone kann nichts herunterladen, dort geht es über das Teilen-Menü („In Dateien sichern“, „Drucken“).
+// Bricht man dort ab, wirft es einen AbortError
+export async function saveFile(file) {
+  if (IOS && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
+  const link = element("a", { href: URL.createObjectURL(file), download: file.name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
 // Zurücksetzen mit Rückfrage: ask ist der Knopf, box die Rückfrage mit [data-yes] und [data-no]
 export function setupConfirm(ask, box, onYes) {
   const show = (asking) => { ask.hidden = asking; box.hidden = !asking; };
