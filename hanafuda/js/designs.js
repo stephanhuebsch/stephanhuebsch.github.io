@@ -139,7 +139,7 @@ export const BACKGROUNDS = [
   { id: "hokusai", color: "#bb9b69" },
   { id: "neonwand", color: "#2b2a3a" },
   { id: "duell", color: "#161f3d", zones: true },
-  { id: "jahreslauf", monthly: ["#4a6a72", "#59445d", "#8e5f73", "#3d3454", "#2f5b61", "#344e42", "#48613e", "#652326", "#6b542c", "#622f24", "#4b5a4f", "#352c4f"] },
+  { id: "jahreslauf", monthly: ["#4a6a72", "#59445d", "#926176", "#403657", "#2f5b61", "#2c5044", "#48613e", "#652326", "#725026", "#633124", "#3d4a4b", "#352c4f"] },
 ].map(offer("background"));
 
 // Bilder in icons/<id>/: hell (randvoll, für den Shop), klein (vereinfacht, für den Tab), PNGs und Manifest

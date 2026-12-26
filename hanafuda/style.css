@@ -608,7 +608,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .choice-cards, .choice-swatch { height: 84px; margin-bottom: 6px; border-radius: 6px; }
 .choice-swatch { background: center / cover; }
 .choice-swatch.seasons { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; }
-.seasons span { background: center / auto 100%; }
+.seasons span { background: right / auto 100%; } /* in der Mitte der Bilder ist nur ruhige Fläche */
 .choice-swatch.accessory { background-size: auto 88%, cover; background-repeat: no-repeat; }
 .choice-swatch.accessory:not([style*="tablett"]) { background-size: cover; }
 /* Kartenhüllen: links die Rückseite, dahinter die Vorderseite */
