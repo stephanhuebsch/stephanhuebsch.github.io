@@ -135,9 +135,10 @@ function box(x, y, w, h, z = 1.2) {
 
 // ---------- Das Blatt ----------
 class Sheet {
-  // W, H: Maße in CSS-Pixeln; k: Bildpunkte je CSS-Pixel
-  constructor(W, H, k, { night = false, garden = null } = {}) {
-    Object.assign(this, { W, H, k, w: Math.round(W * k), h: Math.round(H * k), landscape: W > H, min: Math.min(W, H), garden });
+  // W, H: Maße in CSS-Pixeln; k: Bildpunkte je CSS-Pixel · of, ax, ay: ein durchsichtiger Ausschnitt des Blatts of, der dort bei ax, ay (in Bildpunkten)
+  // beginnt. Was man darauf druckt, sieht genauso aus wie auf dem ganzen Blatt
+  constructor(W, H, k, { night = false, garden = null, of = null, ax = 0, ay = 0 } = {}) {
+    Object.assign(this, { W, H, k, w: Math.round(W * k), h: Math.round(H * k), landscape: W > H, min: Math.min(W, H), garden, of, ax, ay });
     R = dice(7);
     this.image = new ImageData(this.w, this.h);
     this.c = new OffscreenCanvas(this.w, this.h).getContext("2d", { willReadFrequently: true });
@@ -155,12 +156,12 @@ class Sheet {
   }
   // Nacht: alles dunkler und kühler, in der Mitte heller wie unter einer Lampe. Was mit glow gedruckt ist, bleibt hell
   dusk(bright = 1) {
-    const { w, h, glow } = this, d = this.image.data;
+    const { w, h, glow, ax, ay } = this, d = this.image.data, all = this.of || this;
     if (!glow) return;
     for (let y = 0, o = 0; y < h; y++) {
-      const v = (y / h - .42) / .9;
+      const v = ((y + ay) / all.h - .42) / .9;
       for (let x = 0; x < w; x++, o++) {
-        const u = (x / w - .5) / 1.2, t = Math.min(1, u * u * 1.6 + v * v * 1.6), z = o * 4, m = glow[o] / 255, f = bright * (1 - m), a = mix(.5, .2, t) * f, b = mix(.58, .28, t) * f, i = m * .97;
+        const u = ((x + ax) / all.w - .5) / 1.2, t = Math.min(1, u * u * 1.6 + v * v * 1.6), z = o * 4, m = glow[o] / 255, f = bright * (1 - m), a = mix(.5, .2, t) * f, b = mix(.58, .28, t) * f, i = m * .97;
         const g = (d[z] * .3 + d[z + 1] * .59 + d[z + 2] * .11) * .22;
         d[z] = d[z] * i + (d[z] * .78 + g) * a; d[z + 1] = d[z + 1] * i + (d[z + 1] * .78 + g) * a; d[z + 2] = d[z + 2] * i + (d[z + 2] * .78 + g) * b;
       }
@@ -180,9 +181,10 @@ class Sheet {
     return out;
   }
   // Maserung des Druckstocks; knots: Astlöcher [x, y, Breite, Höhe, Stärke]
-  woodgrain({ dense = 3.2, knots = [], wild = 20, upright = false } = {}) {
-    const { w, h, k } = this, s = R() * 1e4 | 0, out = new Uint8Array(w * h);
+  woodgrain({ dense = 3.2, knots = [], wild = 20, upright = false, seed = R() * 1e4 | 0 } = {}) {
+    const { w, h, k, ax, ay } = this, s = seed, out = new Uint8Array(w * h);
     const v = this.field((x, y) => {
+      x += ax / k; y += ay / k;
       if (upright) [x, y] = [y, x];
       let q = y + wild * wobble2(x * .0021, y * .006, s) + wild * .22 * wobble2(x * .009, y * .02, s + 9);
       for (const [ax, ay, b, n, st] of knots) q += st * Math.exp(-(((x - ax) / b) ** 2) - ((y - ay) / n) ** 2);
@@ -190,7 +192,7 @@ class Sheet {
     }, 10);
     for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
       const q = v[o] * dense, i = Math.floor(q), f = q - i, a = RINGS[i & 2047], ring = a + (RINGS[i + 1 & 2047] - a) * f;
-      const lx = (upright ? y : x) / k, ly = (upright ? x : y) / k;
+      const lx = (upright ? y + ay : x + ax) / k, ly = (upright ? x + ax : y + ay) / k;
       out[o] = 255 * ring * (.55 + .45 * MEDIUM[((ly * 1.3 | 0) & MASK) * TILE + ((lx * .09 | 0) & MASK)] / 255);
     }
     return out;
@@ -247,15 +249,16 @@ class Sheet {
   }
   // Zeichnet auf den leeren Druckstock und gibt zurück, wo Farbe steht; vx, vy: verrutscht aufgelegt
   block(draw, [vx, vy] = [0, 0]) {
-    const { c, w, h, k } = this;
+    const { c, w, h, k, ax, ay } = this;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = "source-over";
     c.globalAlpha = 1;
     c.clearRect(0, 0, w, h);
-    c.setTransform(k, 0, 0, k, vx * k, vy * k);
+    c.setTransform(k, 0, 0, k, vx * k - ax, vy * k - ay);
     c.fillStyle = c.strokeStyle = "#000";
     c.lineCap = c.lineJoin = "round";
     draw(c);
+    if (this.dry) return null;
     this.raw = c.getImageData(0, 0, w, h).data;
     const a = new Uint8Array(w * h), d = this.raw;
     for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
@@ -266,7 +269,8 @@ class Sheet {
   // texture, force: Maserung oder Pinselbahnen · v: verrutscht · onCloth: Farbe sitzt auf den Fäden · glow: leuchtet in der
   // Nacht, 0 bis 1 · ohne color gelten die Farben der Zeichnung · clean: genau wie gezeichnet, ohne raue Kante
   print(color, { opacity = 1, multiply = false, hard = true, rough = 1, gaps = .03, edge = .16, texture = null, force = .5, v, onCloth = 0, glow = 0, clean = false } = {}, draw) {
-    const { w, h, k } = this, a = this.block(draw, v), raw = this.raw, d = this.image.data, weave = onCloth && this.weave, n = ++this.count, bright = this.glow;
+    const { w, h, k, ax, ay, of } = this, a = this.block(draw, v), raw = this.raw, d = this.image.data, weave = onCloth && this.weave, n = ++this.count, bright = this.glow;
+    if (!a) return; // dry: nur gezeichnet, damit der Zufall der folgenden Drucke derselbe bleibt
     const [fr, fg, fb] = color ? hex(color) : [0, 0, 0];
     let y0 = h, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = y * w, e = x + w; x < e; x++) if (a[x]) { if (y < y0) y0 = y; y1 = y; break; }
@@ -276,19 +280,19 @@ class Sheet {
     const f1 = 1.7 / k, f2 = .8 / k, f3 = .5 / k, ox = n * 97, oy = n * 53, steep = k < .7 ? 1.6 : 2.4;
     const lo = gaps * 255 - 26, hi = gaps * 255 + 20;
     for (let y = y0; y <= y1; y++) {
-      const z1 = ((y * f1 + oy | 0) & MASK) * TILE, z2 = ((y * f2 + ox | 0) & MASK) * TILE, z3 = ((y * f3 + oy | 0) & MASK) * TILE;
+      const v = y + ay, z1 = ((v * f1 + oy | 0) & MASK) * TILE, z2 = ((v * f2 + ox | 0) & MASK) * TILE, z3 = ((v * f3 + oy | 0) & MASK) * TILE;
       for (let x = 0, o = y * w; x < w; x++, o++) {
         let q = soft[o];
         if (!q) continue;
         q /= 255;
-        const fine = FINE[z1 + ((x * f1 + ox | 0) & MASK)], medium = MEDIUM[z2 + ((x * f2 + oy | 0) & MASK)];
+        const u = x + ax, fine = FINE[z1 + ((u * f1 + ox | 0) & MASK)], medium = MEDIUM[z2 + ((u * f2 + oy | 0) & MASK)];
         const m = clean ? 0 : 4 * q * (1 - q);
         q += ((fine - 128) * .0021 + (medium - 128) * (hard ? .0021 : .0004)) * rough * m * (hard ? 1 : .55);
         if (hard && !clean) q = (q - .5) * steep + .5;
         if (q <= 0) continue;
         if (q > 1) q = 1;
         // Aussetzer: feine Punkte dort, wo der Druck schwach war
-        if (gaps) { const l = fine * .45 + MEDIUM[z3 + ((x * f3 + ox | 0) & MASK)] * .55; if (l < hi) q *= l <= lo ? .12 : .12 + .88 * (l - lo) / (hi - lo); }
+        if (gaps) { const l = fine * .45 + MEDIUM[z3 + ((u * f3 + ox | 0) & MASK)] * .55; if (l < hi) q *= l <= lo ? .12 : .12 + .88 * (l - lo) / (hi - lo); }
         let s = opacity;
         if (texture) s *= 1 - force * texture[o] / 255;
         if (inner) { const i = inner[o] / 255; s *= 1 - edge + 2 * edge * (1 - i) * 1.6; }
@@ -298,7 +302,10 @@ class Sheet {
         const z = o * 4;
         let cr = fr, cg = fg, cb = fb;
         if (!color) { if (!raw[z + 3]) continue; cr = raw[z]; cg = raw[z + 1]; cb = raw[z + 2]; }
-        if (multiply) { d[z] *= 1 - q * (1 - cr / 255); d[z + 1] *= 1 - q * (1 - cg / 255); d[z + 2] *= 1 - q * (1 - cb / 255); }
+        if (of) { // auf durchsichtigem Grund
+          const under = d[z + 3] / 255 * (1 - q), sum = q + under;
+          d[z] = (cr * q + d[z] * under) / sum; d[z + 1] = (cg * q + d[z + 1] * under) / sum; d[z + 2] = (cb * q + d[z + 2] * under) / sum; d[z + 3] = sum * 255;
+        } else if (multiply) { d[z] *= 1 - q * (1 - cr / 255); d[z + 1] *= 1 - q * (1 - cg / 255); d[z + 2] *= 1 - q * (1 - cb / 255); }
         else { d[z] += (cr - d[z]) * q; d[z + 1] += (cg - d[z + 1]) * q; d[z + 2] += (cb - d[z + 2]) * q; }
       }
     }
@@ -806,26 +813,47 @@ const haze = (c, x, y, l, h, strokes) => { for (const [a, b, i] of strokes) { co
 SCENES.mondnacht = (S) => {
   const { W, H, landscape, min } = S, mx = W * (landscape ? .77 : .7), my = H * (landscape ? .29 : .23), r = min * (landscape ? .155 : .17), moon = disk(mx, my, r, r * .99, .006);
   S.paper("#d9cfae", { grain: .05, flecks: .8 });
-  const woodgrain = S.woodgrain({ dense: 2.7, wild: 24, knots: [[W * .25, H * .35, 200, 34, 56], [W * .6, H * .8, 160, 22, -30]] });
+  const wood = { dense: 2.7, wild: 24, knots: [[W * .25, H * .35, 200, 34, 56], [W * .6, H * .8, 160, 22, -30]], seed: R() * 1e4 | 0 }, woodgrain = S.woodgrain(wood);
   const cut = (c) => { c.globalCompositeOperation = "destination-out"; area(c, moon); };
   S.print("#3b4a73", { texture: woodgrain, force: .22, gaps: .04, v: [2, 1.2] }, (c) => { S.fillAll(c); cut(c); });
   S.print("#141a35", { hard: false, texture: woodgrain, force: .32, opacity: .95, v: [1, -.6] }, (c) => { S.gradient(c, 0, 0, 0, H, [[0, 1], [.32, .82], [.62, .3], [.8, .12], [1, .1]]); cut(c); });
   S.print("#e9d9a4", { glow: 1, hard: false, multiply: true, opacity: .6, texture: woodgrain, force: .3 }, (c) => area(c, moon));
-  // Dunst: eine Bank zieht vor dem Mond vorbei
-  const cloudBank = (c) => {
-    const h = clamp(min * .032, 15, 30), l = W * (landscape ? 1 : 1.5);
-    haze(c, mx - l * .4, my + r * .42, l * .62, h, [[.16, .62, 0], [0, .86, .92], [.3, 1.3, 1.84]]);
-    haze(c, -W * .1, H * .34, l * .5, h, [[0, .5, 0], [0, .86, .92], [.1, .66, 1.84]]);
-    haze(c, W * .28, H * .1, l * .32, h * .9, [[.2, 1, 0], [0, .7, .92]]);
-    haze(c, W * .22, H * .6, l * .46, h, [[.24, .8, 0], [0, 1, .92]]);
-    if (!landscape) haze(c, -W * .2, H * .12, W * .5, h, [[0, 1, 0], [0, .7, .92]]);
+  // Dunst: eine Bank zieht vor dem Mond vorbei. [x, y, Länge, Höhe, Streifen]
+  const h = clamp(min * .032, 15, 30), l = W * (landscape ? 1 : 1.5), banks = [
+    [mx - l * .4, my + r * .42, l * .62, h, [[.16, .62, 0], [0, .86, .92], [.3, 1.3, 1.84]]],
+    [-W * .1, H * .34, l * .5, h, [[0, .5, 0], [0, .86, .92], [.1, .66, 1.84]]],
+    [W * .28, H * .1, l * .32, h * .9, [[.2, 1, 0], [0, .7, .92]]],
+    [W * .22, H * .6, l * .46, h, [[.24, .8, 0], [0, 1, .92]]],
+    ...(landscape ? [] : [[-W * .2, H * .12, W * .5, h, [[0, 1, 0], [0, .7, .92]]]]),
+  ];
+  // Alle werden gezeichnet, damit der Zufall gleich bleibt; zu sehen sind nur die, die pick will
+  const cloudBank = (c, pick) => banks.forEach((b, i) => { c.save(); if (!pick(i)) { c.beginPath(); c.rect(0, 0, 0, 0); c.clip(); } haze(c, ...b); c.restore(); });
+  const clouds = (S, texture, pick) => {
+    const m = R, skip = 99;
+    S.print("#55648d", { texture, force: .6, gaps: .08, opacity: .9, edge: .1, rough: 1.5 }, (c) => { R = dice(skip); cloudBank(c, pick); R = m; });
+    S.print("#8a93ab", { hard: false, texture, force: .35, gaps: .06, opacity: .5 }, (c) => { R = dice(skip); cloudBank(c, pick); R = m; c.globalCompositeOperation = "destination-in"; const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "rgb(0 0 0 / 0)"); g.addColorStop(.5, "rgb(0 0 0 / .15)"); g.addColorStop(.8, "#000"); c.fillStyle = g; c.fillRect(-W, -20, W * 4, H + 40); });
   };
-  const m = R, skip = 99;
-  S.print("#55648d", { texture: woodgrain, force: .6, gaps: .08, opacity: .9, edge: .1, rough: 1.5 }, (c) => { R = dice(skip); cloudBank(c); R = m; });
-  S.print("#8a93ab", { hard: false, texture: woodgrain, force: .35, gaps: .06, opacity: .5 }, (c) => { R = dice(skip); cloudBank(c); R = m; c.globalCompositeOperation = "destination-in"; const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "rgb(0 0 0 / 0)"); g.addColorStop(.5, "rgb(0 0 0 / .15)"); g.addColorStop(.8, "#000"); c.fillStyle = g; S.fillAll(c); });
-  // Berge, nach vorn dunkler, am Fuß in Nebel gewischt
   const range = (p) => [...curve(p.map(([x, y]) => [x * W, H * (landscape ? y : y * .72 + .28)]), false, 7).map(([x, y], i) => [x, y + 1.7 * wobble(i * .55, p.length)]), [W + 30, H + 30], [-30, H + 30]];
   const k1 = range([[-.02, .79], [.06, .74], [.13, .765], [.21, .69], [.27, .715], [.36, .77], [.46, .755], [.56, .8], [.68, .775], [.79, .8], [.9, .76], [1.02, .78]]);
+  // Für den Startbildschirm (parts, s. js/clouds.js) jede Bank einzeln, der Himmel ohne sie. Reicht eine bis an die Berge, bleibt sie im Bild stehen
+  const span = ([x, y, l, h, strokes]) => { const m = h * .7 + 10; return [x + l * Math.min(...strokes.map(([a]) => a)) - m, y - m, x + l * Math.max(...strokes.map(([, b]) => b)) + m, y + h * strokes.at(-1)[2] + m]; };
+  const spans = banks.map(span), drifts = (i) => !!S.parts && spans[i][3] < Math.min(...k1.map(([, y]) => y));
+  if (S.parts) {
+    const { k, count } = S, keep = R;
+    S.clouds = spans.flatMap(([x0, y0, x1, y1], i) => {
+      if (!drifts(i)) return [];
+      const ax = Math.floor(x0 * k), ay = Math.floor(y0 * k), part = new Sheet((x1 - x0), (y1 - y0), k, { night: !!S.glow, of: S, ax, ay });
+      part.count = count;
+      R = keep;
+      clouds(part, part.woodgrain(wood), (j) => j === i);
+      return [part];
+    });
+    R = keep;
+    S.below = Math.ceil(Math.max(0, ...S.clouds.map((p) => p.ay + p.h)));
+  }
+  clouds(S, woodgrain, (i) => !drifts(i));
+  S.dry = !!S.parts; // die Berge liegen unter dem, was gebraucht wird
+  // Berge, nach vorn dunkler, am Fuß in Nebel gewischt
   const k2 = range([[-.02, .845], [.1, .87], [.22, .855], [.34, .9], [.48, .885], [.6, .9], [.7, .85], [.78, .805], [.84, .815], [.93, .87], [1.02, .85]]);
   const k3 = range([[-.02, .9], [.05, .885], [.12, .905], [.22, .955], [.36, .965], [.52, .945], [.68, .97], [.85, .945], [1.02, .955]]);
   S.print("#26335c", { texture: woodgrain, force: .2, gaps: .05 }, (c) => area(c, k1));
@@ -841,6 +869,7 @@ SCENES.mondnacht = (S) => {
       for (const [q, l, s] of [[.42, .42, 1], [.55, .4, -1], [.72, .34, 1], [.86, .3, -1], [1, .3, .3]]) shape(c, place([[-l, 0], [-l * .5, -.09], [0, -.13], [l * .6, -.08], [l, .01], [l * .3, .04], [-l * .4, .05]], u + s * g * .16, b - g * q, g));
     }
   });
+  S.dry = false;
   S.print(BLACK, { gaps: .22, edge: 0, opacity: .6 }, (c) => line(c, disk(mx, my, r, r * .99, .006, 3, 6), 2.4, { smooth: false, lead: .3, trail: .4 }));
 };
 
@@ -2187,7 +2216,8 @@ const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 
 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.
-// Antwort: { blob }, mit parts (nur Steingarten) stattdessen Sand, Rille, Lichtkante und Steine einzeln, zum Rechen
+// Antwort: { blob }, mit parts stattdessen Einzelteile. Steingarten: Sand, Rille, Lichtkante und Steine, zum Rechen · Mondnacht: der Himmel ohne
+// Wolken und die Wolkenbänke { x, y, image }, für js/clouds.js
 async function work({ id, night, W, H, k, garden, parts }) {
   if (DRAWN[id]) DRAWING = await (await fetch(new URL(`../backgrounds/${DRAWN[id]}.json${self.location.search}`, self.location.href))).json(); // samt ?v=
   const S = new Sheet(W, H, k, { night, garden });
@@ -2197,6 +2227,13 @@ async function work({ id, night, W, H, k, garden, parts }) {
     S.dusk(BRIGHTNESS[id]);
     S.c.putImageData(S.image, 0, 0);
     postMessage({ blob: await S.c.canvas.convertToBlob({ type: "image/jpeg", quality: .92 }) }); // WebP kann Safari nicht schreiben
+    return;
+  }
+  if (S.clouds) {
+    for (const part of [S, ...S.clouds]) part.dusk(BRIGHTNESS[id]);
+    const sky = S.below ? await createImageBitmap(S.image, 0, 0, S.w, S.below) : null;
+    const clouds = await Promise.all(S.clouds.map(async (p) => ({ x: p.ax / k, y: p.ay / k, image: await createImageBitmap(p.image) })));
+    postMessage({ sky, clouds }, [sky, ...clouds.map((p) => p.image)].filter(Boolean));
     return;
   }
   const out = {};

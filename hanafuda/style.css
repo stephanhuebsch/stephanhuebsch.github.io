@@ -89,6 +89,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Steingarten: Darüber liegen die Spuren des Rechens, s. js/garden.js */
 .raked { position: fixed; z-index: 0; left: 0; overflow: hidden; pointer-events: none; }
 .raked canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Mondnacht: am Startbildschirm ziehende Wolken, s. js/clouds.js */
+.drift { position: fixed; z-index: 0; left: 0; overflow: hidden; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .9s, visibility 0s .9s; }
+.drift.on { visibility: visible; opacity: 1; transition: opacity 1.2s; }
+.drift:not(.fits) { transition: none; } /* deckt sich nicht mehr mit dem Bild: sofort weg */
+.drift canvas { position: absolute; will-change: transform; }
 [data-bg="steingarten"] .home { touch-action: none; } /* am Startbildschirm soll der Rechen nicht als Scrollen gelten */
 
 /* ---------- Bausteine ---------- */

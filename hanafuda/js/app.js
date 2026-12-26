@@ -9,6 +9,7 @@ import { savedMatch, startTable } from "./game-table.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupGarden } from "./garden.js";
+import { setupClouds } from "./clouds.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
@@ -298,6 +299,7 @@ setupGameDialogs();
 setupOpponentPicker();
 setupTrays();
 setupGarden();
+setupClouds();
 // Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort" oder null.
 // Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {
