@@ -838,7 +838,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .credits [data-deck] { --w: 48px; display: grid; grid-template: auto 1fr / var(--w) minmax(0, 1fr); column-gap: 14px; }
 .credits [data-deck] > * { grid-column: 2; }
 .credits .credit-card { position: relative; grid-column: 1; grid-row: 1 / span 2; height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); background: calc(var(--w) * -2 / 39) 0 / calc(var(--w) * 215 / 39) 100% no-repeat; }
-.credits a { color: var(--red); text-underline-offset: 2px; }
+.credits + .hint { margin-top: 1rem; }
+:is(.credits, .credits + .hint) a { color: var(--red); text-underline-offset: 2px; }
 .log { margin-top: 2rem; }
 .log .btn { margin-top: .7rem; }
 #logStatus { margin-top: .4rem; }
