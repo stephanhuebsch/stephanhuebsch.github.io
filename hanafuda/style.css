@@ -929,7 +929,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-theme="dark"] :is(.choice-cards:not(.dunkel) .lights, .credit-card) { filter: brightness(.86); }
 [data-theme="dark"] .tray > :not(.fire) { filter: brightness(.62); }
 #buyTitle { font-size: min(2rem, 8.2vw); }
-.unlock { display: flex; align-items: center; justify-content: center; gap: .5em; margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); }
+/* Das Zeichen steht in der Zeile, nicht daneben: Bricht der Text um, bleibt es an seinem ersten Wort, statt an den Rand zu rücken */
+.unlock { margin-top: .5rem; font: 600 1.1rem/1.4 var(--sans); text-align: center; text-wrap: balance; }
+.unlock > :first-child { display: inline-grid; margin-right: .5em; vertical-align: middle; }
 .unlock .icon { color: var(--red); }
 .unlock .portrait { --p: 30px; }
 .actions { display: grid; gap: 10px; margin-top: 1.4rem; }
