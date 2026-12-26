@@ -699,7 +699,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .hint { font-size: .85rem; line-height: 1.4; color: var(--ink-soft); }
 .hint + section { margin-top: 1.2rem; }
 /* Profilbild eines Gegners (js/portrait.js) */
-.portrait { display: grid; place-items: center; flex: none; width: var(--p); height: var(--p); border-radius: 50%; box-shadow: 0 0 0 2px var(--dark); background-blend-mode: multiply; }
+.portrait { display: grid; place-items: center; flex: none; width: var(--p); height: var(--p); border-radius: 50%; box-shadow: 0 0 0 2px var(--dark); }
 [data-theme="dark"] .portrait { box-shadow: 0 0 0 2px var(--off); }
 [data-theme="dark"] .portrait { filter: brightness(.86); }
 .speech { --p: 64px; display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0 4px; }

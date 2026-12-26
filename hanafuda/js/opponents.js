@@ -6,7 +6,8 @@
 // factor: so viel mal mehr Münzen bringt ein Sieg · games, slip, fog: wie gut er spielt, s. ai.js ·
 // up: So viel höher sitzt der Kopf im großen Bild der Gegnerwahl, in Radien, damit ihn der Text darunter nicht verdeckt ·
 // face: Profilbild (js/portrait.js): [karte, x, y, radius, grundton], ein Kreis im Kartenbild von „Klassisch“. Die Stärken sind Blumen,
-// je stärker, desto üppiger: Kirschblüte, Chrysantheme, Pfingstrose; die Figuren sind Tiere und Personen
+// je stärker, desto üppiger: Kirschblüte, Chrysantheme, Pfingstrose; die Figuren sind Tiere und Personen. Ändert sich hier etwas an
+// face oder up, zeichnet tools/profilbilder/ die Bilder neu
 //
 // Eigene Art, ausgewertet in ai.js, koikoi-ai.js und hachihachi-ai.js:
 // on: spielt nach einer Kombination weiter („Koi-Koi“): "immer", "nie" oder "vorn" (immer, wenn er führt) ·

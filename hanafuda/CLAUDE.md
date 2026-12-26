@@ -17,7 +17,10 @@ selben Commit angepasst.
   `js/opponent-picker.js`: immer den ganzen Bildschirm füllend; hinein und, wenn man nichts wählt, auch hinaus geht es durch Shoji-Türen (`js/doors.js`, gezeichnet
   von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`, in mehreren Seitenverhältnissen, damit nichts verzerrt: `SHAPES` in `js/doors.js`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
   Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
-  die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`. Neue Figur: Eintrag dort, dazu `level.<id>`,
+  die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`, als fertiges Bild in `backgrounds/gegner/`: Als SVG so
+  stark vergrößert bliebe Firefox bei jedem Wechsel stehen. **Nach jeder neuen Figur und jeder Änderung an `face` oder `up` in `js/opponents.js` oder an `cut()` in
+  `js/portrait.js` `python tools/profilbilder/profilbilder.py` ausführen**, sonst fehlt das Bild oder es bleibt das alte. Neue Figur: Eintrag dort, dieser Lauf, ihre id in der
+  Liste für `backgrounds/gegner/` in `sw.js`, dazu `level.<id>`,
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst
   ein Erfolg für den Sieg über sie dazu (`versus()` in `js/achievements.js`). Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
@@ -131,7 +134,7 @@ selben Commit angepasst.
 - **Protokoll für die Fehlersuche** (`js/log.js`): die letzten Schritte der App, laufend im localStorage. Stürzt sie ab (iOS lädt sie dann ohne Fehlermeldung neu, man steht auf
   der Startseite), bietet sie beim nächsten Start an, es zu kopieren (`crashDialog`); jederzeit geht das unter Einstellungen, Über die App. Wo etwas Neues viel Speicher oder Zeit
   braucht, mit `note()` vermerken, nie etwas Persönliches. Schickt jemand ein Protokoll: Die Zeiten sind Sekunden seit dem Start, `hing` heißt, dass die Seite so lange stand
-- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+- **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die Profilbilder der Gegner, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
   Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst

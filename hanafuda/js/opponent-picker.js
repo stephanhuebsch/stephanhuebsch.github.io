@@ -10,7 +10,7 @@ import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
 import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
-import { portrait } from "./portrait.js";
+import { loadPortraits, portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
 import { play } from "./sound.js";
 import * as store from "./store.js";
@@ -48,7 +48,7 @@ export function pickOpponents(game, last) {
     if (hero.dataset.id === id) return; // auch beim Wechsel des Platzes: Was schon dasteht, bewegt sich nicht noch einmal
     const first = !hero.dataset.id, o = opponentOf(id), won = wins(id);
     hero.dataset.id = id;
-    const art = el("div", "art", portrait(id, .85, o.up));
+    const art = el("div", "art", portrait(id, true));
     art.style.backgroundColor = o.face[4];
     const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
@@ -176,6 +176,7 @@ function arrive(heroes, tiles) {
 
 export function setupOpponentPicker() {
   prepareDoors();
+  loadPortraits();
   const dialog = $("opponentDialog");
   // Ohne Wahl geht es durch die Türen zurück. Laufen sie schon, kürzt Escape sie ab
   setupSheet(dialog, [], null, () => {
