@@ -81,7 +81,11 @@ export function openViewer(cards, { index = 0, from = null, springy = false, bro
     const opening = view;
     loosen();
     view.arrival = view.slides[index].animate({ transform: [flight(index).css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
-    view.arrival.finished.then(() => { if (view === opening && !view.closing) fasten(); }, () => {});
+    const shade = shadeFlight(view.slides[index], flight(index), [1, 0], { duration: ms, easing: "ease-out" });
+    view.arrival.finished.then(() => {
+      shade.forEach((run) => run.cancel());
+      if (view === opening && !view.closing) fasten();
+    }, () => {});
     others(index).forEach((slide) => slide.animate({ opacity: [0, 1] }, { duration: ms * .8, delay: ms * .4, easing: "ease-out", fill: "backwards" }));
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     view.from.el.style.opacity = 0;
@@ -922,6 +926,22 @@ function flight(index) {
   return { x, y, angle, scale, css: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})` };
 }
 
+// Am Tisch wirft eine Karte einen anderen Schatten als die große. Im Flug geht der eine in den anderen über, sonst spränge er beim Tausch.
+// on: wie sehr es am Anfang und am Ende der vom Tisch ist, 0 bis 1
+function shadeFlight(slide, { angle, scale }, on, timing) {
+  slide.querySelector(":scope > .shadow")?.remove();
+  const own = getComputedStyle(view.from.shadow), strength = own.visibility === "hidden" ? 0 : +own.opacity;
+  const shadow = document.createElement("div"), rad = angle * Math.PI / 180;
+  shadow.className = "shadow";
+  shadow.style.transform = `translate(-50%, -50%) translate(${2 * Math.sin(rad) / scale}px, ${2 * Math.cos(rad) / scale}px)`; // 2px tiefer wie am Tisch, s. paint() in table.js
+  slide.append(shadow);
+  const large = getComputedStyle(slide.firstChild).boxShadow, none = large.replace(/rgba?\([^)]*\)/, "rgba(0, 0, 0, 0)");
+  return [
+    shadow.animate({ opacity: on.map((v) => v * strength) }, timing),
+    slide.firstChild.animate({ boxShadow: on.map((v) => (v ? none : large)) }, timing),
+  ];
+}
+
 // Im Fächer liegen Nachbarkarten über der Karte. Damit sie beim Flug nicht erst obenauf liegt und dann
 // darunter springt, liegt über der großen Karte eine Kopie dieser Nachbarn. Sie blendet gegenläufig zum
 // Hintergrund; die echten sind so lange unsichtbar, sonst sähe man ihre Schatten doppelt. Dafür opacity
@@ -997,7 +1017,7 @@ async function close(dir = 0) {
   if (view.from) {
     const after = view.springy && !calm.matches ? landing(way) : [], whole = BACK + after.length * FRAME;
     const path = [{ transform: swiped || "none", easing: BACK_EASING }, { transform: way.css, offset: BACK / whole }, ...after.map((transform) => ({ transform }))];
-    runs.push(view.landing = slide.animate(path, { duration: calm.matches ? 0 : whole, fill: "forwards" }));
+    runs.push(view.landing = slide.animate(path, { duration: calm.matches ? 0 : whole, fill: "forwards" }), ...shadeFlight(slide, way, [0, 1], opt));
   }
   else if (swiped) runs.push(slide.animate({ transform: [swiped, `translateY(${dir * innerHeight}px)`], opacity: [1, 0] }, { ...opt, easing: "ease-in" }));
   else runs.push($("viewerTrack").animate({ opacity: 0 }, opt));
