@@ -1,8 +1,0 @@
-Kartendesign „Neon“: 48 WebP-Dateien (dazu klein/), Leuchtreklame an einer gekachelten Wand
-
-Bilder:   nach Louie Mantia, bearbeitet von すけじょ (Fassungen "Alt"), CC BY-SA 4.0; für diese App in Leuchtröhren nachgezogen
-          Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
-Schrift:  Strichdaten aus KanjiVG, © Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net
-Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
-          https://creativecommons.org/licenses/by-sa/4.0/
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/neon.py

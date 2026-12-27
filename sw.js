@@ -1,7 +1,7 @@
 // PAA service worker — network-first with an offline fallback.
 // Bump CACHE on release to evict everything the old worker had stored. Keep the
-// "paa-" prefix: /lernen/ and /hanafuda/ keep their own caches on this origin,
-// and only ours may be deleted here.
+// "paa-" prefix: /lernen/ keeps its own caches on this origin, and only ours may
+// be deleted here.
 const CACHE = "paa-v4";
 const CORE = [
   "/",

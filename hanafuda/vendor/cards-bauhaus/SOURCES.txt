@@ -1,3 +1,0 @@
-Kartendesign „Bauhaus“: 48 SVG-Dateien, für diese App gezeichnet
-Lizenz:   GPL 3.0, wie die App
-Quelle:   erzeugt mit hanafuda/tools/kartendesigns/bauhaus.py
